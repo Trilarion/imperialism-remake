@@ -15,21 +15,33 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Simple example of how to show a web view with PyQt5. Uses QtWebEngineWidgets.QtWebEngineView
+Basic actions of QTcpServer, QTcpSocket communication.
 """
 
-from PyQt5 import QtCore, QtWidgets, QtWebEngineWidgets
+from PySide6 import QtCore, QtNetwork
+
+
+def new_server_connection():
+    print('new server connection')
+
+
+def new_client_connection():
+    print('new client connection')
+
+
+def setup():
+    server.listen(QtNetwork.QHostAddress.LocalHost, 34543)
+    client_socket.connectToHost(QtNetwork.QHostAddress.LocalHost, 34543)
+
 
 if __name__ == '__main__':
-    # create app
-    app = QtWidgets.QApplication([])
+    app = QtCore.QCoreApplication([])
 
-    # QWebEngineView
-    web_view_widget = QtWebEngineWidgets.QWebEngineView()
-    # displays the actual page title as windows title
-    web_view_widget.titleChanged.connect(web_view_widget.setWindowTitle)
-    web_view_widget.load(QtCore.QUrl("http://qt-project.org/"))
-    web_view_widget.show()
+    server = QtNetwork.QTcpServer()
+    server.newConnection.connect(new_server_connection)
+    client_socket = QtNetwork.QTcpSocket()
+    client_socket.connected.connect(new_client_connection)
 
-    # run
-    app.exec_()
+    QtCore.QTimer.singleShot(0, setup)
+    QtCore.QTimer.singleShot(3000, app.quit)
+    app.exec()

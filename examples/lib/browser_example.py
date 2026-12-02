@@ -21,7 +21,7 @@ Starts the browser. Start with project root as working directory.
 import os
 import sys
 
-from PyQt5 import QtCore, QtWidgets
+from PySide6 import QtCore, QtWidgets
 
 if __name__ == '__main__':
 
@@ -40,4 +40,4 @@ if __name__ == '__main__':
     widget.home_url = QtCore.QUrl("http://qt-project.org/")
     widget.show()
 
-    app.exec_()
+    app.exec()

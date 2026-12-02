@@ -20,7 +20,7 @@
 
 import logging
 
-from PyQt5 import QtWidgets, QtGui
+from PySide6 import QtWidgets, QtGui
 
 from imperialism_remake.base import tools, constants
 from imperialism_remake.lib import qt, utils
@@ -189,9 +189,9 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         index = self.nation_combobox.currentIndex()
         name = self.nation_combobox.currentText()
         answer = QtWidgets.QMessageBox.question(self, 'Warning', 'Remove {}'.format(name),
-                                                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
-                                                QtWidgets.QMessageBox.Yes)
-        if answer == QtWidgets.QMessageBox.Yes:
+                                                QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No,
+                                                QtWidgets.QMessageBox.StandardButton.Yes)
+        if answer == QtWidgets.QMessageBox.StandardButton.Yes:
             nation = self.nations[index]
 
             # there is no going back on this one

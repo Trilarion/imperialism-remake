@@ -21,7 +21,7 @@ Starts an audio player.
 import os
 import sys
 
-from PyQt5 import QtWidgets
+from PySide6 import QtWidgets
 
 
 def playlist_index_changed(position):
@@ -41,7 +41,6 @@ if __name__ == '__main__':
     from imperialism_remake.client import audio
     from imperialism_remake.lib import qt
 
-    qt.fix_pyqt5_exception_eating()
 
     app = QtWidgets.QApplication([])
 
@@ -55,4 +54,4 @@ if __name__ == '__main__':
     audio.soundtrack_playlist.currentIndexChanged.connect(playlist_index_changed)
     audio.soundtrack_player.play()
 
-    app.exec_()
+    app.exec()

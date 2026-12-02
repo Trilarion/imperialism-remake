@@ -47,14 +47,15 @@ conveniently integrates git with the explorer.
 
 Install [Python 3.11 or newer](https://www.python.org/downloads/). See also the [Python documentation](https://docs.python.org/3/).
 
-PyQt5 and `ruamel.yaml` are required for running. Sphinx and MyST-Parser are required for creating the documentation.
+PySide6, Pydantic v2, and `ruamel.yaml` are required for running. Sphinx and MyST-Parser are required for creating
+the documentation.
 
-#### PyQt5
+#### PySide6
 
-[PyQt5](https://pypi.org/project/PyQt5/) is a Python binding of the Qt framework and is required for running.
+[PySide6](https://pypi.org/project/PySide6/) is a Python binding of the Qt framework and is required for running.
 
-PyQt5 has not much [documentation](http://pyqt.sourceforge.net/Docs/PyQt5/) on its own but the [API classes overview](http://doc.qt.io/qt-5/classes.html)
-of the underlying C++ Qt 5.X framework is very useful since PyQt5 is almost 100% recreating it. 
+The [Qt for Python documentation](https://doc.qt.io/qtforpython-6/) describes PySide6. The
+[Qt 6 class reference](https://doc.qt.io/qt-6/classes.html) documents the underlying Qt framework.
 
 ### Start the game
 

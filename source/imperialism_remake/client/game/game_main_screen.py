@@ -21,7 +21,7 @@ The main game screen.
 import logging
 import uuid
 
-from PyQt5 import QtGui, QtCore
+from PySide6 import QtGui, QtCore
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.common.generic_screen import GenericScreen
@@ -130,11 +130,11 @@ class GameMainScreen(GenericScreen):
                      event.button(), row,
                      column)
 
-        if event.button() == QtCore.Qt.LeftButton:
+        if event.button() == QtCore.Qt.MouseButton.LeftButton:
             logger.debug("_main_map_mouse_press_event reset selected object and select other if it is there")
             self._selected_object.deselect_widget_object_rather_than(row, column)
 
-        elif event.button() == QtCore.Qt.RightButton:
+        elif event.button() == QtCore.Qt.MouseButton.RightButton:
             logger.debug("_main_map_mouse_press_event do duty action or nothing")
 
             # TODO if this row and col is busy with other object -> do nothing

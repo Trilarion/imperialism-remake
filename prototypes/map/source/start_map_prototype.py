@@ -2,7 +2,7 @@
 
 """
 
-import PyQt5.QtWidgets as QtWidgets
+import PySide6.QtWidgets as QtWidgets
 
 
 class MainWindow(QtWidgets.QWidget):
@@ -16,4 +16,4 @@ app = QtWidgets.QApplication([])
 window = MainWindow()
 window.show()
 
-app.exec_()
+app.exec()

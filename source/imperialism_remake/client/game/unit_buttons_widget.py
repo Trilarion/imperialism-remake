@@ -20,7 +20,7 @@
 
 import logging
 
-from PyQt5 import QtWidgets, QtCore
+from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.base import tools, constants
 from imperialism_remake.client.common.generic_scenario import GenericScenario
@@ -31,10 +31,10 @@ logger = logging.getLogger(__name__)
 
 
 class UnitButtonsWidget(QtWidgets.QWidget):
-    event_unit_disband_clicked = QtCore.pyqtSignal()
-    event_unit_next_clicked = QtCore.pyqtSignal()
-    event_unit_done_clicked = QtCore.pyqtSignal()
-    event_unit_sleep_clicked = QtCore.pyqtSignal()
+    event_unit_disband_clicked = QtCore.Signal()
+    event_unit_next_clicked = QtCore.Signal()
+    event_unit_done_clicked = QtCore.Signal()
+    event_unit_sleep_clicked = QtCore.Signal()
 
     def __init__(self, scenario: GenericScenario):
         super().__init__()

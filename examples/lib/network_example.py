@@ -22,7 +22,7 @@ import datetime
 import os
 import sys
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
 PORT = 37846
 
@@ -157,4 +157,4 @@ if __name__ == '__main__':
     # quit the app
     QtCore.QTimer.singleShot(5000, app.quit)
 
-    app.exec_()
+    app.exec()

@@ -19,14 +19,14 @@ Wraps around QtWebEngineWidgets.QWebEngineView to provide a simple browser with 
 backward functionality.
 """
 
-from PyQt5 import QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 # TODO export new document title when load finished
 
 try:
-    from PyQt5 import QtWebEngineWidgets
-except:
-    pass  # TODO use this as switch
+    from PySide6 import QtWebEngineWidgets
+except ImportError:
+    QtWebEngineWidgets = None
 
 
 class BrowserWidget(QtWidgets.QWidget):
@@ -48,25 +48,27 @@ class BrowserWidget(QtWidgets.QWidget):
         tool_bar = QtWidgets.QToolBar(self)
 
         # create actions, connect to methods, add to tool bar
-        action_home = QtWidgets.QAction(self)
+        action_home = QtGui.QAction(self)
         action_home.setIcon(icon_provider('icon.home.png'))
         action_home.setToolTip('Home')
         action_home.triggered.connect(self.home)
         tool_bar.addAction(action_home)
 
-        action_backward = QtWidgets.QAction(self)
+        action_backward = QtGui.QAction(self)
         action_backward.setEnabled(False)  # initially not enabled
         action_backward.setIcon(icon_provider('icon.backward.png'))
         tool_bar.addAction(action_backward)
         self.action_backward = action_backward
 
-        action_forward = QtWidgets.QAction(self)
+        action_forward = QtGui.QAction(self)
         action_forward.setEnabled(False)  # initially not enabled
         action_forward.setIcon(icon_provider('icon.forward.png'))
         tool_bar.addAction(action_forward)
         self.action_forward = action_forward
 
         # create and add web view, also store history
+        if QtWebEngineWidgets is None:
+            raise RuntimeError('PySide6 QtWebEngine is not available.')
         web_view = QtWebEngineWidgets.QWebEngineView()
         self.web_view = web_view
         self.web_view.loadFinished.connect(self.load_finished)

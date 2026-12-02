@@ -21,7 +21,7 @@ introduced which have names and a signal to connect/disconnect to.
 
 import logging
 
-from PyQt5 import QtCore, QtNetwork
+from PySide6 import QtCore, QtNetwork
 
 from imperialism_remake.base import constants
 from imperialism_remake.lib import network as lib_network
@@ -155,7 +155,7 @@ class Channel(QtCore.QObject):
     """
 
     #: signal
-    received = QtCore.pyqtSignal(NetworkClient, constants.C, constants.M, object)
+    received = QtCore.Signal(NetworkClient, constants.C, constants.M, object)
 
     def __init__(self):
         super().__init__()

@@ -20,7 +20,7 @@
 
 import logging
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.client.client_network_connection import network_connection
@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 
 class TurnManager(QtCore.QObject):
-    event_turn_completed = QtCore.pyqtSignal(TurnResult)
+    event_turn_completed = QtCore.Signal(TurnResult)
 
     def __init__(self, scenario, selected_nation):
         super().__init__()

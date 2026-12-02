@@ -21,7 +21,7 @@ Examples for base.network and server.network using chat
 import os
 import sys
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
 import imperialism_remake.server.server_manager
 
@@ -106,4 +106,4 @@ if __name__ == '__main__':
     QtCore.QTimer.singleShot(1400, clientA_chats)
     QtCore.QTimer.singleShot(3000, app.quit)
 
-    app.exec_()
+    app.exec()

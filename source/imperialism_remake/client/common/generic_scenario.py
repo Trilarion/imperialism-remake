@@ -21,7 +21,7 @@ know anything about the scenario, we put it in the server module.
 
 import logging
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
 from imperialism_remake.client.graphics.mappers.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
 from imperialism_remake.client.graphics.mappers.terrain_resource_to_pixmap_mapper import TerrainResourceToPixmapMapper
@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 class GenericScenario(QtCore.QObject):
     #: signal, scenario has changed completely
-    scenario_changed = QtCore.pyqtSignal()
+    scenario_changed = QtCore.Signal()
 
     def __init__(self):
         super().__init__()

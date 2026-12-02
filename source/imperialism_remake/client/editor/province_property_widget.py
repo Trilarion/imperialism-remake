@@ -20,7 +20,7 @@
 
 import logging
 
-from PyQt5 import QtWidgets
+from PySide6 import QtWidgets
 
 from imperialism_remake.base import tools, constants
 from imperialism_remake.lib import qt, utils
@@ -137,9 +137,9 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         index = self.provinces_combobox.currentIndex()
         name = self.provinces_combobox.currentText()
         answer = QtWidgets.QMessageBox.question(self, 'Warning', 'Remove {}'.format(name),
-                                                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
-                                                QtWidgets.QMessageBox.Yes)
-        if answer == QtWidgets.QMessageBox.Yes:
+                                                QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No,
+                                                QtWidgets.QMessageBox.StandardButton.Yes)
+        if answer == QtWidgets.QMessageBox.StandardButton.Yes:
             province = self.provinces[index]
             self.scenario.server_scenario.remove_province(province)  # there is no going back on this one
 

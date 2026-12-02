@@ -20,7 +20,7 @@ Game lobby. Place for starting/loading games.
 
 import logging
 
-from PyQt5 import QtCore, QtWidgets
+from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.base import constants, network as base_network
 from imperialism_remake.client.client.client_network_connection import network_connection
@@ -42,8 +42,8 @@ class ServerLobby(QtWidgets.QWidget):
         self.client_list_widget = QtWidgets.QListWidget()
         #       list.itemSelectionChanged.connect(self.selection_changed)
         #       list.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-        self.client_list_widget.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        self.client_list_widget.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+        self.client_list_widget.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.client_list_widget.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.client_list_widget.setFixedWidth(200)
         layout.addWidget(qt.wrap_in_groupbox(self.client_list_widget, 'Players'))
 

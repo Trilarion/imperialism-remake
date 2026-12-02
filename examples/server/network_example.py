@@ -21,7 +21,7 @@ Examples for base.network and server.network
 import os
 import sys
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
 import imperialism_remake.server.server_manager
 
@@ -70,4 +70,4 @@ if __name__ == '__main__':
     QtCore.QTimer.singleShot(1000, send)
     QtCore.QTimer.singleShot(3000, app.quit)
 
-    app.exec_()
+    app.exec()

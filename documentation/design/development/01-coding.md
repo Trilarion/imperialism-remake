@@ -17,4 +17,4 @@
 
 # Wisdom
 
-* Do not import QtWebEngineWidgets before importing QtCore, app will not exit properly on Windows with PyQt5
+* Import `QtCore` before `QtWebEngineWidgets` to avoid startup issues on Windows.

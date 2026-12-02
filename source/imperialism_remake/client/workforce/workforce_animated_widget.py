@@ -20,7 +20,7 @@
 
 import logging
 
-from PyQt5 import QtGui, QtCore
+from PySide6 import QtGui, QtCore
 
 from imperialism_remake.client.common.info_panel import InfoPanel
 from imperialism_remake.client.common.main_map import MainMap
@@ -37,8 +37,8 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
     """
 
     """
-    event_widget_selected = QtCore.pyqtSignal(object)
-    event_widget_deselected = QtCore.pyqtSignal(object)
+    event_widget_selected = QtCore.Signal(object)
+    event_widget_deselected = QtCore.Signal(object)
 
     def __init__(self, main_map: MainMap, info_panel: InfoPanel, workforce_common: WorkforceCommon):
         super().__init__(main_map.scenario.get_workforce_to_texture_mapper().get_pixmap_of_type(
@@ -49,7 +49,7 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
 
         self.setStyleSheet("background-color: rgba(0,0,0,0%)")
 
-        self.setWindowFlags(QtCore.Qt.Popup | QtCore.Qt.FramelessWindowHint)
+        self.setWindowFlags(QtCore.Qt.WindowType.Popup | QtCore.Qt.WindowType.FramelessWindowHint)
 
         self._info_panel = info_panel
         self._workforce_common = workforce_common
@@ -137,7 +137,7 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         logger.debug("mousePressEvent id:%s, type:%s", self._workforce_common.get_id(),
                      self._workforce_common.get_type())
 
-        if event.button() == QtCore.Qt.LeftButton:
+        if event.button() == QtCore.Qt.MouseButton.LeftButton:
             self.event_widget_selected.emit(self)
 
     def enterEvent(self, event: QtCore.QEvent) -> None:

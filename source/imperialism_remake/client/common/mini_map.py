@@ -21,7 +21,7 @@
 import logging
 import math
 
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.utils.scene_utils import scene_position
@@ -39,7 +39,7 @@ class MiniMap(QtWidgets.QWidget):
 
     #: signal, emitted if the user clicks somewhere in the mini map and the ROI rectangle changes as a result, sends
     #    the normalized x and y position of the center of the new ROI
-    roi_changed = QtCore.pyqtSignal(float, float)
+    roi_changed = QtCore.Signal(float, float)
 
     def __init__(self, scenario):
         """
@@ -62,15 +62,15 @@ class MiniMap(QtWidgets.QWidget):
 
         # tracker rectangle that tracks the view of the map, initially hidden
         self.tracker = QtWidgets.QGraphicsRectItem()
-        self.tracker.setCursor(QtCore.Qt.PointingHandCursor)
+        self.tracker.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
         self.tracker.setZValue(1000)
         self.tracker.hide()
         self.scene.addItem(self.tracker)
 
         # the view on the scene (no scroll bars)
         self.view = QtWidgets.QGraphicsView(self.scene)
-        self.view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        self.view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        self.view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(self.view)
 
         # the width and height (fixed width throughout the game)
@@ -84,7 +84,7 @@ class MiniMap(QtWidgets.QWidget):
         self.toolbar.setIconSize(QtCore.QSize(20, 20))
 
         # action group (only one of them can be checked at each time)
-        action_group = QtWidgets.QActionGroup(self.toolbar)
+        action_group = QtGui.QActionGroup(self.toolbar)
         # political view in the beginning
         a = qt.create_action(tools.load_ui_icon('icon.mini.political.png'), 'Show political view', action_group,
                              toggle_connection=self.switch_to_political_view, checkable=True)
@@ -139,7 +139,7 @@ class MiniMap(QtWidgets.QWidget):
 
             # fill the ground layer with a neutral color
             item = self.scene.addRect(0, 0, columns * tile_size, rows * tile_size)
-            item.setBrush(QtCore.Qt.lightGray)
+            item.setBrush(QtCore.Qt.GlobalColor.lightGray)
             item.setPen(qt.TRANSPARENT_PEN)
             item.setZValue(0)
             self.scene_items.extend([item])
@@ -176,7 +176,7 @@ class MiniMap(QtWidgets.QWidget):
 
             # fill the background with sea (blue)
             item = self.scene.addRect(0, 0, columns * tile_size, rows * tile_size)
-            item.setBrush(QtCore.Qt.blue)
+            item.setBrush(QtCore.Qt.GlobalColor.blue)
             item.setPen(qt.TRANSPARENT_PEN)
             item.setZValue(0)
             self.scene_items.extend([item])
@@ -194,8 +194,8 @@ class MiniMap(QtWidgets.QWidget):
                         # not for sea
                         sx, sy = scene_position(column, row)
                         paths[t].addRect(sx * tile_size, sy * tile_size, tile_size, tile_size)
-            colors = {1: QtCore.Qt.green, 2: QtCore.Qt.darkGreen, 3: QtCore.Qt.darkGray, 4: QtCore.Qt.white,
-                      5: QtCore.Qt.darkYellow, 6: QtCore.Qt.yellow}
+            colors = {1: QtCore.Qt.GlobalColor.green, 2: QtCore.Qt.GlobalColor.darkGreen, 3: QtCore.Qt.GlobalColor.darkGray, 4: QtCore.Qt.GlobalColor.white,
+                      5: QtCore.Qt.GlobalColor.darkYellow, 6: QtCore.Qt.GlobalColor.yellow}
             for t in paths:
                 path = paths[t]
                 path = path.simplified()

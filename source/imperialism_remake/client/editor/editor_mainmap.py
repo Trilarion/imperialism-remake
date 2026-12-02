@@ -22,7 +22,7 @@ import logging
 import random
 from functools import partial
 
-from PyQt5 import QtWidgets, QtCore
+from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.common.main_map import MainMap
@@ -34,22 +34,22 @@ logger = logging.getLogger(__name__)
 
 class EditorMainMap(MainMap):
     #: signal, emitted if the change terrain context menu action is called on a terrain
-    change_terrain = QtCore.pyqtSignal(int, int)
+    change_terrain = QtCore.Signal(int, int)
 
     #: signal, emitted if the change terrain resource context menu action is called on a terrain
-    change_terrain_resource = QtCore.pyqtSignal(int, int)
+    change_terrain_resource = QtCore.Signal(int, int)
 
     #: signal, emitted if a province info is requested
-    province_info = QtCore.pyqtSignal(object)
+    province_info = QtCore.Signal(object)
 
     #: signal, emitted if a nation info is requested
-    nation_info = QtCore.pyqtSignal(object)
+    nation_info = QtCore.Signal(object)
 
-    set_nation_event = QtCore.pyqtSignal(int, int, object, object)
+    set_nation_event = QtCore.Signal(int, int, object, object)
 
-    add_workforce_event = QtCore.pyqtSignal(int, int)
+    add_workforce_event = QtCore.Signal(int, int)
 
-    remove_workforce_event = QtCore.pyqtSignal(object)
+    remove_workforce_event = QtCore.Signal(object)
 
     def contextMenuEvent(self, event):  # noqa: N802
         """

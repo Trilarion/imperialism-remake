@@ -19,7 +19,7 @@ import time
 import uuid
 from datetime import datetime
 
-from PyQt5 import QtCore, QtNetwork
+from PySide6 import QtCore, QtNetwork
 
 from imperialism_remake.base import constants
 from imperialism_remake.lib import network as lib_network, utils
@@ -37,7 +37,7 @@ class ServerManager(QtCore.QObject):
     """
 
     #: signal
-    shutdown = QtCore.pyqtSignal()
+    shutdown = QtCore.Signal()
 
     def __init__(self):
         """

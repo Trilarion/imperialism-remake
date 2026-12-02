@@ -20,7 +20,7 @@
 
 import logging
 
-from PyQt5 import QtWidgets, QtCore, QtGui
+from PySide6 import QtWidgets, QtCore, QtGui
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.lib import qt
@@ -49,11 +49,7 @@ class NewScenarioWidget(QtWidgets.QWidget):
     """
 
     #: signal, emitted if this dialog finishes successfully and transmits parameters in the dictionary
-    finished = QtCore.pyqtSignal(object)
-
-    # see also: https://stackoverflow.com/questions/43964766/pyqt-emit-signal-with-dict
-    # and https://www.riverbankcomputing.com/pipermail/pyqt/2017-May/039175.html
-    # may be changed back to dict with a later PyQt5 version
+    finished = QtCore.Signal(object)
 
     def __init__(self, *args, **kwargs):
         """

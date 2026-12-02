@@ -14,13 +14,10 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
-"""
-PyQt/Qt versions
-"""
+"""Print PySide6 and Qt versions."""
 
-from PyQt5.QtCore import QT_VERSION_STR, PYQT_VERSION_STR
-from sip import SIP_VERSION_STR
+import PySide6
+from PySide6 import QtCore
 
-print("QT   version: {}".format(QT_VERSION_STR))
-print("PyQt version: {}".format(PYQT_VERSION_STR))
-print("SIP  version: {}".format(SIP_VERSION_STR))
+print('Qt version: {}'.format(QtCore.qVersion()))
+print('PySide version: {}'.format(PySide6.__version__))

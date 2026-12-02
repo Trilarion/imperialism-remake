@@ -21,7 +21,7 @@
 import logging
 import uuid
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
 from imperialism_remake.base import tools
 from imperialism_remake.client.common.generic_screen import GenericScreen

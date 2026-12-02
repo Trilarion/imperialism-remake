@@ -21,7 +21,7 @@ Calculates the contour of nation maps.
 import os
 import sys
 
-from PyQt5 import QtWidgets
+from PySide6 import QtWidgets
 
 if __name__ == '__main__':
 
@@ -72,4 +72,4 @@ if __name__ == '__main__':
 
     view.show()
 
-    app.exec_()
+    app.exec()

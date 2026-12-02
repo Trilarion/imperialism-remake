@@ -21,7 +21,7 @@
 import logging
 import math
 
-from PyQt5 import QtWidgets, QtCore
+from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.client.utils import scene_utils
 
@@ -33,7 +33,7 @@ class ChangeTextureWidget(QtWidgets.QGraphicsView):
 
     """
     #: signal, if emitted a new terrain has been chosen
-    texture_selected = QtCore.pyqtSignal(int)
+    texture_selected = QtCore.Signal(int)
 
     COLUMNS_IN_A_ROW = 4
 
@@ -51,8 +51,8 @@ class ChangeTextureWidget(QtWidgets.QGraphicsView):
         scene = QtWidgets.QGraphicsScene()
 
         self.setScene(scene)
-        self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         self._rows_count = 1 + len(settings) // self.COLUMNS_IN_A_ROW
 

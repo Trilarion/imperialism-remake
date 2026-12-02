@@ -20,7 +20,7 @@ Monitors the server state and updates it regularly
 
 from datetime import datetime
 
-from PyQt5 import QtCore, QtWidgets
+from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.base import constants, network as base_network
 from imperialism_remake.client.client.client_network_connection import network_connection

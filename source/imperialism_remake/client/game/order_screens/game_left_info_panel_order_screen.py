@@ -20,7 +20,7 @@
 
 import logging
 
-from PyQt5 import QtWidgets
+from PySide6 import QtWidgets
 
 from imperialism_remake.base import tools
 from imperialism_remake.client.game.game_scenario import GameScenario
@@ -50,7 +50,7 @@ class GameLeftInfoPanel(QtWidgets.QWidget):
         layout.addStretch()
 
         spacer = QtWidgets.QWidget()
-        spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        spacer.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Expanding)
         layout.addWidget(spacer)
 
     def _exit_clicked(self):

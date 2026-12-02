@@ -17,9 +17,9 @@
 
 import os
 
-from PyQt5.QtCore import QSize, Qt
-from PyQt5.QtGui import QFont
-from PyQt5.QtWidgets import QApplication, QWidget, QPushButton, QTextEdit, QGraphicsView, QGraphicsScene, QLabel
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QTextEdit, QGraphicsView, QGraphicsScene, QLabel
 from prototypes.battle.source.config.config import Config
 
 CONFIG_FILE = os.path.join('prototypes', 'battle', 'data', 'config.ini')
@@ -88,4 +88,4 @@ if __name__ == '__main__':
     config = Config(CONFIG_FILE)
     rst = LandBattleResultView(config, False)
     rst.show()
-    app.exec_()
+    app.exec()

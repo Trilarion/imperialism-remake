@@ -16,7 +16,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 
-from PyQt5.QtGui import QTransform, QPixmap
+from PySide6.QtGui import QTransform, QPixmap
 
 
 def mirror_pixmap(pixmap):

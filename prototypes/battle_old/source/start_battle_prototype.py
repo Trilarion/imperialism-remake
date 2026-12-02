@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
-import PyQt5.QtWidgets as QtWidgets
+import PySide6.QtWidgets as QtWidgets
 
 from prototypes.battle.source.battle.battleView import MainBattleWindow
 from prototypes.battle.source.battle.land.landArmy import LandArmy
@@ -52,4 +52,4 @@ mainWindow.ui = LandBattleView(mainWindow, initial_battle_state, None)
 mainWindow.ui.setup_ui()
 mainWindow.show()
 
-app.exec_()
+app.exec()

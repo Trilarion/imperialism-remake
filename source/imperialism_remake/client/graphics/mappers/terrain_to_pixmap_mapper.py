@@ -20,7 +20,7 @@
 
 import logging
 
-from PyQt5 import QtGui
+from PySide6 import QtGui
 
 from imperialism_remake.base import constants
 

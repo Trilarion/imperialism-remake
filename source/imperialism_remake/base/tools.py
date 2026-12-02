@@ -19,9 +19,10 @@ Non-specific independent helper functions. Do not depend on any other part of th
 and base.constants and is specifically used by the project.
 """
 
-from PyQt5 import QtGui, QtCore
+from PySide6 import QtGui, QtCore
 
 from imperialism_remake.base import constants
+from imperialism_remake.base.preferences import ApplicationPreferences
 from imperialism_remake.lib import utils
 
 
@@ -55,24 +56,19 @@ def load_options(file_name):
     :param file_name:
     """
     global options
-    options = utils.read_as_yaml(file_name)
-
-    # if for some reason no dict, replace by an empty dict
-    if type(options) is not dict:
-        options = {}
-
-    # convert keys to options
-    options = {}
-
-    # delete entries that are not in Constants.Options
-    remove = [o for o in options.keys() if o not in constants.Options]
-    for o in remove:
-        del options[o]
-
-    # copy values that are in Constants.Options but not here
-    for option in constants.Options:
-        if option not in options and hasattr(option, 'default'):
-            options[option] = option.default
+    preferences = ApplicationPreferences.model_validate(utils.read_as_json(file_name))
+    bounds = preferences.mainwindow_bounds
+    options = {
+        constants.Option.LOCALSERVER_OPEN: preferences.localserver_open,
+        constants.Option.LOCALSERVER_NAME: preferences.localserver_name,
+        constants.Option.LOCALCLIENT_NAME: preferences.localclient_name,
+        constants.Option.MAINWINDOW_BOUNDS: QtCore.QRect(*bounds) if bounds is not None else None,
+        constants.Option.MAINWINDOW_MAXIMIZED: preferences.mainwindow_maximized,
+        constants.Option.MAINWINDOW_FULLSCREEN: preferences.mainwindow_fullscreen,
+        constants.Option.MAINWINDOW_FULLSCREEN_SUPPORTED: preferences.mainwindow_fullscreen_supported,
+        constants.Option.SOUNDTRACK_MUTE: preferences.soundtrack_mute,
+        constants.Option.SOUNDTRACK_VOLUME: preferences.soundtrack_volume,
+    }
 
 
 def get_option(option):
@@ -104,21 +100,16 @@ def save_options(file_name):
     :param file_name:
     """
 
-    # convert
-    global options
-    options = {k.name: v for k, v in options.items()}
-    for opt in ('MAINWINDOW_BOUNDS', ):
-        if opt in options:
-            options[opt] = convert_for_yaml(options[opt])
+    serialized_options = {option.name: value for option, value in options.items()}
+    bounds = serialized_options.get(constants.Option.MAINWINDOW_BOUNDS.name)
+    if isinstance(bounds, QtCore.QRect):
+        serialized_options[constants.Option.MAINWINDOW_BOUNDS.name] = (
+            bounds.x(),
+            bounds.y(),
+            bounds.width(),
+            bounds.height(),
+        )
 
-    # write to file
-    utils.write_as_yaml(file_name, options)
-
-
-def convert_for_yaml(o):
-    """
-
-    """
-    if type(o) == QtCore.QRect:
-        return '{}, {}, {}, {}'.format(o.x(), o.y(), o.width(), o.height())
+    preferences = ApplicationPreferences.model_validate(serialized_options)
+    utils.write_as_json(file_name, preferences.model_dump(mode='json', by_alias=True))
 

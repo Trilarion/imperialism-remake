@@ -1,10 +1,10 @@
 import math
 
-from PyQt5.QtCore import QObject, QPointF
-from PyQt5.QtCore import QSize, Qt, QMetaObject
-from PyQt5.QtGui import QPixmap, QPalette, QBrush, QIcon
-from PyQt5.QtWidgets import QMainWindow, QPushButton
-from PyQt5.QtWidgets import QMessageBox, QWidget, QGridLayout, QLabel, QSpacerItem, QSizePolicy, \
+from PySide6.QtCore import QObject, QPointF
+from PySide6.QtCore import QSize, Qt, QMetaObject
+from PySide6.QtGui import QPixmap, QPalette, QBrush, QIcon
+from PySide6.QtWidgets import QMainWindow, QPushButton
+from PySide6.QtWidgets import QMessageBox, QWidget, QGridLayout, QLabel, QSpacerItem, QSizePolicy, \
     QGraphicsScene, QGraphicsView
 from prototypes.battle.source.base import constants
 

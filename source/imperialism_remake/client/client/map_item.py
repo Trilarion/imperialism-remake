@@ -22,7 +22,7 @@ Starts the client and delivers most of the code responsible for the main client 
 
 import logging
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
 from imperialism_remake.lib import qt
 
@@ -36,7 +36,7 @@ class MapItem(QtCore.QObject):
 
     TODO use signals to show the text instead
     """
-    description_change = QtCore.pyqtSignal(str)
+    description_change = QtCore.Signal(str)
 
     def __init__(self, parent, pixmap, label, description):
         super().__init__(parent)

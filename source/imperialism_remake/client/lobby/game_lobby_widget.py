@@ -21,7 +21,7 @@ Game lobby. Place for starting/loading games.
 import logging
 from functools import partial
 
-from PyQt5 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.lobby.server_lobby import ServerLobby
@@ -37,7 +37,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
     Content widget for the game lobby.
     """
 
-    single_player_start = QtCore.pyqtSignal(str, int)
+    single_player_start = QtCore.Signal(str, int)
 
     def __init__(self, *args, **kwargs):
         """
@@ -50,7 +50,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
 
         # create tool bar
         toolbar = QtWidgets.QToolBar()
-        action_group = QtWidgets.QActionGroup(toolbar)
+        action_group = QtGui.QActionGroup(toolbar)
 
         # actions single player new/load
         a = qt.create_action(tools.load_ui_icon('icon.lobby.single.new.png'),
@@ -74,7 +74,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
                              toggle_connection=self.toggled_multiplayer_scenario_selection, checkable=True)
         toolbar.addAction(a)
 
-        self.layout.addWidget(toolbar, alignment=QtCore.Qt.AlignTop)
+        self.layout.addWidget(toolbar, alignment=QtCore.Qt.AlignmentFlag.AlignTop)
 
         self.content = None
 
@@ -103,11 +103,11 @@ class GameLobbyWidget(QtWidgets.QWidget):
             # create single player scenario title selection widget
             widget = SinglePlayerScenarioTitleSelection()
             # TODO: remove line below?
-            #           widget.title_selected.connect(self.single_player_scenario_selection_preview, QtCore.Qt.QueuedConnection)
+            #           widget.title_selected.connect(self.single_player_scenario_selection_preview, QtCore.Qt.ConnectionType.QueuedConnection)
             widget.title_selected.connect(self.single_player_scenario_selection_preview)
 
             # change content widget
-            self.change_content_widget(widget, QtCore.Qt.AlignVCenter)
+            self.change_content_widget(widget, QtCore.Qt.AlignmentFlag.AlignVCenter)
 
     def toggled_single_player_load_scenario(self, checked):
         """

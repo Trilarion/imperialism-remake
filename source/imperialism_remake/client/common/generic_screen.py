@@ -21,7 +21,7 @@
 import logging
 import os
 
-from PyQt5 import QtWidgets, QtCore
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import tools, constants
 from imperialism_remake.client.common.info_panel import InfoPanel
@@ -75,7 +75,7 @@ class GenericScreen(QtWidgets.QWidget):
     def _add_help_and_exit_buttons(self, client):
         # spacer
         spacer = QtWidgets.QWidget()
-        spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        spacer.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Expanding)
         self._toolbar.addWidget(spacer)
 
         self._toolbar.addSeparator()
@@ -84,11 +84,11 @@ class GenericScreen(QtWidgets.QWidget):
         self._toolbar.addWidget(clock)
 
         # help and exit action
-        a = QtWidgets.QAction(tools.load_ui_icon('icon.help.png'), 'Show help', self)
+        a = QtGui.QAction(tools.load_ui_icon('icon.help.png'), 'Show help', self)
         a.triggered.connect(client.show_help_browser)  # TODO with partial make reference to specific page
         self._toolbar.addAction(a)
 
-        a = QtWidgets.QAction(tools.load_ui_icon('icon.back_to_startscreen.png'), 'Exit to main menu', self)
+        a = QtGui.QAction(tools.load_ui_icon('icon.back_to_startscreen.png'), 'Exit to main menu', self)
         a.triggered.connect(client.switch_to_start_screen)
         # TODO ask if something is changed we should save.. (you might loose progress)
         self._toolbar.addAction(a)

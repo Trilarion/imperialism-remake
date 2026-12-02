@@ -21,14 +21,14 @@
 """
 
 if __name__ == '__main__':
-    from PyQt5 import QtWidgets, QtCore
+    from PySide6 import QtWidgets, QtCore
 
     app = QtWidgets.QApplication([])
 
-    window = QtWidgets.QWidget(flags=QtCore.Qt.WindowStaysOnTopHint)
+    window = QtWidgets.QWidget(None, QtCore.Qt.WindowType.WindowStaysOnTopHint)
 
-    child_window = QtWidgets.QWidget(window, flags=QtCore.Qt.Window)
-    child_window.setWindowModality(QtCore.Qt.WindowModal)
+    child_window = QtWidgets.QWidget(window, QtCore.Qt.WindowType.Window)
+    child_window.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
     child_window.resize(400, 300)
 
     layout = QtWidgets.QVBoxLayout(window)
@@ -42,4 +42,4 @@ if __name__ == '__main__':
 
     window.showFullScreen()
 
-    app.exec_()
+    app.exec()

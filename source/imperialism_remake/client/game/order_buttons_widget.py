@@ -20,7 +20,7 @@
 
 import logging
 
-from PyQt5 import QtWidgets
+from PySide6 import QtWidgets
 
 from imperialism_remake.base import tools, constants
 from imperialism_remake.client.game.game_scenario import GameScenario

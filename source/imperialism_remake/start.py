@@ -53,15 +53,11 @@ def main():
     if sys.version_info < required_version:
         raise RuntimeError('Python version must be {}.{} at least.'.format(*required_version))
 
-    # test for existence of PyQt5
+    # test for existence of PySide6
     try:
-        from PyQt5 import QtCore  # noqa: F401
+        from PySide6 import QtCore  # noqa: F401
     except ImportError:
-        raise RuntimeError('PyQt5 must be installed.')
-
-    # test for minimal supported Qt version (5.5)
-    if QtCore.QT_VERSION < 0x50500:
-        raise RuntimeError('Qt version of PyQt5 must be 5.5 at least.')
+        raise RuntimeError('PySide6 must be installed.')
 
     # Add the parent directory of the package directory to Python's search path.
     # This allows the import of the 'imperialism_remake' modules.
@@ -72,11 +68,7 @@ def main():
         sys.path.insert(0, source_directory)
 
     # import imperialism remake modules
-    from imperialism_remake.lib import qt
     from imperialism_remake.base import constants, tools
-
-    # fix PyQt5 exception eating
-    qt.fix_pyqt5_exception_eating()
 
     # user folder
     user_folder = constants.get_user_directory()
@@ -95,7 +87,7 @@ def main():
     logger.info('user data stored in: {}'.format(user_folder))
 
     # search for existing options file, if not existing, save it once (should just save an empty dictionary)
-    options_file = os.path.join(user_folder, 'options.info')
+    options_file = os.path.join(user_folder, 'options.json')
     if not os.path.exists(options_file):
         tools.save_options(options_file)
 

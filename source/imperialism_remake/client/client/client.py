@@ -25,14 +25,14 @@ import logging.config
 import os
 from functools import partial
 
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake import version
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio
 from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.client.client.map_item import MapItem
-from imperialism_remake.client.config import config_log
+from imperialism_remake.client.config import config_log, configuration
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
 from imperialism_remake.client.graphics.game_dialog import GameDialog
@@ -54,7 +54,7 @@ def create_start_screen_widget(actions):
     logger.debug('create_start_screen_widget actions:%s', actions)
 
     screen = QtWidgets.QWidget()
-    screen.setAttribute(QtCore.Qt.WA_StyledBackground, True)
+    screen.setAttribute(QtCore.Qt.WidgetAttribute.WA_StyledBackground, True)
     screen.setProperty('background', 'black')
 
     layout = qt.RelativeLayout(screen)
@@ -69,8 +69,8 @@ def create_start_screen_widget(actions):
 
     view = QtWidgets.QGraphicsView(scene)
     view.resize(start_image.size())
-    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     view.setSceneRect(0, 0, start_image.width(), start_image.height())
     view.layout_constraint = qt.RelativeLayoutConstraint().center_horizontal() \
         .center_vertical()
@@ -83,8 +83,10 @@ def create_start_screen_widget(actions):
         (0.5, -0.5, 0), (0.5, -0.5, start_image.height() / 2 + 20))
     layout.addWidget(subtitle)
 
-    image_map_file = constants.extend(constants.GRAPHICS_UI_FOLDER, 'start.overlay.info')
-    image_map = utils.read_as_yaml(image_map_file)
+    image_map_file = constants.START_SCREEN_MAP_FILE
+    image_map = configuration.StartScreenMap.model_validate(
+        utils.read_as_json(image_map_file)
+    ).root
 
     # security check, they have to be the same
     if actions.keys() != image_map.keys():
@@ -108,7 +110,7 @@ def create_start_screen_widget(actions):
         scene.addItem(map_item.item)
 
     version_label = QtWidgets.QLabel('<font color=#ffffff>{}</font>'
-                                     .format(version.__version_full__))
+                                     .format(version.VERSION))
     version_label.resize(version_label.sizeHint())
     version_label.layout_constraint = qt.RelativeLayoutConstraint().east(20).south(20)
     layout.addWidget(version_label)
@@ -136,7 +138,7 @@ class Client:
         self.main_window.setWindowTitle('Imperialism Remake')
         # show in full screen, maximized or normal
         if tools.get_option(constants.Option.MAINWINDOW_FULLSCREEN):
-            self.main_window.setWindowFlags(self.main_window.windowFlags() | QtCore.Qt.FramelessWindowHint)
+            self.main_window.setWindowFlags(self.main_window.windowFlags() | QtCore.Qt.WindowType.FramelessWindowHint)
             self.main_window.showFullScreen()
         elif tools.get_option(constants.Option.MAINWINDOW_MAXIMIZED):
             self.main_window.showMaximized()
@@ -159,13 +161,13 @@ class Client:
         #                      self.main_window.y() + self.main_window.height() - 600)
 
         # add help browser keyboard shortcut
-        action = QtWidgets.QAction(self.main_window)
+        action = QtGui.QAction(self.main_window)
         action.setShortcut(QtGui.QKeySequence('F1'))
         action.triggered.connect(self.show_help_browser)
         self.main_window.addAction(action)
 
         # add server monitor keyboard shortcut
-        action = QtWidgets.QAction(self.main_window)
+        action = QtGui.QAction(self.main_window)
         action.setShortcut(QtGui.QKeySequence('F2'))
         action.triggered.connect(self.show_server_monitor)
         self.main_window.addAction(action)
@@ -317,7 +319,7 @@ class Client:
 
     def quit(self):
         """
-        Cleans up and closes the main window which causes app.exec_() to finish.
+        Cleans up and closes the main window which causes app.exec() to finish.
         """
         logger.debug('quit')
 
@@ -326,6 +328,8 @@ class Client:
         tools.set_option(constants.Option.MAINWINDOW_MAXIMIZED, self.main_window.isMaximized())
 
         # audio
+        if audio.soundtrack_player is None:
+            raise RuntimeError('Soundtrack player was not initialized.')
         audio.soundtrack_player.stop()
 
         # stop the local server
@@ -361,8 +365,10 @@ def start_client():
     app = QtWidgets.QApplication([])
 
     # test for desktop availability
-    desktop = app.desktop()
-    rect = desktop.screenGeometry()
+    screen = QtGui.QGuiApplication.primaryScreen()
+    if screen is None:
+        raise RuntimeError('No display screen is available.')
+    rect = screen.geometry()
     if ((rect.width() < constants.MINIMAL_SCREEN_SIZE[0])
             or (rect.height() < constants.MINIMAL_SCREEN_SIZE[1])):
         # noinspection PyTypeChecker
@@ -374,7 +380,7 @@ def start_client():
     # if no bounds are set, set reasonable bounds
     if tools.get_option(constants.Option.MAINWINDOW_BOUNDS) is None:
         tools.set_option(constants.Option.MAINWINDOW_BOUNDS,
-                         desktop.availableGeometry().adjusted(50, 50, -100, -100))
+                         screen.availableGeometry().adjusted(50, 50, -100, -100))
         tools.set_option(constants.Option.MAINWINDOW_MAXIMIZED, True)
         logger.info('No previous bounds of the main window stored, start maximized')
 
@@ -390,10 +396,13 @@ def start_client():
     # setup sound system
     audio.load_soundtrack_playlist()
     audio.setup_soundtrack_player()
+    soundtrack_player = audio.soundtrack_player
+    if soundtrack_player is None:
+        raise RuntimeError('Soundtrack player was not initialized.')
 
     # start audio player if wished
     if not tools.get_option(constants.Option.SOUNDTRACK_MUTE):
-        audio.soundtrack_player.play()
+        soundtrack_player.play()
 
     # create client object and switch to start screen
     client = Client()
@@ -404,4 +413,4 @@ def start_client():
 
     # noinspection PyCallByClass
     QtCore.QTimer.singleShot(0, local_network_connect)
-    app.exec_()
+    app.exec()

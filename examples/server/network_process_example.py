@@ -21,7 +21,7 @@ Examples for base.network and server.network using ServerProcess
 import os
 import sys
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
 
 def client_connect():
@@ -80,7 +80,7 @@ if __name__ == '__main__':
     QtCore.QTimer.singleShot(2000, send_shutdown)
     QtCore.QTimer.singleShot(3000, app.quit)
 
-    app.exec_()
+    app.exec()
     print('client app has quit')
 
     # wait for server

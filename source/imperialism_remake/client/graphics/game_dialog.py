@@ -22,7 +22,7 @@ module and the client game specific logic under folder client.
 
 import logging
 
-from PyQt5 import QtGui, QtCore, QtWidgets
+from PySide6 import QtGui, QtCore, QtWidgets
 
 from imperialism_remake.base import tools
 from imperialism_remake.lib import qt
@@ -41,25 +41,25 @@ class GameDialog(QtWidgets.QWidget):
     def __init__(self, parent, content, title=None, modal=True, delete_on_close=False, help_callback=None,
                  close_callback=None):
         # no frame but a standalone window
-        super().__init__(parent, flags=QtCore.Qt.FramelessWindowHint | QtCore.Qt.Window)
+        super().__init__(parent, QtCore.Qt.WindowType.FramelessWindowHint | QtCore.Qt.WindowType.Window)
 
         # we need this
-        self.setAttribute(QtCore.Qt.WA_StyledBackground)
+        self.setAttribute(QtCore.Qt.WidgetAttribute.WA_StyledBackground)
         self.setObjectName('game-dialog')
 
         # should be deleted on close
         if delete_on_close:
-            self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
+            self.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
 
         # default state is Qt.NonModal
         if modal:
-            self.setWindowModality(QtCore.Qt.WindowModal)
+            self.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
 
         # title bar
         title_bar = qt.DraggableToolBar()
         title_bar.setIconSize(QtCore.QSize(20, 20))
         title_bar.setObjectName('game-dialog-titlebar')
-        title_bar.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)
+        title_bar.setSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Fixed)
         title_bar.dragged.connect(lambda delta: self.move(self.pos() + delta))
 
         # title in titlebar and close icon
@@ -69,32 +69,32 @@ class GameDialog(QtWidgets.QWidget):
 
         # spacer between titlebar and help/close cursors
         spacer = QtWidgets.QWidget()
-        spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        spacer.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Expanding)
         title_bar.addWidget(spacer)
 
         # if help call back is given, add help icon
         if help_callback:
-            help_action = QtWidgets.QAction(tools.load_ui_icon('icon.help.png'), 'Help', title_bar)
+            help_action = QtGui.QAction(tools.load_ui_icon('icon.help.png'), 'Help', title_bar)
             help_action.triggered.connect(help_callback)
             title_bar.addAction(help_action)
 
         self.close_callback = close_callback
         # the close button always calls self.close (but in closeEvent we call the close callback if existing)
-        close_action = QtWidgets.QAction(tools.load_ui_icon('icon.close.png'), 'Close', title_bar)
+        close_action = QtGui.QAction(tools.load_ui_icon('icon.close.png'), 'Close', title_bar)
         close_action.triggered.connect(self.close)
         title_bar.addAction(close_action)
 
         # escape key for close
-        action = QtWidgets.QAction(self)
+        action = QtGui.QAction(self)
         action.setShortcut(QtGui.QKeySequence('Escape'))
         action.triggered.connect(self.close)
         self.addAction(action)
 
         # layout is 2 pixel contents margin (border), title bar and content widget
-        self.layout = QtWidgets.QVBoxLayout(self)
-        self.layout.setContentsMargins(2, 2, 2, 2)
-        self.layout.addWidget(title_bar)
-        self.layout.addWidget(content)
+        layout = QtWidgets.QVBoxLayout(self)
+        layout.setContentsMargins(2, 2, 2, 2)
+        layout.addWidget(title_bar)
+        layout.addWidget(content)
 
     def closeEvent(self, event: QtGui.QCloseEvent):  # noqa: N802
         """

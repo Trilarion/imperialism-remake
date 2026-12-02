@@ -23,12 +23,16 @@ Messages are sent using pickle (for serialization) and zlib (for compression).
 import logging
 import pickle
 import time
+import typing
 import zlib
 
-from PyQt5 import QtCore, QtNetwork
+from PySide6 import QtCore, QtNetwork
 
-#: shortcut for QtNetwork.QHostAddress.LocalHost/Any
-SCOPE = {'local': QtNetwork.QHostAddress.LocalHost, 'any': QtNetwork.QHostAddress.Any}
+#: shortcut for QtNetwork.QHostAddress.SpecialAddress.LocalHost/Any
+SCOPE = {
+    'local': QtNetwork.QHostAddress.SpecialAddress.LocalHost,
+    'any': QtNetwork.QHostAddress.SpecialAddress.Any,
+}
 
 logger = logging.getLogger(__name__)
 
@@ -41,15 +45,15 @@ class ExtendedTcpSocket(QtCore.QObject):
     """
 
     #: signal for socket connected
-    connected = QtCore.pyqtSignal()
+    connected = QtCore.Signal()
     #: signal for socket disconnected
-    disconnected = QtCore.pyqtSignal()
+    disconnected = QtCore.Signal()
     #: signal for a SocketError
-    error = QtCore.pyqtSignal(QtNetwork.QAbstractSocket.SocketError)
+    error = QtCore.Signal(QtNetwork.QAbstractSocket.SocketError)
     #: signal for a received message (only whole messages are emitted)
-    received = QtCore.pyqtSignal(object)
+    received = QtCore.Signal(object)
 
-    def __init__(self, socket: QtNetwork.QTcpSocket = None):
+    def __init__(self, socket: QtNetwork.QTcpSocket | None = None):
         """
         Initializes the extended TCP socket. Either wraps around an existing socket or creates its own and resets
         the number of bytes written.
@@ -66,7 +70,7 @@ class ExtendedTcpSocket(QtCore.QObject):
 
         # some wiring, new data is handled by _receive()
         self.socket.readyRead.connect(self._receive)
-        self.socket.error.connect(self.error)
+        self.socket.errorOccurred.connect(self.error)
         self.socket.connected.connect(self.connected)
         self.socket.disconnected.connect(self.disconnected)
         self.socket.bytesWritten.connect(self.count_bytes_written)
@@ -117,7 +121,7 @@ class ExtendedTcpSocket(QtCore.QObject):
 
         :return: True if it is connected
         """
-        return self.socket.state() == QtNetwork.QAbstractSocket.ConnectedState
+        return self.socket.state() == QtNetwork.QAbstractSocket.SocketState.ConnectedState
 
     def _receive(self):
         """
@@ -162,7 +166,7 @@ class ExtendedTcpSocket(QtCore.QObject):
 
         # write using a data stream
         writer = QtCore.QDataStream(self.socket)
-        writer.setVersion(QtCore.QDataStream.Qt_5_10)
+        writer.setVersion(QtCore.QDataStream.Version.Qt_5_10)
         writer << bytearray
 
     def count_bytes_written(self, bytes):
@@ -181,7 +185,7 @@ class ExtendedTcpServer(QtCore.QObject):
     """
 
     #: signal for a new connected client socket
-    new_client = QtCore.pyqtSignal(QtNetwork.QTcpSocket)
+    new_client = QtCore.Signal(QtNetwork.QTcpSocket)
 
     def __init__(self):
         super().__init__()
@@ -197,7 +201,7 @@ class ExtendedTcpServer(QtCore.QObject):
         """
         logger.info('accept error %s', socket_error)
 
-    def start(self, port, scope: SCOPE = 'local'):
+    def start(self, port, scope: typing.Literal['local', 'any'] = 'local'):
         """
             Given a port number and a scope (local/any), starts listening.
 

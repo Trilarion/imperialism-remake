@@ -20,7 +20,7 @@ Tests lib/qt
 
 import unittest
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
 from imperialism_remake.lib import qt
 

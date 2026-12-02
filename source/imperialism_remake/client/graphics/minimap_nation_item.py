@@ -22,7 +22,7 @@ module and the client game specific logic under folder client.
 
 import logging
 
-from PyQt5 import QtWidgets
+from PySide6 import QtWidgets
 
 from imperialism_remake.lib import qt
 

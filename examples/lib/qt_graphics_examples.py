@@ -21,7 +21,7 @@ Tests some of the generic graphics elements in lib/qt
 import os
 import sys
 
-from PyQt5 import QtWidgets
+from PySide6 import QtWidgets
 
 
 class Window(QtWidgets.QWidget):
@@ -74,4 +74,4 @@ if __name__ == '__main__':
     window = Window()
     window.show()
 
-    app.exec_()
+    app.exec()

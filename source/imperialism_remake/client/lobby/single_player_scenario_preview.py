@@ -21,7 +21,7 @@ Game lobby. Place for starting/loading games.
 import logging
 from functools import partial
 
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.client.client_network_connection import network_connection
@@ -39,7 +39,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
     """
 
     #: signal, emitted if a nation is selected and the start button is pressed
-    nation_selected = QtCore.pyqtSignal(int)
+    nation_selected = QtCore.Signal(int)
 
     def __init__(self, scenario_file):
         """
@@ -76,29 +76,29 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         # selection list for nations
         self.nations_list = QtWidgets.QListWidget()
         # self.nations_list.setFixedWidth(200)
-        self.nations_list.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
+        self.nations_list.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.SingleSelection)
         self.nations_list.itemSelectionChanged.connect(self.nations_list_selection_changed)
         self.nations_list.addItems(nation_names)
-        self.nations_list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        self.nations_list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         # 10px extra
         self.nations_list.setFixedWidth(self.nations_list.sizeHintForColumn(0) +
                                         2 * self.nations_list.frameWidth() + 17 + 10)
-        # TODO use app.style().pixelMetric(QtWidgets.QStyle.PM_ScrollBarExtent)
+        # TODO use app.style().pixelMetric(QtWidgets.QStyle.PixelMetric.PM_ScrollBarExtent)
         layout.addWidget(qt.wrap_in_groupbox(self.nations_list, 'Nations'), 0, 0)
 
         # map view (no scroll bars)
         self.map_scene = QtWidgets.QGraphicsScene()
         self.map_view = qt.FitSceneInViewGraphicsView(self.map_scene)
-        self.map_view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        self.map_view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        #       self.map_view.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
+        self.map_view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.map_view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        #       self.map_view.setSizePolicy(QtWidgets.QSizePolicy.Policy.MinimumExpanding, QtWidgets.QSizePolicy.Policy.MinimumExpanding)
         #       self.map_view.setFixedSize(100, 100)
         layout.addWidget(qt.wrap_in_groupbox(self.map_view, 'Map'), 0, 1)
 
         # scenario description
         self.description = QtWidgets.QPlainTextEdit()
-        self.description.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        self.description.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+        self.description.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.description.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.description.setReadOnly(True)
         self.description.setPlainText(message[constants.ScenarioProperty.DESCRIPTION])
         height = self.description.fontMetrics().lineSpacing() * 4  # 4 lines high
@@ -107,8 +107,8 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
 
         # nation description
         self.nation_info = QtWidgets.QPlainTextEdit()
-        self.nation_info.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        self.nation_info.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+        self.nation_info.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.nation_info.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.nation_info.setReadOnly(True)
         height = self.nation_info.fontMetrics().lineSpacing() * 6  # 6 lines high
         self.nation_info.setFixedHeight(height)
@@ -122,7 +122,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         toolbar = QtWidgets.QToolBar()
         toolbar.addAction(qt.create_action(tools.load_ui_icon('icon.confirm.png'), 'Start selected scenario', toolbar,
                                            trigger_connection=self.start_scenario_clicked))
-        layout.addWidget(toolbar, 3, 0, 1, 2, alignment=QtCore.Qt.AlignRight)
+        layout.addWidget(toolbar, 3, 0, 1, 2, alignment=QtCore.Qt.AlignmentFlag.AlignRight)
 
         # draw the map
         columns = message[constants.ScenarioProperty.MAP_COLUMNS]
@@ -131,7 +131,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
 
         # fill the ground layer with a neutral color
         item = self.map_scene.addRect(0, 0, columns, rows)
-        item.setBrush(QtCore.Qt.lightGray)
+        item.setBrush(QtCore.Qt.GlobalColor.lightGray)
         item.setPen(qt.TRANSPARENT_PEN)
         item.setZValue(0)
 

@@ -20,8 +20,8 @@
 
 import logging
 
-from PyQt5 import QtWidgets, QtCore
-from PyQt5.QtWidgets import QGraphicsOpacityEffect
+from PySide6 import QtWidgets, QtCore
+from PySide6.QtWidgets import QGraphicsOpacityEffect
 
 logger = logging.getLogger(__name__)
 

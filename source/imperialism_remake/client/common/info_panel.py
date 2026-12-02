@@ -20,7 +20,7 @@
 
 import logging
 
-from PyQt5 import QtWidgets, QtCore
+from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.common.generic_scenario import GenericScenario
@@ -54,11 +54,11 @@ class InfoPanel(QtWidgets.QWidget):
         self._unit_buttons_widget.hide()
 
         self.tile_label = QtWidgets.QLabel()
-        self.tile_label.setTextFormat(QtCore.Qt.RichText)
+        self.tile_label.setTextFormat(QtCore.Qt.TextFormat.RichText)
         layout.addWidget(self.tile_label)
 
         self.resource_label = QtWidgets.QLabel()
-        self.resource_label.setTextFormat(QtCore.Qt.RichText)
+        self.resource_label.setTextFormat(QtCore.Qt.TextFormat.RichText)
         layout.addWidget(self.resource_label)
 
         self.province_label = QtWidgets.QLabel()

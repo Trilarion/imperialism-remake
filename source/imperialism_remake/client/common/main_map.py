@@ -20,8 +20,8 @@
 
 import logging
 
-from PyQt5 import QtCore, QtGui, QtWidgets
-from PyQt5.QtCore import QRectF
+from PySide6 import QtCore, QtGui, QtWidgets
+from PySide6.QtCore import QRectF
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.utils import scene_utils
@@ -38,9 +38,9 @@ class MainMap(QtWidgets.QGraphicsView):
     """
 
     #: signal, emitted if the tile at the mouse pointer (focus) changes
-    mouse_move_event = QtCore.pyqtSignal(int, int)
+    mouse_move_event = QtCore.Signal(int, int)
 
-    mouse_press_event = QtCore.pyqtSignal(object, QtGui.QMouseEvent)
+    mouse_press_event = QtCore.Signal(object, QtGui.QMouseEvent)
 
     def __init__(self, scenario, selected_nation):
         super().__init__()
@@ -54,10 +54,10 @@ class MainMap(QtWidgets.QGraphicsView):
         self.setObjectName('map-view')
         self.scene = QtWidgets.QGraphicsScene()
         self.setScene(self.scene)
-        self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        self.setTransformationAnchor(QtWidgets.QGraphicsView.NoAnchor)
-        self.setResizeAnchor(QtWidgets.QGraphicsView.NoAnchor)
+        self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setTransformationAnchor(QtWidgets.QGraphicsView.ViewportAnchor.NoAnchor)
+        self.setResizeAnchor(QtWidgets.QGraphicsView.ViewportAnchor.NoAnchor)
         self.setMouseTracking(True)
         self.current_column = -1
         self.current_row = -1
@@ -149,7 +149,7 @@ class MainMap(QtWidgets.QGraphicsView):
     def _fill_half_tiles(self, columns, rows) -> None:
         logger.debug("_fill_half_tiles")
         # fill the half tiles which are not part of the map
-        brush = QtGui.QBrush(QtCore.Qt.darkGray)
+        brush = QtGui.QBrush(QtCore.Qt.GlobalColor.darkGray)
         for row in range(0, rows):
             if row % 2 == 0:
                 item = self.scene.addRect(columns * constants.TILE_SIZE, row * constants.TILE_SIZE,
@@ -171,7 +171,7 @@ class MainMap(QtWidgets.QGraphicsView):
                 # item.setZValue(1000)
                 text = '({},{})'.format(column, row)
                 item = QtWidgets.QGraphicsSimpleTextItem(text)
-                item.setBrush(QtGui.QBrush(QtCore.Qt.black))
+                item.setBrush(QtGui.QBrush(QtCore.Qt.GlobalColor.black))
                 item.setPos((sx + 0.5) * constants.TILE_SIZE - item.boundingRect().width() / 2,
                             sy * constants.TILE_SIZE)
                 item.setZValue(1001)
@@ -195,7 +195,7 @@ class MainMap(QtWidgets.QGraphicsView):
                                                                                 constants.ProvinceProperty.NAME)
                 item = self.scene.addSimpleText(province_name)
                 item.setPen(qt.TRANSPARENT_PEN)
-                item.setBrush(QtGui.QBrush(QtCore.Qt.darkRed))
+                item.setBrush(QtGui.QBrush(QtCore.Qt.GlobalColor.darkRed))
                 x = (sx + 0.5) * constants.TILE_SIZE - item.boundingRect().width() / 2
                 y = (sy + 1) * constants.TILE_SIZE - item.boundingRect().height()
                 item.setPos(x, y)
@@ -221,7 +221,7 @@ class MainMap(QtWidgets.QGraphicsView):
             del border
         self._borders = []
 
-        province_border_pen = QtGui.QPen(QtGui.QColor(QtCore.Qt.black))
+        province_border_pen = QtGui.QPen(QtGui.QColor(QtCore.Qt.GlobalColor.black))
         province_border_pen.setWidth(2)
         nation_border_pen = QtGui.QPen()
         nation_border_pen.setWidth(4)

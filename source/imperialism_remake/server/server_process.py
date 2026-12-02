@@ -22,9 +22,8 @@ import logging.config
 import multiprocessing
 import os
 
-from PyQt5 import QtCore
+from PySide6 import QtCore
 
-from imperialism_remake.lib import qt
 from imperialism_remake.server import server_config_log
 from imperialism_remake.server.server_manager import ServerManager
 
@@ -48,8 +47,6 @@ class ServerProcess(multiprocessing.Process):
         """
         logging.config.dictConfig(server_config_log.LOG_CONFIG)
 
-        qt.fix_pyqt5_exception_eating()
-
         app = QtCore.QCoreApplication([])
 
         # server manager, signal shutdown stops the app
@@ -61,4 +58,4 @@ class ServerProcess(multiprocessing.Process):
         logger.info("Server process is started (pid=%d)", os.getpid())
 
         # run event loop of app
-        app.exec_()
+        app.exec()

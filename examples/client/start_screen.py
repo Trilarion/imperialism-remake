@@ -21,7 +21,7 @@ Extraction of the start screen only from the client.
 import os
 import sys
 
-from PyQt5 import QtWidgets, QtCore
+from PySide6 import QtWidgets, QtCore
 
 if __name__ == '__main__':
 
@@ -36,13 +36,12 @@ if __name__ == '__main__':
     from imperialism_remake.base import tools, constants
     from imperialism_remake.client import client
 
-    qt.fix_pyqt5_exception_eating()
 
     # get user folder
     user_folder = constants.get_user_directory()
 
     # read options
-    options_file = os.path.join(user_folder, 'options.info')
+    options_file = os.path.join(user_folder, 'options.json')
     if not os.path.exists(options_file):
         raise RuntimeError('Preferences file does not exist:')
     tools.load_options(options_file)
@@ -71,7 +70,7 @@ if __name__ == '__main__':
     main_window.setWindowTitle('Imperialism Remake')
     # show in full screen, maximized or normal
     if tools.get_option(constants.Option.MAINWINDOW_FULLSCREEN):
-        main_window.setWindowFlags(main_window.windowFlags() | QtCore.Qt.FramelessWindowHint)
+        main_window.setWindowFlags(main_window.windowFlags() | QtCore.Qt.WindowType.FramelessWindowHint)
         main_window.showFullScreen()
     elif tools.get_option(constants.Option.MAINWINDOW_MAXIMIZED):
         main_window.showMaximized()
@@ -90,4 +89,4 @@ if __name__ == '__main__':
     widget = client.create_start_screen_widget(actions)
     widget_switcher.switch(widget)
 
-    app.exec_()
+    app.exec()

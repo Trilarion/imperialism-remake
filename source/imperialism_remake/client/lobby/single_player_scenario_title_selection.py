@@ -20,7 +20,7 @@ Game lobby. Place for starting/loading games.
 
 import logging
 
-from PyQt5 import QtCore, QtWidgets
+from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.client.client.client_network_connection import network_connection
 
@@ -33,7 +33,7 @@ class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
     """
 
     #: signal, emitted if a title is selected.
-    title_selected = QtCore.pyqtSignal(str)
+    title_selected = QtCore.Signal(str)
 
     # TODO if the height is higher than the window we may have to enable scroll bars, not now with one scenario though
 
@@ -66,9 +66,9 @@ class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
         # create list widget
         self.list = QtWidgets.QListWidget()
         self.list.itemSelectionChanged.connect(self.selection_changed)
-        self.list.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
-        self.list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        self.list.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        self.list.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.SingleSelection)
+        self.list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.list.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.list.addItems(scenario_titles)
         # set height size fixed to content
         self.list.setFixedHeight(self.list.sizeHintForRow(0) * self.list.count() + 2 * self.list.frameWidth())

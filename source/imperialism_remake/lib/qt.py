@@ -15,37 +15,20 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Graphics (PyQt5) based objects and algorithms that do not depend specifically on the project but only on PyQt5.
+Graphics (PySide6) based objects and algorithms that do not depend specifically on the project but only on PySide6.
 
 Abstraction of the used elements in the project to achieve an intermediate layer and to minimize dependencies.
 """
 
 import os
-import sys
 from datetime import datetime
 
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 # some constant expressions
 
 #: transparent pen
-TRANSPARENT_PEN = QtGui.QPen(QtCore.Qt.transparent)
-
-
-def exception_hook(type, value, traceback):
-    """
-    Use sys.__excepthook__, the standard hook.
-    """
-    sys.__excepthook__(type, value, traceback)
-
-
-def fix_pyqt5_exception_eating():
-    """
-    PyQt5 by default eats exceptions (see http://stackoverflow.com/q/14493081/1536976)
-
-    As of PyQt 5.9 still needed.
-    """
-    sys.excepthook = exception_hook
+TRANSPARENT_PEN = QtGui.QPen(QtCore.Qt.GlobalColor.transparent)
 
 
 class RelativeLayoutConstraint:
@@ -257,9 +240,9 @@ class Notification(QtCore.QObject):
     """
 
     #: signal, emits when the notification has finished displaying
-    finished = QtCore.pyqtSignal()
+    finished = QtCore.Signal()
     #: signal, emits when the notification has been clicked
-    clicked = QtCore.pyqtSignal(QtGui.QMouseEvent)
+    clicked = QtCore.Signal(QtGui.QMouseEvent)
 
     def __init__(self, parent: QtWidgets.QWidget, content, fade_duration=2000, stay_duration=2000,
                  position_constraint: RelativeLayoutConstraint = None):
@@ -275,10 +258,10 @@ class Notification(QtCore.QObject):
         super().__init__()
 
         # create a clickable widget as standalone window and without a frame
-        self.widget = ClickableWidget(parent, QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint)
+        self.widget = ClickableWidget(parent, QtCore.Qt.WindowType.Window | QtCore.Qt.WindowType.FramelessWindowHint)
 
         # widget must be translucent, otherwise when setting semi-transparent background colors
-        self.widget.setAttribute(QtCore.Qt.WA_TranslucentBackground)
+        self.widget.setAttribute(QtCore.Qt.WidgetAttribute.WA_TranslucentBackground)
 
         # connect widget clicked signal to our clicked signal
         self.widget.clicked.connect(self.clicked.emit)
@@ -330,9 +313,9 @@ class FadeAnimation(QtCore.QObject):
     """
 
     #: signal, fade in is finished
-    fadein_finished = QtCore.pyqtSignal()
+    fadein_finished = QtCore.Signal()
     #: signal, fade out is finished
-    fadeout_finished = QtCore.pyqtSignal()
+    fadeout_finished = QtCore.Signal()
 
     def __init__(self, parent):
         """
@@ -373,7 +356,7 @@ class FadeAnimation(QtCore.QObject):
         """
         Starts to fade in.
         """
-        self.fade.setDirection(QtCore.QAbstractAnimation.Forward)
+        self.fade.setDirection(QtCore.QAbstractAnimation.Direction.Forward)
         self.forward = True
         self.fade.start()
 
@@ -381,7 +364,7 @@ class FadeAnimation(QtCore.QObject):
         """
         Starts to fade out.
         """
-        self.fade.setDirection(QtCore.QAbstractAnimation.Backward)
+        self.fade.setDirection(QtCore.QAbstractAnimation.Direction.Backward)
         self.forward = False
         self.fade.start()
 
@@ -486,7 +469,7 @@ class ZoomableGraphicsView(QtWidgets.QGraphicsView):
         Set the transformation anchor to below the current mouse position.
         """
         super().__init__(*args, **kwargs)
-        self.setTransformationAnchor(QtWidgets.QGraphicsView.AnchorUnderMouse)
+        self.setTransformationAnchor(QtWidgets.QGraphicsView.ViewportAnchor.AnchorUnderMouse)
 
     def wheelEvent(self, event):  # noqa: N802
         """
@@ -523,7 +506,7 @@ def make_widget_clickable(parent):
         """
 
         #: signal
-        clicked = QtCore.pyqtSignal(QtGui.QMouseEvent)
+        clicked = QtCore.Signal(QtGui.QMouseEvent)
 
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
@@ -554,7 +537,7 @@ def make_widget_draggable(parent):
         """
 
         #: signal
-        dragged = QtCore.pyqtSignal(QtCore.QPoint)
+        dragged = QtCore.Signal(QtCore.QPoint)
 
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
@@ -591,11 +574,11 @@ class ClickableGraphicsItemSignaller(QtCore.QObject):
     """
 
     #: signal
-    entered = QtCore.pyqtSignal(QtWidgets.QGraphicsSceneHoverEvent)
+    entered = QtCore.Signal(QtWidgets.QGraphicsSceneHoverEvent)
     #: signal
-    left = QtCore.pyqtSignal(QtWidgets.QGraphicsSceneHoverEvent)
+    left = QtCore.Signal(QtWidgets.QGraphicsSceneHoverEvent)
     #: signal
-    clicked = QtCore.pyqtSignal(QtWidgets.QGraphicsSceneMouseEvent)
+    clicked = QtCore.Signal(QtWidgets.QGraphicsSceneMouseEvent)
 
     def __init__(self):
         super().__init__()
@@ -625,7 +608,7 @@ def make_GraphicsItem_clickable(parent):
             #           QtCore.QObject.__init__(self)
             self.parent = parent
             self.setAcceptHoverEvents(True)
-            self.setAcceptedMouseButtons(QtCore.Qt.LeftButton)
+            self.setAcceptedMouseButtons(QtCore.Qt.MouseButton.LeftButton)
             self.signaller = ClickableGraphicsItemSignaller()
 
         def hoverEnterEvent(self, event):  # noqa: N802
@@ -671,7 +654,7 @@ def make_GraphicsItem_draggable(parent):
         """
         Draggable GraphicsItem.
         """
-        changed = QtCore.pyqtSignal(object)
+        changed = QtCore.Signal(object)
 
         def __init__(self, *args, **kwargs):
             """
@@ -682,8 +665,8 @@ def make_GraphicsItem_draggable(parent):
             self.parent = parent
             QtCore.QObject.__init__(self)
 
-            self.setFlags(QtWidgets.QGraphicsItem.ItemIsMovable
-                          | QtWidgets.QGraphicsItem.ItemSendsScenePositionChanges)
+            self.setFlags(QtWidgets.QGraphicsItem.GraphicsItemFlag.ItemIsMovable
+                          | QtWidgets.QGraphicsItem.GraphicsItemFlag.ItemSendsScenePositionChanges)
 
         def itemChange(self, change, value):  # noqa: N802
             """
@@ -692,7 +675,7 @@ def make_GraphicsItem_draggable(parent):
             :param change:
             :param value:
             """
-            if change == QtWidgets.QGraphicsItem.ItemPositionChange:
+            if change == QtWidgets.QGraphicsItem.GraphicsItemChange.ItemPositionChange:
                 self.changed.emit(value)
 
             return parent.itemChange(self, change, value)
@@ -742,8 +725,8 @@ class ClockLabel(QtWidgets.QLabel):
         self.setText(text)
 
 
-def create_action(icon: QtGui.QIcon, text, parent: QtWidgets.QWidget, trigger_connection=None, toggle_connection=None,
-                  checkable=False) -> QtWidgets.QAction:
+def create_action(icon: QtGui.QIcon, text, parent: QtCore.QObject, trigger_connection=None, toggle_connection=None,
+                  checkable=False) -> QtGui.QAction:
     """
     Shortcut for creation of an action and wiring.
 
@@ -758,7 +741,7 @@ def create_action(icon: QtGui.QIcon, text, parent: QtWidgets.QWidget, trigger_co
     :param checkable:
     :return: The action
     """
-    action = QtWidgets.QAction(icon, text, parent)
+    action = QtGui.QAction(icon, text, parent)
     if trigger_connection is not None:
         action.triggered.connect(trigger_connection)
     if toggle_connection is not None:
@@ -825,7 +808,7 @@ class FitSceneInViewGraphicsView(QtWidgets.QGraphicsView):
         """
         super().resizeEvent(event)
         scene_rect = self.sceneRect()
-        self.fitInView(scene_rect, QtCore.Qt.KeepAspectRatio)
+        self.fitInView(scene_rect, QtCore.Qt.AspectRatioMode.KeepAspectRatio)
         self.centerOn(scene_rect.center())
 
 

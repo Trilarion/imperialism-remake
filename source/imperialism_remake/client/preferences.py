@@ -18,7 +18,7 @@
 Preferences Widget
 """
 
-from PyQt5 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio
@@ -39,7 +39,7 @@ class PreferencesWidget(QtWidgets.QWidget):
 
         toolbar = QtWidgets.QToolBar()
         toolbar.setIconSize(QtCore.QSize(32, 32))
-        action_group = QtWidgets.QActionGroup(toolbar)
+        action_group = QtGui.QActionGroup(toolbar)
 
         # general preferences
         action_general = qt.create_action(tools.load_ui_icon('icon.preferences.general.png'),
@@ -67,11 +67,11 @@ class PreferencesWidget(QtWidgets.QWidget):
 
         # spacer
         spacer = QtWidgets.QWidget()
-        spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        spacer.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Expanding)
         toolbar.addWidget(spacer)
 
         # reset preferences
-        a = QtWidgets.QAction(tools.load_ui_icon('icon.preferences.reset.png'), 'Reset preferences', self)
+        a = QtGui.QAction(tools.load_ui_icon('icon.preferences.reset.png'), 'Reset preferences', self)
         a.triggered.connect(self.reset_preferences)
         toolbar.addAction(a)
 
@@ -101,9 +101,9 @@ class PreferencesWidget(QtWidgets.QWidget):
         Shows small confirmation dialog, then resets preferences to factory standard.
         """
         answer = QtWidgets.QMessageBox.question(self, 'Preferences', 'Restore standard preferences?',
-                                                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
-                                                QtWidgets.QMessageBox.No)
-        if answer == QtWidgets.QMessageBox.Yes:
+                                                QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No,
+                                                QtWidgets.QMessageBox.StandardButton.No)
+        if answer == QtWidgets.QMessageBox.StandardButton.Yes:
             pass
 
     def _toggled_action_preferences_general(self, checked):
@@ -268,9 +268,9 @@ class PreferencesWidget(QtWidgets.QWidget):
 
         # volume slide
         layout.addWidget(QtWidgets.QLabel('Volume'))
-        slider = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        slider = QtWidgets.QSlider(QtCore.Qt.Orientation.Horizontal)
         slider.setTickInterval(25)
-        slider.setTickPosition(QtWidgets.QSlider.TicksBelow)
+        slider.setTickPosition(QtWidgets.QSlider.TickPosition.TicksBelow)
         slider.setMaximumWidth(100)
         self._register_slider(slider, constants.Option.SOUNDTRACK_VOLUME)
         layout.addWidget(slider)
@@ -332,17 +332,20 @@ class PreferencesWidget(QtWidgets.QWidget):
 
         if options_modified:
             answer = QtWidgets.QMessageBox.question(parent_widget, 'Preferences', 'Save modified preferences',
-                                                    QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
-                                                    QtWidgets.QMessageBox.Yes)
-            if answer == QtWidgets.QMessageBox.Yes:
+                                                    QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No,
+                                                    QtWidgets.QMessageBox.StandardButton.Yes)
+            if answer == QtWidgets.QMessageBox.StandardButton.Yes:
                 # all _check_boxes
                 for (box, option) in self._check_boxes:
                     tools.set_option(option, box.isChecked())
                 # start/stop audio player (depending on mute)
+                soundtrack_player = audio.soundtrack_player
+                if soundtrack_player is None:
+                    raise RuntimeError('Soundtrack player was not initialized.')
                 if tools.get_option(constants.Option.SOUNDTRACK_MUTE):
-                    audio.soundtrack_player.stop()
+                    soundtrack_player.stop()
                     pass
                 else:
-                    audio.soundtrack_player.play()
+                    soundtrack_player.play()
                     pass
         return True
