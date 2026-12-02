@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2020 amtyurin
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -13,6 +13,11 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+
+"""
+
 import logging
 
 from PyQt5 import QtWidgets, QtCore
@@ -68,11 +73,13 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self._toolbar.addWidget(spacer)
 
-        self._transport_top_button = QtWidgets.QAction(tools.load_ui_icon('icon.order_screen.transport.png'), 'Transport', self)
+        self._transport_top_button = QtWidgets.QAction(tools.load_ui_icon('icon.order_screen.transport.png'),
+                                                       'Transport', self)
         self._transport_top_button.triggered.connect(self._transport_clicked)
         self._toolbar.addAction(self._transport_top_button)
 
-        self._industry_top_button = QtWidgets.QAction(tools.load_ui_icon('icon.order_screen.industry.png'), 'Industry', self)
+        self._industry_top_button = QtWidgets.QAction(tools.load_ui_icon('icon.order_screen.industry.png'), 'Industry',
+                                                      self)
         self._industry_top_button.triggered.connect(self._industry_clicked)
         self._toolbar.addAction(self._industry_top_button)
 
@@ -80,7 +87,8 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         self._market_top_button.triggered.connect(self._market_clicked)
         self._toolbar.addAction(self._market_top_button)
 
-        self._diplomacy_top_button = QtWidgets.QAction(tools.load_ui_icon('icon.order_screen.diplomacy.png'), 'Diplomacy', self)
+        self._diplomacy_top_button = QtWidgets.QAction(tools.load_ui_icon('icon.order_screen.diplomacy.png'),
+                                                       'Diplomacy', self)
         self._diplomacy_top_button.triggered.connect(self._diplomacy_clicked)
         self._toolbar.addAction(self._diplomacy_top_button)
 

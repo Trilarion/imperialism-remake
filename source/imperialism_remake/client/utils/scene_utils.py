@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2020 amtyurin
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -14,13 +14,18 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
+"""
+
+"""
+
 from PyQt5 import QtWidgets, QtGui
 from PyQt5.QtWidgets import QWidget
 
 from imperialism_remake.base import constants
 
 
-def put_pixmap_in_tile_center(scene: QtWidgets.QGraphicsScene, pixmap: QtGui.QPixmap, row: int, column: int, z_value: int) -> None:
+def put_pixmap_in_tile_center(scene: QtWidgets.QGraphicsScene, pixmap: QtGui.QPixmap, row: int, column: int,
+                              z_value: int) -> None:
     if pixmap is None:
         return
 

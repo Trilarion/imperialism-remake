@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -18,7 +18,8 @@
 Tests some of the generic graphics elements in lib/qt
 """
 
-import os, sys
+import os
+import sys
 
 from PyQt5 import QtWidgets
 
@@ -52,13 +53,17 @@ class Window(QtWidgets.QWidget):
 
     def show_notification(self):
         message = 'Test notification'
-        self.notification = qt.Notification(self, message, position_constraint=qt.RelativeLayoutConstraint().center_horizontal().south(20))
+        self.notification = qt.Notification(self, message,
+                                            position_constraint=qt.RelativeLayoutConstraint().center_horizontal().south(
+                                                20))
         self.notification.show()
+
 
 if __name__ == '__main__':
 
     # add source directory to path if needed
-    source_directory = os.path.realpath(os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, os.path.pardir, 'source'))
+    source_directory = os.path.realpath(
+        os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, os.path.pardir, 'source'))
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 

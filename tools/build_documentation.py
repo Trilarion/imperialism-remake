@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -22,9 +22,9 @@ Builds the documentation.
 See also sphinx.main(), sphinx.build_main(), cmdline.main()
 """
 
+import glob
 import os
 import shutil
-import glob
 
 from sphinx.cmd.build import build_main
 from sphinx.ext import apidoc
@@ -58,6 +58,7 @@ def sphinx_build(rst_directory):
     for builder_name in ('html', 'latex'):
         build_main(argv=['-b', builder_name, rst_directory, os.path.join(build_directory, builder_name)])
 
+
 def sphinx_api_build(source_directory, out_directory):
     """
 
@@ -71,6 +72,7 @@ def sphinx_api_build(source_directory, out_directory):
         shutil.rmtree(out_directory)
 
     apidoc.main(argv=['-o', out_directory, source_directory])
+
 
 def copy_manual(source, target):
     """
@@ -86,6 +88,7 @@ def copy_manual(source, target):
 
     # copy manual
     shutil.copytree(source, target, ignore=shutil.ignore_patterns('.*'))
+
 
 def build_documentation():
     """
@@ -120,5 +123,4 @@ def build_documentation():
 
 
 if __name__ == '__main__':
-
     build_documentation()

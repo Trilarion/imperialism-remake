@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -201,7 +201,8 @@ class RelativeLayout(QtWidgets.QLayout):
 
             x, y = calculate_relative_position(rect, o_size, c)
 
-            x = max(x, 0)  # setGeometry does respect negative upper left coordinates and sets them to zero, effectively cutting the widgets position and affecting the size of the widget
+            x = max(x,
+                    0)  # setGeometry does respect negative upper left coordinates and sets them to zero, effectively cutting the widgets position and affecting the size of the widget
             y = max(y, 0)
 
             item.setGeometry(QtCore.QRect(x, y, o_size.width(), o_size.height()))

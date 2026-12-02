@@ -15,6 +15,7 @@ include_msvcrt=false
 [Include]
 pypi_wheels=imperialism_remake==$version
 PyQt5==5.15
+PyYaml==3.12
 	
 [Build]
 #directory=../build/nsis

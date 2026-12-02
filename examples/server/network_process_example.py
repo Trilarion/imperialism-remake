@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2016 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -18,15 +18,18 @@
 Examples for base.network and server.network using ServerProcess
 """
 
-import os, sys
+import os
+import sys
 
 from PyQt5 import QtCore
+
 
 def client_connect():
     """
     Client tries to connect.
     """
     client.connect_to_host(constants.NETWORK_PORT)
+
 
 def send():
     """
@@ -35,6 +38,7 @@ def send():
     client.connect_to_channel(constants.C.LOBBY, receive)
     client.send(constants.C.LOBBY, constants.M.LOBBY_SCENARIO_CORE_LIST)
 
+
 def receive(client, channel, action, content):
     """
     Receives the answer.
@@ -42,16 +46,19 @@ def receive(client, channel, action, content):
     client.disconnect_from_channel(channel, receive)
     print('received on channel {} with action {} and content {}'.format(channel, action, content))
 
+
 def send_shutdown():
     """
     Send shutdown message.
     """
     client.send(constants.C.SYSTEM, constants.M.SYSTEM_SHUTDOWN)
 
+
 if __name__ == '__main__':
 
     # add source directory to path if needed
-    source_directory = os.path.realpath(os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, os.path.pardir, 'source'))
+    source_directory = os.path.realpath(
+        os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, os.path.pardir, 'source'))
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 

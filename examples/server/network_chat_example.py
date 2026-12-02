@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2016 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -18,7 +18,8 @@
 Examples for base.network and server.network using chat
 """
 
-import os, sys
+import os
+import sys
 
 from PyQt5 import QtCore
 
@@ -32,12 +33,14 @@ def clients_connect():
     clientA.connect_to_host(constants.NETWORK_PORT)
     clientB.connect_to_host(constants.NETWORK_PORT)
 
+
 def clients_send_names():
     """
     Clients send their names.
     """
     clientA.send(constants.C.GENERAL, constants.M.GENERAL_NAME, 'Alice')
     clientB.send(constants.C.GENERAL, constants.M.GENERAL_NAME, 'Bob')
+
 
 def clientA_subscribes():
     """
@@ -46,12 +49,14 @@ def clientA_subscribes():
     clientA.connect_to_channel(constants.C.CHAT, receives_chat)
     clientA.send(constants.C.CHAT, constants.M.CHAT_SUBSCRIBE)
 
+
 def clientB_subscribes():
     """
     Client B subscribes to chat messages.
     """
     clientB.connect_to_channel(constants.C.CHAT, receives_chat)
     clientB.send(constants.C.CHAT, constants.M.CHAT_SUBSCRIBE)
+
 
 def receives_chat(client, channel, action, message):
     """
@@ -67,21 +72,23 @@ def clientA_chats():
     """
     clientA.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, "I'm fine Bob, and you?")
 
+
 def clientB_chats():
     """
     Client B chats.
     """
     clientB.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, 'Hi Alice, how are you?')
 
+
 if __name__ == '__main__':
 
     # add source directory to path if needed
-    source_directory = os.path.realpath(os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, os.path.pardir, 'source'))
+    source_directory = os.path.realpath(
+        os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, os.path.pardir, 'source'))
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
     from imperialism_remake.base import constants, network as base_network
-    from imperialism_remake.server import server_process
 
     app = QtCore.QCoreApplication([])
 

@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2016 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -17,6 +17,7 @@
 """
 Game lobby. Place for starting/loading games.
 """
+
 import logging
 from functools import partial
 
@@ -64,7 +65,8 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         network_connection.disconnect_from_lobby(self.received_preview)
 
         # unpack message
-        nations = [(message[constants.SCENARIO_FILE_NATIONS][key][constants.NationProperty.NAME], key) for key in message[constants.SCENARIO_FILE_NATIONS]]
+        nations = [(message[constants.SCENARIO_FILE_NATIONS][key][constants.NationProperty.NAME], key) for key in
+                   message[constants.SCENARIO_FILE_NATIONS]]
         nations = sorted(nations)  # by first element, which is the name
         nation_names, self.nation_ids = zip(*nations)
 
@@ -194,7 +196,8 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         nation_id = self.nation_ids[row]
         #       self.selected_nation = self.preview['nations'][nation_id][constants.NationProperty.NAME]
         self.selected_nation = nation_id
-        nation_description = self.preview[constants.SCENARIO_FILE_NATIONS][nation_id][constants.NationProperty.DESCRIPTION]
+        nation_description = self.preview[constants.SCENARIO_FILE_NATIONS][nation_id][
+            constants.NationProperty.DESCRIPTION]
         self.nation_info.setPlainText(nation_description)
 
     def start_scenario_clicked(self):

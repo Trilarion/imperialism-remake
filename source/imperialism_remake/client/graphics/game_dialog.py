@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -19,6 +19,7 @@ Graphics elements that are dependent on the tools and lib.graphics library, but 
 scenario or otherwise) logic. Therefore kind of a intermediate abstraction between the fully independent lib.graphics
 module and the client game specific logic under folder client.
 """
+
 import logging
 
 from PyQt5 import QtGui, QtCore, QtWidgets

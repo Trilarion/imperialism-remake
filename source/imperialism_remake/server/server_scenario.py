@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -89,19 +89,19 @@ class ServerScenario:
 
         reader = utils.ZipArchiveReader(file_path)
 
-        server_scenario.get_scenario_base().properties = reader.read_from_file(constants.SCENARIO_FILE_PROPERTIES)
-        server_scenario.get_scenario_base().maps = reader.read_from_file(constants.SCENARIO_FILE_MAPS)
-        server_scenario.get_scenario_base().provinces = reader.read_from_file(constants.SCENARIO_FILE_PROVINCES)
+        server_scenario.get_scenario_base().properties = reader.read_as_yaml(constants.SCENARIO_FILE_PROPERTIES)
+        server_scenario.get_scenario_base().maps = reader.read_as_yaml(constants.SCENARIO_FILE_MAPS)
+        server_scenario.get_scenario_base().provinces = reader.read_as_yaml(constants.SCENARIO_FILE_PROVINCES)
         # TODO check all ids are smaller then len()
 
-        server_scenario.get_scenario_base().nations = reader.read_from_file(constants.SCENARIO_FILE_NATIONS)
+        server_scenario.get_scenario_base().nations = reader.read_as_yaml(constants.SCENARIO_FILE_NATIONS)
         # TODO check all ids are smaller then len()
 
         # read rule file
         # TODO how to specify which rules file apply
         rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER,
                                      server_scenario[constants.ScenarioProperty.RULES])
-        server_scenario.get_scenario_base().rules = utils.read_from_file(rule_file)
+        server_scenario.get_scenario_base().rules = utils.read_as_yaml(rule_file)
 
         if ServerScenarioBase.ROAD not in server_scenario._scenario_base.maps:
             server_scenario._scenario_base.maps[ServerScenarioBase.ROAD] = []
@@ -147,7 +147,8 @@ class ServerScenario:
         """
             Adds road
         """
-        if (start, stop) not in self._scenario_base.maps[ServerScenarioBase.ROAD] and (stop, start) not in self._scenario_base.maps[ServerScenarioBase.ROAD]:
+        if (start, stop) not in self._scenario_base.maps[ServerScenarioBase.ROAD] and (stop, start) not in \
+                self._scenario_base.maps[ServerScenarioBase.ROAD]:
             logger.debug('add_road section start:%s, stop:%s', start, stop)
             self._scenario_base.maps[ServerScenarioBase.ROAD].append((start, stop))
         else:
@@ -495,7 +496,7 @@ class ServerScenario:
         logger.debug('add_province_map_tile province:%s, position:%s', province, position)
 
         if province in self._scenario_base.provinces:
-            #todo remove from proper province
+            # todo remove from proper province
             self.remove_province_map_tile(self.province_at(position[0], position[1]), position)
             self._scenario_base.provinces[province][constants.ProvinceProperty.TILES].append(position)
 
@@ -509,7 +510,8 @@ class ServerScenario:
         """
         logger.debug('remove_province_map_tile province:%s, position:%s', province, position)
 
-        if province in self._scenario_base.provinces and position in self._scenario_base.provinces[province][constants.ProvinceProperty.TILES]:
+        if province in self._scenario_base.provinces and position in self._scenario_base.provinces[province][
+            constants.ProvinceProperty.TILES]:
             self._scenario_base.provinces[province][constants.ProvinceProperty.TILES].remove(position)
 
     def provinces(self):
@@ -661,10 +663,10 @@ class ServerScenario:
         logger.debug('save file_name:%s', file_name)
 
         writer = utils.ZipArchiveWriter(file_name)
-        writer.write_to_file(constants.SCENARIO_FILE_PROPERTIES, self._scenario_base.properties)
-        writer.write_to_file(constants.SCENARIO_FILE_MAPS, self._scenario_base.maps)
-        writer.write_to_file(constants.SCENARIO_FILE_PROVINCES, self._scenario_base.provinces)
-        writer.write_to_file(constants.SCENARIO_FILE_NATIONS, self._scenario_base.nations)
+        writer.write_as_yaml(constants.SCENARIO_FILE_PROPERTIES, self._scenario_base.properties)
+        writer.write_as_yaml(constants.SCENARIO_FILE_MAPS, self._scenario_base.maps)
+        writer.write_as_yaml(constants.SCENARIO_FILE_PROVINCES, self._scenario_base.provinces)
+        writer.write_as_yaml(constants.SCENARIO_FILE_NATIONS, self._scenario_base.nations)
 
         # rules are never updated by this mechanism
 

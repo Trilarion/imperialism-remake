@@ -1,2 +1,3 @@
+ruamel.yaml>=0.16
 PyQt5>=5.15
 ipgetter2>=1.1.0

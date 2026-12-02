@@ -38,6 +38,7 @@ quickstart
 readthedocs
 resized
 rgba
+ruamel
 scipy
 screenshot
 singleplayer
@@ -57,5 +58,6 @@ wavfile
 webengine
 wtfpl
 wkoot
+yaml
 zlib
 zoomable

@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2020 amtyurin
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -13,6 +13,11 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+
+"""
+
 import logging
 import uuid
 
@@ -218,4 +223,3 @@ class EditorScreen(GenericScreen):
         self._workforce_widgets[workforce_widget.get_workforce().get_id()] = workforce_widget
 
         self.scenario.server_scenario.get_nation_asset(selected_nation).add_or_update_workforce(workforce_primitive)
-

@@ -1,13 +1,11 @@
 import math
 
 from PyQt5.QtCore import QObject, QPointF
-from PyQt5.QtWidgets import QMainWindow, QPushButton
-
 from PyQt5.QtCore import QSize, Qt, QMetaObject
 from PyQt5.QtGui import QPixmap, QPalette, QBrush, QIcon
+from PyQt5.QtWidgets import QMainWindow, QPushButton
 from PyQt5.QtWidgets import QMessageBox, QWidget, QGridLayout, QLabel, QSpacerItem, QSizePolicy, \
     QGraphicsScene, QGraphicsView
-
 from prototypes.battle.source.base import constants
 
 
@@ -102,7 +100,8 @@ class BattleView(QObject):
         self.gridLayout.addWidget(self.graphicsView_main, 1, 0, 12, 1)
 
     def setup_ui(self):
-        self.battleWindow.setWindowTitle(self.battleWindow.config.get_text('battle.window.title') + ' v' + str(self.battleWindow.config.version))
+        self.battleWindow.setWindowTitle(
+            self.battleWindow.config.get_text('battle.window.title') + ' v' + str(self.battleWindow.config.version))
         background = self.battleWindow.config.theme_selected.get_background_pixmap()
         palette = QPalette()
         palette.setBrush(QPalette.Background, QBrush(background))
@@ -231,7 +230,8 @@ class BattleView(QObject):
         self.nextTargetButton.setMaximumSize(QSize(45, 45))
         self.nextTargetButton.setText("")
         icon = QIcon()
-        icon.addPixmap(QPixmap(self.battleWindow.config.theme_selected.get_target_button_pixmap()), QIcon.Normal, QIcon.Off)
+        icon.addPixmap(QPixmap(self.battleWindow.config.theme_selected.get_target_button_pixmap()), QIcon.Normal,
+                       QIcon.Off)
         self.nextTargetButton.setIcon(icon)
         self.nextTargetButton.setIconSize(QSize(40, 40))
         self.gridLayout.addWidget(self.nextTargetButton, 5, 1, 1, 1, Qt.AlignCenter)
@@ -257,7 +257,8 @@ class BattleView(QObject):
         self.retreatButton.setWhatsThis("")
         self.retreatButton.setText("")
         icon2 = QIcon()
-        icon2.addPixmap(QPixmap(self.battleWindow.config.theme_selected.get_retreat_button_pixmap()), QIcon.Normal, QIcon.Off)
+        icon2.addPixmap(QPixmap(self.battleWindow.config.theme_selected.get_retreat_button_pixmap()), QIcon.Normal,
+                        QIcon.Off)
         self.retreatButton.setIcon(icon2)
         self.retreatButton.setIconSize(QSize(42, 40))
         self.gridLayout.addWidget(self.retreatButton, 7, 1, 1, 1, Qt.AlignCenter)
@@ -269,7 +270,8 @@ class BattleView(QObject):
         self.helpButton.setMaximumSize(QSize(80, 80))
         self.helpButton.setText("")
         icon3 = QIcon()
-        icon3.addPixmap(QPixmap(self.battleWindow.config.theme_selected.get_help_button_pixmap()), QIcon.Normal, QIcon.Off)
+        icon3.addPixmap(QPixmap(self.battleWindow.config.theme_selected.get_help_button_pixmap()), QIcon.Normal,
+                        QIcon.Off)
         self.helpButton.setIcon(icon3)
         self.helpButton.setIconSize(QSize(75, 75))
         self.gridLayout.addWidget(self.helpButton, 0, 1, 2, 1)
@@ -281,7 +283,8 @@ class BattleView(QObject):
         self.autoCombatButton.setMaximumSize(QSize(90, 90))
         self.autoCombatButton.setText("")
         icon4 = QIcon()
-        icon4.addPixmap(QPixmap(self.battleWindow.config.theme_selected.get_autocombat_button_pixmap()), QIcon.Normal, QIcon.Off)
+        icon4.addPixmap(QPixmap(self.battleWindow.config.theme_selected.get_autocombat_button_pixmap()), QIcon.Normal,
+                        QIcon.Off)
         self.autoCombatButton.setIcon(icon4)
         self.autoCombatButton.setIconSize(QSize(80, 80))
         self.gridLayout.addWidget(self.autoCombatButton, 12, 1, 1, 1)

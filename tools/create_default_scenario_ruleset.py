@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -103,7 +103,7 @@ if __name__ == '__main__':
         Materials.LUMBER: {'name': 'Lumber', 'texture_filename': '<must be proper image.png>'},
         Materials.PAPER: {'name': 'Paper', 'texture_filename': '<must be proper image.png>'},
         Materials.STEEL: {'name': 'Steel', 'texture_filename': '<must be proper image.png>'}
-   }
+    }
     rules['material_settings'] = material_settings
 
     goods_settings = {
@@ -126,7 +126,7 @@ if __name__ == '__main__':
         WorkforceType.MINER.value: {'name': 'Miner', 'texture_filename_stand': 'miner.stand.png',
                                     'texture_filename_on_duty': 'miner.on_duty.png'},
         WorkforceType.RANCHER.value: {'name': 'Rancher', 'texture_filename_stand': 'rancher.stand.png',
-                                    'texture_filename_on_duty': 'rancher.on_duty.png'}
+                                      'texture_filename_on_duty': 'rancher.on_duty.png'}
     }
     rules['workforce_settings'] = workforce_settings
 
@@ -147,8 +147,8 @@ if __name__ == '__main__':
                               'workforce_action_cursor_duty_action': 'cursor.miner.mine.png',
                               'workforce_action_cursor_not_allowed': 'cursor.action.not.allowed.png'},
         WorkforceType.RANCHER: {'workforce_action_cursor_move': 'cursor.action.move.png',
-                              'workforce_action_cursor_duty_action': 'cursor.rancher.build.png',
-                              'workforce_action_cursor_not_allowed': 'cursor.action.not.allowed.png'}
+                                'workforce_action_cursor_duty_action': 'cursor.rancher.build.png',
+                                'workforce_action_cursor_not_allowed': 'cursor.action.not.allowed.png'}
     }
     rules['workforce_action_cursors'] = workforce_action_cursors
 
@@ -164,4 +164,4 @@ if __name__ == '__main__':
     # save
     file = constants.SCENARIO_RULESET_STANDARD_FILE
     print('write to {}'.format(file))
-    utils.write_to_file(file, rules)
+    utils.write_as_yaml(file, rules)

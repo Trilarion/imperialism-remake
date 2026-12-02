@@ -30,14 +30,16 @@ Functions
 """
 from __future__ import division, print_function, absolute_import
 
-import sys
-import numpy
 import struct
+import sys
 import warnings
+
+import numpy
 
 
 class WavFileWarning(UserWarning):
     pass
+
 
 _big_endian = False
 
@@ -45,6 +47,7 @@ WAVE_FORMAT_PCM = 0x0001
 WAVE_FORMAT_IEEE_FLOAT = 0x0003
 WAVE_FORMAT_EXTENSIBLE = 0xfffe
 KNOWN_WAVE_FORMATS = (WAVE_FORMAT_PCM, WAVE_FORMAT_IEEE_FLOAT)
+
 
 # assumes file pointer is immediately
 #  after the 'fmt ' id
@@ -55,7 +58,7 @@ def _read_fmt_chunk(fid):
         fmt = '>'
     else:
         fmt = '<'
-    res = struct.unpack(fmt+'iHHIIHH',fid.read(20))
+    res = struct.unpack(fmt + 'iHHIIHH', fid.read(20))
     size, comp, noc, rate, sbytes, ba, bits = res
     if comp not in KNOWN_WAVE_FORMATS or size > 16:
         comp = WAVE_FORMAT_PCM
@@ -73,9 +76,9 @@ def _read_data_chunk(fid, comp, noc, bits, mmap=False):
         fmt = '>i'
     else:
         fmt = '<i'
-    size = struct.unpack(fmt,fid.read(4))[0]
+    size = struct.unpack(fmt, fid.read(4))[0]
 
-    bytes = bits//8
+    bytes = bits // 8
     if bits == 8:
         dtype = 'u1'
     else:
@@ -92,11 +95,11 @@ def _read_data_chunk(fid, comp, noc, bits, mmap=False):
     else:
         start = fid.tell()
         data = numpy.memmap(fid, dtype=dtype, mode='c', offset=start,
-                            shape=(size//bytes,))
+                            shape=(size // bytes,))
         fid.seek(start + size)
 
     if noc > 1:
-        data = data.reshape(-1,noc)
+        data = data.reshape(-1, noc)
     return data
 
 
@@ -129,6 +132,7 @@ def _read_riff_chunk(fid):
     if str1 == b'RIFX':
         _big_endian = True
     return fsize
+
 
 # open a wave-file
 
@@ -164,7 +168,7 @@ def read(filename, mmap=False):
       data-type determined from the file.
 
     """
-    if hasattr(filename,'read'):
+    if hasattr(filename, 'read'):
         fid = filename
         mmap = False
     else:
@@ -192,12 +196,13 @@ def read(filename, mmap=False):
                               WavFileWarning)
                 _skip_unknown_chunk(fid)
     finally:
-        if not hasattr(filename,'read'):
+        if not hasattr(filename, 'read'):
             fid.close()
         else:
             fid.seek(0)
 
     return rate, data
+
 
 # Write a wave-file
 # sample rate, data
@@ -226,7 +231,7 @@ def write(filename, rate, data):
       (Nsamples, Nchannels).
 
     """
-    if hasattr(filename,'write'):
+    if hasattr(filename, 'write'):
         fid = filename
     else:
         fid = open(filename, 'wb')
@@ -250,7 +255,7 @@ def write(filename, rate, data):
         else:
             noc = data.shape[1]
         bits = data.dtype.itemsize * 8
-        sbytes = rate*(bits // 8)*noc
+        sbytes = rate * (bits // 8) * noc
         ba = noc * (bits // 8)
         fid.write(struct.pack('<ihHIIHH', 16, comp, noc, rate, sbytes, ba, bits))
         # data chunk
@@ -264,10 +269,10 @@ def write(filename, rate, data):
         #  position at start of the file.
         size = fid.tell()
         fid.seek(4)
-        fid.write(struct.pack('<i', size-8))
+        fid.write(struct.pack('<i', size - 8))
 
     finally:
-        if not hasattr(filename,'write'):
+        if not hasattr(filename, 'write'):
             fid.close()
         else:
             fid.seek(0)

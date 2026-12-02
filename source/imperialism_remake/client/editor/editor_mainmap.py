@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2020 amtyurin
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -13,6 +13,11 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+
+"""
+
 import logging
 import random
 from functools import partial
@@ -283,4 +288,3 @@ class EditorMainMap(MainMap):
         self.scenario.server_scenario.change_province_map_tile(province, [column, row])
 
         self._draw_province_and_nation_borders()
-

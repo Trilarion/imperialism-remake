@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -22,12 +22,14 @@ Phonon cannot read metadata under Windows sometimes, see:
 http://stackoverflow.com/questions/23288557/phonon-cant-get-meta-data-of-audio-files-in-python
 """
 
-import os, sys
+import os
+import sys
 
 if __name__ == '__main__':
 
     # add source directory to path if needed
-    source_directory = os.path.realpath(os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, 'source'))
+    source_directory = os.path.realpath(
+        os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, 'source'))
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
@@ -35,9 +37,10 @@ if __name__ == '__main__':
     from imperialism_remake.base import constants
 
     # create the playlist, a list of (filename, title)
-    playlist = [['01 Imperialism Theme.ogg', 'Imperialism Theme']]
+    playlist = []
+    playlist.append(['01 Imperialism Theme.ogg', 'Imperialism Theme'])
     playlist.append(['02 Silent Ashes.ogg', 'Silent Ashes'])
 
     # write
     print('write to {}'.format(constants.SOUNDTRACK_INFO_FILE))
-    utils.write_to_file(constants.SOUNDTRACK_INFO_FILE, playlist)
+    utils.write_as_yaml(constants.SOUNDTRACK_INFO_FILE, playlist)

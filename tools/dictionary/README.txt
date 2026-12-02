@@ -1,7 +1,7 @@
-PyCharm Community (2017.3)
+PyCharm Community (2021.2)
 --------------------------
 
-File/Settings/Editor/Spelling/Dictionaries -> Add folders to load dictionaries: add this folder
+File/Settings/Editor/Natural Languages/Spelling -> Add custom dictionary (imperialism_remake.dic) on project level
 
 Words are case insensitive.
 

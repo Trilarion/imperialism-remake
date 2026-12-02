@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2016 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -20,18 +20,21 @@ Basic actions of QTcpServer, QTcpSocket communication.
 
 from PyQt5 import QtCore, QtNetwork
 
+
 def new_server_connection():
     print('new server connection')
 
+
 def new_client_connection():
     print('new client connection')
+
 
 def setup():
     server.listen(QtNetwork.QHostAddress.LocalHost, 34543)
     client_socket.connectToHost(QtNetwork.QHostAddress.LocalHost, 34543)
 
-if __name__ == '__main__':
 
+if __name__ == '__main__':
     app = QtCore.QCoreApplication([])
 
     server = QtNetwork.QTcpServer()

@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -19,8 +19,6 @@ Processes sound effects. (Not yet implemented.)
 
 wavfile (taken from scipy) requires numpy
 """
-
-import wavfile
 
 # read sound effects configuration
 pass

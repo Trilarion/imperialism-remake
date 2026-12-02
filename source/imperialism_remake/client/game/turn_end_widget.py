@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2020 amtyurin
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -13,6 +13,11 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+
+"""
+
 import logging
 
 from PyQt5 import QtWidgets, QtCore
@@ -29,7 +34,7 @@ class TurnEndWidget(QtWidgets.QWidget):
 
         logger.debug('__init__')
 
-        button = QtWidgets.QPushButton( "", self)
+        button = QtWidgets.QPushButton("", self)
         button.setIcon(tools.load_ui_icon('icon.end_turn.png'))
         button.setIconSize(QtCore.QSize(24, 24))
         button.clicked.connect(self._turn_end_clicked)

@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2016 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -19,19 +19,21 @@ Tests lib/qt
 """
 
 import unittest
+
 from PyQt5 import QtCore
+
 from imperialism_remake.lib import qt
+
 
 class TestRelativeLayout(unittest.TestCase):
 
     def test_calculate_constraints(self):
-
         parent = QtCore.QRect(10, 10, 1000, 500)
         size = QtCore.QSize(200, 100)
 
         constraint = qt.RelativeLayoutConstraint().south(10).west(20)
-        x,y = qt.calculate_relative_position(parent, size, constraint)
-        self.assertEqual((x,y), (30, 400))
+        x, y = qt.calculate_relative_position(parent, size, constraint)
+        self.assertEqual((x, y), (30, 400))
 
         constraint = qt.RelativeLayoutConstraint().north(30).east(40)
         x, y = qt.calculate_relative_position(parent, size, constraint)

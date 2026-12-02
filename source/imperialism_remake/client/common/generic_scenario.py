@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2020 amtyurin
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -18,6 +18,7 @@
 GUI and internal working of the scenario editor. This is also partly of the client but since the client should not
 know anything about the scenario, we put it in the server module.
 """
+
 import logging
 
 from PyQt5 import QtCore

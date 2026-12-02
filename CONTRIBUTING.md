@@ -6,7 +6,7 @@ Volunteers are always welcome. There are plenty of chances to take part in codin
 graphics design, discussing the game rules or just giving feedback.
 
 Most of these tasks can be discussed in the [community forum](http://remake.twelvepm.de/forum/),
-please consider registering there. Alterantively, use this [issue tracker](https://github.com/Trilarion/imperialism-remake/issues)
+please consider registering there. Alternatively, use the [issue tracker](https://github.com/Trilarion/imperialism-remake/issues)
 for inquiries.
 
 ## Feedback
@@ -47,7 +47,7 @@ conveniently integrates git with the explorer.
 
 Install [Python 3.X](https://www.python.org/downloads/). See also the [Python documentation](https://docs.python.org/3/).
 
-Only PyQt5 is required for running. Sphinx and sphinx_rtd_theme for creating the documentation.
+Only PyQt5 and [PyYAML](http://pyyaml.org/wiki/PyYAML) are required for running. Sphinx and sphinx_rtd_theme for creating the documentation.
 
 #### PyQt5
 
@@ -71,7 +71,7 @@ automatically.
 
 ### IDE
 
-I use [PyCharm Community Edition](http://www.jetbrains.com/pycharm/download/).
+For example use [PyCharm Community Edition](http://www.jetbrains.com/pycharm/download/).
 
 ### Packaging
 

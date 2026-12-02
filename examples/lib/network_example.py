@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2016 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -18,12 +18,14 @@
 Examples for usages of ExtendedTcpSocket and ExtendedTcpServer from lib.network
 """
 
-import sys, os
 import datetime
+import os
+import sys
 
 from PyQt5 import QtCore
 
 PORT = 37846
+
 
 def now():
     """
@@ -31,11 +33,13 @@ def now():
     """
     return datetime.datetime.now().strftime('%H:%M:%S,%f')
 
+
 def log(message):
     """
         Print a log message including the current time.
     """
     print('{}  {}'.format(now(), message))
+
 
 def client_connected():
     """
@@ -43,11 +47,13 @@ def client_connected():
     """
     log('client connected')
 
+
 def client_disconnected():
     """
         Client has been disconnected.
     """
     log('client disconnected')
+
 
 def client_connect():
     """
@@ -56,6 +62,7 @@ def client_connect():
     log('client tries to connect')
     client.connect_to_host(PORT)
 
+
 def client_sends_something():
     """
         Action, client tries to send something.
@@ -63,11 +70,13 @@ def client_sends_something():
     log('client tries to send something')
     client.send({'cat': [1, 2, 3]})
 
+
 def client_received(message):
     """
         Client received a message
     """
     log('client received message: {}'.format(message))
+
 
 def server_start():
     """
@@ -76,6 +85,7 @@ def server_start():
     log('server tries to start')
     server.start(PORT)
 
+
 def server_stop():
     """
         Action, server tries to stop.
@@ -83,7 +93,9 @@ def server_stop():
     log('server tries to stop')
     server.stop()
 
-server_client = None # server client
+
+server_client = None  # server client
+
 
 def server_new_client(client):
     """
@@ -95,11 +107,13 @@ def server_new_client(client):
     server_client.error.connect(print)
     log('server has new connection')
 
+
 def server_client_received(message):
     """
         Connected server client received something.
     """
     log('server-client received message: {}'.format(message))
+
 
 def server_client_sends_something():
     """
@@ -108,10 +122,12 @@ def server_client_sends_something():
     log('server-client tries to send something')
     server_client.send([1, 2, 'Three'])
 
+
 if __name__ == '__main__':
 
     # add source directory to path if needed
-    source_directory = os.path.realpath(os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, os.path.pardir, 'source'))
+    source_directory = os.path.realpath(
+        os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, os.path.pardir, 'source'))
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 

@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -19,7 +19,7 @@ Non-specific independent helper functions. Do not depend on any other part of th
 and base.constants and is specifically used by the project.
 """
 
-from PyQt5 import QtGui
+from PyQt5 import QtGui, QtCore
 
 from imperialism_remake.base import constants
 from imperialism_remake.lib import utils
@@ -55,11 +55,14 @@ def load_options(file_name):
     :param file_name:
     """
     global options
-    options = utils.read_from_file(file_name)
+    options = utils.read_as_yaml(file_name)
 
-    # if for some reason no dict, make it a dict
+    # if for some reason no dict, replace by an empty dict
     if type(options) is not dict:
         options = {}
+
+    # convert keys to options
+    options = {}
 
     # delete entries that are not in Constants.Options
     remove = [o for o in options.keys() if o not in constants.Options]
@@ -101,5 +104,21 @@ def save_options(file_name):
     :param file_name:
     """
 
+    # convert
+    global options
+    options = {k.name: v for k, v in options.items()}
+    for opt in ('MAINWINDOW_BOUNDS', ):
+        if opt in options:
+            options[opt] = convert_for_yaml(options[opt])
+
     # write to file
-    utils.write_to_file(file_name, options)
+    utils.write_as_yaml(file_name, options)
+
+
+def convert_for_yaml(o):
+    """
+
+    """
+    if type(o) == QtCore.QRect:
+        return '{}, {}, {}, {}'.format(o.x(), o.y(), o.width(), o.height())
+

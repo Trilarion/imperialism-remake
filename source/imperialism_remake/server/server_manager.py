@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2020 amtyurin
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -256,7 +256,7 @@ class ServerManager(QtCore.QObject):
         scenario_titles = []
         for scenario_file in scenario_files:
             reader = utils.ZipArchiveReader(scenario_file)
-            properties = reader.read_from_file(constants.SCENARIO_FILE_PROPERTIES)
+            properties = reader.read_as_yaml(constants.SCENARIO_FILE_PROPERTIES)
             scenario_titles.append(properties[constants.ScenarioProperty.TITLE])
 
         # zip files and titles together

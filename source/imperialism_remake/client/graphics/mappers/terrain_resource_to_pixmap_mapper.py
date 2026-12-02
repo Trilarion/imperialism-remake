@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2020 amtyurin
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -13,6 +13,11 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+
+"""
+
 import logging
 
 from imperialism_remake.base import constants
@@ -28,7 +33,7 @@ class TerrainResourceToPixmapMapper(TerrainToPixmapMapper):
 
     def get_pixmap_of_type(self, resource_type: int):
         if resource_type < 1 or resource_type > len(self.pixmaps):
-            #logger.warning('Tile type undefined: %s', resource_type)
+            # logger.warning('Tile type undefined: %s', resource_type)
             return None
 
         return self._get_pixmap_of_type(resource_type)

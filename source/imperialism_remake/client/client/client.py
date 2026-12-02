@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -84,7 +84,7 @@ def create_start_screen_widget(actions):
     layout.addWidget(subtitle)
 
     image_map_file = constants.extend(constants.GRAPHICS_UI_FOLDER, 'start.overlay.info')
-    image_map = utils.read_from_file(image_map_file)
+    image_map = utils.read_as_yaml(image_map_file)
 
     # security check, they have to be the same
     if actions.keys() != image_map.keys():

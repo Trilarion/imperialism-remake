@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2020 amtyurin
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -58,6 +58,3 @@ class Workforce:
         self._workforce_action = WorkforceAction.STAND
         self._new_row = self._row
         self._new_column = self._column
-
-
-

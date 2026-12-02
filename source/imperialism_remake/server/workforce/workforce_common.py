@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2020 amtyurin
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -39,7 +39,8 @@ class WorkforceCommon:
         if terrain_type == TerrainType.SEA.value:
             return False
 
-        for w_id, workforce in self._server_scenario.get_nation_asset(self._turn_planned.get_nation()).get_workforces().items():
+        for w_id, workforce in self._server_scenario.get_nation_asset(
+                self._turn_planned.get_nation()).get_workforces().items():
             if w_id != self.get_id():
                 w_row, w_col = workforce.get_new_position()
                 if new_row == w_row and new_column == w_col:

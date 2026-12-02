@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2017 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -21,7 +21,6 @@
 """
 
 if __name__ == '__main__':
-
     from PyQt5 import QtWidgets, QtCore
 
     app = QtWidgets.QApplication([])

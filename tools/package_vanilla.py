@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -20,12 +20,16 @@ data but requires Python and Python modules to be installed manually before.
 It serves as generic non Windows distribution for the moment.
 """
 
-import os, sys, shutil, zipfile
+import os
+import shutil
+import sys
+import zipfile
 
 if __name__ == '__main__':
 
     # first build the documentation
     from build_documentation import build_documentation
+
     build_documentation()
 
     # add source directory to path if needed
@@ -41,6 +45,7 @@ if __name__ == '__main__':
 
     # get build folder name
     from imperialism_remake import version
+
     target_directory_name = 'ImperialismRemake-{}'.format(version.__version__)
     target_zip_name = 'ImperialismRemake-{}-allOS.zip'.format(version.__version__)
     target_directory = os.path.join(build_directory, target_directory_name)
@@ -56,13 +61,16 @@ if __name__ == '__main__':
 
     # add some more files
     shutil.copyfile(os.path.join(root_directory, 'LICENSE'), os.path.join(target_directory, 'LICENSE'))
-    shutil.copyfile(os.path.join(root_directory, 'documentation', 'README-allOS.txt'), os.path.join(target_directory, 'README.txt'))
+    shutil.copyfile(os.path.join(root_directory, 'documentation', 'README-allOS.txt'),
+                    os.path.join(target_directory, 'README.txt'))
+
 
     # zip the directory
     def zipdir(path, zip):
         for root, dirs, files in os.walk(path):
             for file in files:
                 zip.write(os.path.join(root, file))
+
 
     zip = zipfile.ZipFile(target_zip, 'w', zipfile.ZIP_DEFLATED)
     zipdir(target_directory, zip)

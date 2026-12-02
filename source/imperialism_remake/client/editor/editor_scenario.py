@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -18,6 +18,7 @@
 GUI and internal working of the scenario editor. This is also partly of the client but since the client should not
 know anything about the scenario, we put it in the server module.
 """
+
 import logging
 import os
 
@@ -71,7 +72,7 @@ class EditorScenario(GenericScenario):
         self.server_scenario[constants.ScenarioProperty.TITLE] = properties[
             constants.ScenarioProperty.TITLE]
         self.server_scenario.create_empty_map(properties[constants.ScenarioProperty.MAP_COLUMNS],
-                                               properties[constants.ScenarioProperty.MAP_ROWS])
+                                              properties[constants.ScenarioProperty.MAP_ROWS])
 
         # standard rules
         self.server_scenario[constants.ScenarioProperty.RULES] = 'standard.rules'
@@ -79,6 +80,6 @@ class EditorScenario(GenericScenario):
         # TODO rules as extra?
         rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER,
                                      self.server_scenario[constants.ScenarioProperty.RULES])
-        self.server_scenario.get_scenario_base()._rules = utils.read_from_file(rule_file)
+        self.server_scenario.get_scenario_base()._rules = utils.read_as_yaml(rule_file)
 
         self._init()

@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -87,6 +87,7 @@ TILE_SIZE = 80
 WORKFORCE_SIZE = [48, 60]
 
 PANEL_VIEW_WIDTH = 300
+
 
 # options
 
@@ -198,6 +199,7 @@ class ScenarioProperty(utils.AutoNumberedEnum):
     GAME_YEAR_RANGE = ()
     PLAYER_NATION = ()
 
+
 @unique
 class NationProperty(utils.AutoNumberedEnum):
     """
@@ -210,6 +212,7 @@ class NationProperty(utils.AutoNumberedEnum):
     CAPITAL_PROVINCE = ()
     ASSETS = ()
     PROSPECTOR_RESOURCE_STATE = ()
+
 
 @unique
 class ProvinceProperty(utils.AutoNumberedEnum):

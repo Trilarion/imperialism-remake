@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2016 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -21,7 +21,6 @@ Simple example of how to show a web view with PyQt5. Uses QtWebEngineWidgets.QtW
 from PyQt5 import QtCore, QtWidgets, QtWebEngineWidgets
 
 if __name__ == '__main__':
-
     # create app
     app = QtWidgets.QApplication([])
 

@@ -2,8 +2,10 @@
 Setup
 """
 
-from setuptools import setup, find_packages
 import os
+
+from setuptools import setup, find_packages
+
 import imperialism_remake.version as vs
 
 HERE = os.path.abspath(os.path.dirname(__file__))
@@ -40,20 +42,19 @@ def get_package_data_files():
 
 
 if __name__ == "__main__":
-
     setup(name='imperialism_remake',
-        version=vs.__version__,
-        description='Open source remake of Imperialism',
-        long_description=get_long_description(),
-        url='http://remake.twelvepm.de/',
-        author='Trilarion',
-        author_email='imperialism_remake@twelvepm.de',
-        license='GPL',
-        classifiers=CLASSIFIERS,
-        keywords=KEYWORDS,
-        package_dir={'': 'source'},
-        packages=find_packages(where=os.path.join(HERE, 'source')),
-        install_requires=['PyQt5>=5.15', 'ipgetter2>=1.10'],
-        package_data=get_package_data_files(),
-        entry_points={'console_scripts': ['imperialism_remake_start=imperialism_remake.start:main']},
-        zip_safe=False)
+          version=vs.__version__,
+          description='Open source remake of Imperialism',
+          long_description=get_long_description(),
+          url='http://remake.twelvepm.de/',
+          author='Trilarion',
+          author_email='imperialism_remake@twelvepm.de',
+          license='GPL',
+          classifiers=CLASSIFIERS,
+          keywords=KEYWORDS,
+          package_dir={'': 'source'},
+          packages=find_packages(where=os.path.join(HERE, 'source')),
+          install_requires=['ruamel.yaml>=0.16', 'PyQt5>=5.15', 'ipgetter2>=1.10'],
+          package_data=get_package_data_files(),
+          entry_points={'console_scripts': ['imperialism_remake_start=imperialism_remake.start:main']},
+          zip_safe=False)

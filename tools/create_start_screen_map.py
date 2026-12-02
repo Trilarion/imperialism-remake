@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2014-16 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -18,12 +18,14 @@
 Generates the hot image areas map of the start screen.
 """
 
-import os, sys
+import os
+import sys
 
 if __name__ == '__main__':
 
     # add source directory to path if needed
-    source_directory = os.path.realpath(os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, 'source'))
+    source_directory = os.path.realpath(
+        os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, 'source'))
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
@@ -66,4 +68,4 @@ if __name__ == '__main__':
     # write
     file_name = os.path.join(constants.GRAPHICS_UI_FOLDER, 'start.overlay.info')
     print('write to {}'.format(file_name))
-    utils.write_to_file(file_name, map)
+    utils.write_as_yaml(file_name, map)

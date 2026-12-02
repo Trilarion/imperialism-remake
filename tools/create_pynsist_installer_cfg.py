@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) 2017 Trilarion
+# Copyright (C) The remake team
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -19,7 +19,8 @@ Generates an updated pynsist installer configuration to be used
 to create a Windows installer with pynsist.
 """
 
-import os, sys
+import os
+import sys
 from string import Template
 
 if __name__ == '__main__':
@@ -37,6 +38,7 @@ if __name__ == '__main__':
 
     # create replacement dictionary
     from imperialism_remake import version
+
     substitution_dictionary = {
         'version': version.__version__
     }
