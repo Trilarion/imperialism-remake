@@ -4,6 +4,15 @@
 
 Imperialism Remake is an open source game project to create a game very similar to the original [Imperialism](https://en.wikipedia.org/wiki/Imperialism_(video_game)). It is written in Python.
 
+## Project Resources
+
+- [Homepage](http://remake.twelvepm.de/)
+- [Community](http://remake.twelvepm.de/forum/)
+- [Download](http://remake.twelvepm.de/home/download/)
+- [Sources](https://github.com/Trilarion/imperialism-remake)
+- [Contribute](CONTRIBUTING.md)
+- [Documentation](http://imperialism-remake.readthedocs.io/en/latest/?badge=latest)
+
 ## Download and Requirements
 
 The current version can be found on the [download page](http://remake.twelvepm.de/home/download/). The packages for Windows,

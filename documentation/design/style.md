@@ -1,0 +1,134 @@
+# Code and Documentation Style
+
+This guide collects the code, documentation and development conventions used in this repository.
+
+## Documentation
+
+- Use descriptive headings to organize documents and keep paragraphs concise.
+- Wrap prose at 100 characters where practical. Keep code, URLs and other unbreakable tokens intact.
+- Do not use Markdown tables or fixed-width diagrams. Present information in prose or lists instead.
+- Mermaid diagrams are allowed when nearby prose explains the relationships or flow they show.
+- Use fenced code blocks with a language identifier for commands and code.
+- Use relative links for files and directories within the repository.
+- The user manual in `documentation/manual` is written in Markdown and processed by Sphinx with
+  MyST, using default Sphinx settings. It is user-facing: it explains how to use the application
+  and leaves internal workings (modules, data model, implementation decisions) to the design
+  documents. Address the reader directly, name controls exactly as the UI labels them, and link
+  between pages with relative Markdown links to `.md` files.
+
+## Visual design
+
+- Record the source and license of every piece of artwork in [Artwork and Licenses](artwork.md).
+
+## Python
+
+### General conventions
+
+- Support Python 3.11+ and use type hints where applicable.
+- Use `PascalCase` for classes, `snake_case` for functions and variables, and `UPPER_SNAKE_CASE`
+  for constants. Prefix private or internal names with `_`.
+- Use UTF-8 source files. Do not add shebangs or encoding declarations.
+- Use `pathlib` for file paths.
+- In `source`, use module logging (`logging.getLogger(__name__)`) rather than `print()` or direct
+  writes to `sys.stdout`.
+- Keep shared logic importable without side effects, and avoid import cycles between modules.
+- Keep game logic and UI concerns separated into their respective packages.
+
+### Imports and dependencies
+
+- Organize imports in standard-library, third-party and local groups.
+- Use conventional, brief lowercase aliases for scientific libraries where appropriate, such as
+  `import numpy as np`, `import pandas as pd` and `import matplotlib.pyplot as plt`.
+- Use `import pathlib`, `import typing` and `import pydantic`, and qualify their members
+  (`pathlib.Path`, `typing.Optional`, `pydantic.BaseModel`).
+- For PySide6, import only `QtCore`, `QtGui` and `QtWidgets` from the package, and qualify their
+  members (for example, `QtWidgets.QWidget` and `QtCore.Signal`).
+- Prefer absolute imports for clarity. Use `from __future__ import annotations` where needed, and
+  use module-qualified imports for typing and libraries as described above.
+- Preferred libraries when a new dependency is needed include PySide6 and Pydantic v2.
+
+### Strings, docstrings and comments
+
+- Use single quotes for strings and f-strings. Use triple double quotes (`"""`) for docstrings.
+- Put the opening and closing docstring delimiters on their own lines.
+- Start every Python module with a docstring describing its purpose. Do not include author or
+  maintainer information. End the module docstring with
+  `Copyright (c) <YEAR> The Imperialism Remake team`, replacing `<YEAR>` with the current year.
+  Separate the notice from preceding text with a blank line.
+- Give every function and method a comprehensive docstring describing its purpose, parameters,
+  return value, and notable assumptions or side effects. Document potential exceptions where
+  relevant. Use Google-style `Args:`, `Returns:` and `Raises:` sections as applicable.
+- Describe classes and modules with docstrings that explain their purpose and key assumptions.
+- Explain non-obvious logic and decisions in comments with enough detail to clarify them; avoid
+  comments that merely restate code or narrate routine steps.
+- Start inline comments with a lowercase letter unless the first word is a proper noun or acronym.
+  Use American English spelling and wording in comments, docstrings and identifiers.
+- Do not use repeated-symbol separator lines or enumerated step comments. Add `# TODO` comments for
+  known limitations or future improvements.
+
+### Entry points
+
+- Do not use `argparse` or another CLI argument-parsing library. Configure runs with plain
+  variables declared directly above the `run` method or equivalent entry point, with a short
+  comment above each explaining its purpose.
+
+## Project organization and quality
+
+- Organize each feature or domain in its own package or subpackage.
+- Keep examples and snippets in `examples/`, mirroring the `source/` layout; they sit outside the
+  first-party package contract.
+- Store JSON-based application settings in their configuration files.
+- Name test files `test_*.py`, test classes `Test*` and test functions `test_*`.
+- Keep tests under `tests/test/`, organized by package and domain.
+- Run tests through the active workspace Python executable, for example:
+
+  ```powershell
+  <active-workspace-python> -m pytest tests/test/
+  ```
+
+- Pyright is configured in `[tool.pyright]` in `pyproject.toml`; type checking is currently
+  configured in basic mode for `source`, `tests`, and `tools`. The configuration excludes
+  `documentation/`, `build/`, and `dist/`. Enable a stricter mode when working on a typed slice.
+
+## Example file structure
+
+```python
+"""
+Brief description of module purpose and key functionality.
+
+Copyright (c) <YEAR> The Imperialism Remake team
+"""
+
+from __future__ import annotations
+
+import pathlib
+
+from imperialism_remake.base import constants as c
+
+
+class MyClass:
+    """
+    Describe the class purpose and key assumptions.
+    """
+
+    def __init__(self, param: str) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            param: Value stored for later use.
+        """
+        self.param = param
+
+    def public_method(self) -> None:
+        """
+        Describe what this method does.
+        """
+        pass
+
+    def _private_method(self) -> None:
+        """
+        Describe the internal method.
+        """
+        pass
+```

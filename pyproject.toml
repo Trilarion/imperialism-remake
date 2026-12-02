@@ -1,0 +1,39 @@
+[project]
+name = "imperialism_remake"
+version = "0.2.2"
+description = "Open source remake of Imperialism"
+readme = "documentation/setup_py_long_description.txt"
+requires-python = ">=3.11"
+license = { text = "GPL" }
+authors = [
+    { name = "Trilarion", email = "imperialism_remake@twelvepm.de" },
+]
+keywords = ["imperialism", "remake", "turn based strategy", "game", "open source"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Games/Entertainment :: Turn Based Strategy",
+]
+dependencies = [
+    "ruamel.yaml>=0.16",
+    "PyQt5>=5.15",
+    "ipgetter2>=1.1.0",
+]
+
+[project.optional-dependencies]
+docs = ["myst-parser"]
+test = ["pytest", "pytest-qt"]
+
+[project.urls]
+Homepage = "http://remake.twelvepm.de/"
+
+[tool.pyright]
+include = ["source", "tests", "tools"]
+exclude = ["documentation", "build", "dist"]
+pythonVersion = "3.11"
+pythonPlatform = "All"
+typeCheckingMode = "basic"
+

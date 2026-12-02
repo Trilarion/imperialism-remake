@@ -42,21 +42,14 @@ def get_arguments():
 
 def main():
     """
-    Main entry point. Called from the script generated in setup.py and called when running this module with python.
+    Main entry point. Called from the console script generated from pyproject.toml and called when running this module with python.
     """
 
-    # TODO freeze_support might be needed for windows
-    # (https://docs.python.org/3.6/library/multiprocessing.html#multiprocessing.freeze_support)
-    # check if this is still the case, we are using pynsist (https://github.com/takluyver/pynsist)
-    # for packaging on Windows
-    # multiprocessing.freeze_support()
-    # probably not with pynsist because it ships a full featured Python
-
-    # guidelines at https://docs.python.org/3.6/library/multiprocessing.html#programming-guidelines
+    # guidelines at https://docs.python.org/3/library/multiprocessing.html#programming-guidelines
     multiprocessing.set_start_method('spawn')
 
-    # test for minimal supported python version (3.5)
-    required_version = (3, 5)
+    # test for minimal supported Python version (3.11)
+    required_version = (3, 11)
     if sys.version_info < required_version:
         raise RuntimeError('Python version must be {}.{} at least.'.format(*required_version))
 

@@ -28,7 +28,7 @@ The folder structure is as follow:
 - `examples` Code snippets demonstrating certain aspects of the code base. No tests
 - `prototypes` Showcase implementation of larger parts of the game before they are integrated in the code base.
 - `source` The code base of the game with game assets (artwork, sound, ..) located at `source/imperialism_remake/data`
-- `test` Collection of tests.
+- `tests/test` Collection of tests.
 - `tools` Helper scripts for creating content files, building the documentation, ..
 
 
@@ -45,9 +45,9 @@ conveniently integrates git with the explorer.
 
 ### Python environment
 
-Install [Python 3.X](https://www.python.org/downloads/). See also the [Python documentation](https://docs.python.org/3/).
+Install [Python 3.11 or newer](https://www.python.org/downloads/). See also the [Python documentation](https://docs.python.org/3/).
 
-Only PyQt5 and [PyYAML](http://pyyaml.org/wiki/PyYAML) are required for running. Sphinx and sphinx_rtd_theme for creating the documentation.
+PyQt5 and `ruamel.yaml` are required for running. Sphinx and MyST-Parser are required for creating the documentation.
 
 #### PyQt5
 
@@ -64,8 +64,16 @@ of the underlying C++ Qt 5.X framework is very useful since PyQt5 is almost 100%
 
 ### Tests
 
-All tests in folder `test` can be run by executing `test/run_tests.py`. We also use Travis CI to run the tests
-automatically.
+Install the test dependencies with the active workspace Python executable:
+`<active-workspace-python> -m pip install ".[test]"`. From the repository root, put `source` on
+Python's import path and run pytest through the same executable. For example:
+
+```powershell
+$env:PYTHONPATH = 'source'
+<active-workspace-python> -m pytest tests/test/
+```
+
+Tests are also run automatically in CI.
 
 [![Build Status](https://travis-ci.org/Trilarion/imperialism-remake.svg?branch=master)](https://travis-ci.org/Trilarion/imperialism-remake)
 
@@ -75,4 +83,4 @@ For example use [PyCharm Community Edition](http://www.jetbrains.com/pycharm/dow
 
 ### Packaging
 
-Packaging on Linux and macOS has not progressed much so far. Windows packaging is with pynsist. Instructions will be added later.
+Packaging instructions for supported platforms will be added before releases are published.

@@ -722,7 +722,7 @@ class ClockLabel(QtWidgets.QLabel):
         """
         super().__init__(*args, **kwargs)
 
-        # customize format if desired (https://docs.python.org/3.5/library/datetime.html#strftime-strptime-behavior)
+        # customize format if desired (https://docs.python.org/3/library/datetime.html#strftime-strptime-behavior)
         self.time_format = '%H:%M'
 
         # initial update
