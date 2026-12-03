@@ -20,6 +20,7 @@ Only static values here.
 """
 
 import os
+import typing
 from enum import unique
 
 from imperialism_remake.base import switches
@@ -57,11 +58,13 @@ SCENARIO_CLIENT_STANDARD_FILE = extend(SCENARIO_CLIENT_FOLDER, 'standard.config'
 #: music related folders
 MUSIC_FOLDER = extend(ARTWORK_FOLDER, 'music')
 SOUNDTRACK_FOLDER = extend(MUSIC_FOLDER, 'soundtrack')
-SOUNDTRACK_INFO_FILE = extend(SOUNDTRACK_FOLDER, 'soundtrack.info')
+SOUNDTRACK_JSON_FILE = extend(SOUNDTRACK_FOLDER, 'soundtrack.json')
+SOUNDTRACK_INFO_FILE = SOUNDTRACK_JSON_FILE
 
 #: graphics related folders
 GRAPHICS_FOLDER = extend(ARTWORK_FOLDER, 'graphics')
 GRAPHICS_UI_FOLDER = extend(GRAPHICS_FOLDER, 'ui')
+START_SCREEN_MAP_FILE = extend(GRAPHICS_UI_FOLDER, 'start.overlay.json')
 GRAPHICS_MAP_FOLDER = extend(GRAPHICS_FOLDER, 'map')
 GRAPHICS_MAP_ICON_FOLDER = extend(GRAPHICS_MAP_FOLDER, 'cursors')
 GRAPHICS_TERRAINS_FOLDER = extend(GRAPHICS_MAP_FOLDER, 'terrains')
@@ -96,6 +99,8 @@ class Option(utils.AutoNumberedEnum):
     """
     Options as automatically numbered enum. The members of it are then the Options.
     """
+    default: typing.Any
+
     LOCALSERVER_OPEN = ()
     # local server accepts outside connections
     LOCALSERVER_NAME = ()
@@ -116,6 +121,7 @@ Options = list(Option)
 Option.LOCALSERVER_OPEN.default = False
 Option.LOCALSERVER_NAME.default = 'Alice'
 Option.LOCALCLIENT_NAME.default = 'Bob'
+Option.MAINWINDOW_MAXIMIZED.default = False
 # no bounds
 Option.MAINWINDOW_BOUNDS.default = None
 # we start full screen (can be unset by the program for some linux desktop environments)

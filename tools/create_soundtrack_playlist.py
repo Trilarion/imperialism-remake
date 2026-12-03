@@ -33,14 +33,23 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
+    from imperialism_remake.client.config.configuration import (
+        SoundtrackConfiguration,
+        SoundtrackTrack,
+    )
     from imperialism_remake.lib import utils
     from imperialism_remake.base import constants
 
-    # create the playlist, a list of (filename, title)
-    playlist = []
-    playlist.append(['01 Imperialism Theme.ogg', 'Imperialism Theme'])
-    playlist.append(['02 Silent Ashes.ogg', 'Silent Ashes'])
+    playlist = SoundtrackConfiguration(
+        tracks=[
+            SoundtrackTrack(filename='01 Imperialism Theme.ogg', title='Imperialism Theme'),
+            SoundtrackTrack(filename='02 Silent Ashes.ogg', title='Silent Ashes'),
+        ]
+    )
 
     # write
-    print('write to {}'.format(constants.SOUNDTRACK_INFO_FILE))
-    utils.write_as_yaml(constants.SOUNDTRACK_INFO_FILE, playlist)
+    print('write to {}'.format(constants.SOUNDTRACK_JSON_FILE))
+    utils.write_as_json(
+        constants.SOUNDTRACK_JSON_FILE,
+        playlist.model_dump(mode='json'),
+    )

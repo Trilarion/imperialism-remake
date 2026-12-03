@@ -30,7 +30,12 @@ Map parameters
 
 # Scenario File Format
 
-Game data is stored in zipped YAML (JSON like) files. We have scenarios. Saved games are also valid scenarios. There is automatic saving. Upon starting (loading) a scenario, some parameters can be changed, but not all.
+Game data is stored in zipped scenario files. Saved games are also valid scenarios. There is automatic saving. Upon
+starting (loading) a scenario, some parameters can be changed, but not all. The initial JSON migration does not
+change scenario archive serialization.
+
+The standard ruleset is stored separately as JSON records in `data/scenarios/rules/standard.rules` and validated
+with Pydantic models.
 
 Adjustable parameters of stored save games upon load:
 * Player nation

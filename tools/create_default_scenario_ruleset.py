@@ -18,6 +18,7 @@
 Generate the default rules.
 """
 
+import enum
 import os
 import sys
 
@@ -39,8 +40,16 @@ if __name__ == '__main__':
 
     from imperialism_remake.lib import utils
     from imperialism_remake.base import constants
+    from imperialism_remake.server.models.scenario_rules import ScenarioRules
 
-    rules = {}
+    def as_records(
+        settings: dict[enum.Enum | int, dict[str, object]],
+    ) -> list[dict[str, object]]:
+        """Convert enum-keyed settings to JSON records with stable numeric IDs."""
+        return [
+            {'id': key.value if isinstance(key, enum.Enum) else key, **value}
+            for key, value in settings.items()
+        ]
 
     # terrain names
     terrain_settings = {
@@ -52,8 +61,6 @@ if __name__ == '__main__':
         TerrainType.SWAMP.value: {'name': 'Swamp', 'texture_filename': 'terrain.swamp.outer.png'},
         TerrainType.DESERT.value: {'name': 'Desert', 'texture_filename': 'terrain.desert.outer.png'}
     }
-    rules['terrain_settings'] = terrain_settings
-
     terrain_resources_settings = {
         TerrainResourceType.BUFFALO.value: {'name': 'Buffalo', 'texture_filename': 'resource.buffalo.outer.png',
                                             'raw_resource_type': RawResourceType.MEAT},
@@ -79,8 +86,6 @@ if __name__ == '__main__':
         TerrainResourceType.SHEEP.value: {'name': 'Sheep', 'texture_filename': 'resource.sheep.outer.png',
                                           'raw_resource_type': RawResourceType.WOOL}
     }
-    rules['terrain_resources_settings'] = terrain_resources_settings
-
     raw_resources_settings = {
         RawResourceType.APPLE.value: {'name': 'Apple', 'texture_filename': '<must be proper image.png>'},
         RawResourceType.WHEAT.value: {'name': 'Wheat', 'texture_filename': '<must be proper image.png>'},
@@ -94,8 +99,6 @@ if __name__ == '__main__':
         RawResourceType.WOOL.value: {'name': 'Wool', 'texture_filename': '<must be proper image.png>'},
         RawResourceType.COTTON.value: {'name': 'Cotton', 'texture_filename': '<must be proper image.png>'},
     }
-    rules['raw_resources_settings'] = raw_resources_settings
-
     material_settings = {
         Materials.CANNED_FOOD: {'name': 'Canned Food', 'texture_filename': '<must be proper image.png>'},
         Materials.FABRIC: {'name': 'Fabric', 'texture_filename': '<must be proper image.png>'},
@@ -104,16 +107,12 @@ if __name__ == '__main__':
         Materials.PAPER: {'name': 'Paper', 'texture_filename': '<must be proper image.png>'},
         Materials.STEEL: {'name': 'Steel', 'texture_filename': '<must be proper image.png>'}
     }
-    rules['material_settings'] = material_settings
-
     goods_settings = {
         Goods.ARMAMENTS: {'name': 'Armaments', 'texture_filename': '<must be proper image.png>'},
         Goods.CLOTHING: {'name': 'Clothing', 'texture_filename': '<must be proper image.png>'},
         Goods.FURNITURE: {'name': 'Furniture', 'texture_filename': '<must be proper image.png>'},
         Goods.HARDWARE: {'name': 'Hardware', 'texture_filename': '<must be proper image.png>'}
     }
-    rules['goods_settings'] = goods_settings
-
     workforce_settings = {
         WorkforceType.ENGINEER.value: {'name': 'Engineer', 'texture_filename_stand': 'engineer.stand.png',
                                        'texture_filename_on_duty': 'engineer.on_duty.png'},
@@ -128,8 +127,6 @@ if __name__ == '__main__':
         WorkforceType.RANCHER.value: {'name': 'Rancher', 'texture_filename_stand': 'rancher.stand.png',
                                       'texture_filename_on_duty': 'rancher.on_duty.png'}
     }
-    rules['workforce_settings'] = workforce_settings
-
     workforce_action_cursors = {
         WorkforceType.ENGINEER: {'workforce_action_cursor_move': 'cursor.action.move.png',
                                  'workforce_action_cursor_duty_action': 'cursor.engineer.build.construction.png',
@@ -150,8 +147,6 @@ if __name__ == '__main__':
                                 'workforce_action_cursor_duty_action': 'cursor.rancher.build.png',
                                 'workforce_action_cursor_not_allowed': 'cursor.action.not.allowed.png'}
     }
-    rules['workforce_action_cursors'] = workforce_action_cursors
-
     structure_settings = {
         StructureType.WAREHOUSE.value: {'name': 'Warehouse', 'texture_filename': 'engineer.warehouse.png'},
         StructureType.FARM_ELEVATOR.value: {'name': 'Elevator', 'texture_filename': 'farmer.elevator.png'},
@@ -159,9 +154,18 @@ if __name__ == '__main__':
         StructureType.MINE.value: {'name': 'Mine', 'texture_filename': 'miner.mine.png'},
         StructureType.RANCH.value: {'name': 'Ranch', 'texture_filename': 'rancher.ranch.png'}
     }
-    rules['structure_settings'] = structure_settings
+    rules = ScenarioRules.model_validate({
+        'terrain_settings': as_records(terrain_settings),
+        'terrain_resources_settings': as_records(terrain_resources_settings),
+        'raw_resources_settings': as_records(raw_resources_settings),
+        'material_settings': as_records(material_settings),
+        'goods_settings': as_records(goods_settings),
+        'workforce_settings': as_records(workforce_settings),
+        'workforce_action_cursors': as_records(workforce_action_cursors),
+        'structure_settings': as_records(structure_settings),
+    })
 
     # save
     file = constants.SCENARIO_RULESET_STANDARD_FILE
     print('write to {}'.format(file))
-    utils.write_as_yaml(file, rules)
+    utils.write_as_json(file, rules.model_dump(mode='json'))

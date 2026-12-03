@@ -18,12 +18,41 @@
 General utility functions (not graphics related) only based on Python or common libraries (not Qt) and not specific
 to the project.
 """
+import json
 import zipfile
 from enum import Enum
+from typing import Any
 
 from ruamel.yaml import YAML
 
 yaml = YAML()
+
+
+def read_as_json(file_name: str) -> Any:
+    """
+    Read a JSON value from a UTF-8 encoded file.
+
+    Args:
+        file_name: File to read.
+
+    Returns:
+        The decoded JSON value.
+    """
+    with open(file_name, encoding='utf-8') as file:
+        return json.load(file)
+
+
+def write_as_json(file_name: str, value: Any) -> None:
+    """
+    Write a value as indented, UTF-8 encoded JSON.
+
+    Args:
+        file_name: File to write.
+        value: JSON-serializable value.
+    """
+    with open(file_name, 'w', encoding='utf-8') as file:
+        json.dump(value, file, ensure_ascii=False, indent=2)
+        file.write('\n')
 
 
 class AutoNumberedEnum(Enum):

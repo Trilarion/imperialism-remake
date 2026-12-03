@@ -28,6 +28,7 @@ from imperialism_remake.lib import utils
 from imperialism_remake.server.models.nation_asset import NationAsset
 from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
+from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.technology_type import TechnologyType
@@ -101,7 +102,9 @@ class ServerScenario:
         # TODO how to specify which rules file apply
         rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER,
                                      server_scenario[constants.ScenarioProperty.RULES])
-        server_scenario.get_scenario_base().rules = utils.read_as_yaml(rule_file)
+        server_scenario.get_scenario_base().rules = ScenarioRules.from_file(
+            rule_file
+        ).to_runtime_data()
 
         if ServerScenarioBase.ROAD not in server_scenario._scenario_base.maps:
             server_scenario._scenario_base.maps[ServerScenarioBase.ROAD] = []

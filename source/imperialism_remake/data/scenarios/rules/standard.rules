@@ -1,137 +1,332 @@
-goods_settings:
-  ? !!python/object/apply:imperialism_remake.server.models.goods.Goods [4]
-  : {name: Armaments, texture_filename: <must be proper image.png>}
-  ? !!python/object/apply:imperialism_remake.server.models.goods.Goods [1]
-  : {name: Clothing, texture_filename: <must be proper image.png>}
-  ? !!python/object/apply:imperialism_remake.server.models.goods.Goods [2]
-  : {name: Furniture, texture_filename: <must be proper image.png>}
-  ? !!python/object/apply:imperialism_remake.server.models.goods.Goods [3]
-  : {name: Hardware, texture_filename: <must be proper image.png>}
-material_settings:
-  ? !!python/object/apply:imperialism_remake.server.models.materials.Materials [1]
-  : {name: Canned Food, texture_filename: <must be proper image.png>}
-  ? !!python/object/apply:imperialism_remake.server.models.materials.Materials [2]
-  : {name: Fabric, texture_filename: <must be proper image.png>}
-  ? !!python/object/apply:imperialism_remake.server.models.materials.Materials [6]
-  : {name: Fuel, texture_filename: <must be proper image.png>}
-  ? !!python/object/apply:imperialism_remake.server.models.materials.Materials [5]
-  : {name: Lumber, texture_filename: <must be proper image.png>}
-  ? !!python/object/apply:imperialism_remake.server.models.materials.Materials [3]
-  : {name: Paper, texture_filename: <must be proper image.png>}
-  ? !!python/object/apply:imperialism_remake.server.models.materials.Materials [4]
-  : {name: Steel, texture_filename: <must be proper image.png>}
-raw_resources_settings:
-  1: {name: Apple, texture_filename: <must be proper image.png>}
-  2: {name: Wheat, texture_filename: <must be proper image.png>}
-  3: {name: Meat, texture_filename: <must be proper image.png>}
-  4: {name: Fish, texture_filename: <must be proper image.png>}
-  5: {name: Wood, texture_filename: <must be proper image.png>}
-  6: {name: Oil, texture_filename: <must be proper image.png>}
-  7: {name: Ore, texture_filename: <must be proper image.png>}
-  8: {name: Coal, texture_filename: <must be proper image.png>}
-  9: {name: Money, texture_filename: <must be proper image.png>}
-  10: {name: Wool, texture_filename: <must be proper image.png>}
-  11: {name: Cotton, texture_filename: <must be proper image.png>}
-structure_settings:
-  1: {name: Warehouse, texture_filename: engineer.warehouse.png}
-  2: {name: Elevator, texture_filename: farmer.elevator.png}
-  3: {name: Logging, texture_filename: forester.logging.png}
-  4: {name: Mine, texture_filename: miner.mine.png}
-  5: {name: Ranch, texture_filename: rancher.ranch.png}
-terrain_resources_settings:
-  1:
-    name: Grain
-    raw_resource_type: !!python/object/apply:imperialism_remake.server.models.raw_resource_type.RawResourceType [
-      2]
-    texture_filename: resource.grain.outer.png
-  2:
-    name: Orchard
-    raw_resource_type: !!python/object/apply:imperialism_remake.server.models.raw_resource_type.RawResourceType [
-      1]
-    texture_filename: resource.orchard.outer.png
-  3:
-    name: Buffalo
-    raw_resource_type: &id002 !!python/object/apply:imperialism_remake.server.models.raw_resource_type.RawResourceType [
-      3]
-    texture_filename: resource.buffalo.outer.png
-  4:
-    name: Cotton
-    raw_resource_type: !!python/object/apply:imperialism_remake.server.models.raw_resource_type.RawResourceType [
-      11]
-    texture_filename: resource.cotton.outer.png
-  5:
-    name: Sheep
-    raw_resource_type: !!python/object/apply:imperialism_remake.server.models.raw_resource_type.RawResourceType [
-      10]
-    texture_filename: resource.sheep.outer.png
-  6:
-    name: Forest
-    raw_resource_type: &id001 !!python/object/apply:imperialism_remake.server.models.raw_resource_type.RawResourceType [
-      5]
-    texture_filename: resource.forest.outer.png
-  7:
-    name: Scrub forest
-    raw_resource_type: *id001
-    texture_filename: resource.scrubforest.outer.png
-  8:
-    invisible: true
-    name: Oil
-    raw_resource_type: !!python/object/apply:imperialism_remake.server.models.raw_resource_type.RawResourceType [
-      6]
-    texture_filename: resource.oil.outer.png
-  9:
-    invisible: true
-    name: Coal
-    raw_resource_type: !!python/object/apply:imperialism_remake.server.models.raw_resource_type.RawResourceType [
-      8]
-    texture_filename: resource.coal.png
-  10:
-    invisible: true
-    name: Ore
-    raw_resource_type: !!python/object/apply:imperialism_remake.server.models.raw_resource_type.RawResourceType [
-      7]
-    texture_filename: resource.ore.png
-  11:
-    name: Horse
-    raw_resource_type: *id002
-    texture_filename: resource.horse.png
-terrain_settings:
-  0: {name: Sea, texture_filename: terrain.sea.png}
-  1: {name: Plain, texture_filename: terrain.plains.png}
-  2: {name: Hills, texture_filename: terrain.hills.outer.png}
-  3: {name: Mountains, texture_filename: terrain.mountains.outer.png}
-  4: {name: Tundra, texture_filename: terrain.tundra.outer.png}
-  5: {name: Swamp, texture_filename: terrain.swamp.outer.png}
-  6: {name: Desert, texture_filename: terrain.desert.outer.png}
-workforce_action_cursors:
-  ? !!python/object/apply:imperialism_remake.server.models.workforce_type.WorkforceType [
-    0]
-  : {workforce_action_cursor_duty_action: cursor.engineer.build.construction.png,
-    workforce_action_cursor_move: cursor.action.move.png, workforce_action_cursor_not_allowed: cursor.action.not.allowed.png}
-  ? !!python/object/apply:imperialism_remake.server.models.workforce_type.WorkforceType [
-    1]
-  : {workforce_action_cursor_duty_action: cursor.prospector.explore.png, workforce_action_cursor_move: cursor.action.move.png,
-    workforce_action_cursor_not_allowed: cursor.action.not.allowed.png}
-  ? !!python/object/apply:imperialism_remake.server.models.workforce_type.WorkforceType [
-    2]
-  : {workforce_action_cursor_duty_action: cursor.forester.build.png, workforce_action_cursor_move: cursor.action.move.png,
-    workforce_action_cursor_not_allowed: cursor.action.not.allowed.png}
-  ? !!python/object/apply:imperialism_remake.server.models.workforce_type.WorkforceType [
-    3]
-  : {workforce_action_cursor_duty_action: cursor.farmer.build.png, workforce_action_cursor_move: cursor.action.move.png,
-    workforce_action_cursor_not_allowed: cursor.action.not.allowed.png}
-  ? !!python/object/apply:imperialism_remake.server.models.workforce_type.WorkforceType [
-    4]
-  : {workforce_action_cursor_duty_action: cursor.miner.mine.png, workforce_action_cursor_move: cursor.action.move.png,
-    workforce_action_cursor_not_allowed: cursor.action.not.allowed.png}
-  ? !!python/object/apply:imperialism_remake.server.models.workforce_type.WorkforceType [
-    5]
-  : {workforce_action_cursor_duty_action: cursor.rancher.build.png, workforce_action_cursor_move: cursor.action.move.png,
-    workforce_action_cursor_not_allowed: cursor.action.not.allowed.png}
-workforce_settings:
-  0: {name: Engineer, texture_filename_on_duty: engineer.on_duty.png, texture_filename_stand: engineer.stand.png}
-  1: {name: Prospector, texture_filename_on_duty: prospector.on_duty.png, texture_filename_stand: prospector.stand.png}
-  2: {name: Forester, texture_filename_on_duty: forester.on_duty.png, texture_filename_stand: forester.stand.png}
-  3: {name: Farmer, texture_filename_on_duty: farmer.on_duty.png, texture_filename_stand: farmer.stand.png}
-  4: {name: Miner, texture_filename_on_duty: miner.on_duty.png, texture_filename_stand: miner.stand.png}
-  5: {name: Rancher, texture_filename_on_duty: rancher.on_duty.png, texture_filename_stand: rancher.stand.png}
+{
+  "terrain_settings": [
+    {
+      "id": 0,
+      "name": "Sea",
+      "texture_filename": "terrain.sea.png"
+    },
+    {
+      "id": 1,
+      "name": "Plain",
+      "texture_filename": "terrain.plains.png"
+    },
+    {
+      "id": 2,
+      "name": "Hills",
+      "texture_filename": "terrain.hills.outer.png"
+    },
+    {
+      "id": 3,
+      "name": "Mountains",
+      "texture_filename": "terrain.mountains.outer.png"
+    },
+    {
+      "id": 4,
+      "name": "Tundra",
+      "texture_filename": "terrain.tundra.outer.png"
+    },
+    {
+      "id": 5,
+      "name": "Swamp",
+      "texture_filename": "terrain.swamp.outer.png"
+    },
+    {
+      "id": 6,
+      "name": "Desert",
+      "texture_filename": "terrain.desert.outer.png"
+    }
+  ],
+  "terrain_resources_settings": [
+    {
+      "id": 3,
+      "name": "Buffalo",
+      "texture_filename": "resource.buffalo.outer.png",
+      "raw_resource_type": 3,
+      "invisible": false
+    },
+    {
+      "id": 2,
+      "name": "Orchard",
+      "texture_filename": "resource.orchard.outer.png",
+      "raw_resource_type": 1,
+      "invisible": false
+    },
+    {
+      "id": 9,
+      "name": "Coal",
+      "texture_filename": "resource.coal.png",
+      "raw_resource_type": 8,
+      "invisible": true
+    },
+    {
+      "id": 4,
+      "name": "Cotton",
+      "texture_filename": "resource.cotton.outer.png",
+      "raw_resource_type": 11,
+      "invisible": false
+    },
+    {
+      "id": 6,
+      "name": "Forest",
+      "texture_filename": "resource.forest.outer.png",
+      "raw_resource_type": 5,
+      "invisible": false
+    },
+    {
+      "id": 1,
+      "name": "Grain",
+      "texture_filename": "resource.grain.outer.png",
+      "raw_resource_type": 2,
+      "invisible": false
+    },
+    {
+      "id": 11,
+      "name": "Horse",
+      "texture_filename": "resource.horse.png",
+      "raw_resource_type": 3,
+      "invisible": false
+    },
+    {
+      "id": 8,
+      "name": "Oil",
+      "texture_filename": "resource.oil.outer.png",
+      "raw_resource_type": 6,
+      "invisible": true
+    },
+    {
+      "id": 10,
+      "name": "Ore",
+      "texture_filename": "resource.ore.png",
+      "raw_resource_type": 7,
+      "invisible": true
+    },
+    {
+      "id": 7,
+      "name": "Scrub forest",
+      "texture_filename": "resource.scrubforest.outer.png",
+      "raw_resource_type": 5,
+      "invisible": false
+    },
+    {
+      "id": 5,
+      "name": "Sheep",
+      "texture_filename": "resource.sheep.outer.png",
+      "raw_resource_type": 10,
+      "invisible": false
+    }
+  ],
+  "raw_resources_settings": [
+    {
+      "id": 1,
+      "name": "Apple",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 2,
+      "name": "Wheat",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 3,
+      "name": "Meat",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 4,
+      "name": "Fish",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 5,
+      "name": "Wood",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 6,
+      "name": "Oil",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 7,
+      "name": "Ore",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 8,
+      "name": "Coal",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 9,
+      "name": "Money",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 10,
+      "name": "Wool",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 11,
+      "name": "Cotton",
+      "texture_filename": "<must be proper image.png>"
+    }
+  ],
+  "material_settings": [
+    {
+      "id": 1,
+      "name": "Canned Food",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 2,
+      "name": "Fabric",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 6,
+      "name": "Fuel",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 5,
+      "name": "Lumber",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 3,
+      "name": "Paper",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 4,
+      "name": "Steel",
+      "texture_filename": "<must be proper image.png>"
+    }
+  ],
+  "goods_settings": [
+    {
+      "id": 4,
+      "name": "Armaments",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 1,
+      "name": "Clothing",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 2,
+      "name": "Furniture",
+      "texture_filename": "<must be proper image.png>"
+    },
+    {
+      "id": 3,
+      "name": "Hardware",
+      "texture_filename": "<must be proper image.png>"
+    }
+  ],
+  "workforce_settings": [
+    {
+      "id": 0,
+      "name": "Engineer",
+      "texture_filename_stand": "engineer.stand.png",
+      "texture_filename_on_duty": "engineer.on_duty.png"
+    },
+    {
+      "id": 1,
+      "name": "Prospector",
+      "texture_filename_stand": "prospector.stand.png",
+      "texture_filename_on_duty": "prospector.on_duty.png"
+    },
+    {
+      "id": 2,
+      "name": "Forester",
+      "texture_filename_stand": "forester.stand.png",
+      "texture_filename_on_duty": "forester.on_duty.png"
+    },
+    {
+      "id": 3,
+      "name": "Farmer",
+      "texture_filename_stand": "farmer.stand.png",
+      "texture_filename_on_duty": "farmer.on_duty.png"
+    },
+    {
+      "id": 4,
+      "name": "Miner",
+      "texture_filename_stand": "miner.stand.png",
+      "texture_filename_on_duty": "miner.on_duty.png"
+    },
+    {
+      "id": 5,
+      "name": "Rancher",
+      "texture_filename_stand": "rancher.stand.png",
+      "texture_filename_on_duty": "rancher.on_duty.png"
+    }
+  ],
+  "workforce_action_cursors": [
+    {
+      "id": 0,
+      "workforce_action_cursor_move": "cursor.action.move.png",
+      "workforce_action_cursor_duty_action": "cursor.engineer.build.construction.png",
+      "workforce_action_cursor_not_allowed": "cursor.action.not.allowed.png"
+    },
+    {
+      "id": 1,
+      "workforce_action_cursor_move": "cursor.action.move.png",
+      "workforce_action_cursor_duty_action": "cursor.prospector.explore.png",
+      "workforce_action_cursor_not_allowed": "cursor.action.not.allowed.png"
+    },
+    {
+      "id": 2,
+      "workforce_action_cursor_move": "cursor.action.move.png",
+      "workforce_action_cursor_duty_action": "cursor.forester.build.png",
+      "workforce_action_cursor_not_allowed": "cursor.action.not.allowed.png"
+    },
+    {
+      "id": 3,
+      "workforce_action_cursor_move": "cursor.action.move.png",
+      "workforce_action_cursor_duty_action": "cursor.farmer.build.png",
+      "workforce_action_cursor_not_allowed": "cursor.action.not.allowed.png"
+    },
+    {
+      "id": 4,
+      "workforce_action_cursor_move": "cursor.action.move.png",
+      "workforce_action_cursor_duty_action": "cursor.miner.mine.png",
+      "workforce_action_cursor_not_allowed": "cursor.action.not.allowed.png"
+    },
+    {
+      "id": 5,
+      "workforce_action_cursor_move": "cursor.action.move.png",
+      "workforce_action_cursor_duty_action": "cursor.rancher.build.png",
+      "workforce_action_cursor_not_allowed": "cursor.action.not.allowed.png"
+    }
+  ],
+  "structure_settings": [
+    {
+      "id": 1,
+      "name": "Warehouse",
+      "texture_filename": "engineer.warehouse.png"
+    },
+    {
+      "id": 2,
+      "name": "Elevator",
+      "texture_filename": "farmer.elevator.png"
+    },
+    {
+      "id": 3,
+      "name": "Logging",
+      "texture_filename": "forester.logging.png"
+    },
+    {
+      "id": 4,
+      "name": "Mine",
+      "texture_filename": "miner.mine.png"
+    },
+    {
+      "id": 5,
+      "name": "Ranch",
+      "texture_filename": "rancher.ranch.png"
+    }
+  ]
+}

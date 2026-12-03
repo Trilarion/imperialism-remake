@@ -29,31 +29,40 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
+    from imperialism_remake.client.config.configuration import (
+        StartScreenAction,
+        StartScreenMap,
+    )
     from imperialism_remake.lib import utils
     from imperialism_remake.base import constants
 
-    # hot areas map
-    map = {'exit': {
-        'overlay': 'start.overlay.door.right.png',
-        'offset': [575, 412],
-        'label': 'Exit'
-    }, 'help': {
-        'overlay': 'start.overlay.window.left.png',
-        'offset': [127, 397],
-        'label': 'Help'
-    }, 'lobby': {
-        'overlay': 'start.overlay.throne.png',
-        'offset': [421, 459],
-        'label': 'Game Lobby'
-    }, 'editor': {
-        'overlay': 'start.overlay.map.png',
-        'offset': [821, 60],
-        'label': 'Scenario Editor'
-    }, 'options': {
-        'overlay': 'start.overlay.fireplace.png',
-        'offset': [832, 505],
-        'label': 'Preferences'
-    }}
+    hot_areas = StartScreenMap.model_validate({
+        'exit': StartScreenAction(
+            overlay='start.overlay.door.right.png',
+            offset=(575, 412),
+            label='Exit',
+        ),
+        'help': StartScreenAction(
+            overlay='start.overlay.window.left.png',
+            offset=(127, 397),
+            label='Help',
+        ),
+        'lobby': StartScreenAction(
+            overlay='start.overlay.throne.png',
+            offset=(421, 459),
+            label='Game Lobby',
+        ),
+        'editor': StartScreenAction(
+            overlay='start.overlay.map.png',
+            offset=(821, 60),
+            label='Scenario Editor',
+        ),
+        'options': StartScreenAction(
+            overlay='start.overlay.fireplace.png',
+            offset=(832, 505),
+            label='Preferences',
+        ),
+    })
 
     # exit
 
@@ -66,6 +75,6 @@ if __name__ == '__main__':
     # options
 
     # write
-    file_name = os.path.join(constants.GRAPHICS_UI_FOLDER, 'start.overlay.info')
+    file_name = constants.START_SCREEN_MAP_FILE
     print('write to {}'.format(file_name))
-    utils.write_as_yaml(file_name, map)
+    utils.write_as_json(file_name, hot_areas.model_dump(mode='json'))

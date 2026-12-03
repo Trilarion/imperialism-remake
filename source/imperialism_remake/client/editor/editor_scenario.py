@@ -24,8 +24,8 @@ import os
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.common.generic_scenario import GenericScenario
-from imperialism_remake.lib import utils
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
+from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.server_scenario import ServerScenario
 
 logger = logging.getLogger(__name__)
@@ -80,6 +80,8 @@ class EditorScenario(GenericScenario):
         # TODO rules as extra?
         rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER,
                                      self.server_scenario[constants.ScenarioProperty.RULES])
-        self.server_scenario.get_scenario_base()._rules = utils.read_as_yaml(rule_file)
+        self.server_scenario.get_scenario_base()._rules = ScenarioRules.from_file(
+            rule_file
+        ).to_runtime_data()
 
         self._init()

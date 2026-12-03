@@ -19,6 +19,7 @@ Tests lib/utils
 """
 
 import os
+import tempfile
 import unittest
 
 from imperialism_remake.lib import utils
@@ -38,6 +39,16 @@ class TestYAML(unittest.TestCase):
         copy = utils.read_as_yaml(temp_file)
         os.remove(temp_file)
         self.assertEqual(value, copy)
+
+
+class TestJSON(unittest.TestCase):
+
+    def test_write_read(self):
+        value = {'title': 'Imperialism — résumé', 'tracks': ['one.ogg', 'two.ogg']}
+        with tempfile.TemporaryDirectory() as directory:
+            file_name = os.path.join(directory, 'metadata.json')
+            utils.write_as_json(file_name, value)
+            self.assertEqual(value, utils.read_as_json(file_name))
 
 
 if __name__ == '__main__':
