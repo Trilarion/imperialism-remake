@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Game lobby. Place for starting/loading games.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -28,7 +31,7 @@ from imperialism_remake.client.client.client_network_connection import network_c
 from imperialism_remake.client.graphics.minimap_nation_item import MiniMapNationItem
 from imperialism_remake.lib import qt, utils
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class SinglePlayerScenarioPreview(QtWidgets.QWidget):
@@ -41,9 +44,12 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
     #: signal, emitted if a nation is selected and the start button is pressed
     nation_selected = QtCore.Signal(int)
 
-    def __init__(self, scenario_file):
+    def __init__(self, scenario_file) -> None:
         """
-            Given a scenario file name, get the preview from the server.
+        Given a scenario file name, get the preview from the server.
+
+        Args:
+            scenario_file: Value used for scenario file.
         """
         # TODO move the network communication outside this class.
         super().__init__()
@@ -56,9 +62,15 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
 
         self.selected_nation = None
 
-    def received_preview(self, client, channel, action, message):
+    def received_preview(self, client, channel, action, message) -> None:
         """
         Populates the widget after the network reply comes from the server with the preview.
+
+        Args:
+            client: Value used for client.
+            channel: Value used for channel.
+            action: Value used for action.
+            message: Value used for message.
         """
 
         # immediately unsubscribe, we need it only once
@@ -175,22 +187,30 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
 
         self.preview = message
 
-    def change_map_name(self, nation_name, event):
+    def change_map_name(self, nation_name, event) -> None:
         """
         Display of hoovered nation name.
+
+        Args:
+            nation_name: Value used for nation name.
+            event: Event handled by this method.
         """
         # TODO not looking nice so far. Improve, display somewhere else (not in the scene).
         self.map_name_item.setText(nation_name)
 
-    def map_selected_nation(self, nation_row, event):
+    def map_selected_nation(self, nation_row, event) -> None:
         """
-            Clicked on a nation in the map. Just selects the corresponding row in the nation table.
+        Clicked on a nation in the map. Just selects the corresponding row in the nation table.
+
+        Args:
+            nation_row: Value used for nation row.
+            event: Event handled by this method.
         """
         self.nations_list.setCurrentRow(nation_row)
 
-    def nations_list_selection_changed(self):
+    def nations_list_selection_changed(self) -> None:
         """
-            A nation was selected in the nations table, fill nation description and set it selected.
+        A nation was selected in the nations table, fill nation description and set it selected.
         """
         row = self.nations_list.currentRow()
         nation_id = self.nation_ids[row]
@@ -200,16 +220,16 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
             constants.NationProperty.DESCRIPTION]
         self.nation_info.setPlainText(nation_description)
 
-    def start_scenario_clicked(self):
+    def start_scenario_clicked(self) -> None:
         """
-            Start scenario button is clicked. Only react if a nation is already selected.
+        Start scenario button is clicked. Only react if a nation is already selected.
         """
         if self.selected_nation is not None:
             self.nation_selected.emit(self.selected_nation)
 
-    def stop(self):
+    def stop(self) -> None:
         """
-            Interruption. Clean up network channels and the like.
+        Interruption. Clean up network channels and the like.
         """
         # TODO is this right? network channel might still be open
         network_connection.disconnect_from_lobby(self.received_preview)

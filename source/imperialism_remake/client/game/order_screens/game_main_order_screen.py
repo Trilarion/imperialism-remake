@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Present the main game order-selection screen.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -24,11 +27,21 @@ from PySide6 import QtWidgets
 
 from imperialism_remake.client.game.game_scenario import GameScenario
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class GameMainOrderScreen(QtWidgets.QWidget):
-    def __init__(self, scenario: GameScenario, client):
+    """
+    Represent game main order screen.
+    """
+    def __init__(self, scenario: GameScenario, client) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            scenario: Value used for scenario.
+            client: Value used for client.
+        """
         super().__init__()
 
         self._scenario = scenario

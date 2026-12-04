@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,12 +15,16 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Defines a scenario, can be loaded and saved. Should only be known to the server, never to the client (which is a
 thin client).
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 import copy
 import logging
 import math
+import typing
 
 from imperialism_remake.base import constants
 from imperialism_remake.base.constants import NationProperty
@@ -33,7 +37,7 @@ from imperialism_remake.server.models.server_scenario_base import ServerScenario
 from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.technology_type import TechnologyType
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 # TODO rivers are implemented inefficiently
@@ -55,23 +59,62 @@ class ServerScenario:
     * Each nation has province ids stored.
     """
 
-    def __init__(self, scenario_base):
+    def __init__(self, scenario_base) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            scenario_base: Value used for scenario base.
+        """
         logger.debug("__init__")
         self._scenario_base = scenario_base
 
     def get_scenario_base(self):
+        """
+        Return scenario base.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._scenario_base
 
-    def update_scenario_base(self, scenario_base):
+    def update_scenario_base(self, scenario_base) -> None:
+        """
+        Update scenario base.
+
+        Args:
+            scenario_base: Value used for scenario base.
+        """
         self._scenario_base = scenario_base
 
     def is_technology_available(self, tech_type: TechnologyType) -> bool:
+        """
+        Return whether technology available.
+
+        Args:
+            tech_type: Value used for tech type.
+
+        Returns:
+            Result produced by this operation.
+        """
         return tech_type in self._scenario_base.available_technologies
 
-    def set_player_nation(self, player_nation):
+    def set_player_nation(self, player_nation) -> None:
+        """
+        Set player nation.
+
+        Args:
+            player_nation: Value used for player nation.
+        """
         self._scenario_base.properties[constants.ScenarioProperty.PLAYER_NATION] = player_nation
 
     def get_player_nation(self):
+        """
+        Return player nation.
+
+        Returns:
+            Result produced by this operation.
+        """
         if constants.ScenarioProperty.PLAYER_NATION in self._scenario_base.properties:
             return self._scenario_base.properties[constants.ScenarioProperty.PLAYER_NATION]
         else:
@@ -81,6 +124,12 @@ class ServerScenario:
     def from_file(file_path):
         """
         Load/deserialize all internal variables from a zipped archive
+
+        Args:
+            file_path: Value used for file path.
+
+        Returns:
+            Result produced by this operation.
         """
         # TODO what if not a valid scenario file, we should raise an error then
 
@@ -114,12 +163,13 @@ class ServerScenario:
 
         return server_scenario
 
-    def create_empty_map(self, columns, rows):
+    def create_empty_map(self, columns, rows) -> None:
         """
         Given a size, constructs a map (list of two sub lists with each the number of tiles entries) which is 0.
 
-        :param columns: Number of columns.
-        :param rows: Number of rows.
+        Args:
+            columns: Number of columns.
+            rows: Number of rows.
         """
 
         logger.debug('create_empty_map columns:%s, rows:%s', columns, rows)
@@ -133,22 +183,35 @@ class ServerScenario:
         self._scenario_base.maps[ServerScenarioBase.ROAD] = []
         self._scenario_base.maps[ServerScenarioBase.STRUCTURE] = {}
 
-    def add_river(self, name, tiles):
+    def add_river(self, name: str, tiles: list[list[int]]) -> None:
         """
-            Adds a river with a list of tiles and a name.
-            TODO this is inefficient
+        Add a named river composed of map tile coordinates.
+
+        Args:
+            name: River name.
+            tiles: Ordered tile coordinates, each stored as a column and row.
         """
         logger.debug('add_river name:%s, tiles:%s', name, tiles)
 
         river = {'name': name, 'tiles': tiles}
         self._scenario_base.properties[constants.ScenarioProperty.RIVERS].extend([river])
 
-    def get_rivers(self) -> []:
+    def get_rivers(self) -> list[dict[str, str | list[list[int]]]]:
+        """
+        Return rivers.
+
+        Returns:
+            River entries with a name and a sequence of tile coordinates.
+        """
         return self._scenario_base.properties[constants.ScenarioProperty.RIVERS]
 
-    def add_road(self, start: (), stop: ()) -> None:
+    def add_road(self, start: typing.Sequence[int], stop: typing.Sequence[int]) -> None:
         """
-            Adds road
+        Add a road section unless the same section already exists in either direction.
+
+        Args:
+            start: Starting tile coordinate.
+            stop: Ending tile coordinate.
         """
         if (start, stop) not in self._scenario_base.maps[ServerScenarioBase.ROAD] and (stop, start) not in \
                 self._scenario_base.maps[ServerScenarioBase.ROAD]:
@@ -157,12 +220,23 @@ class ServerScenario:
         else:
             logger.debug('add_road section start:%s, stop:%s already in roads. Skip.', start, stop)
 
-    def get_roads(self) -> []:
+    def get_roads(self) -> list[tuple[typing.Sequence[int], typing.Sequence[int]]]:
+        """
+        Return roads.
+
+        Returns:
+            Road sections, each containing two endpoint coordinates.
+        """
         return self._scenario_base.maps[ServerScenarioBase.ROAD]
 
     def add_structure(self, row: int, col: int, structure: Structure) -> None:
         """
-            Adds structure
+        Adds structure
+
+        Args:
+            row: Value used for row.
+            col: Value used for col.
+            structure: Value used for structure.
         """
         logger.debug('add_structure r:%s, c:%s', row, col)
         if row not in self._scenario_base.maps[ServerScenarioBase.STRUCTURE]:
@@ -172,7 +246,17 @@ class ServerScenario:
 
         self._scenario_base.maps[ServerScenarioBase.STRUCTURE][row][col].append(structure)
 
-    def get_structures_at(self, row, col):
+    def get_structures_at(self, row: int, col: int) -> list[Structure] | None:
+        """
+        Return the structures at a map coordinate, if any are present.
+
+        Args:
+            row: Tile row.
+            col: Tile column.
+
+        Returns:
+            Structures at the coordinate, or ``None`` if it has no entry.
+        """
         if row not in self._scenario_base.maps[ServerScenarioBase.STRUCTURE]:
             return None
         if col not in self._scenario_base.maps[ServerScenarioBase.STRUCTURE][row]:
@@ -180,22 +264,45 @@ class ServerScenario:
 
         return self._scenario_base.maps[ServerScenarioBase.STRUCTURE][row][col]
 
-    def get_structures(self) -> []:
+    def get_structures(self) -> dict[int, dict[int, list[Structure]]]:
+        """
+        Return structures grouped by row and column.
+
+        Returns:
+            Structure lists indexed by tile row and column.
+        """
         return self._scenario_base.maps[ServerScenarioBase.STRUCTURE]
 
     def get_nation_asset(self, nation) -> NationAsset:
+        """
+        Return nation asset.
+
+        Args:
+            nation: Value used for nation.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self.nation_property(nation, constants.NationProperty.ASSETS)
 
-    def set_nation_asset(self, nation, asset):
+    def set_nation_asset(self, nation, asset) -> None:
+        """
+        Set the asset value stored in a nation's properties.
+
+        Args:
+            nation: Nation whose asset value will be updated.
+            asset: New asset value.
+        """
         return self.set_nation_property(nation, constants.NationProperty.ASSETS, asset)
 
-    def set_terrain_at(self, column, row, terrain):
+    def set_terrain_at(self, column, row, terrain) -> None:
         """
         Sets the terrain at a given position. Here, no check is performed for valid terrain.
 
-        :param column: Column position
-        :param row: Row position
-        :param terrain: Terrain value
+        Args:
+            column: Column position
+            row: Row position
+            terrain: Terrain value
         """
         logger.debug('set_terrain_at column:%s, row:%s, terrain:%s', column, row, terrain)
 
@@ -205,15 +312,24 @@ class ServerScenario:
         """
         Returns the terrain at a given position of the map.
 
-        :param column: Column position
-        :param row: Row position
-        :return: Terrain value
+        Args:
+            column: Column position
+            row: Row position
+
+        Returns:
+            Terrain value
         """
         return self._scenario_base.maps[ServerScenarioBase.TERRAIN][self._map_index(column, row)]
 
     def terrain_name(self, terrain):
         """
         Get a special property from the rules.
+
+        Args:
+            terrain: Value used for terrain.
+
+        Returns:
+            Result produced by this operation.
         """
         # TODO move this to a special rules class. Only have rules() and setRules() here.
         return self._scenario_base.rules['terrain_settings'][terrain]['name']
@@ -221,17 +337,24 @@ class ServerScenario:
     def terrain_resource_name(self, terrain):
         """
         Get a special property from the rules.
+
+        Args:
+            terrain: Value used for terrain.
+
+        Returns:
+            Result produced by this operation.
         """
         # TODO move this to a special rules class. Only have rules() and setRules() here.
         return self._scenario_base.rules['terrain_resources_settings'][terrain]['name']
 
-    def set_terrain_resource_at(self, column, row, resource):
+    def set_terrain_resource_at(self, column, row, resource) -> None:
         """
         Sets the resource value at a given position. No check is performed for valid resources.
 
-        :param column: Column position
-        :param row: Row position
-        :param resource: Resource value
+        Args:
+            column: Column position
+            row: Row position
+            resource: Resource value
         """
         logger.debug('set_resource_at column:%s, row:%s, resource:%s', column, row, resource)
         self._scenario_base.maps[ServerScenarioBase.RESOURCE][self._map_index(column, row)] = resource
@@ -240,20 +363,39 @@ class ServerScenario:
         """
         Returns the resource value at a given position of the map.
 
-        :param column: Column position
-        :param row: Row position
-        :return: Resource value
+        Args:
+            column: Column position
+            row: Row position
+
+        Returns:
+            Resource value
         """
         return self._scenario_base.maps[ServerScenarioBase.RESOURCE][self._map_index(column, row)]
 
     def raw_resource_name(self, resource_type_value):
         """
         Get a special property from the rules.
+
+        Args:
+            resource_type_value: Value used for resource type value.
+
+        Returns:
+            Result produced by this operation.
         """
         # TODO move this to a special rules class. Only have rules() and setRules() here.
         return self._scenario_base.rules['raw_resources_settings'][resource_type_value]['name']
 
     def get_raw_resource_type(self, row, column) -> RawResourceType:
+        """
+        Return raw resource type.
+
+        Args:
+            row: Value used for row.
+            column: Value used for column.
+
+        Returns:
+            Result produced by this operation.
+        """
         terrain_resource = self.terrain_resource_at(column, row)
         if terrain_resource in self.get_terrain_resources_settings():
             terrain_resource_description = self.get_terrain_resources_settings()[terrain_resource]
@@ -264,6 +406,12 @@ class ServerScenario:
     def material_name(self, material):
         """
         Get a special property from the rules.
+
+        Args:
+            material: Value used for material.
+
+        Returns:
+            Result produced by this operation.
         """
         # TODO move this to a special rules class. Only have rules() and setRules() here.
         return self._scenario_base.rules['material_settings'][material]['name']
@@ -271,12 +419,28 @@ class ServerScenario:
     def good_name(self, good):
         """
         Get a special property from the rules.
+
+        Args:
+            good: Value used for good.
+
+        Returns:
+            Result produced by this operation.
         """
         # TODO move this to a special rules class. Only have rules() and setRules() here.
         return self._scenario_base.rules['goods_settings'][good]['name']
 
     def set_nation_prospector_resource_state(self, nation_key, row, column, terrain_resource,
-                                             state: ProspectorResourceState):
+                                             state: ProspectorResourceState) -> None:
+        """
+        Set nation prospector resource state.
+
+        Args:
+            nation_key: Value used for nation key.
+            row: Value used for row.
+            column: Value used for column.
+            terrain_resource: Value used for terrain resource.
+            state: Value used for state.
+        """
         nation = self._scenario_base.nations[nation_key]
         if constants.NationProperty.PROSPECTOR_RESOURCE_STATE not in nation:
             nation[constants.NationProperty.PROSPECTOR_RESOURCE_STATE] = {}
@@ -287,6 +451,17 @@ class ServerScenario:
         nation[constants.NationProperty.PROSPECTOR_RESOURCE_STATE][row][column] = {terrain_resource: state}
 
     def get_nation_prospector_resource_state(self, nation_key, row, column):
+        """
+        Return nation prospector resource state.
+
+        Args:
+            nation_key: Value used for nation key.
+            row: Value used for row.
+            column: Value used for column.
+
+        Returns:
+            Result produced by this operation.
+        """
         nation = self._scenario_base.nations[nation_key]
         if constants.NationProperty.PROSPECTOR_RESOURCE_STATE not in nation:
             return {0: ProspectorResourceState.HIDDEN}
@@ -299,26 +474,40 @@ class ServerScenario:
     @staticmethod
     def scene_position(column, row):
         """
-            Converts a map position to a scene position.
+        Converts a map position to a scene position.
 
-            A scene position is the the normalized (by the tile size) position of the upper, left corner of a map tile
-            at position (column, row) in the map.
+        A scene position is the the normalized (by the tile size) position of the upper, left corner of a map tile
+        at position (column, row) in the map.
 
-            Our convention for this is that each second row is shifted right (positive) by one half, starting with the
-            second. Columns and rows start at zero. To not mix this up with other possible ways all the knowledge about
-            the shift of the stagger is in this class in methods scene_position() and map_position().
+        Our convention for this is that each second row is shifted right (positive) by one half, starting with the
+        second. Columns and rows start at zero. To not mix this up with other possible ways all the knowledge about
+        the shift of the stagger is in this class in methods scene_position() and map_position().
+
+        Args:
+            column: Value used for column.
+            row: Value used for row.
+
+        Returns:
+            Result produced by this operation.
         """
         return column + (row % 2) / 2, row
 
     def map_position(self, x, y):
         """
-            Converts a scene position to a map position (or return (-1,-1) if outside of the possible coordinates.
+        Converts a scene position to a map position (or return (-1,-1) if outside of the possible coordinates.
 
-            A scene position is the position in the QGraphicsScene containing the map view and normalized by
-            the tile size. The reason this conversion is done here is that the knowledge about the direction of the
-            shift of each second row is kept only here at the scenario and not spread out.
+        A scene position is the position in the QGraphicsScene containing the map view and normalized by
+        the tile size. The reason this conversion is done here is that the knowledge about the direction of the
+        shift of each second row is kept only here at the scenario and not spread out.
 
-            Each second row is shifted right (positive) by one half, starting with the second.
+        Each second row is shifted right (positive) by one half, starting with the second.
+
+        Args:
+            x: Value used for x.
+            y: Value used for y.
+
+        Returns:
+            Result produced by this operation.
         """
         row = math.floor(y)
         column = math.floor(x - (row % 2) / 2)
@@ -330,16 +519,31 @@ class ServerScenario:
 
     def _map_index(self, column, row):
         """
-            Internal function. Calculates the index in the linear map for a given 2D position (first row, then column)?
+        Internal function. Calculates the index in the linear map for a given 2D position (first row, then column)?
+
+        Args:
+            column: Value used for column.
+            row: Value used for row.
+
+        Returns:
+            Result produced by this operation.
         """
         index = row * self._scenario_base.properties[constants.ScenarioProperty.MAP_COLUMNS] + column
         return index
 
     def neighbor_position(self, column, row, direction):
         """
-            Given a position (column, row) and a direction (see constants.TileDirections) return the position of the
-            next neighbour tile in that direction given our staggered tile layout where the second and all other odd
-            rows are shifted half a tile to the right (positive). Returns None if we would be outside of the map area.
+        Given a position (column, row) and a direction (see constants.TileDirections) return the position of the
+        next neighbour tile in that direction given our staggered tile layout where the second and all other odd
+        rows are shifted half a tile to the right (positive). Returns None if we would be outside of the map area.
+
+        Args:
+            column: Value used for column.
+            row: Value used for row.
+            direction: Value used for direction.
+
+        Returns:
+            Result produced by this operation.
         """
         if direction is constants.TileDirections.WEST:
             # west
@@ -400,20 +604,31 @@ class ServerScenario:
 
     def neighbored_tiles(self, column, row):
         """
-            For all directions, get all neighbored tiles. Just executes neighbor_position() for all possible
-            TileDirections
+        For all directions, get all neighbored tiles. Just executes neighbor_position() for all possible
+        TileDirections
+
+        Args:
+            column: Value used for column.
+            row: Value used for row.
+
+        Returns:
+            Result produced by this operation.
         """
         tiles = []
         for direction in constants.TileDirections:
             tiles.append(self.neighbor_position(column, row, direction))
         return tiles
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key, value) -> None:
         """
         Given a key and a value, sets a scenario property.
 
-        :param key:
-        :param value:
+        Args:
+            key: Value used for key.
+            value: Value used for value.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         if key not in constants.ScenarioProperty.__members__.values():
             raise RuntimeError('Not a valid ScenarioProperty: {}.'.format(key))
@@ -423,16 +638,25 @@ class ServerScenario:
         """
         Given a key, returns a scenario property. One can only obtain properties that have been set before.
 
-        :param key: The key
-        :return: The value
+        Args:
+            key: The key
+
+        Returns:
+            The value
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         if key not in self._scenario_base.properties:
             raise RuntimeError('Unknown property {}.'.format(key))
         return self._scenario_base.properties[key]
 
-    def add_province(self):
+    def add_province(self) -> int:
         """
         Creates a new (nation-less) province and returns the id of it.
+
+        Returns:
+            Result produced by this operation.
         """
         province = len(
             self._scenario_base.provinces)  # this always works because we check after loading the integrity of the keys
@@ -446,11 +670,15 @@ class ServerScenario:
         }
         return province
 
-    def remove_province(self, province):
+    def remove_province(self, province) -> None:
         """
         Removes a province. Call from editor. This has irreversible and very far reaching consequences.
 
-        :param province: Province
+        Args:
+            province: Province
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         logger.debug('remove_province province:%s', province)
 
@@ -464,9 +692,17 @@ class ServerScenario:
         # delete province
         del self._scenario_base.provinces[province]
 
-    def set_province_property(self, province, key, value):
+    def set_province_property(self, province, key, value) -> None:
         """
-            Sets a province property.
+        Sets a province property.
+
+        Args:
+            province: Value used for province.
+            key: Value used for key.
+            value: Value used for value.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         # logger.debug('set_province_property province:%s, key:%s, value:%s', province, key, value)
 
@@ -478,8 +714,18 @@ class ServerScenario:
 
     def province_property(self, province, key):
         """
-            Gets a province property. One can only obtain properties that have been set before and only for provinces
-            that exist.
+        Gets a province property. One can only obtain properties that have been set before and only for provinces
+        that exist.
+
+        Args:
+            province: Value used for province.
+            key: Value used for key.
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         # logger.debug('province_property province:%s, key:%s', province, key)
 
@@ -488,13 +734,16 @@ class ServerScenario:
         else:
             raise RuntimeError('Unknown province {} or property {}.'.format(province, key))
 
-    def change_province_map_tile(self, province, position):
+    def change_province_map_tile(self, province, position) -> None:
         """
         Adds a position to a province.
 
-        :param province:
-        :param position:
-        :return:
+        Args:
+            province: Value used for province.
+            position: Value used for position.
+
+        Returns:
+            Result produced by this operation.
         """
         logger.debug('add_province_map_tile province:%s, position:%s', province, position)
 
@@ -503,13 +752,16 @@ class ServerScenario:
             self.remove_province_map_tile(self.province_at(position[0], position[1]), position)
             self._scenario_base.provinces[province][constants.ProvinceProperty.TILES].append(position)
 
-    def remove_province_map_tile(self, province, position):
+    def remove_province_map_tile(self, province, position) -> None:
         """
         Adds a position to a province.
 
-        :param province:
-        :param position:
-        :return:
+        Args:
+            province: Value used for province.
+            position: Value used for position.
+
+        Returns:
+            Result produced by this operation.
         """
         logger.debug('remove_province_map_tile province:%s, position:%s', province, position)
 
@@ -520,12 +772,24 @@ class ServerScenario:
     def provinces(self):
         """
         Return a list of ids for all provinces. A province is just an id for us.
+
+        Returns:
+            Result produced by this operation.
         """
         return self._scenario_base.provinces.keys()
 
     def provinces_of_nation(self, nation):
         """
-            Return ids for all provinces in a nation.
+        Return ids for all provinces in a nation.
+
+        Args:
+            nation: Value used for nation.
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         logger.debug('provinces_of_nation nation:%s', nation)
 
@@ -539,9 +803,12 @@ class ServerScenario:
         """
         Given a position (column, row) returns the province.
 
-        :param column: Map column
-        :param row: Map row
-        :return: Province
+        Args:
+            column: Map column
+            row: Map row
+
+        Returns:
+            Province
         """
         # logger.debug('province_at column:%s, row:%s', column, row)
 
@@ -552,9 +819,13 @@ class ServerScenario:
                 return province
         return None
 
-    def transfer_province_to_nation(self, province, nation):
+    def transfer_province_to_nation(self, province, nation) -> None:
         """
         Moves a province to a nation.
+
+        Args:
+            province: Value used for province.
+            nation: Value used for nation.
         """
         logger.debug('transfer_province_to_nation province:%s, nation:%s', province, nation)
 
@@ -564,6 +835,16 @@ class ServerScenario:
         self._scenario_base.provinces[province][constants.ProvinceProperty.NATION] = nation
 
     def nation_at(self, row, col):
+        """
+        Perform the nation at operation.
+
+        Args:
+            row: Value used for row.
+            col: Value used for col.
+
+        Returns:
+            Result produced by this operation.
+        """
         for nation in self.nations():
             provinces = self.provinces_of_nation(nation)
             for province in provinces:
@@ -574,12 +855,18 @@ class ServerScenario:
     def nations(self):
         """
         Return a list of ids for all nations. A nation is just an id for us.
+
+        Returns:
+            Result produced by this operation.
         """
         return self._scenario_base.nations.keys()
 
-    def add_nation(self):
+    def add_nation(self) -> int:
         """
         Add a new nation and returns it.
+
+        Returns:
+            Result produced by this operation.
         """
         nation = len(
             self._scenario_base.nations)  # this always gives a new unique number because we check after loading
@@ -592,11 +879,15 @@ class ServerScenario:
         }
         return nation
 
-    def remove_nation(self, nation):
+    def remove_nation(self, nation) -> None:
         """
         Removes a nation. Call from editor. This has irreversible and very far reaching consequences.
 
-        :param nation: Nation
+        Args:
+            nation: Nation
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         logger.debug('remove_nation nation:%s', nation)
 
@@ -610,14 +901,20 @@ class ServerScenario:
         # delete nation
         del self._scenario_base.nations[nation]
 
-    def set_nation_property(self, nation, key, value):
+    def set_nation_property(self, nation, key, value) -> None:
         """
         Set nation property.
 
-        :param nation:
-        :param key:
-        :param value:
-        :return:
+        Args:
+            nation: Value used for nation.
+            key: Value used for key.
+            value: Value used for value.
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         logger.debug('set_nation_property nation:%s, key:%s, value:%s', nation, key, value)
 
@@ -632,6 +929,16 @@ class ServerScenario:
         """
         Gets a nation property. One can only obtain properties that have been set before and only for nations
         that exist.
+
+        Args:
+            nation_key: Value used for nation key.
+            property_key: Value used for property key.
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         logger.debug('nation_property nation_key:%s, property_key:%s', nation_key, property_key)
 
@@ -653,15 +960,27 @@ class ServerScenario:
                                .format(property_key, ", ".join([str(key) for key in nation])))
 
     def get_capital_position(self, nation_id):
+        """
+        Return capital position.
+
+        Args:
+            nation_id: Value used for nation id.
+
+        Returns:
+            Result produced by this operation.
+        """
         logger.debug('get_capital_position nation_id:%s', nation_id)
         province_id = self.nation_property(nation_id, constants.NationProperty.CAPITAL_PROVINCE)
         column, row = self.province_property(province_id, constants.ProvinceProperty.TOWN_LOCATION)
         logger.debug('get_capital_position column:%s, row:%s', column, row)
         return column, row
 
-    def save(self, file_name):
+    def save(self, file_name) -> None:
         """
-            Saves/serializes all internal variables into a zipped archive.
+        Saves/serializes all internal variables into a zipped archive.
+
+        Args:
+            file_name: Value used for file name.
         """
         logger.debug('save file_name:%s', file_name)
 
@@ -674,31 +993,76 @@ class ServerScenario:
         # rules are never updated by this mechanism
 
     def get_terrain_settings(self):
+        """
+        Return terrain settings.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._scenario_base.rules['terrain_settings']
 
     def get_terrain_resources_settings(self):
+        """
+        Return terrain resources settings.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._scenario_base.rules['terrain_resources_settings']
 
     def get_raw_resources_settings(self):
+        """
+        Return raw resources settings.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._scenario_base.rules['raw_resources_settings']
 
     def get_workforce_settings(self):
+        """
+        Return workforce settings.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._scenario_base.rules['workforce_settings']
 
     def get_workforce_action_cursor_settings(self):
+        """
+        Return workforce action cursor settings.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._scenario_base.rules['workforce_action_cursors']
 
     def get_structure_settings(self):
+        """
+        Return structure settings.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._scenario_base.rules['structure_settings']
 
     def get_scenario_base_for_nation(self, nation_id):
+        """
+        Return scenario base for nation.
+
+        Args:
+            nation_id: Value used for nation id.
+
+        Returns:
+            Result produced by this operation.
+        """
         scenario_base_for_nation = copy.deepcopy(self.get_scenario_base())
         for key, nation in scenario_base_for_nation.nations.items():
             if key != nation_id:
                 if NationProperty.ASSETS in nation:
                     del nation[NationProperty.ASSETS]
 
-        # Make prospector resources invisible on map for a client
+        # make prospector resources invisible on map for a client
         for i, terrain_resource_on_map in enumerate(scenario_base_for_nation.maps[ServerScenarioBase.RESOURCE]):
             if terrain_resource_on_map != 0:
                 terrain_resource_description = self.get_terrain_resources_settings()[terrain_resource_on_map]

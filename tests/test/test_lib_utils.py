@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Tests lib/utils
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import os
@@ -27,7 +30,16 @@ from imperialism_remake.lib import utils
 
 class TestYAML(unittest.TestCase):
 
-    def test_write_read(self):
+    """
+    Represent test yaml.
+    """
+    def test_write_read(self) -> None:
+        """
+        Test write read.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
+        """
         value = {
             "One": [2, 3, 'Four', None],
             2: ("Cat", "Dog")
@@ -43,7 +55,13 @@ class TestYAML(unittest.TestCase):
 
 class TestJSON(unittest.TestCase):
 
-    def test_write_read(self):
+    """
+    Represent test json.
+    """
+    def test_write_read(self) -> None:
+        """
+        Test write read.
+        """
         value = {'title': 'Imperialism — résumé', 'tracks': ['one.ogg', 'two.ogg']}
         with tempfile.TemporaryDirectory() as directory:
             file_name = os.path.join(directory, 'metadata.json')

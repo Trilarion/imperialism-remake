@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Coordinate turn progression in the client.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -28,13 +31,23 @@ from imperialism_remake.server.models.turn_planned import TurnPlanned
 from imperialism_remake.server.models.turn_result import TurnResult
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class TurnManager(QtCore.QObject):
+    """
+    Represent turn manager.
+    """
     event_turn_completed = QtCore.Signal(TurnResult)
 
-    def __init__(self, scenario, selected_nation):
+    def __init__(self, scenario, selected_nation) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            scenario: Value used for scenario.
+            selected_nation: Value used for selected nation.
+        """
         super().__init__()
 
         logger.debug('__init__')
@@ -46,12 +59,27 @@ class TurnManager(QtCore.QObject):
         network_connection.connect_to_game(self._game_message_received)
 
     def get_selected_nation(self):
+        """
+        Return selected nation.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._selected_nation
 
     def get_turn_planned(self) -> TurnPlanned:
+        """
+        Return turn planned.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._turn_planned
 
     def make_turn(self) -> None:
+        """
+        Create turn.
+        """
         logger.debug("make_turn start")
 
         logger.debug("send next planned state for workforces: %s", self._turn_planned.get_workforces())
@@ -60,6 +88,12 @@ class TurnManager(QtCore.QObject):
         logger.debug("turn planned")
 
     def _process_turn_result(self, turn_result) -> None:
+        """
+        Process turn result.
+
+        Args:
+            turn_result: Value used for turn result.
+        """
         logger.debug("_process_turn_result")
 
         del self._turn_planned
@@ -67,16 +101,34 @@ class TurnManager(QtCore.QObject):
 
         self.event_turn_completed.emit(turn_result)
 
-    def _send_turn_planned_to_server(self, turn_planned: TurnPlanned):
+    def _send_turn_planned_to_server(self, turn_planned: TurnPlanned) -> None:
+        """
+        Perform the send turn planned to server operation.
+
+        Args:
+            turn_planned: Value used for turn planned.
+        """
         logger.debug("_send_turn_planned_to_server message:%s", turn_planned)
 
         network_connection.request_turn_process_for_game(turn_planned)
 
-    def _game_message_received(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content):
+    def _game_message_received(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+        """
+        Perform the game message received operation.
+
+        Args:
+            client: Value used for client.
+            channel: Value used for channel.
+            action: Value used for action.
+            content: Value used for content.
+        """
         logger.debug("_game_message_received message action:%s, content:%s", action, content)
         if action == constants.M.GAME_TURN_PROCESS_RESPONSE:
             self._process_turn_result(content)
 
-    def destroy(self):
+    def destroy(self) -> None:
+        """
+        Perform the destroy operation.
+        """
         logger.debug("destroy")
         network_connection.disconnect_from_game(self._game_message_received)

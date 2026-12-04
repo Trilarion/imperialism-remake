@@ -1,4 +1,8 @@
-"""Build the player manual and copy its HTML into the application data directory."""
+"""
+Build the player manual and copy its HTML into the application data directory.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
 
 import pathlib
 import shutil
@@ -7,7 +11,13 @@ from sphinx.cmd.build import build_main
 
 
 def build_manual() -> None:
-    """Build the HTML manual and replace the bundled manual with the result."""
+    """
+    Build the HTML manual and replace the bundled manual with the result.
+
+    Raises:
+        FileNotFoundError: Raised when the operation cannot complete.
+        SystemExit: Raised when the operation cannot complete.
+    """
     manual_directory = pathlib.Path(__file__).resolve().parent
     repository_directory = manual_directory.parent.parent
     build_directory = manual_directory / '_build' / 'html'

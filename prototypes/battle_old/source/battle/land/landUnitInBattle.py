@@ -1,13 +1,19 @@
+"""
+Provide land unit in battle functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 #!/usr/bin/python3
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -20,16 +26,25 @@ from prototypes.battle.source.unit.landUnit import LandUnit
 
 class LandUnitInBattle(LandUnit):
 
-    def __init__(self, dead, status, retreat, moral, unit_strength, experience_level, unit_type, nation):
-        """function __init__
-        :param dead: bool
-        :param status: str {'Charge', 'Shoot', 'Stand'}
-        :param retreat: bool
-        :param moral: int range(0,100)
-        :param unit_strength: int range(0,100)
-        :param experience_level: int range(1,5)
-        :param unit_type: LandUnitType
-        :param nation: Nation
+    """
+    Represent land unit in battle.
+    """
+    def __init__(self, dead, status, retreat, moral, unit_strength, experience_level, unit_type, nation) -> None:
+        """
+        function __init__
+
+        Args:
+            dead: bool
+            status: str {'Charge', 'Shoot', 'Stand'}
+            retreat: bool
+            moral: int range(0,100)
+            unit_strength: int range(0,100)
+            experience_level: int range(1,5)
+            unit_type: LandUnitType
+            nation: Nation
+
+        Raises:
+            ValueError: Raised when the operation cannot complete.
         """
         super().__init__(moral, unit_strength, experience_level, unit_type, nation)
         if not isinstance(dead, bool):
@@ -41,73 +56,110 @@ class LandUnitInBattle(LandUnit):
         self.dead = dead
         self.status = status
         self.retreat = retreat
-        self.moveUsed = 0
-        self.hasShoot = False
+        self.move_used = 0
+        self.has_shoot = False
 
-    # Operations
-    def can_shoot(self, unit):
-        """function can_shoot
+    # operations
+    def can_shoot(self, unit) -> None:
+        """
+        function can_shoot
 
-        :param unit: LandUnit
+                returns boolean
 
-        returns boolean
+        Args:
+            unit: LandUnit
+
+        Raises:
+            NotImplementedError: Raised when the operation cannot complete.
         """
         raise NotImplementedError()
 
-    def shoot(self, unit):
-        """function shoot
+    def shoot(self, unit) -> None:
+        """
+        function shoot
 
-        :param unit: LandUnit
+                returns boolean
 
-        returns boolean
+        Args:
+            unit: LandUnit
+
+        Raises:
+            NotImplementedError: Raised when the operation cannot complete.
         """
         raise NotImplementedError()
 
-    def can_move_to(self, field):
-        """function can_move_to
+    def can_move_to(self, field) -> None:
+        """
+        function can_move_to
 
-        :param field: LandBattleField
+                returns boolean
 
-        returns boolean
+        Args:
+            field: LandBattleField
+
+        Raises:
+            NotImplementedError: Raised when the operation cannot complete.
         """
         raise NotImplementedError()
 
-    def move_to(self, field):
-        """function move_to
+    def move_to(self, field) -> None:
+        """
+        function move_to
 
-        :param field: LandBattleField
+                returns boolean
 
-        returns boolean
+        Args:
+            field: LandBattleField
+
+        Raises:
+            NotImplementedError: Raised when the operation cannot complete.
         """
         raise NotImplementedError()
 
-    def increase_moral(self):
-        """function increase_moral
+    def increase_moral(self) -> None:
+        """
+        function increase_moral
 
-        returns boolean
+                returns boolean
+
+        Raises:
+            NotImplementedError: Raised when the operation cannot complete.
         """
         raise NotImplementedError()
 
-    def play_turn(self):
-        """function play_turn
+    def play_turn(self) -> None:
+        """
+        function play_turn
 
-        returns
+                returns
+
+        Raises:
+            NotImplementedError: Raised when the operation cannot complete.
         """
         raise NotImplementedError()
 
-    def __str__(self):
-        """function __str__
+    def __str__(self) -> str:
+        """
+        function __str__
 
-        returns string
+                returns string
+
+        Returns:
+            Result produced by this operation.
         """
         return "{info}{dead}".format(info=super().__str__(), dead=" (killed)" if self.dead else "")
 
-    def print_to_text_edit(self, font, text_edit):
-        """function print_to_text_edit
+    def print_to_text_edit(self, font, text_edit) -> None:
+        """
+        function print_to_text_edit
 
-        :param font: QFont
-        :param text_edit: QTextEdit
+                returns
 
-        returns
+        Args:
+            font: QFont
+            text_edit: QTextEdit
+
+        Raises:
+            NotImplementedError: Raised when the operation cannot complete.
         """
         raise NotImplementedError()

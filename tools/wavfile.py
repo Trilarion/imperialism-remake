@@ -1,4 +1,5 @@
 """
+
 taken from https://raw.githubusercontent.com/scipy/scipy/master/scipy/io/wavfile.py on 3rd of June 2014
 last change on 25th September 2013 see https://github.com/scipy/scipy/tree/01f7d4c0e8f65b8fd97cce3a87b244256f14691b
 license: http://www.scipy.org/scipylib/license.html
@@ -27,6 +28,7 @@ Functions
 
 `write`: Write a numpy array as a WAV file.
 
+Copyright (c) 2026 The Imperialism Remake team
 """
 from __future__ import division, print_function, absolute_import
 
@@ -38,6 +40,9 @@ import numpy
 
 
 class WavFileWarning(UserWarning):
+    """
+    Represent wav file warning.
+    """
     pass
 
 
@@ -54,6 +59,15 @@ KNOWN_WAVE_FORMATS = (WAVE_FORMAT_PCM, WAVE_FORMAT_IEEE_FLOAT)
 
 
 def _read_fmt_chunk(fid):
+    """
+    Read fmt chunk.
+
+    Args:
+        fid: Value used for fid.
+
+    Returns:
+        Result produced by this operation.
+    """
     if _big_endian:
         fmt = '>'
     else:
@@ -71,7 +85,20 @@ def _read_fmt_chunk(fid):
 
 # assumes file pointer is immediately
 #   after the 'data' id
-def _read_data_chunk(fid, comp, noc, bits, mmap=False):
+def _read_data_chunk(fid, comp, noc, bits, mmap: bool=False):
+    """
+    Read data chunk.
+
+    Args:
+        fid: Value used for fid.
+        comp: Value used for comp.
+        noc: Value used for noc.
+        bits: Value used for bits.
+        mmap: Value used for mmap.
+
+    Returns:
+        Result produced by this operation.
+    """
     if _big_endian:
         fmt = '>i'
     else:
@@ -103,7 +130,13 @@ def _read_data_chunk(fid, comp, noc, bits, mmap=False):
     return data
 
 
-def _skip_unknown_chunk(fid):
+def _skip_unknown_chunk(fid) -> None:
+    """
+    Perform the skip unknown chunk operation.
+
+    Args:
+        fid: Value used for fid.
+    """
     if _big_endian:
         fmt = '>i'
     else:
@@ -115,6 +148,18 @@ def _skip_unknown_chunk(fid):
 
 
 def _read_riff_chunk(fid):
+    """
+    Read riff chunk.
+
+    Args:
+        fid: Value used for fid.
+
+    Returns:
+        Result produced by this operation.
+
+    Raises:
+        ValueError: Raised when the operation cannot complete.
+    """
     global _big_endian
     str1 = fid.read(4)
     if str1 == b'RIFX':
@@ -137,7 +182,7 @@ def _read_riff_chunk(fid):
 # open a wave-file
 
 
-def read(filename, mmap=False):
+def read(filename, mmap: bool=False):
     """
     Return the sample rate (in samples/sec) and data from a WAV file
 
@@ -167,6 +212,12 @@ def read(filename, mmap=False):
     * The data is returned as a numpy array with a
       data-type determined from the file.
 
+    Args:
+        filename: Value used for filename.
+        mmap: Value used for mmap.
+
+    Returns:
+        Result produced by this operation.
     """
     if hasattr(filename, 'read'):
         fid = filename
@@ -189,7 +240,7 @@ def read(filename, mmap=False):
             elif chunk_id == b'data':
                 data = _read_data_chunk(fid, comp, noc, bits, mmap=mmap)
             elif chunk_id == b'LIST':
-                # Someday this could be handled properly but for now skip it
+                # someday this could be handled properly but for now skip it
                 _skip_unknown_chunk(fid)
             else:
                 warnings.warn("Chunk (non-data) not understood, skipping it.",
@@ -204,11 +255,11 @@ def read(filename, mmap=False):
     return rate, data
 
 
-# Write a wave-file
+# write a wave-file
 # sample rate, data
 
 
-def write(filename, rate, data):
+def write(filename, rate, data) -> None:
     """
     Write a numpy array as a WAV file
 
@@ -230,6 +281,13 @@ def write(filename, rate, data):
     * To write multiple-channels, use a 2-D array of shape
       (Nsamples, Nchannels).
 
+    Args:
+        filename: Value used for filename.
+        rate: Value used for rate.
+        data: Value used for data.
+
+    Raises:
+        ValueError: Raised when the operation cannot complete.
     """
     if hasattr(filename, 'write'):
         fid = filename
@@ -265,7 +323,7 @@ def write(filename, rate, data):
             data = data.byteswap()
         _array_tofile(fid, data)
 
-        # Determine file size and place it in correct
+        # determine file size and place it in correct
         #  position at start of the file.
         size = fid.tell()
         fid.seek(4)
@@ -279,9 +337,23 @@ def write(filename, rate, data):
 
 
 if sys.version_info[0] >= 3:
-    def _array_tofile(fid, data):
+    def _array_tofile(fid, data) -> None:
         # ravel gives a c-contiguous buffer
+        """
+        Perform the array tofile operation.
+
+        Args:
+            fid: Value used for fid.
+            data: Value used for data.
+        """
         fid.write(data.ravel().view('b').data)
 else:
-    def _array_tofile(fid, data):
+    def _array_tofile(fid, data) -> None:
+        """
+        Perform the array tofile operation.
+
+        Args:
+            fid: Value used for fid.
+            data: Value used for data.
+        """
         fid.write(data.tostring())

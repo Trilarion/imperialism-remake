@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Provide shared behavior for generic client screens.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -29,7 +32,7 @@ from imperialism_remake.client.common.main_map import MainMap
 from imperialism_remake.client.common.mini_map import MiniMap
 from imperialism_remake.lib import qt
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class GenericScreen(QtWidgets.QWidget):
@@ -38,9 +41,14 @@ class GenericScreen(QtWidgets.QWidget):
     clicks on the editor pixmap in the client main screen.
     """
 
-    def __init__(self, client, scenario, main_map: MainMap):
+    def __init__(self, client, scenario, main_map: MainMap) -> None:
         """
         Create and setup all the elements.
+
+        Args:
+            client: Value used for client.
+            scenario: Value used for scenario.
+            main_map: Value used for main map.
         """
         super().__init__()
 
@@ -72,8 +80,14 @@ class GenericScreen(QtWidgets.QWidget):
         # layout of widgets and toolbar
         self._layout = QtWidgets.QGridLayout(self)
 
-    def _add_help_and_exit_buttons(self, client):
+    def _add_help_and_exit_buttons(self, client) -> None:
         # spacer
+        """
+        Add help and exit buttons.
+
+        Args:
+            client: Value used for client.
+        """
         spacer = QtWidgets.QWidget()
         spacer.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Expanding)
         self._toolbar.addWidget(spacer)
@@ -93,7 +107,7 @@ class GenericScreen(QtWidgets.QWidget):
         # TODO ask if something is changed we should save.. (you might loose progress)
         self._toolbar.addAction(a)
 
-    def scenario_changed(self):
+    def scenario_changed(self) -> None:
         """
         Update the GUI in the right order.
         """
@@ -109,7 +123,7 @@ class GenericScreen(QtWidgets.QWidget):
         # show the tracker rectangle in the overview with the right size
         self._mini_map.activate_tracker(self.main_map.visible_rect())
 
-    def load_scenario_dialog(self):
+    def load_scenario_dialog(self) -> None:
         """
         Show the load a scenario dialog. Then loads it if the user has selected one.
         """
@@ -124,9 +138,9 @@ class GenericScreen(QtWidgets.QWidget):
             # self.client.schedule_notification('Loaded scenario {}'
             #                                  .format(editor_scenario.scenario[constants.ScenarioProperty.TITLE]))
 
-    def save_scenario_dialog(self):
+    def save_scenario_dialog(self) -> None:
         """
-            Show the save a scenario dialog. Then saves it.
+        Show the save a scenario dialog. Then saves it.
         """
         logger.debug("save_scenario_dialog")
 

@@ -1,4 +1,5 @@
 """
+
 Pydantic schemas and loading helpers for the standard scenario rules.
 
 Copyright (c) 2026 The Imperialism Remake team
@@ -19,7 +20,9 @@ from imperialism_remake.server.models.workforce_type import WorkforceType
 
 
 class TerrainSetting(pydantic.BaseModel):
-    """Display metadata for a terrain type."""
+    """
+    Display metadata for a terrain type.
+    """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
@@ -29,7 +32,9 @@ class TerrainSetting(pydantic.BaseModel):
 
 
 class TerrainResourceSetting(pydantic.BaseModel):
-    """Display metadata for a terrain resource."""
+    """
+    Display metadata for a terrain resource.
+    """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
@@ -41,7 +46,9 @@ class TerrainResourceSetting(pydantic.BaseModel):
 
 
 class RawResourceSetting(pydantic.BaseModel):
-    """Display metadata for a raw resource."""
+    """
+    Display metadata for a raw resource.
+    """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
@@ -51,7 +58,9 @@ class RawResourceSetting(pydantic.BaseModel):
 
 
 class MaterialSetting(pydantic.BaseModel):
-    """Display metadata for a material."""
+    """
+    Display metadata for a material.
+    """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
@@ -61,7 +70,9 @@ class MaterialSetting(pydantic.BaseModel):
 
 
 class GoodsSetting(pydantic.BaseModel):
-    """Display metadata for a good."""
+    """
+    Display metadata for a good.
+    """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
@@ -71,7 +82,9 @@ class GoodsSetting(pydantic.BaseModel):
 
 
 class WorkforceSetting(pydantic.BaseModel):
-    """Display metadata for a workforce type."""
+    """
+    Display metadata for a workforce type.
+    """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
@@ -82,7 +95,9 @@ class WorkforceSetting(pydantic.BaseModel):
 
 
 class WorkforceActionCursorSetting(pydantic.BaseModel):
-    """Cursor assets for a workforce type's actions."""
+    """
+    Cursor assets for a workforce type's actions.
+    """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
@@ -93,7 +108,9 @@ class WorkforceActionCursorSetting(pydantic.BaseModel):
 
 
 class StructureSetting(pydantic.BaseModel):
-    """Display metadata for a structure type."""
+    """
+    Display metadata for a structure type.
+    """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 

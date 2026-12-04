@@ -8,7 +8,7 @@
 * Tests have to be programmed for all major parts. Tests have to be performed regularly. 
 * Code that syntax errors should never be submitted.
 * Doc comments have to be added for all methods / classes / modules at submission level. At the latest when the code has matured extensive documentation is a must.
-* Always add the GPLv3+ header to new files. Also add name and creation year. They indicate your consent to the open source license.
+* Start every new Python module with the module docstring and copyright notice described in [Code and Documentation Style](../style.md). Do not add author names.
 * Task driven development with short tasks is preferred.
 * If chats are conducted, the log will be archived online. Any private information will be deleted before.
 * Everything is conducted in the most simple and straightforward way. If a well supported/mature library is available, which is not too complex or overpowered on it's own, we will always prefer it to coding self.

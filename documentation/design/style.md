@@ -37,15 +37,16 @@ This guide collects the code, documentation and development conventions used in 
 ### Imports and dependencies
 
 - Organize imports in standard-library, third-party and local groups.
-- Use conventional, brief lowercase aliases for scientific libraries where appropriate, such as
-  `import numpy as np`, `import pandas as pd` and `import matplotlib.pyplot as plt`.
+- Short import aliases are reserved for frequently used tool libraries.
 - Use `import pathlib`, `import typing` and `import pydantic`, and qualify their members
   (`pathlib.Path`, `typing.Optional`, `pydantic.BaseModel`).
-- For PySide6, import only `QtCore`, `QtGui` and `QtWidgets` from the package, and qualify their
-  members (for example, `QtWidgets.QWidget` and `QtCore.Signal`).
+- For PySide6, import only the modules `QtCore`, `QtGui`, `QtWidgets`, `QtNetwork` and
+  `QtWebEngineWidgets` from the package, and qualify their members (for example,
+  `QtWidgets.QWidget` and `QtCore.Signal`).
 - Prefer absolute imports for clarity. Use `from __future__ import annotations` where needed, and
   use module-qualified imports for typing and libraries as described above.
-- Preferred libraries when a new dependency is needed include PySide6 and Pydantic v2.
+- Add or change dependencies only as described in the Dependency Policy in
+  [AGENTS.md](../../AGENTS.md); dependencies are declared in `pyproject.toml`.
 
 ### Strings, docstrings and comments
 
@@ -68,9 +69,11 @@ This guide collects the code, documentation and development conventions used in 
 
 ### Entry points
 
-- Do not use `argparse` or another CLI argument-parsing library. Configure runs with plain
-  variables declared directly above the `run` method or equivalent entry point, with a short
-  comment above each explaining its purpose.
+- In tools and scripts (`tools/`, `examples/`, `prototypes/`), do not use `argparse` or another
+  CLI argument-parsing library. Configure runs with plain variables declared directly above the
+  `run` method or equivalent entry point, with a short comment above each explaining its purpose.
+- The application entry point (`source/imperialism_remake/start.py`) is exempt and may parse
+  command-line options such as `--debug`.
 
 ## Project organization and quality
 
@@ -80,6 +83,8 @@ This guide collects the code, documentation and development conventions used in 
 - Store JSON-based application settings in their configuration files.
 - Name test files `test_*.py`, test classes `Test*` and test functions `test_*`.
 - Keep tests under `tests/test/`, organized by package and domain.
+- pytest is configured in `[tool.pytest.ini_options]` in `pyproject.toml` (with `source` on the
+  import path); shared fixtures live in `tests/conftest.py`.
 - Run tests through the active workspace Python executable, for example:
 
   ```powershell
@@ -103,7 +108,7 @@ from __future__ import annotations
 
 import pathlib
 
-from imperialism_remake.base import constants as c
+from imperialism_remake.base import constants
 
 
 class MyClass:

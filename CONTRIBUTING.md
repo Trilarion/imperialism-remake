@@ -12,7 +12,7 @@ for inquiries.
 ## Feedback
 
 For programmers direct interaction with the [source repository](https://github.com/Trilarion/imperialism-remake)
-by forking and pushing merge requests (please rebase first) are preferred. Please use the
+by forking and opening pull requests (please rebase first) is preferred. Please use the
 [issue tracker](https://github.com/Trilarion/imperialism-remake/issues) to report problems.
 Requests for enhancement should be posted at the issues tracker or in the community forum.
 
@@ -20,35 +20,44 @@ Requests for enhancement should be posted at the issues tracker or in the commun
 
 ### Sources
 
-The [source code](https://github.com/Trilarion/imperialism-Remake) is on GitHub.
+The [source code](https://github.com/Trilarion/imperialism-remake) is on GitHub.
 
-The folder structure is as follow:
+The folder structure is as follows:
 
-- `documentation` Game manuals as sphinx projects
-- `examples` Code snippets demonstrating certain aspects of the code base. No tests
-- `prototypes` Showcase implementation of larger parts of the game before they are integrated in the code base.
-- `source` The code base of the game with game assets (artwork, sound, ..) located at `source/imperialism_remake/data`
-- `tests/test` Collection of tests.
-- `tools` Helper scripts for creating content files, building the documentation, ..
-
+- `documentation/design` Internal design documentation in Markdown: game definition, development notes and the
+  [code and documentation style](documentation/design/style.md). Start with the
+  [overview](documentation/design/overview.md).
+- `documentation/manual` The user manual (Sphinx with MyST Markdown). `documentation/manual/build.py` builds it and
+  copies the HTML to `source/imperialism_remake/data/manual` (generated, not version-controlled).
+- `documentation/spelling` Custom spelling dictionary for the project.
+- `examples` Code snippets demonstrating certain aspects of the code base, mirroring the `source` layout. No tests.
+- `prototypes` Showcase implementations of larger parts of the game before they are integrated in the code base.
+- `source` The code base of the game with game assets (artwork, sound, ..) located at `source/imperialism_remake/data`.
+- `tests` The test suite (`tests/test`) and shared pytest configuration (`tests/conftest.py`).
+- `tools` Helper scripts for creating content files (scenario rules, soundtrack playlist, start screen map, ..).
 
 #### Using Git
 
 Please use the usual fork and create pull request scheme for suggesting changes to the code. Also see this tutorial
-[learngitbranching](http://learngitbranching.js.org/). On Windows, [TortoiseGit](https://code.google.com/p/tortoisegit/)
-conveniently integrates git with the explorer.
+[learngitbranching](https://learngitbranching.js.org/).
 
-### Developer documentation
+### Code style
 
-- [![Documentation Status](https://readthedocs.org/projects/imperialism-remake-definition/badge/?version=latest)](http://imperialism-remake-definition.readthedocs.io/en/latest/?badge=latest) Game Design
-- [![Documentation Status](https://readthedocs.org/projects/imperialism-remake-developer/badge/?version=latest)](http://imperialism-remake-developer.readthedocs.io/en/latest/?badge=latest) Developer Manual
+Follow the [code and documentation style](documentation/design/style.md). New Python modules start with a module
+docstring that ends with `Copyright (c) <YEAR> The Imperialism Remake team`.
 
 ### Python environment
 
 Install [Python 3.11 or newer](https://www.python.org/downloads/). See also the [Python documentation](https://docs.python.org/3/).
 
-PySide6, Pydantic v2, and `ruamel.yaml` are required for running. Sphinx and MyST-Parser are required for creating
-the documentation.
+All dependencies are declared in `pyproject.toml`:
+
+- Running: PySide6, Pydantic v2, `ruamel.yaml` and `ipgetter2`.
+- Tests: the `test` extra (pytest, pytest-qt).
+- Documentation: the `docs` extra (MyST-Parser, which brings Sphinx).
+
+For example, install everything needed for development into your environment with
+`python -m pip install ".[test,docs]"`.
 
 #### PySide6
 
@@ -60,28 +69,27 @@ The [Qt for Python documentation](https://doc.qt.io/qtforpython-6/) describes Py
 ### Start the game
 
 - Run file `source/imperialism_remake/start.py`
-- Start with command line parameter "--debug" for (more) output on the console.
-- A folder with log files and settings is created under "user folder/Imperialism Remake User Data" where "user folder" is the typical user folder of your system (Windows: C:/Users/XXX/, Linux: ~/.config/).
+- Start with command line parameter `--debug` for (more) output on the console.
+- A folder with log files and settings is created under "user folder/Imperialism Remake User Data" where "user folder"
+  is the typical user folder of your system (Windows: C:/Users/XXX/, Linux: ~/.config/).
 
 ### Tests
 
-Install the test dependencies with the active workspace Python executable:
-`<active-workspace-python> -m pip install ".[test]"`. From the repository root, put `source` on
-Python's import path and run pytest through the same executable. For example:
+From the repository root, run pytest with the Python executable of your environment:
 
 ```powershell
-$env:PYTHONPATH = 'source'
-<active-workspace-python> -m pytest tests/test/
+python -m pytest
 ```
 
-Tests are also run automatically in CI.
+The pytest settings in `pyproject.toml` put `source` on the import path, and `tests/conftest.py` redirects the user
+folder to a temporary directory so that tests never touch your real settings or saved data. There is currently no
+continuous integration; please run the tests locally before submitting changes.
 
-[![Build Status](https://travis-ci.org/Trilarion/imperialism-remake.svg?branch=master)](https://travis-ci.org/Trilarion/imperialism-remake)
+### Documentation
 
-### IDE
-
-For example use [PyCharm Community Edition](http://www.jetbrains.com/pycharm/download/).
+Build the user manual with `python documentation/manual/build.py`. Update the manual together with any user-visible
+change.
 
 ### Packaging
 
-Packaging instructions for supported platforms will be added before releases are published.
+The game will be packaged with [Nuitka](https://nuitka.net/) only. Packaging instructions will be added later.

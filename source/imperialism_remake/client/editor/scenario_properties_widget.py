@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Edit scenario-wide properties.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -25,7 +28,7 @@ from PySide6 import QtWidgets
 from imperialism_remake.base import constants
 from imperialism_remake.lib import qt
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class ScenarioPropertiesWidget(QtWidgets.QWidget):
@@ -34,7 +37,13 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
     """
 
     # TODO same mechanism like for preferences?
-    def __init__(self, scenario):
+    def __init__(self, scenario) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            scenario: Value used for scenario.
+        """
         super().__init__()
 
         self.scenario = scenario
@@ -68,7 +77,7 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
         # vertical stretch
         widget_layout.addStretch()
 
-    def on_ok(self):
+    def on_ok(self) -> None:
         """
         We may have changes to apply.
         """
@@ -76,9 +85,15 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
 
         pass
 
-    def close_request(self, parent_widget):
+    def close_request(self, parent_widget) -> bool:
         """
         Dialog will be closed, save data.
+
+        Args:
+            parent_widget: Value used for parent widget.
+
+        Returns:
+            Result produced by this operation.
         """
         logger.debug('close_request')
 

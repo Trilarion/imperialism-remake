@@ -1,12 +1,18 @@
+"""
+Provide workforce prospector functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -23,7 +29,18 @@ from imperialism_remake.server.workforce.workforce_common import WorkforceCommon
 
 
 class WorkforceProspector(WorkforceCommon):
-    def __init__(self, server_scenario: ServerScenario, turn_planned: TurnPlanned, workforce):
+    """
+    Represent workforce prospector.
+    """
+    def __init__(self, server_scenario: ServerScenario, turn_planned: TurnPlanned, workforce) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            server_scenario: Value used for server scenario.
+            turn_planned: Value used for turn planned.
+            workforce: Value used for workforce.
+        """
         super().__init__(server_scenario, turn_planned, workforce, {})
 
         self._tech_to_terrain_type = {
@@ -35,6 +52,17 @@ class WorkforceProspector(WorkforceCommon):
         }
 
     def is_action_allowed(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> bool:
+        """
+        Return whether action allowed.
+
+        Args:
+            new_row: Value used for new row.
+            new_column: Value used for new column.
+            workforce_action: Value used for workforce action.
+
+        Returns:
+            Result produced by this operation.
+        """
         is_action_allowed = super().is_action_allowed(new_row, new_column, workforce_action)
         if not is_action_allowed:
             return False
@@ -46,6 +74,16 @@ class WorkforceProspector(WorkforceCommon):
         return True
 
     def _is_tile_duty_action_allowed(self, new_column, new_row):
+        """
+        Return whether tile duty action allowed.
+
+        Args:
+            new_column: Value used for new column.
+            new_row: Value used for new row.
+
+        Returns:
+            Result produced by this operation.
+        """
         terrain_type = self._server_scenario.terrain_at(new_column, new_row)
         if terrain_type not in self._tech_to_terrain_type:
             return False

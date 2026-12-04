@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,12 +16,15 @@
 
 """
 
+Render the main game map and its overlays.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
+import typing
 
 from PySide6 import QtCore, QtGui, QtWidgets
-from PySide6.QtCore import QRectF
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.utils import scene_utils
@@ -29,7 +32,7 @@ from imperialism_remake.client.utils.scene_utils import scene_position
 from imperialism_remake.lib import qt
 from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class MainMap(QtWidgets.QGraphicsView):
@@ -42,7 +45,14 @@ class MainMap(QtWidgets.QGraphicsView):
 
     mouse_press_event = QtCore.Signal(object, QtGui.QMouseEvent)
 
-    def __init__(self, scenario, selected_nation):
+    def __init__(self, scenario, selected_nation) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            scenario: Value used for scenario.
+            selected_nation: Value used for selected nation.
+        """
         super().__init__()
 
         self._selected_nation = selected_nation
@@ -102,7 +112,10 @@ class MainMap(QtWidgets.QGraphicsView):
 
         logger.debug('redraw finished')
 
-    def partial_redraw(self):
+    def partial_redraw(self) -> None:
+        """
+        Perform the partial redraw operation.
+        """
         logger.debug('partial_redraw started')
 
         self._draw_roads()
@@ -116,12 +129,31 @@ class MainMap(QtWidgets.QGraphicsView):
         logger.debug('partial_redraw finished')
 
     def _fill_textures(self, columns, rows, mapper, obj_type_getter) -> None:
+        """
+        Perform the fill textures operation.
+
+        Args:
+            columns: Value used for columns.
+            rows: Value used for rows.
+            mapper: Value used for mapper.
+            obj_type_getter: Value used for obj type getter.
+        """
         logger.debug("_fill_textures")
         for column in range(0, columns):
             for row in range(0, rows):
                 self.fill_texture(column, row, mapper, obj_type_getter(column, row))
 
     def fill_texture(self, column, row, mapper, obj_type, z_value=1) -> None:
+        """
+        Perform the fill texture operation.
+
+        Args:
+            column: Value used for column.
+            row: Value used for row.
+            mapper: Value used for mapper.
+            obj_type: Value used for obj type.
+            z_value: Value used for z value.
+        """
         pixmap = mapper.get_pixmap_of_type(obj_type)
         if pixmap is None:
             # logger.warning("No pixmap defined for type:%s, col:%s, row:%s", obj_type, column, row)
@@ -130,7 +162,10 @@ class MainMap(QtWidgets.QGraphicsView):
         sx, sy = scene_position(column, row)
         scene_utils.put_pixmap_in_tile_center(self.scene, pixmap, sx, sy, z_value)
 
-    def _draw_prospector_terrain_resources(self):
+    def _draw_prospector_terrain_resources(self) -> None:
+        """
+        Draw prospector terrain resources.
+        """
         logger.debug("_draw_prospector_terrain_resources")
         if self._selected_nation is None:
             selected_nations = self.scenario.server_scenario.nations()
@@ -147,6 +182,13 @@ class MainMap(QtWidgets.QGraphicsView):
                                               resource_type)
 
     def _fill_half_tiles(self, columns, rows) -> None:
+        """
+        Perform the fill half tiles operation.
+
+        Args:
+            columns: Value used for columns.
+            rows: Value used for rows.
+        """
         logger.debug("_fill_half_tiles")
         # fill the half tiles which are not part of the map
         brush = QtGui.QBrush(QtCore.Qt.GlobalColor.darkGray)
@@ -162,6 +204,13 @@ class MainMap(QtWidgets.QGraphicsView):
             item.setZValue(1)
 
     def _draw_grid_and_coords(self, columns, rows) -> None:
+        """
+        Draw grid and coords.
+
+        Args:
+            columns: Value used for columns.
+            rows: Value used for rows.
+        """
         logger.debug("_draw_grid_and_coords")
         # draw the grid and the coordinates
         for column in range(0, columns):
@@ -178,6 +227,9 @@ class MainMap(QtWidgets.QGraphicsView):
                 self.scene.addItem(item)
 
     def _draw_towns_and_names(self) -> None:
+        """
+        Draw towns and names.
+        """
         logger.debug("_draw_towns_and_names")
         # draw towns and names
         city_pixmap = QtGui.QPixmap(constants.extend(constants.GRAPHICS_MAP_FOLDER, 'city.png'))
@@ -213,6 +265,9 @@ class MainMap(QtWidgets.QGraphicsView):
                 item.setZValue(5)
 
     def _draw_province_and_nation_borders(self) -> None:
+        """
+        Draw province and nation borders.
+        """
         logger.debug("_draw_province_and_nation_borders")
         # draw province and nation borders
         # TODO the whole border drawing is a crude approximation, implement it the right way
@@ -256,6 +311,9 @@ class MainMap(QtWidgets.QGraphicsView):
             self._borders.append(item)
 
     def _draw_rivers(self) -> None:
+        """
+        Draw rivers.
+        """
         logger.debug("_draw_rivers")
 
         for river in self._rivers:
@@ -284,6 +342,9 @@ class MainMap(QtWidgets.QGraphicsView):
             self._rivers.append(item)
 
     def _draw_roads(self) -> None:
+        """
+        Draw roads.
+        """
         logger.debug("_draw_roads")
         for road in self._roads:
             self.scene.removeItem(road)
@@ -294,6 +355,9 @@ class MainMap(QtWidgets.QGraphicsView):
             self.draw_road(road_section[0], road_section[1])
 
     def _draw_structures(self) -> None:
+        """
+        Draw structures.
+        """
         logger.debug("_draw_structures")
         for row, structure_in_row in self.scenario.server_scenario.get_structures().items():
             for column, structures in structure_in_row.items():
@@ -301,6 +365,14 @@ class MainMap(QtWidgets.QGraphicsView):
                     self.draw_structure(row, column, structure)
 
     def draw_structure(self, row, column, structure) -> None:
+        """
+        Draw structure.
+
+        Args:
+            row: Value used for row.
+            column: Value used for column.
+            structure: Value used for structure.
+        """
         pixmap = self.scenario.get_structure_type_to_pixmap_mapper().get_pixmap_of_type(structure.get_type().value)
         if pixmap is None:
             logger.warning("No pixmap defined for type:%s, col:%s, row:%s", structure.get_type(), column, row)
@@ -311,7 +383,14 @@ class MainMap(QtWidgets.QGraphicsView):
         # TODO draw same count of structures as structure level
         scene_utils.put_pixmap_in_tile_center(self.scene, pixmap, sx, sy, 20)
 
-    def draw_road(self, start: (), stop: ()) -> None:
+    def draw_road(self, start: typing.Sequence[int], stop: typing.Sequence[int]) -> None:
+        """
+        Draw road.
+
+        Args:
+            start: Value used for start.
+            stop: Value used for stop.
+        """
         logger.debug("Draw road from:%s, to:%s", start, stop)
 
         # TODO use proper icons/pixmaps
@@ -334,10 +413,13 @@ class MainMap(QtWidgets.QGraphicsView):
 
         self._roads.append(item)
 
-    def visible_rect(self) -> QRectF:
+    def visible_rect(self) -> QtCore.QRectF:
         """
         Returns the visible part of the map view relative to the total scene rectangle as a rectangle with normalized
         values between 0 and 1, relative to the total size of the map.
+
+        Returns:
+            Result produced by this operation.
         """
         logger.debug('visible_rect')
 
@@ -350,6 +432,10 @@ class MainMap(QtWidgets.QGraphicsView):
     def set_center_position(self, x, y) -> None:
         """
         Changes the visible part of the view by centering the map on normalized positions [0,1) (x,y).
+
+        Args:
+            x: Value used for x.
+            y: Value used for y.
         """
         logger.debug('set_center_position x:%s, y:%s', x, y)
 
@@ -366,6 +452,9 @@ class MainMap(QtWidgets.QGraphicsView):
     def mouseMoveEvent(self, event) -> None:  # noqa: N802
         """
         The mouse on the view has been moved. Emit signal mouse_position_changed if we now hover over a different tile.
+
+        Args:
+            event: Event handled by this method.
         """
         if self.scenario.server_scenario is not None:
             # get mouse position in scene coordinates
@@ -380,6 +469,12 @@ class MainMap(QtWidgets.QGraphicsView):
         super().mouseMoveEvent(event)
 
     def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+        """
+        Handle the mouse press event.
+
+        Args:
+            event: Event handled by this method.
+        """
         logger.debug("mousePressEvent")
 
         self.mouse_press_event.emit(self, event)

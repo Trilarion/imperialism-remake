@@ -1,4 +1,5 @@
 """
+
 Pydantic schemas for client metadata stored as JSON.
 
 Copyright (c) 2026 The Imperialism Remake team

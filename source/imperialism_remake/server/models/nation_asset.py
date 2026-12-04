@@ -1,12 +1,18 @@
+"""
+Provide nation asset functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -22,7 +28,16 @@ from imperialism_remake.server.models.workforce import Workforce
 
 
 class NationAsset:
-    def __init__(self, nation_id: uuid):
+    """
+    Represent nation asset.
+    """
+    def __init__(self, nation_id: uuid) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            nation_id: Value used for nation id.
+        """
         self._nation_id = nation_id
 
         self._workforces = {}
@@ -38,13 +53,25 @@ class NationAsset:
         for good in Goods:
             self._goods[good] = 0
 
-        # This is coordinates for each of resources/workforces
+        # this is coordinates for each of resources/workforces
         self.asset_locations = {}
 
     def get_nation_id(self) -> uuid:
+        """
+        Return nation id.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._nation_id
 
     def add_or_update_workforce(self, workforce: Workforce) -> None:
+        """
+        Add or update workforce.
+
+        Args:
+            workforce: Value used for workforce.
+        """
         self._workforces[workforce.get_id()] = workforce
 
         row, column = workforce.get_current_position()
@@ -53,17 +80,47 @@ class NationAsset:
         self.asset_locations[row][column] = workforce
 
     def delete_workforce(self, workforce: Workforce) -> None:
+        """
+        Delete workforce.
+
+        Args:
+            workforce: Value used for workforce.
+        """
         if workforce.get_id() in self._workforces:
             del self._workforces[workforce.get_id()]
 
     def get_raw_resources(self) -> {}:
+        """
+        Return raw resources.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._raw_resources
 
     def get_materials(self) -> {}:
+        """
+        Return materials.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._materials
 
     def get_goods(self) -> {}:
+        """
+        Return goods.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._goods
 
     def get_workforces(self) -> {}:
+        """
+        Return workforces.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._workforces

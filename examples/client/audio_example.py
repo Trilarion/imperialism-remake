@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Starts an audio player.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import os
@@ -24,7 +27,13 @@ import sys
 from PySide6 import QtWidgets
 
 
-def playlist_index_changed(position):
+def playlist_index_changed(position) -> None:
+    """
+    Perform the playlist index changed operation.
+
+    Args:
+        position: Value used for position.
+    """
     print('Next song')
     qt.Notification(window, 'Next song',
                     position_constraint=qt.RelativeLayoutConstraint().center_horizontal().south(20))
@@ -49,7 +58,7 @@ if __name__ == '__main__':
 
     # setup sound system and start playing
     audio.load_soundtrack_playlist()
-    print(audio.soundtrack_playlist.mediaCount())
+    print(audio.soundtrack_playlist.media_count())
     audio.setup_soundtrack_player()
     audio.soundtrack_playlist.currentIndexChanged.connect(playlist_index_changed)
     audio.soundtrack_player.play()

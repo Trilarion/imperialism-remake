@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Display details and controls for the selected game object.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -24,11 +27,20 @@ from imperialism_remake.client.common.info_panel import InfoPanel
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.server.models.workforce_action import WorkforceAction
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class GameSelectedObject:
-    def __init__(self, info_panel: InfoPanel):
+    """
+    Represent game selected object.
+    """
+    def __init__(self, info_panel: InfoPanel) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            info_panel: Value used for info panel.
+        """
         self._selected_widget_object = None
         self._info_panel = info_panel
 
@@ -42,6 +54,12 @@ class GameSelectedObject:
 
     # TODO use for selected_widget_object common base class og objects, not only workforce
     def select_widget_object(self, selected_widget_object: WorkforceAnimatedWidget) -> None:
+        """
+        Select widget object.
+
+        Args:
+            selected_widget_object: Value used for selected widget object.
+        """
         self.deselect_widget_object_rather_than(-1, -1)
 
         self._selected_widget_object = selected_widget_object
@@ -65,6 +83,13 @@ class GameSelectedObject:
         self._info_panel.show_unit_buttons(self._selected_widget_object.get_workforce())
 
     def deselect_widget_object_rather_than(self, row: int, column: int) -> None:
+        """
+        Perform the deselect widget object rather than operation.
+
+        Args:
+            row: Value used for row.
+            column: Value used for column.
+        """
         logger.debug("deselect_object")
 
         if self._selected_widget_object is not None:
@@ -87,6 +112,13 @@ class GameSelectedObject:
             self._info_panel.update_selected_object_info(None)
 
     def do_action(self, row: int, column: int) -> None:
+        """
+        Perform the do action operation.
+
+        Args:
+            row: Value used for row.
+            column: Value used for column.
+        """
         logger.debug("do_action in row:%s, column:%s", row, column)
         # if action is allowed do duty or move if allowed
 
@@ -102,6 +134,17 @@ class GameSelectedObject:
         self.deselect_widget_object_rather_than(-1, -1)
 
     def is_action_allowed(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> bool:
+        """
+        Return whether action allowed.
+
+        Args:
+            new_row: Value used for new row.
+            new_column: Value used for new column.
+            workforce_action: Value used for workforce action.
+
+        Returns:
+            Result produced by this operation.
+        """
         if self._selected_widget_object is None:
             logger.error("do_action something bad happened. Cannot do action for unknown object")
             return False
@@ -109,9 +152,25 @@ class GameSelectedObject:
         return self._selected_widget_object.is_action_allowed(new_row, new_column, workforce_action)
 
     def is_selected(self) -> bool:
+        """
+        Return whether selected.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._selected_widget_object is not None
 
     def get_workforce_to_action_cursor(self, row: int, column: int):
+        """
+        Return workforce to action cursor.
+
+        Args:
+            row: Value used for row.
+            column: Value used for column.
+
+        Returns:
+            Result produced by this operation.
+        """
         if self._selected_widget_object is None:
             logger.error("do_action something bad happened. Cannot do action for unknown object")
             return None
@@ -122,10 +181,19 @@ class GameSelectedObject:
 
         return None
 
-    def set_workforce_widgets_getter(self, workforce_widgets_getter):
+    def set_workforce_widgets_getter(self, workforce_widgets_getter) -> None:
+        """
+        Set workforce widgets getter.
+
+        Args:
+            workforce_widgets_getter: Value used for workforce widgets getter.
+        """
         self._workforce_widgets_getter = workforce_widgets_getter
 
-    def _disband_unit_clicked(self):
+    def _disband_unit_clicked(self) -> None:
+        """
+        Perform the disband unit clicked operation.
+        """
         if isinstance(self._selected_widget_object, WorkforceAnimatedWidget):
             logger.debug("_disband_unit_clicked id:%s, type:%s", self._selected_widget_object.get_workforce().get_id(),
                          self._selected_widget_object.get_workforce().get_type())
@@ -139,7 +207,10 @@ class GameSelectedObject:
 
             self._next_unit_clicked()
 
-    def _next_unit_clicked(self):
+    def _next_unit_clicked(self) -> None:
+        """
+        Perform the next unit clicked operation.
+        """
         workforce_widgets = {_id: wf for _id, wf in self._workforce_widgets_getter().items() if
                              wf.get_workforce().get_action() == WorkforceAction.STAND}
         logger.debug("_next_unit_clicked, len:%s, current: %s", len(workforce_widgets),
@@ -159,7 +230,10 @@ class GameSelectedObject:
                 workforce_widgets_ids[self._current_selected_workforce_widget_id]]
             workforce_widget.event_widget_selected.emit(workforce_widget)
 
-    def _done_unit_clicked(self):
+    def _done_unit_clicked(self) -> None:
+        """
+        Perform the done unit clicked operation.
+        """
         if isinstance(self._selected_widget_object, WorkforceAnimatedWidget):
             logger.debug("_done_unit_clicked id:%s, type:%s", self._selected_widget_object.get_workforce().get_id(),
                          self._selected_widget_object.get_workforce().get_type())
@@ -171,7 +245,10 @@ class GameSelectedObject:
 
             self._next_unit_clicked()
 
-    def _sleep_unit_clicked(self):
+    def _sleep_unit_clicked(self) -> None:
+        """
+        Perform the sleep unit clicked operation.
+        """
         if isinstance(self._selected_widget_object, WorkforceAnimatedWidget):
             logger.debug("_sleep_unit_clicked id:%s, type:%s", self._selected_widget_object.get_workforce().get_id(),
                          self._selected_widget_object.get_workforce().get_type())

@@ -1,11 +1,12 @@
 """
+
 Tests validation of client metadata stored as JSON.
 
 Copyright (c) 2026 The Imperialism Remake team
 """
 
 import pytest
-from pydantic import ValidationError
+import pydantic
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.config.configuration import (
@@ -15,7 +16,7 @@ from imperialism_remake.client.config.configuration import (
 from imperialism_remake.lib import utils
 
 
-def test_builtin_client_metadata_is_valid():
+def test_builtin_client_metadata_is_valid() -> None:
     """
     Validate the soundtrack and start-screen JSON resources.
     """
@@ -30,11 +31,11 @@ def test_builtin_client_metadata_is_valid():
     assert start_screen.root['options'].offset == (832, 505)
 
 
-def test_start_screen_requires_two_integer_offsets():
+def test_start_screen_requires_two_integer_offsets() -> None:
     """
     Reject incomplete start-screen positioning data.
     """
-    with pytest.raises(ValidationError):
+    with pytest.raises(pydantic.ValidationError):
         StartScreenMap.model_validate({
             'options': {
                 'overlay': 'start.overlay.fireplace.png',

@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,8 +15,11 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Defines a scenario, can be loaded and saved. Should only be known to the server, never to the client (which is a
 thin client).
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 from imperialism_remake.base import constants
@@ -45,7 +48,7 @@ class ServerScenarioBase:
     ROAD = 'road'
     STRUCTURE = 'structure'
 
-    def __init__(self):
+    def __init__(self) -> None:
         """
         Start with a clean state.
         """
@@ -71,44 +74,110 @@ class ServerScenarioBase:
 
     @property
     def available_technologies(self):
+        """
+        Perform the available technologies operation.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._available_technologies
 
     @property
     def maps(self):
+        """
+        Perform the maps operation.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._maps
 
     @maps.setter
-    def maps(self, maps):
+    def maps(self, maps) -> None:
+        """
+        Perform the maps operation.
+
+        Args:
+            maps: Value used for maps.
+        """
         self._maps = maps
 
     @property
     def properties(self):
+        """
+        Perform the properties operation.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._properties
 
     @properties.setter
-    def properties(self, properties):
+    def properties(self, properties) -> None:
+        """
+        Perform the properties operation.
+
+        Args:
+            properties: Value used for properties.
+        """
         self._properties = properties
 
     @property
     def provinces(self):
+        """
+        Perform the provinces operation.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._provinces
 
     @provinces.setter
-    def provinces(self, provinces):
+    def provinces(self, provinces) -> None:
+        """
+        Perform the provinces operation.
+
+        Args:
+            provinces: Value used for provinces.
+        """
         self._provinces = provinces
 
     @property
     def nations(self):
+        """
+        Perform the nations operation.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._nations
 
     @nations.setter
-    def nations(self, nations):
+    def nations(self, nations) -> None:
+        """
+        Perform the nations operation.
+
+        Args:
+            nations: Value used for nations.
+        """
         self._nations = nations
 
     @property
     def rules(self):
+        """
+        Perform the rules operation.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._rules
 
     @rules.setter
-    def rules(self, rules):
+    def rules(self, rules) -> None:
+        """
+        Perform the rules operation.
+
+        Args:
+            rules: Value used for rules.
+        """
         self._rules = rules

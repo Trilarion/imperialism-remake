@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Game lobby. Place for starting/loading games.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -29,7 +32,7 @@ from imperialism_remake.client.lobby.single_player_scenario_preview import Singl
 from imperialism_remake.client.lobby.single_player_scenario_title_selection import SinglePlayerScenarioTitleSelection
 from imperialism_remake.lib import qt
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class GameLobbyWidget(QtWidgets.QWidget):
@@ -39,9 +42,13 @@ class GameLobbyWidget(QtWidgets.QWidget):
 
     single_player_start = QtCore.Signal(str, int)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         """
         Create toolbar.
+
+        Args:
+            *args: Value used for args.
+            **kwargs: Value used for kwargs.
         """
         super().__init__(*args, **kwargs)
 
@@ -78,9 +85,13 @@ class GameLobbyWidget(QtWidgets.QWidget):
 
         self.content = None
 
-    def change_content_widget(self, widget, alignment=None):
+    def change_content_widget(self, widget, alignment=None) -> None:
         """
         Another screen shall be displayed. Exchange the content widget with a new one.
+
+        Args:
+            widget: Value used for widget.
+            alignment: Value used for alignment.
         """
         if self.content:
             self.layout.removeWidget(self.content)
@@ -94,9 +105,12 @@ class GameLobbyWidget(QtWidgets.QWidget):
             else:
                 self.layout.addWidget(widget, stretch=1)
 
-    def toggled_single_player_scenario_selection(self, checked):
+    def toggled_single_player_scenario_selection(self, checked) -> None:
         """
         Toolbar action switch to single player scenario selection.
+
+        Args:
+            checked: Value used for checked.
         """
 
         if checked:
@@ -109,9 +123,12 @@ class GameLobbyWidget(QtWidgets.QWidget):
             # change content widget
             self.change_content_widget(widget, QtCore.Qt.AlignmentFlag.AlignVCenter)
 
-    def toggled_single_player_load_scenario(self, checked):
+    def toggled_single_player_load_scenario(self, checked) -> None:
         """
         Toolbar action switch to single player load a scenario.
+
+        Args:
+            checked: Value used for checked.
         """
 
         if checked:
@@ -121,9 +138,12 @@ class GameLobbyWidget(QtWidgets.QWidget):
             if file_name:
                 self.single_player_scenario_selection_preview(file_name)
 
-    def toggled_server_lobby(self, checked):
+    def toggled_server_lobby(self, checked) -> None:
         """
         Toolbar action switch to server lobby.
+
+        Args:
+            checked: Value used for checked.
         """
         if checked:
             # create new widget
@@ -132,16 +152,22 @@ class GameLobbyWidget(QtWidgets.QWidget):
             # change content widget
             self.change_content_widget(widget)
 
-    def toggled_multiplayer_scenario_selection(self, checked):
+    def toggled_multiplayer_scenario_selection(self, checked) -> None:
         """
         Toolbar action switch to multiplayer scenario selection.
+
+        Args:
+            checked: Value used for checked.
         """
         if checked:
             pass
 
-    def single_player_scenario_selection_preview(self, scenario_file):
+    def single_player_scenario_selection_preview(self, scenario_file) -> None:
         """
         Single player scenario selection, a scenario title was selected, show preview.
+
+        Args:
+            scenario_file: Value used for scenario file.
         """
 
         # create single player scenario preview widget

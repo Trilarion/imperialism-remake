@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Examples for usages of ExtendedTcpSocket and ExtendedTcpServer from lib.network
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import datetime
@@ -27,68 +30,77 @@ from PySide6 import QtCore
 PORT = 37846
 
 
-def now():
+def now() -> str:
     """
-        Return current time, including fractions of seconds.
+    Return current time, including fractions of seconds.
+
+    Returns:
+        Result produced by this operation.
     """
     return datetime.datetime.now().strftime('%H:%M:%S,%f')
 
 
-def log(message):
+def log(message) -> None:
     """
-        Print a log message including the current time.
+    Print a log message including the current time.
+
+    Args:
+        message: Value used for message.
     """
     print('{}  {}'.format(now(), message))
 
 
-def client_connected():
+def client_connected() -> None:
     """
-        Client has connected.
+    Client has connected.
     """
     log('client connected')
 
 
-def client_disconnected():
+def client_disconnected() -> None:
     """
-        Client has been disconnected.
+    Client has been disconnected.
     """
     log('client disconnected')
 
 
-def client_connect():
+def client_connect() -> None:
     """
-        Action, client tries to connect.
+    Action, client tries to connect.
     """
     log('client tries to connect')
     client.connect_to_host(PORT)
 
 
-def client_sends_something():
+def client_sends_something() -> None:
     """
-        Action, client tries to send something.
+    Action, client tries to send something.
     """
     log('client tries to send something')
     client.send({'cat': [1, 2, 3]})
 
 
-def client_received(message):
+def client_received(message) -> None:
     """
-        Client received a message
+    Client received a message
+
+    Args:
+        message: Value used for message.
     """
     log('client received message: {}'.format(message))
 
 
-def server_start():
+def server_start() -> None:
     """
-        Action, server tries to start.
+    Action, server tries to start.
     """
     log('server tries to start')
     server.start(PORT)
 
 
-def server_stop():
+def server_stop() -> None:
     """
-        Action, server tries to stop.
+    Action, server tries to stop.
     """
     log('server tries to stop')
     server.stop()
@@ -97,9 +109,12 @@ def server_stop():
 server_client = None  # server client
 
 
-def server_new_client(client):
+def server_new_client(client) -> None:
     """
-        New client connected to server.
+    New client connected to server.
+
+    Args:
+        client: Value used for client.
     """
     global server_client
     server_client = network.ExtendedTcpSocket(client)
@@ -108,16 +123,19 @@ def server_new_client(client):
     log('server has new connection')
 
 
-def server_client_received(message):
+def server_client_received(message) -> None:
     """
-        Connected server client received something.
+    Connected server client received something.
+
+    Args:
+        message: Value used for message.
     """
     log('server-client received message: {}'.format(message))
 
 
-def server_client_sends_something():
+def server_client_sends_something() -> None:
     """
-        Action, server client tries to send something
+    Action, server client tries to send something
     """
     log('server-client tries to send something')
     server_client.send([1, 2, 'Three'])

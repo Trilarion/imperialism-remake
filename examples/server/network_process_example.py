@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Examples for base.network and server.network using ServerProcess
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import os
@@ -24,14 +27,14 @@ import sys
 from PySide6 import QtCore
 
 
-def client_connect():
+def client_connect() -> None:
     """
     Client tries to connect.
     """
     client.connect_to_host(constants.NETWORK_PORT)
 
 
-def send():
+def send() -> None:
     """
     Client sends a message.
     """
@@ -39,15 +42,21 @@ def send():
     client.send(constants.C.LOBBY, constants.M.LOBBY_SCENARIO_CORE_LIST)
 
 
-def receive(client, channel, action, content):
+def receive(client, channel, action, content) -> None:
     """
     Receives the answer.
+
+    Args:
+        client: Value used for client.
+        channel: Value used for channel.
+        action: Value used for action.
+        content: Value used for content.
     """
     client.disconnect_from_channel(channel, receive)
     print('received on channel {} with action {} and content {}'.format(channel, action, content))
 
 
-def send_shutdown():
+def send_shutdown() -> None:
     """
     Send shutdown message.
     """

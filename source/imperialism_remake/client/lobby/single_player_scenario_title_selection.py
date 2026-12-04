@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Game lobby. Place for starting/loading games.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -24,7 +27,7 @@ from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.client.client.client_network_connection import network_connection
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
@@ -37,9 +40,8 @@ class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
 
     # TODO if the height is higher than the window we may have to enable scroll bars, not now with one scenario though
 
-    def __init__(self):
+    def __init__(self) -> None:
         """
-
         """
         super().__init__()
         self.setTitle('Select Scenario')
@@ -51,10 +53,16 @@ class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
         # send message and ask for scenario titles
         network_connection.request_scenario_list_from_lobby()
 
-    def received_titles(self, client, channel, action, content):
+    def received_titles(self, client, channel, action, content) -> None:
         """
-            Received all available scenario titles as a list together with the file names
-            which act as unique identifiers. The list is sorted by title.
+        Received all available scenario titles as a list together with the file names
+        which act as unique identifiers. The list is sorted by title.
+
+        Args:
+            client: Value used for client.
+            channel: Value used for channel.
+            action: Value used for action.
+            content: Value used for content.
         """
 
         # immediately close the channel, we do not want to get this content twice
@@ -75,9 +83,9 @@ class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
 
         self.layout.addWidget(self.list)
 
-    def selection_changed(self):
+    def selection_changed(self) -> None:
         """
-            A scenario title has been selected in the list.
+        A scenario title has been selected in the list.
         """
         # get selected file
         row = self.list.currentRow()  # only useful if QListWidget does not sort by itself
@@ -85,9 +93,9 @@ class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
         # emit title selected signal
         self.title_selected.emit(scenario_file)
 
-    def stop(self):
+    def stop(self) -> None:
         """
-            Interruption. Clean up network channels and the like.
+        Interruption. Clean up network channels and the like.
         """
         # network channel might still be open
         network_connection.disconnect_from_lobby(self.received_titles)

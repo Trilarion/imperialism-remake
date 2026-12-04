@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,8 +15,11 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Wraps around QtWebEngineWidgets.QWebEngineView to provide a simple browser with home, forward and
 backward functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -34,9 +37,13 @@ class BrowserWidget(QtWidgets.QWidget):
     Browser based on QtWebEngineWidgets.QWebEngineView. Provides Home, Forward, Backward (history) functionality.
     """
 
-    def __init__(self, icon_provider):
+    def __init__(self, icon_provider) -> None:
         """
+        Args:
+            icon_provider: Value used for icon provider.
 
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         super().__init__()
 
@@ -83,7 +90,7 @@ class BrowserWidget(QtWidgets.QWidget):
         layout.addWidget(tool_bar)
         layout.addWidget(web_view)
 
-    def home(self):
+    def home(self) -> None:
         """
         If a home URL is given, load it.
         """
@@ -91,25 +98,28 @@ class BrowserWidget(QtWidgets.QWidget):
             self.clear_history = True
             self.web_view.load(self.home_url)
 
-    def load(self, url):
+    def load(self, url) -> None:
         """
         Load an URL.
+
+        Args:
+            url: Value used for url.
         """
         self.web_view.load(url)
 
-    def forward(self):
+    def forward(self) -> None:
         """
         Go forward in history.
         """
         self.web_view.history().forward()
 
-    def backward(self):
+    def backward(self) -> None:
         """
         Go backward in history.
         """
         self.web_view.history().back()
 
-    def load_finished(self):
+    def load_finished(self) -> None:
         """
         Called when loading a page is finished. Updates history and forward/backward buttons.
         """

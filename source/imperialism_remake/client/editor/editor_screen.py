@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Provide the main scenario editor screen.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -43,7 +46,7 @@ from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.models.workforce_type import WorkforceType
 from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class EditorScreen(GenericScreen):
@@ -52,9 +55,12 @@ class EditorScreen(GenericScreen):
     clicks on the editor pixmap in the client main screen.
     """
 
-    def __init__(self, client):
+    def __init__(self, client) -> None:
         """
         Create and setup all the elements.
+
+        Args:
+            client: Value used for client.
         """
         self.scenario = EditorScenario()
 
@@ -101,7 +107,7 @@ class EditorScreen(GenericScreen):
 
         self._workforce_widgets = {}
 
-    def new_scenario_dialog(self):
+    def new_scenario_dialog(self) -> None:
         """
         Shows the dialog for creation of a new scenario dialog and connect the "create new scenario" signal.
         """
@@ -112,10 +118,11 @@ class EditorScreen(GenericScreen):
         dialog.setFixedSize(QtCore.QSize(600, 400))
         dialog.show()
 
-    def map_change_terrain(self, column, row):
+    def map_change_terrain(self, column, row) -> None:
         """
-        :param column:
-        :param row:
+        Args:
+            column: Value used for column.
+            row: Value used for row.
         """
         content_widget = ChangeTerrainWidget(self, column, row)
         dialog = GameDialog(self._client.main_window, content_widget, title='Change terrain',
@@ -123,10 +130,11 @@ class EditorScreen(GenericScreen):
         # dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
-    def map_change_terrain_resource(self, column, row):
+    def map_change_terrain_resource(self, column, row) -> None:
         """
-        :param column:
-        :param row:
+        Args:
+            column: Value used for column.
+            row: Value used for row.
         """
         content_widget = ChangeTerrainResourceWidget(self, column, row)
         dialog = GameDialog(self._client.main_window, content_widget, title='Change resource',
@@ -134,7 +142,7 @@ class EditorScreen(GenericScreen):
         # dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
-    def general_properties_dialog(self):
+    def general_properties_dialog(self) -> None:
         """
         Display the modify general properties dialog.
         """
@@ -149,7 +157,14 @@ class EditorScreen(GenericScreen):
         dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
-    def add_workforce_dialog(self, row, col):
+    def add_workforce_dialog(self, row, col) -> None:
+        """
+        Add workforce dialog.
+
+        Args:
+            row: Value used for row.
+            col: Value used for col.
+        """
         if not self.scenario.server_scenario:
             return
 
@@ -160,13 +175,28 @@ class EditorScreen(GenericScreen):
                             help_callback=self._client.show_help_browser)
         dialog.show()
 
-    def remove_workforce_event_impl(self, workforce):
+    def remove_workforce_event_impl(self, workforce) -> None:
+        """
+        Remove workforce event impl.
+
+        Args:
+            workforce: Value used for workforce.
+        """
         self.scenario.server_scenario.get_nation_asset(workforce.get_nation()).delete_workforce(workforce)
 
         self._workforce_widgets[workforce.get_id()].destroy()
         del self._workforce_widgets[workforce.get_id()]
 
-    def set_nation_dialog(self, row, col, nation, province):
+    def set_nation_dialog(self, row, col, nation, province) -> None:
+        """
+        Set nation dialog.
+
+        Args:
+            row: Value used for row.
+            col: Value used for col.
+            nation: Value used for nation.
+            province: Value used for province.
+        """
         if not self.scenario.server_scenario:
             return
 
@@ -176,9 +206,12 @@ class EditorScreen(GenericScreen):
         dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
-    def nations_dialog(self, nation=None):
+    def nations_dialog(self, nation=None) -> None:
         """
         Show the modify nations dialog.
+
+        Args:
+            nation: Value used for nation.
         """
         if not self.scenario.server_scenario:
             return
@@ -189,9 +222,12 @@ class EditorScreen(GenericScreen):
         dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
-    def provinces_dialog(self, province=None):
+    def provinces_dialog(self, province=None) -> None:
         """
-            Display the modify provinces dialog.
+        Display the modify provinces dialog.
+
+        Args:
+            province: Value used for province.
         """
         if not self.scenario.server_scenario:
             return
@@ -202,7 +238,15 @@ class EditorScreen(GenericScreen):
         dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
-    def create_workforce_widget(self, row, col, workforce_type):
+    def create_workforce_widget(self, row, col, workforce_type) -> None:
+        """
+        Create workforce widget.
+
+        Args:
+            row: Value used for row.
+            col: Value used for col.
+            workforce_type: Value used for workforce type.
+        """
         if workforce_type not in WorkforceType:
             logger.warning(f"Wrong workforce type: {workforce_type}")
             return

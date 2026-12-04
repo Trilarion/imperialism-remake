@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Preferences Widget
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -31,9 +34,13 @@ class PreferencesWidget(QtWidgets.QWidget):
     Content widget for the options/preferences dialog window, based on QTabWidget.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         """
         Create and add all tab
+
+        Args:
+            *args: Value used for args.
+            **kwargs: Value used for kwargs.
         """
         super().__init__(*args, **kwargs)
 
@@ -96,7 +103,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         # initially show general preferences
         action_general.setChecked(True)
 
-    def reset_preferences(self):
+    def reset_preferences(self) -> None:
         """
         Shows small confirmation dialog, then resets preferences to factory standard.
         """
@@ -106,16 +113,17 @@ class PreferencesWidget(QtWidgets.QWidget):
         if answer == QtWidgets.QMessageBox.StandardButton.Yes:
             pass
 
-    def _toggled_action_preferences_general(self, checked):
+    def _toggled_action_preferences_general(self, checked) -> None:
         """
         Toolbar button for general preferences toggled.
 
-        :param checked: If True, the button is now checked.
+        Args:
+            checked: If True, the button is now checked.
         """
         if checked:
             self.stacked_layout.setCurrentWidget(self.tab_general)
 
-    def _layout_widget_preferences_general(self):
+    def _layout_widget_preferences_general(self) -> None:
         """
         Create general options widget.
         """
@@ -134,14 +142,17 @@ class PreferencesWidget(QtWidgets.QWidget):
         self.tab_general = tab
         self.stacked_layout.addWidget(tab)
 
-    def _toggled_action_preferences_graphics(self, checked):
+    def _toggled_action_preferences_graphics(self, checked) -> None:
         """
-            Toolbar button for graphical preferences toggled.
+        Toolbar button for graphical preferences toggled.
+
+        Args:
+            checked: Value used for checked.
         """
         if checked:
             self.stacked_layout.setCurrentWidget(self.tab_graphics)
 
-    def _layout_widget_preferences_graphics(self):
+    def _layout_widget_preferences_graphics(self) -> None:
         """
         Create graphical options widget.
         """
@@ -161,16 +172,17 @@ class PreferencesWidget(QtWidgets.QWidget):
         self.tab_graphics = tab
         self.stacked_layout.addWidget(tab)
 
-    def _toggled_action_preferences_network(self, checked):
+    def _toggled_action_preferences_network(self, checked) -> None:
         """
         Toolbar button for network preferences toggled.
 
-        :param checked:
+        Args:
+            checked: Value used for checked.
         """
         if checked:
             self.stacked_layout.setCurrentWidget(self.tab_network)
 
-    def _layout_widget_preferences_network(self):
+    def _layout_widget_preferences_network(self) -> None:
         """
         Create network options widget.
         """
@@ -242,16 +254,17 @@ class PreferencesWidget(QtWidgets.QWidget):
         self.tab_network = tab
         self.stacked_layout.addWidget(tab)
 
-    def _toggled_action_preferences_music(self, checked):
+    def _toggled_action_preferences_music(self, checked) -> None:
         """
         Toolbar button for music preferences toggled.
 
-        :param checked:
+        Args:
+            checked: Value used for checked.
         """
         if checked:
             self.stacked_layout.setCurrentWidget(self.tab_music)
 
-    def _layout_widget_preferences_music(self):
+    def _layout_widget_preferences_music(self) -> None:
         """
         Create music options widget.
         """
@@ -285,36 +298,37 @@ class PreferencesWidget(QtWidgets.QWidget):
         self.tab_music = tab
         self.stacked_layout.addWidget(tab)
 
-    def _register_check_box(self, checkbox, option):
+    def _register_check_box(self, checkbox, option) -> None:
         """
         Takes an option identifier (str) where the option value must be True/False and sets a checkbox according
         to the current value. Stores the checkbox, option pair in a list.
 
-        :param checkbox:
-        :param option:
+        Args:
+            checkbox: Value used for checkbox.
+            option: Value used for option.
         """
         checkbox.setChecked(tools.get_option(option))
         self._check_boxes.append((checkbox, option))
 
-    def _register_slider(self, slider, option):
+    def _register_slider(self, slider, option) -> None:
         """
-
-        :param slider:
-        :param option:
+        Args:
+            slider: Value used for slider.
+            option: Value used for option.
         """
         slider.setValue(tools.get_option(option))
         self._sliders.append((slider, option))
 
-    def _register_line_edit(self, edit, option):
+    def _register_line_edit(self, edit, option) -> None:
         """
-
-        :param edit:
-        :param option:
+        Args:
+            edit: Value used for edit.
+            option: Value used for option.
         """
         edit.setText(tools.get_option(option))
         self._line_edits.append((edit, option))
 
-    def close_request(self, parent_widget):
+    def close_request(self, parent_widget) -> bool:
         """
         User wants to close the dialog, check if an option has been changed. If an option has been changed, ask for
         okay from user and update the options.
@@ -322,8 +336,14 @@ class PreferencesWidget(QtWidgets.QWidget):
         Also react on some updated options (others might only take affect after a restart of the application).
         We immediately : start/stop music (mute option)
 
-        :param parent_widget:
-        :return:
+        Args:
+            parent_widget: Value used for parent widget.
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         # check if something was changed
         options_modified = any([box.isChecked() is not tools.get_option(option)

@@ -1,13 +1,19 @@
 #!/usr/bin/python3
+"""
+Provide land battle map functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -17,67 +23,101 @@
 
 import math
 
-from PySide6.QtCore import QPointF
-from PySide6.QtCore import Qt
+from PySide6 import QtCore
 from prototypes.battle.source.battle.land.landBattleField import LandBattleField
 from prototypes.battle.source.config.config import Config
 from prototypes.battle.source.config.hexagon import QHexagon, distance
 
 
 class LandBattleMap:
+    """
+    Represent land battle map.
+    """
     ROTATION_FIELD = 30
     ROTATION_CITY_AND_MAP = 0
 
-    def __init__(self, config):
+    def __init__(self, config) -> None:
         """
         function __init__
-        :param config: Config
-        :return:
+
+        Args:
+            config: Config
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            ValueError: Raised when the operation cannot complete.
         """
         if not isinstance(config, Config) and config.error_msg != '':
             raise ValueError('size_screen_width must be a int instance')
         self.config = config
         self.diameter = self.config.diameter_battlemap
-        self.cityDiameter = self.config.diameter_battlecity
+        self.city_diameter = self.config.diameter_battlecity
         self.fields = []
-        self.sizeScreenWidth = 0
-        self.sizeScreenHeight = 0
+        self.size_screen_width = 0
+        self.size_screen_height = 0
 
-    # Operations
+    # operations
     def get_size_tile(self):
-        """function get_size_tile
-
-        returns
         """
-        return min(self.sizeScreenHeight / ((self.diameter - 1) * 3 / 4 + 1),
-                   self.sizeScreenWidth / ((self.diameter - 1) * math.sqrt(3) / 2 + 1)) * 0.5
+        function get_size_tile
+
+                returns
+
+        Returns:
+            Result produced by this operation.
+        """
+        return min(self.size_screen_height / ((self.diameter - 1) * 3 / 4 + 1),
+                   self.size_screen_width / ((self.diameter - 1) * math.sqrt(3) / 2 + 1)) * 0.5
 
     @staticmethod
-    def get_center_coord(diameter):
+    def get_center_coord(diameter) -> tuple[int, int]:
+        """
+        Return center coord.
+
+        Args:
+            diameter: Value used for diameter.
+
+        Returns:
+            Result produced by this operation.
+        """
         return round((diameter - 1) / 2), round((diameter - 1) / 2)
 
     def get_center_screen(self):
-        """function get_center_screen
+        """
+        function get_center_screen
 
-        returns QPointF
+                returns QPointF
+
+        Returns:
+            Result produced by this operation.
         """
         column, row = self.get_center_coord(self.diameter)
         return self.grid_position_to_position(column, row)
 
     def get_field_center(self):
+        """
+        Return field center.
+
+        Returns:
+            Result produced by this operation.
+        """
         column, row = self.get_center_coord(self.diameter)
         index = self.grid_position_to_index(column, row)
         return self.fields[index]
 
-    def draw(self, scene):
-        """function draw
-
-        :param scene: QGraphicsScene
-
-        no return
+    def draw(self, scene) -> None:
         """
-        self.sizeScreenWidth = scene.width()
-        self.sizeScreenHeight = scene.height()
+        function draw
+
+                no return
+
+        Args:
+            scene: QGraphicsScene
+        """
+        self.size_screen_width = scene.width()
+        self.size_screen_height = scene.height()
         self.fields = []
         self.create_fields()
         for field in self.fields:
@@ -88,16 +128,34 @@ class LandBattleMap:
             field.draw(scene, status)
 
     def grid_position_to_index(self, column, row):
+        """
+        Perform the grid position to index operation.
+
+        Args:
+            column: Value used for column.
+            row: Value used for row.
+
+        Returns:
+            Result produced by this operation.
+        """
         return row + column * self.diameter
 
     def position_to_grid_position(self, position):
-        """function position_to_grid_position
-
-        :param position: QPointF
-
-        returns int, int return (column,row) corresponding to the QPointF
         """
-        if not isinstance(position, QPointF):
+        function position_to_grid_position
+
+                returns int, int return (column,row) corresponding to the QPointF
+
+        Args:
+            position: QPointF
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            ValueError: Raised when the operation cannot complete.
+        """
+        if not isinstance(position, QtCore.QPointF):
             raise ValueError('position must be a QPointF instance')
         estimated_column = round(position.x() / (2 * self.get_size_tile()))
         estimated_row = round(position.y() / (math.sqrt(3) * self.get_size_tile()))
@@ -105,36 +163,72 @@ class LandBattleMap:
             for c in range(estimated_column - 3, estimated_column + 4):
                 field_index = self.grid_position_to_index(c, r)
                 if len(self.fields) > field_index and self.fields[field_index].enable and \
-                        self.fields[field_index].hexa.containsPoint(position, Qt.OddEvenFill):
+                        self.fields[field_index].hexa.containsPoint(position, QtCore.Qt.OddEvenFill):
                     return c, r
         return -1, -1
 
     def grid_position_to_position(self, column, row):
-        """function grid_position_to_position
+        """
+        function grid_position_to_position
 
-        :param column: int
-        :param row: int
+                returns QPointF return the QPointF corresponding to the couple (column,row)
 
-        returns QPointF return the QPointF corresponding to the couple (column,row)
+        Args:
+            column: int
+            row: int
+
+        Returns:
+            Result produced by this operation.
         """
         posx, posy = math.sqrt(3) / 2 * (column + ((row + 1) % 2) / 2), row * 3 / 4
-        center = QPointF((posx + 0.5) * self.get_size_tile() * 2, (posy + 0.5) * self.get_size_tile() * 2)
+        center = QtCore.QPointF((posx + 0.5) * self.get_size_tile() * 2, (posy + 0.5) * self.get_size_tile() * 2)
         return center
 
-    def inside_city(self, col1, row1):
-        return self.distance_center_map(col1, row1) <= (self.cityDiameter - 1) / 2
+    def inside_city(self, col1, row1) -> bool:
+        """
+        Perform the inside city operation.
+
+        Args:
+            col1: Value used for col1.
+            row1: Value used for row1.
+
+        Returns:
+            Result produced by this operation.
+        """
+        return self.distance_center_map(col1, row1) <= (self.city_diameter - 1) / 2
 
     def distance_center_map(self, col1, row1):
+        """
+        Perform the distance center map operation.
+
+        Args:
+            col1: Value used for col1.
+            row1: Value used for row1.
+
+        Returns:
+            Result produced by this operation.
+        """
         col2, row2 = self.get_center_coord(self.diameter)
         return distance(col1, row1, col2, row2)
 
-    def inside_map_hexagon(self, col1, row1):
+    def inside_map_hexagon(self, col1, row1) -> bool:
+        """
+        Perform the inside map hexagon operation.
+
+        Args:
+            col1: Value used for col1.
+            row1: Value used for row1.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self.distance_center_map(col1, row1) <= (self.diameter - 1) / 2
 
-    def create_fields(self):
-        """function create_fields: create the fields list
+    def create_fields(self) -> None:
+        """
+        function create_fields: create the fields list
 
-        no return
+                no return
         """
         for column in range(0, self.diameter):
             for row in range(0, self.diameter):

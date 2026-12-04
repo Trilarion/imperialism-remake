@@ -18,7 +18,7 @@ The [development](development/) section records coding practice and implementati
 
 - [Coding](development/01-coding.md) lists contribution conventions, review and testing
   expectations,
-  licensing headers, task-driven development, and library preferences. It also contains one
+  module headers (by reference to the style guide), task-driven development, and library preferences. It also contains one
   platform-specific Qt warning.
 - [Algorithms](development/02-algorithms.md) is a short list of implementation areas that need
   further algorithm design, including procedural map graphics, transport connections, trade,

@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Edit terrain resources in the scenario editor.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -24,22 +27,50 @@ from imperialism_remake.client.editor.change_texture_widget import ChangeTexture
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class ChangeTerrainResourceWidget(ChangeTextureWidget):
-    def __init__(self, screen, column, row):
+    """
+    Represent change terrain resource widget.
+    """
+    def __init__(self, screen, column, row) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            screen: Value used for screen.
+            column: Value used for column.
+            row: Value used for row.
+        """
         super().__init__(screen.main_map, column, row, screen.scenario.server_scenario.get_terrain_resources_settings(),
                          screen.scenario.get_terrain_resource_to_pixmap_mapper(),
                          self._custom_set_terrain_resource_at)
         self._screen = screen
 
-    def mousePressEvent(self, event):
+    def mousePressEvent(self, event) -> None:
+        """
+        Handle the mouse press event.
+
+        Args:
+            event: Event handled by this method.
+        """
         logger.debug("mousePressEvent x:%s, y:%s", event.x(), event.y())
 
         self.change_texture_tile(event.x(), event.y())
 
-    def _custom_set_terrain_resource_at(self, column, row, resource):
+    def _custom_set_terrain_resource_at(self, column, row, resource) -> None:
+        """
+        Perform the custom set terrain resource at operation.
+
+        Args:
+            column: Value used for column.
+            row: Value used for row.
+            resource: Value used for resource.
+
+        Raises:
+            Exception: Raised when the operation cannot complete.
+        """
         self._screen.scenario.server_scenario.set_terrain_resource_at(column, row, resource)
 
         if resource == TerrainResourceType.ORE.value:

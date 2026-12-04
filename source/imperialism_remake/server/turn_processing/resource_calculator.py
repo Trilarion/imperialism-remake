@@ -1,12 +1,18 @@
+"""
+Provide resource calculator functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -18,7 +24,19 @@ from imperialism_remake.server.models.terrain_resource_type import TerrainResour
 
 
 class ResourceCalculator:
-    def __init__(self, server_scenario, nation_id, old_roads, old_structures):
+    """
+    Represent resource calculator.
+    """
+    def __init__(self, server_scenario, nation_id, old_roads, old_structures) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            server_scenario: Value used for server scenario.
+            nation_id: Value used for nation id.
+            old_roads: Value used for old roads.
+            old_structures: Value used for old structures.
+        """
         self._server_scenario = server_scenario
         self._nation_id = nation_id
         self._old_roads = old_roads
@@ -32,10 +50,16 @@ class ResourceCalculator:
                                            TerrainResourceType.GRAIN.value, TerrainResourceType.ORCHARD.value,
                                            TerrainResourceType.FOREST.value, TerrainResourceType.COTTON.value]
 
-    def calculate(self):
+    def calculate(self) -> None:
+        """
+        Perform the calculate operation.
+        """
         self._calculate_produced_raw_resources()
 
-    def _calculate_produced_raw_resources(self):
+    def _calculate_produced_raw_resources(self) -> None:
+        """
+        Calculate produced raw resources.
+        """
         forward_road_hash_map = {}
         backward_road_hash_map = {}
         for start, stop in self._old_roads:
@@ -50,6 +74,16 @@ class ResourceCalculator:
                 backward_road_hash_map[stop].append(start)
 
         def __get_wh_structure(structures, position):
+            """
+            Return wh structure.
+
+            Args:
+                structures: Value used for structures.
+                position: Value used for position.
+
+            Returns:
+                Result produced by this operation.
+            """
             if position[0] in structures and position[1] in structures[position[0]]:
                 for structure in structures[position[0]][position[1]]:
                     if structure.get_type() == StructureType.WAREHOUSE:
@@ -58,6 +92,16 @@ class ResourceCalculator:
                 return None
 
         def __get_not_wh_structure(structures, position):
+            """
+            Return not wh structure.
+
+            Args:
+                structures: Value used for structures.
+                position: Value used for position.
+
+            Returns:
+                Result produced by this operation.
+            """
             if position[0] in structures and position[1] in structures[position[0]]:
                 for structure in structures[position[0]][position[1]]:
                     if structure.get_type() != StructureType.WAREHOUSE:
@@ -65,11 +109,27 @@ class ResourceCalculator:
             else:
                 return None
 
-        def __add_neighbor_not_wh_structures(capital_reachable_structures, row, col):
+        def __add_neighbor_not_wh_structures(capital_reachable_structures, row, col) -> None:
+            """
+            Add neighbor not wh structures.
+
+            Args:
+                capital_reachable_structures: Value used for capital reachable structures.
+                row: Value used for row.
+                col: Value used for col.
+            """
             for neighbour_tile_col, neighbour_tile_row in self._server_scenario.neighbored_tiles(col, row):
                 __add_not_wh_structure(capital_reachable_structures, neighbour_tile_row, neighbour_tile_col)
 
-        def __add_not_wh_structure(capital_reachable_structures, row, col):
+        def __add_not_wh_structure(capital_reachable_structures, row, col) -> None:
+            """
+            Add not wh structure.
+
+            Args:
+                capital_reachable_structures: Value used for capital reachable structures.
+                row: Value used for row.
+                col: Value used for col.
+            """
             not_wh = __get_not_wh_structure(self._old_structures, (row, col))
             if not_wh is not None and not_wh[0] not in capital_reachable_structures:
                 capital_reachable_structures.add(not_wh[0])
@@ -97,7 +157,7 @@ class ResourceCalculator:
                         queue.insert(0, road_other_part)
                         visited.add(road_other_part)
 
-        # Collect reources using structures
+        # collect reources using structures
         capital_reachable_structures = set()
         for wh in capital_reachable_warehouses:
             for wh_part in wh:
@@ -114,7 +174,7 @@ class ResourceCalculator:
                 self._produced_raw_resources[raw_resource_type] = 0
             self._produced_raw_resources[raw_resource_type] += structure.get_level()
 
-        # Collect resources with no structures
+        # collect resources with no structures
         reachable_terrain_resources = []
         for wh in capital_reachable_warehouses:
             for wh_part in wh:
@@ -140,6 +200,12 @@ class ResourceCalculator:
                     self._produced_raw_resources[raw_resource_type] = 0
                 self._produced_raw_resources[raw_resource_type] += 1
 
-    def update_raw_resources(self, raw_resources):
+    def update_raw_resources(self, raw_resources) -> None:
+        """
+        Update raw resources.
+
+        Args:
+            raw_resources: Value used for raw resources.
+        """
         for name, raw_resource in self._produced_raw_resources.items():
             raw_resources[name] += raw_resource

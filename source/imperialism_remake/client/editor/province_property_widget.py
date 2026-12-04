@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Edit province properties in the scenario editor.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -25,7 +28,7 @@ from PySide6 import QtWidgets
 from imperialism_remake.base import tools, constants
 from imperialism_remake.lib import qt, utils
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class ProvincePropertiesWidget(QtWidgets.QWidget):
@@ -33,7 +36,14 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
     Modify provinces properties dialog.
     """
 
-    def __init__(self, scenario, initial_province=None):
+    def __init__(self, scenario, initial_province=None) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            scenario: Value used for scenario.
+            initial_province: Value used for initial province.
+        """
         super().__init__()
 
         self.scenario = scenario
@@ -76,7 +86,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
             index = utils.index_of_element(self.provinces, initial_province)
             self.provinces_combobox.setCurrentIndex(index)
 
-    def reset_content(self):
+    def reset_content(self) -> None:
         """
         Resets the content.
         """
@@ -97,10 +107,10 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         self.provinces_combobox.clear()
         self.provinces_combobox.addItems(province_names)
 
-    def province_combobox_index_changed(self, index):
+    def province_combobox_index_changed(self, index) -> None:
         """
-
-        :param index:
+        Args:
+            index: Value used for index.
         """
         logger.debug('province_combobox_index_changed index:%s', index)
 
@@ -112,7 +122,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         else:
             self.nation_label.setText('None')
 
-    def add_province(self):
+    def add_province(self) -> None:
         """
         Adds a province.
         """
@@ -128,7 +138,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
             # reset content
             self.reset_content()
 
-    def remove_province(self):
+    def remove_province(self) -> None:
         """
         Removes a province.
         """

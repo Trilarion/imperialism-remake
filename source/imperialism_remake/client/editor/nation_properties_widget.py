@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Edit nation properties in the scenario editor.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -25,7 +28,7 @@ from PySide6 import QtWidgets, QtGui
 from imperialism_remake.base import tools, constants
 from imperialism_remake.lib import qt, utils
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class NationPropertiesWidget(QtWidgets.QWidget):
@@ -35,7 +38,15 @@ class NationPropertiesWidget(QtWidgets.QWidget):
 
     # TODO when exiting redraw the big map
 
-    def __init__(self, scenario, main_map, initial_nation=None):
+    def __init__(self, scenario, main_map, initial_nation=None) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            scenario: Value used for scenario.
+            main_map: Value used for main map.
+            initial_nation: Value used for initial nation.
+        """
         super().__init__()
 
         logger.debug('__init__ initial_nation:%s', initial_nation)
@@ -100,7 +111,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
             index = utils.index_of_element(self.nations, initial_nation)
             self.nation_combobox.setCurrentIndex(index)
 
-    def show_color_picker(self):
+    def show_color_picker(self) -> None:
         """
         Selects a color
         """
@@ -115,10 +126,9 @@ class NationPropertiesWidget(QtWidgets.QWidget):
 
             self.nation_selected(index)
 
-    def reset_content(self):
+    def reset_content(self) -> None:
         """
         With data.
-
         """
         logger.debug('reset_content')
 
@@ -137,11 +147,12 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         self.nation_combobox.clear()
         self.nation_combobox.addItems(nation_names)
 
-    def nation_selected(self, index):
+    def nation_selected(self, index) -> None:
         """
         A nation is selected
 
-        :param index:
+        Args:
+            index: Value used for index.
         """
         logger.debug('nation_selected index:%s', index)
 
@@ -165,7 +176,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         self.provinces_combobox.clear()
         self.provinces_combobox.addItems(provinces_names)
 
-    def add_nation(self):
+    def add_nation(self) -> None:
         """
         Adds a nation.
         """
@@ -180,7 +191,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
             # reset content
             self.reset_content()
 
-    def remove_nation(self):
+    def remove_nation(self) -> None:
         """
         Removes a nation.
         """

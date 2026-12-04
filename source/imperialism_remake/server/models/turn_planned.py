@@ -1,12 +1,18 @@
+"""
+Provide turn planned functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -17,18 +23,51 @@ from imperialism_remake.server.models.workforce import Workforce
 
 
 class TurnPlanned:
-    def __init__(self, nation):
+    """
+    Represent turn planned.
+    """
+    def __init__(self, nation) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            nation: Value used for nation.
+        """
         self._workforces = {}
         self._nation = nation
 
     def add_workforce(self, workforce: Workforce) -> None:
+        """
+        Add workforce.
+
+        Args:
+            workforce: Value used for workforce.
+        """
         self._workforces[workforce.get_id()] = workforce
 
     def remove_workforce(self, workforce: Workforce) -> None:
+        """
+        Remove workforce.
+
+        Args:
+            workforce: Value used for workforce.
+        """
         del self._workforces[workforce.get_id()]
 
     def get_workforces(self) -> {}:
+        """
+        Return workforces.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._workforces
 
     def get_nation(self):
+        """
+        Return nation.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._nation

@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Edit map textures in the scenario editor.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -25,19 +28,29 @@ from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.client.utils import scene_utils
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class ChangeTextureWidget(QtWidgets.QGraphicsView):
     """
-
     """
     #: signal, if emitted a new terrain has been chosen
     texture_selected = QtCore.Signal(int)
 
     COLUMNS_IN_A_ROW = 4
 
-    def __init__(self, main_map, column, row, settings, mapper, texture_setter):
+    def __init__(self, main_map, column, row, settings, mapper, texture_setter) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            main_map: Value used for main map.
+            column: Value used for column.
+            row: Value used for row.
+            settings: Value used for settings.
+            mapper: Value used for mapper.
+            texture_setter: Value used for texture setter.
+        """
         super().__init__()
 
         logger.debug('__init__ column:%s, row:%s', column, row)
@@ -62,7 +75,14 @@ class ChangeTextureWidget(QtWidgets.QGraphicsView):
 
             scene_utils.put_pixmap_in_tile_center(scene, self._mapper.get_pixmap_of_type(i), x, y, 1)
 
-    def change_texture_tile(self, x, y):
+    def change_texture_tile(self, x, y) -> None:
+        """
+        Perform the change texture tile operation.
+
+        Args:
+            x: Value used for x.
+            y: Value used for y.
+        """
         logger.debug("fill_texture x:%s, y:%s", x, y)
 
         tile_x = math.floor(self.COLUMNS_IN_A_ROW * x / self.width())

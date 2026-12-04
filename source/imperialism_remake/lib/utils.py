@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,20 +15,23 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 General utility functions (not graphics related) only based on Python or common libraries (not Qt) and not specific
 to the project.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 import json
 import zipfile
 from enum import Enum
-from typing import Any
+import typing
 
 from ruamel.yaml import YAML
 
 yaml = YAML()
 
 
-def read_as_json(file_name: str) -> Any:
+def read_as_json(file_name: str) -> typing.Any:
     """
     Read a JSON value from a UTF-8 encoded file.
 
@@ -42,7 +45,7 @@ def read_as_json(file_name: str) -> Any:
         return json.load(file)
 
 
-def write_as_json(file_name: str, value: Any) -> None:
+def write_as_json(file_name: str, value: typing.Any) -> None:
     """
     Write a value as indented, UTF-8 encoded JSON.
 
@@ -61,6 +64,12 @@ class AutoNumberedEnum(Enum):
     """
 
     def __new__(cls):
+        """
+        Create an instance.
+
+        Returns:
+            Result produced by this operation.
+        """
         value = len(cls.__members__) + 1
         obj = object.__new__(cls)
         obj._value_ = value
@@ -71,19 +80,23 @@ def read_as_yaml(file_name):
     """
     Read YAML serialized Python value from file.
 
-    :param file_name: File name
-    :return: Python value
+    Args:
+        file_name: File name
+
+    Returns:
+        Python value
     """
     with open(file_name) as file:  # open is 'r' by default
         return yaml.load(file)
 
 
-def write_as_yaml(file_name, value):
+def write_as_yaml(file_name, value) -> None:
     """
     Writes Python value as YAML serialization to a file.
 
-    :param file_name: File name.
-    :param value: Python value
+    Args:
+        file_name: File name.
+        value: Python value
     """
     with open(file_name, 'w') as file:
         yaml.dump(value, file)
@@ -97,11 +110,12 @@ class ZipArchiveReader:
     See also: https://docs.python.org/3.4/library/zipfile.html
     """
 
-    def __init__(self, file):
+    def __init__(self, file) -> None:
         """
         Opens the zip file in read-only mode.
 
-        :param file: File name
+        Args:
+            file: File name
         """
         self.zip = zipfile.ZipFile(file)  # mode is 'r' by default
 
@@ -109,8 +123,11 @@ class ZipArchiveReader:
         """
         Reads the file name from the zip archive.
 
-        :param name: File name.
-        :return: byte array
+        Args:
+            name: File name.
+
+        Returns:
+            byte array
         """
         return self.zip.read(name)
 
@@ -118,14 +135,17 @@ class ZipArchiveReader:
         """
         Reads the file name from the zip archive and interprets the byte array as UTF-8 YAML.
 
-        :param name: File name.
-        :return: De-serialized Python value.
+        Args:
+            name: File name.
+
+        Returns:
+            De-serialized Python value.
         """
         data = self.read(name)
         obj = yaml.load(data.decode())
         return obj
 
-    def __del__(self):
+    def __del__(self) -> None:
         """
         Closes the zip upon deletion.
         """
@@ -139,34 +159,37 @@ class ZipArchiveWriter:
     See also: https://docs.python.org/3.4/library/zipfile.html
     """
 
-    def __init__(self, file):
+    def __init__(self, file) -> None:
         """
         Open the zip file in write mode with standard zlib compression mode.
 
-        :param file: File name
+        Args:
+            file: File name
         """
         self.zip = zipfile.ZipFile(file, mode='w', compression=zipfile.ZIP_DEFLATED)
 
-    def write(self, name, data):
+    def write(self, name, data) -> None:
         """
         Writes a byte array to a file in the archive.
 
-        :param name: File name
-        :param data: byte array
+        Args:
+            name: File name
+            data: byte array
         """
         self.zip.writestr(name, data)
 
-    def write_as_yaml(self, name, obj):
+    def write_as_yaml(self, name, obj) -> None:
         """
         Writes a Python value as UTF-8 YAML into a file in the archive.
 
-        :param name: File name
-        :param obj: Python value
+        Args:
+            name: File name
+            obj: Python value
         """
         data = yaml.dump(obj).encode()
         self.write(name, data)
 
-    def __del__(self):
+    def __del__(self) -> None:
         """
         Closes the zip upon deletion.
         """
@@ -179,11 +202,12 @@ class List2D:
     two-dimensional indices into a one-dimensional index.
     """
 
-    def __init__(self, dimension):
+    def __init__(self, dimension) -> None:
         """
         Creates an empty array with a given 2D dimension (tuple - width/height).
 
-        :param dimension: Dimension
+        Args:
+            dimension: Dimension
         """
         # create empty list
         size = dimension[0] * dimension[1]
@@ -195,20 +219,24 @@ class List2D:
         """
         Returns the element at position (x,y).
 
-        :param x: x position
-        :param y: y position
-        :return: value
+        Args:
+            x: x position
+            y: y position
+
+        Returns:
+            value
         """
         index = x + self.dimension[0] * y
         return self._array[index]
 
-    def set(self, x, y, v):
+    def set(self, x, y, v) -> None:
         """
         Sets the element at position (x,y).
 
-        :param x: x position
-        :param y: y position
-        :param v: value
+        Args:
+            x: x position
+            y: y position
+            v: value
         """
         index = x + self.dimension[0] * y
         self._array[index] = v
@@ -221,9 +249,15 @@ def index_of_element(sequence, element):
 
     Note: This is a slow operation (O(n)).
 
-    :param sequence: iterable
-    :param element: single element
-    :return: the index of the element
+    Args:
+        sequence: iterable
+        element: single element
+
+    Returns:
+        the index of the element
+
+    Raises:
+        ValueError: Raised when the operation cannot complete.
     """
     for index, e in enumerate(sequence):
         if e == element:

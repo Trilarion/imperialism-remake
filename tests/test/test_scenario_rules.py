@@ -1,11 +1,12 @@
 """
+
 Tests standard scenario rule validation and runtime conversion.
 
 Copyright (c) 2026 The Imperialism Remake team
 """
 
 import pytest
-from pydantic import ValidationError
+import pydantic
 
 from imperialism_remake.base import constants
 from imperialism_remake.lib import utils
@@ -16,7 +17,7 @@ from imperialism_remake.server.models.terrain_resource_type import TerrainResour
 from imperialism_remake.server.models.terrain_type import TerrainType
 
 
-def test_standard_rules_validate_and_preserve_runtime_keys():
+def test_standard_rules_validate_and_preserve_runtime_keys() -> None:
     """
     Convert JSON rule records into the keys expected by gameplay.
     """
@@ -33,12 +34,12 @@ def test_standard_rules_validate_and_preserve_runtime_keys():
     )
 
 
-def test_invalid_rule_enum_id_is_rejected():
+def test_invalid_rule_enum_id_is_rejected() -> None:
     """
     Reject rule records whose IDs are not members of the declared enums.
     """
     rules_data = utils.read_as_json(constants.SCENARIO_RULESET_STANDARD_FILE)
     rules_data['goods_settings'][0]['id'] = 999
 
-    with pytest.raises(ValidationError):
+    with pytest.raises(pydantic.ValidationError):
         ScenarioRules.model_validate(rules_data)

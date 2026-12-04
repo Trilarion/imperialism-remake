@@ -1,4 +1,5 @@
 """
+
 Pydantic schema for application preferences.
 
 Copyright (c) 2026 The Imperialism Remake team

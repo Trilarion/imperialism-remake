@@ -1,12 +1,18 @@
+"""
+Provide workforce factory functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -28,9 +34,23 @@ from imperialism_remake.server.workforce.workforce_rancher import WorkforceRanch
 
 
 class WorkforceFactory:
+    """
+    Represent workforce factory.
+    """
     @staticmethod
     def create_new_workforce(server_scenario: ServerScenario, turn_planned: TurnPlanned,
                              workforce: Workforce) -> WorkforceCommon:
+        """
+        Create new workforce.
+
+        Args:
+            server_scenario: Value used for server scenario.
+            turn_planned: Value used for turn planned.
+            workforce: Value used for workforce.
+
+        Returns:
+            Result produced by this operation.
+        """
         if workforce.get_type() == WorkforceType.PROSPECTOR:
             return WorkforceProspector(server_scenario, turn_planned, workforce)
         elif workforce.get_type() == WorkforceType.ENGINEER:

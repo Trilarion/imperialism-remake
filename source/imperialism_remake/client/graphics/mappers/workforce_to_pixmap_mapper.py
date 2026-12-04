@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Map workforce types to their graphics.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -25,11 +28,20 @@ from PySide6 import QtGui
 from imperialism_remake.base import constants
 from imperialism_remake.server.models.workforce_action import WorkforceAction
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class WorkforceToTextureMapper:
-    def __init__(self, server_scenario):
+    """
+    Represent workforce to texture mapper.
+    """
+    def __init__(self, server_scenario) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            server_scenario: Value used for server scenario.
+        """
         super().__init__()
 
         workforce_settings = server_scenario.get_workforce_settings()
@@ -58,6 +70,19 @@ class WorkforceToTextureMapper:
                 in range(hor_count) for col in range(ver_count)]
 
     def get_pixmap_of_type(self, workforce_type: int, action: WorkforceAction):
+        """
+        Return pixmap of type.
+
+        Args:
+            workforce_type: Value used for workforce type.
+            action: Value used for action.
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
+        """
         if workforce_type >= len(self.pixmaps_stand):
             raise RuntimeError('Workforce type undefined: %s', workforce_type)
 

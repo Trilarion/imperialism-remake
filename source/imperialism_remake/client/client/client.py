@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Starts the client and delivers most of the code responsible for the main client screen and the diverse dialogs.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 # TODO automatic placement of help dialog depending on if another dialog is open
@@ -42,14 +45,21 @@ from imperialism_remake.client.server_monitor import ServerMonitorWidget
 from imperialism_remake.lib import qt, utils
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 def create_start_screen_widget(actions):
     """
     Creates the start screen.
 
-    :return:
+    Args:
+        actions: Value used for actions.
+
+    Returns:
+        Result produced by this operation.
+
+    Raises:
+        RuntimeError: Raised when the operation cannot complete.
     """
     logger.debug('create_start_screen_widget actions:%s', actions)
 
@@ -124,7 +134,7 @@ class Client:
     content of the main window, the audio player
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """
         Create the main window, the help browser dialog, the audio player, ...
         """
@@ -186,11 +196,14 @@ class Client:
 
         logger.debug('Client initialized')
 
-    def schedule_notification(self, text):
+    def schedule_notification(self, text) -> None:
         """
-            Generic scheduling of a notification. Will be shown immediately if no other
-            notification is shown, otherwise it will be shown as soon at the of the current list of
-            notifications to be shown.
+        Generic scheduling of a notification. Will be shown immediately if no other
+        notification is shown, otherwise it will be shown as soon at the of the current list of
+        notifications to be shown.
+
+        Args:
+            text: Value used for text.
         """
         logger.debug('schedule_notification text:%s', text)
 
@@ -198,10 +211,10 @@ class Client:
         if self.notification is None:
             self.show_next_notification()
 
-    def show_next_notification(self):
+    def show_next_notification(self) -> None:
         """
-            Will be called whenever a notification is shown and was cleared. Tries to show the next
-            one if there is one.
+        Will be called whenever a notification is shown and was cleared. Tries to show the next
+        one if there is one.
         """
         logger.debug('show_next_notification')
 
@@ -215,9 +228,12 @@ class Client:
         else:
             self.notification = None
 
-    def show_help_browser(self, path=None):
+    def show_help_browser(self, path=None) -> None:
         """
-            Displays the help browser somewhere on screen. Can set a special page if needed.
+        Displays the help browser somewhere on screen. Can set a special page if needed.
+
+        Args:
+            path: Value used for path.
         """
         logger.debug('show_help_browser path:%s', path)
 
@@ -232,7 +248,7 @@ class Client:
             # TODO use QtWebEngine instead
             # self.help_dialog.show()
 
-    def show_server_monitor(self):
+    def show_server_monitor(self) -> None:
         """
         Displays the server monitor as a modal window.
 
@@ -248,7 +264,7 @@ class Client:
         dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
-    def switch_to_start_screen(self):
+    def switch_to_start_screen(self) -> None:
         """
         Switches the content of the main window to the start screen.
         """
@@ -262,7 +278,7 @@ class Client:
         widget = create_start_screen_widget(actions)
         self.widget_switcher.switch(widget)
 
-    def show_game_lobby_dialog(self):
+    def show_game_lobby_dialog(self) -> None:
         """
         Shows the game lobby dialog.
         """
@@ -275,16 +291,20 @@ class Client:
         lobby_widget.single_player_start.connect(self.single_player_start)
         dialog.show()
 
-    def single_player_start(self, scenario_file, selected_nation):
+    def single_player_start(self, scenario_file, selected_nation) -> None:
         """
         Shows the main game screen which will start a scenario file and a selected nation.
+
+        Args:
+            scenario_file: Value used for scenario file.
+            selected_nation: Value used for selected nation.
         """
         logger.debug('single_player_start scenario_file:%s, selected_nation:%s', scenario_file, selected_nation)
 
         # lobby_widget.close()
         network_connection.send_game_to_load({'filename': scenario_file, 'nation': selected_nation})
 
-    def switch_to_editor_screen(self):
+    def switch_to_editor_screen(self) -> None:
         """
         Switches the content of the main window to the editor screen.
         """
@@ -293,7 +313,7 @@ class Client:
         widget = EditorScreen(self)
         self.widget_switcher.switch(widget)
 
-    def show_preferences_dialog(self):
+    def show_preferences_dialog(self) -> None:
         """
         Shows the preferences dialog.
         """
@@ -308,7 +328,16 @@ class Client:
         dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
-    def _system_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content):
+    def _system_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+        """
+        Perform the system messages operation.
+
+        Args:
+            client: Value used for client.
+            channel: Value used for channel.
+            action: Value used for action.
+            content: Value used for content.
+        """
         if action == constants.M.GAME_LOAD_RESPONSE:
             logger.debug("_system_messages message action:%s, scenario:%s", action, content)
             server_scenario_base = content['server_scenario_base']
@@ -317,9 +346,12 @@ class Client:
             self.game_widget = GameMainScreen(self, server_scenario_base, selected_nation)
             self.widget_switcher.switch(self.game_widget)
 
-    def quit(self):
+    def quit(self) -> None:
         """
         Cleans up and closes the main window which causes app.exec() to finish.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         logger.debug('quit')
 
@@ -339,7 +371,7 @@ class Client:
         self.main_window.close()
 
 
-def local_network_connect():
+def local_network_connect() -> None:
     """
     Connect to a server running locally.
     """
@@ -354,9 +386,12 @@ def local_network_connect():
     network_connection.send_client_name()
 
 
-def start_client():
+def start_client() -> None:
     """
     Creates the Qt application and shows the main window.
+
+    Raises:
+        RuntimeError: Raised when the operation cannot complete.
     """
 
     logger.debug('start_client')

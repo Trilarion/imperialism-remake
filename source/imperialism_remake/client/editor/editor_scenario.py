@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,8 +15,11 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 GUI and internal working of the scenario editor. This is also partly of the client but since the client should not
 know anything about the scenario, we put it in the server module.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -28,7 +31,7 @@ from imperialism_remake.server.models.server_scenario_base import ServerScenario
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.server_scenario import ServerScenario
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class EditorScenario(GenericScenario):
@@ -36,14 +39,18 @@ class EditorScenario(GenericScenario):
     Wrap around the Scenario file to get notified of recreations
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """
+        Initialize the instance.
+        """
         super().__init__()
 
         self.server_scenario = None
 
-    def load(self, file_name):
+    def load(self, file_name) -> None:
         """
-        :param file_name:
+        Args:
+            file_name: Value used for file name.
         """
         logger.debug('load file_name:%s', file_name)
 
@@ -52,19 +59,21 @@ class EditorScenario(GenericScenario):
 
             self._init()
 
-    def save(self, file_name):
+    def save(self, file_name) -> None:
         """
-        :param file_name:
+        Args:
+            file_name: Value used for file name.
         """
         logger.debug('save file_name:%s', file_name)
 
         self.server_scenario.save(file_name)
 
-    def create(self, properties):
+    def create(self, properties) -> None:
         """
         Create new scenario (from the create new scenario dialog).
 
-        :param properties:
+        Args:
+            properties: Value used for properties.
         """
         logger.debug('create properties:%s', properties)
 

@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Render a compact overview of the game map.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -27,7 +30,7 @@ from imperialism_remake.base import constants, tools
 from imperialism_remake.client.utils.scene_utils import scene_position
 from imperialism_remake.lib import qt
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class MiniMap(QtWidgets.QWidget):
@@ -41,9 +44,12 @@ class MiniMap(QtWidgets.QWidget):
     #    the normalized x and y position of the center of the new ROI
     roi_changed = QtCore.Signal(float, float)
 
-    def __init__(self, scenario):
+    def __init__(self, scenario) -> None:
         """
         Sets up the graphics view, the toolbar and the tracker rectangle.
+
+        Args:
+            scenario: Value used for scenario.
         """
         super().__init__()
 
@@ -107,7 +113,7 @@ class MiniMap(QtWidgets.QWidget):
         # graphics items in scene (except the tracker)
         self.scene_items = []
 
-    def redraw(self):
+    def redraw(self) -> None:
         """
         The scenario has changed or the mode has changed. Redraw the overview map.
         """
@@ -204,9 +210,12 @@ class MiniMap(QtWidgets.QWidget):
                 item.setZValue(1)
                 self.scene_items.extend([item])
 
-    def switch_to_political_view(self, checked):
+    def switch_to_political_view(self, checked) -> None:
         """
-            The toolbar button for the political view has been toggled.
+        The toolbar button for the political view has been toggled.
+
+        Args:
+            checked: Value used for checked.
         """
         logger.debug('switch_to_political_view checked:%s', checked)
 
@@ -215,9 +224,12 @@ class MiniMap(QtWidgets.QWidget):
             self.mode = constants.OverviewMapMode.POLITICAL
             self.redraw()
 
-    def switch_to_geographical_view(self, checked):
+    def switch_to_geographical_view(self, checked) -> None:
         """
-            The toolbar button for the geographical view has been toggled.
+        The toolbar button for the geographical view has been toggled.
+
+        Args:
+            checked: Value used for checked.
         """
         logger.debug('switch_to_geographical_view checked:%s', checked)
 
@@ -229,6 +241,9 @@ class MiniMap(QtWidgets.QWidget):
     def mousePressEvent(self, event):  # noqa: N802
         """
         The mouse has been pressed inside the view. Center the tracker rectangle.
+
+        Args:
+            event: Event handled by this method.
         """
         super().mousePressEvent(event)
 
@@ -255,11 +270,12 @@ class MiniMap(QtWidgets.QWidget):
             y = y / self.scene.height()
             self.roi_changed.emit(x, y)
 
-    def activate_tracker(self, bounds: QtCore.QRectF):
+    def activate_tracker(self, bounds: QtCore.QRectF) -> None:
         """
         The main map tells us how large its view is (in terms of the game map) and where it is currently.
 
-        :param bounds:
+        Args:
+            bounds: Value used for bounds.
         """
         # scale to scene width and height
         w = self.scene.width()

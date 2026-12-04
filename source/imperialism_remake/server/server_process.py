@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Server network code. Only deals with the network connection, client connection management and message distribution.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 import logging
 import logging.config
@@ -27,7 +30,7 @@ from PySide6 import QtCore
 from imperialism_remake.server import server_config_log
 from imperialism_remake.server.server_manager import ServerManager
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 # TODO wait for a name but only change it once during a session
@@ -38,10 +41,13 @@ class ServerProcess(multiprocessing.Process):
     A Process that inside its run method executes a QCoreApplication which runs the server.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """
+        Initialize the instance.
+        """
         super().__init__()
 
-    def run(self):
+    def run(self) -> None:
         """
         Runs the server process by starting its own QCoreApplication.
         """

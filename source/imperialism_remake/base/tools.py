@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,8 +15,11 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Non-specific independent helper functions. Do not depend on any other part of the project except on package lib
 and base.constants and is specifically used by the project.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 from PySide6 import QtGui, QtCore
@@ -26,18 +29,21 @@ from imperialism_remake.base.preferences import ApplicationPreferences
 from imperialism_remake.lib import utils
 
 
-def load_ui_icon(name):
+def load_ui_icon(name) -> QtGui.QIcon:
     """
     Loads an ui icon from a base icon path.
 
-    :param name:
-    :return:
+    Args:
+        name: Value used for name.
+
+    Returns:
+        Result produced by this operation.
     """
     file_name = constants.extend(constants.GRAPHICS_UI_FOLDER, name)
     return QtGui.QIcon(file_name)
 
 
-def find_unused_resources():
+def find_unused_resources() -> None:
     """
     Report on unused resources.
     """
@@ -48,12 +54,13 @@ def find_unused_resources():
 options = {}
 
 
-def load_options(file_name):
+def load_options(file_name) -> None:
     """
     Load options from a JSON file and apply some conversions like changing the main window bounding rectangle
     from list to QtCore.QRect.
 
-    :param file_name:
+    Args:
+        file_name: Value used for file name.
     """
     global options
     preferences = ApplicationPreferences.model_validate(utils.read_as_json(file_name))
@@ -75,29 +82,34 @@ def get_option(option):
     """
     For an option (OptionEnum in Constants), returns the entry in the options dictionary stored here.
 
-    :param option:
-    :return:
+    Args:
+        option: Value used for option.
+
+    Returns:
+        Result produced by this operation.
     """
 
     return options[option]
 
 
-def set_option(option, value):
+def set_option(option, value) -> None:
     """
     For an option (OptionEnum in Constants), sets the entry of the options dictionary store here to a certain value.
 
-    :param option:
-    :param value:
+    Args:
+        option: Value used for option.
+        value: Value used for value.
     """
 
     options[option] = value
 
 
-def save_options(file_name):
+def save_options(file_name) -> None:
     """
     Saves the options into a file
 
-    :param file_name:
+    Args:
+        file_name: Value used for file name.
     """
 
     serialized_options = {option.name: value for option, value in options.items()}

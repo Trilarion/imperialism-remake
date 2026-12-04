@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Animate workforce action cursors.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -30,17 +33,24 @@ from imperialism_remake.lib.blinking_animated_widget import BlinkingAnimatedWidg
 from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.workforce.workforce_common import WorkforceCommon
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
     """
-
     """
     event_widget_selected = QtCore.Signal(object)
     event_widget_deselected = QtCore.Signal(object)
 
-    def __init__(self, main_map: MainMap, info_panel: InfoPanel, workforce_common: WorkforceCommon):
+    def __init__(self, main_map: MainMap, info_panel: InfoPanel, workforce_common: WorkforceCommon) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            main_map: Value used for main map.
+            info_panel: Value used for info panel.
+            workforce_common: Value used for workforce common.
+        """
         super().__init__(main_map.scenario.get_workforce_to_texture_mapper().get_pixmap_of_type(
             workforce_common.get_type().value,
             WorkforceAction.STAND))
@@ -67,10 +77,16 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         self._workforce_to_action_icon_mapper = WorkforceToActionCursorMapper(main_map.scenario.server_scenario)
 
     def destroy(self) -> None:
+        """
+        Perform the destroy operation.
+        """
         logger.debug("destroy:%s", self._workforce_common.get_id())
         self._scene.removeItem(self._item)
 
     def _display(self) -> None:
+        """
+        Perform the display operation.
+        """
         if self._workforce_common.get_action() == WorkforceAction.DUTY_ACTION or self._workforce_common.get_action() == WorkforceAction.MOVE:
             row, column = self._workforce_common.get_new_position()
         else:
@@ -86,6 +102,14 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
             self.stop_animation()
 
     def plan_action(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> None:
+        """
+        Perform the plan action operation.
+
+        Args:
+            new_row: Value used for new row.
+            new_column: Value used for new column.
+            workforce_action: Value used for workforce action.
+        """
         logger.debug("plan_action id:%s, type:%s, new_row:%s, new_column:%s, workforce_action:%s",
                      self._workforce_common.get_id(),
                      self._workforce_common.get_type(), new_row, new_column, workforce_action)
@@ -96,6 +120,9 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         self._display()
 
     def cancel_action(self) -> None:
+        """
+        Perform the cancel action operation.
+        """
         logger.debug("cancel_action id:%s, type:%s", self._workforce_common.get_id(), self._workforce_common.get_type())
 
         self._workforce_common.cancel_action()
@@ -103,12 +130,39 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         self._display()
 
     def is_action_allowed(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> bool:
+        """
+        Return whether action allowed.
+
+        Args:
+            new_row: Value used for new row.
+            new_column: Value used for new column.
+            workforce_action: Value used for workforce action.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._workforce_common.is_action_allowed(new_row, new_column, workforce_action)
 
     def get_workforce(self) -> WorkforceCommon:
+        """
+        Return workforce.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self._workforce_common
 
     def get_workforce_to_action_cursor(self, new_row: int, new_column: int) -> QtGui.QCursor:
+        """
+        Return workforce to action cursor.
+
+        Args:
+            new_row: Value used for new row.
+            new_column: Value used for new column.
+
+        Returns:
+            Result produced by this operation.
+        """
         if self.is_action_allowed(new_row, new_column, WorkforceAction.DUTY_ACTION):
             cursor = self._workforce_to_action_icon_mapper.get_cursor_of_type(
                 self._workforce_common.get_type(),
@@ -133,6 +187,12 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         return cursor
 
     def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+        """
+        Handle the mouse press event.
+
+        Args:
+            event: Event handled by this method.
+        """
         super().mousePressEvent(event)
         logger.debug("mousePressEvent id:%s, type:%s", self._workforce_common.get_id(),
                      self._workforce_common.get_type())
@@ -141,12 +201,24 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
             self.event_widget_selected.emit(self)
 
     def enterEvent(self, event: QtCore.QEvent) -> None:
+        """
+        Handle the enter event.
+
+        Args:
+            event: Event handled by this method.
+        """
         super().enterEvent(event)
         logger.debug("enterEvent id:%s, type:%s", self._workforce_common.get_id(), self._workforce_common.get_type())
 
         self._info_panel.update_workforce_info(self._workforce_common.get_name())
 
     def leaveEvent(self, event: QtCore.QEvent) -> None:
+        """
+        Handle the leave event.
+
+        Args:
+            event: Event handled by this method.
+        """
         super().leaveEvent(event)
         logger.debug("leaveEvent id:%s, type:%s", self._workforce_common.get_id(), self._workforce_common.get_type())
 

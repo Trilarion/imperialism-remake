@@ -2,7 +2,6 @@
 name = "imperialism_remake"
 version = "0.2.2"
 description = "Open source remake of Imperialism"
-readme = "documentation/setup_py_long_description.txt"
 requires-python = ">=3.11"
 license = { text = "GPL" }
 authors = [
@@ -37,4 +36,8 @@ exclude = ["documentation", "build", "dist"]
 pythonVersion = "3.11"
 pythonPlatform = "All"
 typeCheckingMode = "basic"
+
+[tool.pytest.ini_options]
+pythonpath = ["source"]
+testpaths = ["tests"]
 

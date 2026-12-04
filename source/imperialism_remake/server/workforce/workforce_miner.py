@@ -1,12 +1,18 @@
+"""
+Provide workforce miner functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -23,7 +29,18 @@ from imperialism_remake.server.workforce.workforce_common import WorkforceCommon
 
 
 class WorkforceMiner(WorkforceCommon):
-    def __init__(self, server_scenario: ServerScenario, turn_planned: TurnPlanned, workforce):
+    """
+    Represent workforce miner.
+    """
+    def __init__(self, server_scenario: ServerScenario, turn_planned: TurnPlanned, workforce) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            server_scenario: Value used for server scenario.
+            turn_planned: Value used for turn planned.
+            workforce: Value used for workforce.
+        """
         _tech_to_structure_level_map = {
             TerrainResourceType.ORE.value: {
                 1: TechnologyType.MINER_MINE_LEVEL1,
@@ -39,6 +56,18 @@ class WorkforceMiner(WorkforceCommon):
         super().__init__(server_scenario, turn_planned, workforce, _tech_to_structure_level_map)
 
     def _can_build_or_upgrade(self, new_column, new_row, workforce_action, structure_type):
+        """
+        Return whether build or upgrade.
+
+        Args:
+            new_column: Value used for new column.
+            new_row: Value used for new row.
+            workforce_action: Value used for workforce action.
+            structure_type: Value used for structure type.
+
+        Returns:
+            Result produced by this operation.
+        """
         if workforce_action == WorkforceAction.DUTY_ACTION:
             for prospector_resource_id, prospector_resource_state in self._server_scenario.get_nation_prospector_resource_state(
                     self._workforce.get_nation(), new_row, new_column).items():
@@ -52,6 +81,17 @@ class WorkforceMiner(WorkforceCommon):
         return True
 
     def is_action_allowed(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> bool:
+        """
+        Return whether action allowed.
+
+        Args:
+            new_row: Value used for new row.
+            new_column: Value used for new column.
+            workforce_action: Value used for workforce action.
+
+        Returns:
+            Result produced by this operation.
+        """
         is_action_allowed = super().is_action_allowed(new_row, new_column, workforce_action)
         if not is_action_allowed:
             return False

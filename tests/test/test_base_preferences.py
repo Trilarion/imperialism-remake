@@ -1,4 +1,5 @@
 """
+
 Tests application preference serialization and validation.
 
 Copyright (c) 2026 The Imperialism Remake team
@@ -8,15 +9,18 @@ import json
 
 import pytest
 from PySide6 import QtCore
-from pydantic import ValidationError
+import pydantic
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.lib import utils
 
 
-def test_load_and_save_application_preferences(tmp_path):
+def test_load_and_save_application_preferences(tmp_path) -> None:
     """
     Load JSON preferences into runtime values and serialize them back to JSON.
+
+    Args:
+        tmp_path: Value used for tmp path.
     """
     file_name = tmp_path / 'preferences.json'
     utils.write_as_json(
@@ -44,12 +48,15 @@ def test_load_and_save_application_preferences(tmp_path):
         tools.options = previous_options
 
 
-def test_invalid_preference_is_reported(tmp_path):
+def test_invalid_preference_is_reported(tmp_path) -> None:
     """
     Reject preference values outside their declared schema.
+
+    Args:
+        tmp_path: Value used for tmp path.
     """
     file_name = tmp_path / 'preferences.json'
     utils.write_as_json(str(file_name), {'SOUNDTRACK_VOLUME': 101})
 
-    with pytest.raises(ValidationError):
+    with pytest.raises(pydantic.ValidationError):
         tools.load_options(str(file_name))

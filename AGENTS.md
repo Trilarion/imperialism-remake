@@ -32,7 +32,7 @@ the same operation as the architecture change.
 settings). It covers every feature of the current application from the user's perspective;
 internal workings are out of scope and belong in `documentation/design`. Update the manual in the
 same operation as any user-visible change. `documentation/manual/build.py` rebuilds it into
-`source/imperialism_remake/data/manual` (generated, not version-controlled); run it before every Nuitka build.
+`source/imperialism_remake/data/manual` (generated, not version-controlled).
 
 ## Dependency Policy
 
@@ -68,7 +68,10 @@ executable. Replace `<active-workspace-python>` below with that executable's pat
 <active-workspace-python> -m pytest -k <pattern> # Run tests matching pattern
 ```
 
-UI test support will be added when UI tests are introduced. Prefer focused test modules when
-changing code.
+pytest settings live in `[tool.pytest.ini_options]` in `pyproject.toml`, which puts `source` on the
+import path. Qt-dependent tests already exist (for example `tests/test/test_lib_qt_graphics.py`
+and `tests/test/test_client_audio.py`); pytest-qt is part of the `test` extra, so new Qt tests
+should use its `qapp` and `qtbot` fixtures. Prefer focused test modules when changing code.
 
-Tests must never change the user's real configuration or application data.
+Tests must never change the user's real configuration or application data. The autouse fixture in
+`tests/conftest.py` redirects the user directory to a temporary folder for every test.

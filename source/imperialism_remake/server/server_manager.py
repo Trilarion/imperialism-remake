@@ -1,12 +1,18 @@
+"""
+Provide server manager functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -27,7 +33,7 @@ from imperialism_remake.server.server_network_client import ServerNetworkClient
 from imperialism_remake.server.server_scenario import ServerScenario
 from imperialism_remake.server.turn_processing.server_turn_processor import ServerTurnProcessor
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class ServerManager(QtCore.QObject):
@@ -39,7 +45,7 @@ class ServerManager(QtCore.QObject):
     #: signal
     shutdown = QtCore.Signal()
 
-    def __init__(self):
+    def __init__(self) -> None:
         """
         We start with a server (ExtendedTcpServer) and an empty list of server clients (NetworkClient).
         """
@@ -54,25 +60,33 @@ class ServerManager(QtCore.QObject):
         self._server_turn_processor.set_turn_processing_finished_event_handler(
             self._turn_processing_finished_event_handler)
 
-    def _turn_processing_finished_event_handler(self, client, turn_result):
+    def _turn_processing_finished_event_handler(self, client, turn_result) -> None:
+        """
+        Perform the turn processing finished event handler operation.
+
+        Args:
+            client: Value used for client.
+            turn_result: Value used for turn result.
+        """
         logger.debug('_turn_processing_finished_event_handler client_id:%s turn_result:%s', client.client_id,
                      turn_result)
         client.send(constants.C.GAME, constants.M.GAME_TURN_PROCESS_RESPONSE, turn_result)
 
-    def start(self):
+    def start(self) -> None:
         """
         Start the extended TCP server with a local scope.
         """
         logger.info('server starts (pid=%d)', os.getpid())
         self.server.start(constants.NETWORK_PORT)
 
-    def _new_client(self, socket: QtNetwork.QTcpSocket):
+    def _new_client(self, socket: QtNetwork.QTcpSocket) -> None:
         """
         A new connection (QTCPPSocket) to the server occurred. Give it an id and add some general receivers to the new
         server client (wrap the socket into a NetworkClient). Add the new server client to the internal client list.
         Not intended for outside use.
 
-        :param socket: The socket for the new connection
+        Args:
+            socket: The socket for the new connection
         """
         # wrap into a NetworkClient
         client = ServerNetworkClient(socket)
@@ -107,18 +121,27 @@ class ServerManager(QtCore.QObject):
 
         logger.info('server server_clients len: %d', len(self.server_clients))
 
-    def _game_message_received(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content):
+    def _game_message_received(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+        """
+        Perform the game message received operation.
+
+        Args:
+            client: Value used for client.
+            channel: Value used for channel.
+            action: Value used for action.
+            content: Value used for content.
+        """
         logger.debug('_chat_system action: %s, content:%s', action, content)
         if action == constants.M.GAME_TURN_PROCESS_REQUEST:
             self._server_turn_processor.client_turn_ended(client, content)
 
-    def _chat_system(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content):
+    def _chat_system(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
         """
-
-        :param client:
-        :param channel:
-        :param action:
-        :param content:
+        Args:
+            client: Value used for client.
+            channel: Value used for channel.
+            action: Value used for action.
+            content: Value used for content.
         """
 
         logger.debug('_chat_system action: %s', action)
@@ -149,14 +172,15 @@ class ServerManager(QtCore.QObject):
                 if client.subscribed_to_chat:
                     client.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, chat_message)
 
-    def _system_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content):
+    def _system_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
         """
         Handles system messages of a local client to its local server. Not intended for outside use.
 
-        :param client:
-        :param channel:
-        :param action:
-        :param content:
+        Args:
+            client: Value used for client.
+            channel: Value used for channel.
+            action: Value used for action.
+            content: Value used for content.
         """
         logger.debug('_system_messages action: %s', action)
 
@@ -201,13 +225,13 @@ class ServerManager(QtCore.QObject):
             client.send(channel, constants.M.GAME_LOAD_RESPONSE,
                         {'server_scenario_base': new_server_scenario_base_for_nation, 'nation': selected_nation})
 
-    def _lobby_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content):
+    def _lobby_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
         """
-
-        :param client:
-        :param channel:
-        :param action:
-        :param content:
+        Args:
+            client: Value used for client.
+            channel: Value used for channel.
+            action: Value used for action.
+            content: Value used for content.
         """
         logger.debug('_lobby_messages action: %s', action)
 
@@ -226,13 +250,13 @@ class ServerManager(QtCore.QObject):
             connected_clients = [c.name for c in self.server_clients]
             client.send(channel, action, connected_clients)
 
-    def _general_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content):
+    def _general_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
         """
-
-        :param client:
-        :param channel:
-        :param action:
-        :param content:
+        Args:
+            client: Value used for client.
+            channel: Value used for channel.
+            action: Value used for action.
+            content: Value used for content.
         """
         logger.debug('_general_messages action: %s', action)
         if action == constants.M.GENERAL_NAME:
@@ -242,6 +266,9 @@ class ServerManager(QtCore.QObject):
         """
         A server client received a message on the constants.C.SCENARIO_CORE_TITLES channel. Return all available core
         scenario titles and file names.
+
+        Returns:
+            Result produced by this operation.
         """
 
         # get all core scenario files
@@ -271,6 +298,12 @@ class ServerManager(QtCore.QObject):
         """
         A client got a message on the constants.C.SCENARIO_PREVIEW channel. In the message should be a scenario file name
         (key = 'scenario'). Assemble a preview and send it back.
+
+        Args:
+            scenario_file_name: Value used for scenario file name.
+
+        Returns:
+            Result produced by this operation.
         """
         t0 = time.perf_counter()
 

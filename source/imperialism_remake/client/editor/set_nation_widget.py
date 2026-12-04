@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Assign a nation to a scenario province.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -25,7 +28,7 @@ from PySide6 import QtWidgets
 from imperialism_remake.base import constants
 from imperialism_remake.lib import qt, utils
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class SetNationWidget(QtWidgets.QWidget):
@@ -35,7 +38,18 @@ class SetNationWidget(QtWidgets.QWidget):
 
     # TODO when exiting redraw the big map
 
-    def __init__(self, scenario, main_map, row, column, nation, province):
+    def __init__(self, scenario, main_map, row, column, nation, province) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            scenario: Value used for scenario.
+            main_map: Value used for main map.
+            row: Value used for row.
+            column: Value used for column.
+            nation: Value used for nation.
+            province: Value used for province.
+        """
         super().__init__()
 
         logger.debug(f'__init__ at {row}, {column}')
@@ -91,10 +105,9 @@ class SetNationWidget(QtWidgets.QWidget):
             index = utils.index_of_element(provinces, province)
             self.provinces_combobox.setCurrentIndex(index)
 
-    def reset_content(self):
+    def reset_content(self) -> None:
         """
         With data.
-
         """
         logger.debug('reset_content')
 
@@ -113,11 +126,12 @@ class SetNationWidget(QtWidgets.QWidget):
         self.nation_combobox.clear()
         self.nation_combobox.addItems(nation_names)
 
-    def nation_selected(self, index):
+    def nation_selected(self, index) -> None:
         """
         A nation is selected
 
-        :param index:
+        Args:
+            index: Value used for index.
         """
         logger.debug('nation_selected index:%s', index)
 
@@ -136,7 +150,13 @@ class SetNationWidget(QtWidgets.QWidget):
 
         self._main_map.change_nation_tile(self._row, self._column, provinces[0])
 
-    def province_selected(self, index):
+    def province_selected(self, index) -> None:
+        """
+        Perform the province selected operation.
+
+        Args:
+            index: Value used for index.
+        """
         logger.debug('province_selected index:%s', index)
 
         nation = self.nations[self.nation_combobox.currentIndex()]

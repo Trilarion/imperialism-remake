@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,9 +15,12 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Basic general network functionality (client and server) wrapping around QtNetwork.QTcpSocket and QtNetwork.QTcpServer.
 
 Messages are sent using pickle (for serialization) and zlib (for compression).
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -34,7 +37,7 @@ SCOPE = {
     'any': QtNetwork.QHostAddress.SpecialAddress.Any,
 }
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class ExtendedTcpSocket(QtCore.QObject):
@@ -53,12 +56,13 @@ class ExtendedTcpSocket(QtCore.QObject):
     #: signal for a received message (only whole messages are emitted)
     received = QtCore.Signal(object)
 
-    def __init__(self, socket: QtNetwork.QTcpSocket | None = None):
+    def __init__(self, socket: QtNetwork.QTcpSocket | None = None) -> None:
         """
         Initializes the extended TCP socket. Either wraps around an existing socket or creates its own and resets
         the number of bytes written.
 
-        :param socket: An already existing socket or None if none is given.
+        Args:
+            socket: An already existing socket or None if none is given.
         """
         super().__init__()
 
@@ -81,22 +85,27 @@ class ExtendedTcpSocket(QtCore.QObject):
         """
         Returns the peer address. The socket must be connected first.
 
-        :return: A tuple of the peer address and the peer port
+        Returns:
+            A tuple of the peer address and the peer port
         """
         return self.socket.peerAddress(), self.socket.peerPort()
 
-    def disconnect_from_host(self):
+    def disconnect_from_host(self) -> None:
         """
         Attempts to close the underlying socket.
         """
         self.socket.disconnectFromHost()
 
-    def connect_to_host(self, port, host='local'):
+    def connect_to_host(self, port, host: str='local') -> None:
         """
         Tries to connect to a host specified by port and host address.
 
-        :param port: The port number to connect to.
-        :param host: The host address (or 'local' for the local host) to connect to.
+        Args:
+            port: The port number to connect to.
+            host: The host address (or 'local' for the local host) to connect to.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         # TODO only if not yet connected
         if host == 'local':
@@ -116,14 +125,14 @@ class ExtendedTcpSocket(QtCore.QObject):
                     raise RuntimeError('Failed to connect to server: host=%s port=%d', host, port)
         logger.info('client successfully connected to host=%s port=%d', host, port)
 
-    def is_connected(self):
+    def is_connected(self) -> bool:
         """
-
-        :return: True if it is connected
+        Returns:
+            True if it is connected
         """
         return self.socket.state() == QtNetwork.QAbstractSocket.SocketState.ConnectedState
 
-    def _receive(self):
+    def _receive(self) -> None:
         """
         Called by the sockets readyRead signal. Not intended for outside use.
         While there are messages available read them and process them.
@@ -148,11 +157,15 @@ class ExtendedTcpSocket(QtCore.QObject):
 
             self.received.emit(value)
 
-    def send(self, value):
+    def send(self, value) -> None:
         """
         Sends a message by serializing, compressing and wrapping to a QByteArray, then streaming over the TCP socket.
 
-        :param value: The message to send.
+        Args:
+            value: The message to send.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         if not self.is_connected():
             raise RuntimeError('Try to send on unconnected socket.')
@@ -169,44 +182,53 @@ class ExtendedTcpSocket(QtCore.QObject):
         writer.setVersion(QtCore.QDataStream.Version.Qt_5_10)
         writer << bytearray
 
-    def count_bytes_written(self, bytes):
+    def count_bytes_written(self, bytes) -> None:
         """
         Called by the sockets bytesWritten signal. Not intended for outside use.
 
-        :param bytes: Number of written bytes.
+        Args:
+            bytes: Number of written bytes.
         """
         self.bytes_written += bytes
 
 
 class ExtendedTcpServer(QtCore.QObject):
     """
-        Wrapper around QtNetwork.QTcpServer providing some simple functionality to determine the scope (local/any) and
-        to delegate the acceptError and newConnection signals of the underlying QTcpServer.
+    Wrapper around QtNetwork.QTcpServer providing some simple functionality to determine the scope (local/any) and
+    to delegate the acceptError and newConnection signals of the underlying QTcpServer.
     """
 
     #: signal for a new connected client socket
     new_client = QtCore.Signal(QtNetwork.QTcpSocket)
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """
+        Initialize the instance.
+        """
         super().__init__()
         self.tcp_server = QtNetwork.QTcpServer(self)
         self.tcp_server.acceptError.connect(self.accept_error)
         self.tcp_server.newConnection.connect(self._new_connection)
 
-    def accept_error(self, socket_error):
+    def accept_error(self, socket_error) -> None:
         """
         An error occurred.
 
-        :param socket_error: QAbstractSocket::SocketError
+        Args:
+            socket_error: QAbstractSocket::SocketError
         """
         logger.info('accept error %s', socket_error)
 
-    def start(self, port, scope: typing.Literal['local', 'any'] = 'local'):
+    def start(self, port, scope: typing.Literal['local', 'any'] = 'local') -> None:
         """
-            Given a port number and a scope (local/any), starts listening.
+        Given a port number and a scope (local/any), starts listening.
 
-        :param port: The port number.
-        :param scope: The scope (local/any).
+        Args:
+            port: The port number.
+            scope: The scope (local/any).
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         host = SCOPE[scope]
         logger.info('server listens on host=%s port=%d', host, port)
@@ -217,17 +239,20 @@ class ExtendedTcpServer(QtCore.QObject):
     def is_listening(self):
         """
         Is the server listening (active)?
+
+        Returns:
+            Result produced by this operation.
         """
         return self.tcp_server.isListening()
 
-    def stop(self):
+    def stop(self) -> None:
         """
         Stops listening/closes the server.
         """
         if self.tcp_server.isListening():
             self.tcp_server.close()
 
-    def _new_connection(self):
+    def _new_connection(self) -> None:
         """
         Called by the newConnection signal of the QTCPServer. Not intended for outside use.
         Zero or more new clients might be available, emit new_client signal for each of them.

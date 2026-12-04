@@ -1,12 +1,21 @@
 """
 
+Launch the map prototype.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import PySide6.QtWidgets as QtWidgets
 
 
 class MainWindow(QtWidgets.QWidget):
-    def __init__(self):
+    """
+    Represent main window.
+    """
+    def __init__(self) -> None:
+        """
+        Initialize the instance.
+        """
         super().__init__()
         self.setWindowTitle('Trade Prototype')
 

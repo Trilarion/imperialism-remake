@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,8 +15,11 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Game specific path locations for artwork, music, ...
 Only static values here.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import os
@@ -30,8 +33,18 @@ from imperialism_remake.start import APPLICATION_NAME
 
 def extend(path, *parts):
     """
-        Uses os.path.join to join parts of a path. Also checks for existence and raises an error
-        if the path is not existing.
+    Uses os.path.join to join parts of a path. Also checks for existence and raises an error
+    if the path is not existing.
+
+    Args:
+        path: Value used for path.
+        *parts: Value used for parts.
+
+    Returns:
+        Result produced by this operation.
+
+    Raises:
+        RuntimeError: Raised when the operation cannot complete.
     """
     extended = os.path.join(path, *parts)
     if switches.FILE_EXISTENCE_CHECK and not os.path.exists(extended):
@@ -115,7 +128,8 @@ class Option(utils.AutoNumberedEnum):
     SOUNDTRACK_VOLUME = ()  # int from 0 to 100
 
 
-Options = list(Option)
+OPTIONS = list(Option)
+Options = OPTIONS
 
 #: default values for the Options
 Option.LOCALSERVER_OPEN.default = False
@@ -185,7 +199,10 @@ class TileDirections(utils.AutoNumberedEnum):
     SOUTH_EAST = ()
     SOUTH_WEST = ()
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """
+        Initialize the instance.
+        """
         self.default = None
 
 
@@ -261,6 +278,9 @@ class OverviewMapMode(utils.AutoNumberedEnum):
 def get_user_directory():
     """
     Determines the location of the user folder.
+
+    Returns:
+        Result produced by this operation.
     """
 
     if os.name == 'posix':

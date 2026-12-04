@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Tests some of the generic graphics elements in lib/qt
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import os
@@ -25,7 +28,13 @@ from PySide6 import QtWidgets
 
 
 class Window(QtWidgets.QWidget):
-    def __init__(self):
+    """
+    Represent window.
+    """
+    def __init__(self) -> None:
+        """
+        Initialize the instance.
+        """
         super().__init__()
         self.resize(600, 400)
         self.setWindowTitle('Graphics Examples')
@@ -51,7 +60,10 @@ class Window(QtWidgets.QWidget):
         # set layout and notification
         self.setLayout(layout_main)
 
-    def show_notification(self):
+    def show_notification(self) -> None:
+        """
+        Show notification.
+        """
         message = 'Test notification'
         self.notification = qt.Notification(self, message,
                                             position_constraint=qt.RelativeLayoutConstraint().center_horizontal().south(

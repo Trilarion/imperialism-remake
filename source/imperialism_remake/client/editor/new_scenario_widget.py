@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Configure and create a new scenario.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -25,15 +28,18 @@ from PySide6 import QtWidgets, QtCore, QtGui
 from imperialism_remake.base import constants, tools
 from imperialism_remake.lib import qt
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 def get_text(edit: QtWidgets.QLineEdit):
     """
     Returns the text of a line edit. However, if it is empty, it returns the place holder text (whatever there is).
 
-    :param edit: The line edit
-    :return: The text
+    Args:
+        edit: The line edit
+
+    Returns:
+        The text
     """
     logger.debug('get_text')
 
@@ -51,9 +57,13 @@ class NewScenarioWidget(QtWidgets.QWidget):
     #: signal, emitted if this dialog finishes successfully and transmits parameters in the dictionary
     finished = QtCore.Signal(object)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         """
         Sets up all the input elements of the create new scenario dialog.
+
+        Args:
+            *args: Value used for args.
+            **kwargs: Value used for kwargs.
         """
         super().__init__(*args, **kwargs)
 
@@ -105,7 +115,7 @@ class NewScenarioWidget(QtWidgets.QWidget):
         layout.addWidget(toolbar)
         widget_layout.addLayout(layout)
 
-    def on_ok(self):
+    def on_ok(self) -> None:
         """
         "Create scenario" has been clicked.
         """

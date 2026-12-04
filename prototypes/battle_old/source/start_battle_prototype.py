@@ -1,13 +1,19 @@
+"""
+Provide start battle prototype functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 #!/usr/bin/python3
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -30,7 +36,7 @@ app = QtWidgets.QApplication([])
 # load config files
 window_config = Config(CONFIG_FILE)
 
-# Set up a land battle
+# set up a land battle
 nation_uk = window_config.get_nation("uk")
 nation_uk.computer = True
 nation_fr = window_config.get_nation("france")
@@ -47,9 +53,9 @@ initial_battle_state = dict(auto_combat=False, turn=0,
                             defender=defender, attacker=attacker)
 
 # start the battle view
-mainWindow = MainBattleWindow(window_config)
-mainWindow.ui = LandBattleView(mainWindow, initial_battle_state, None)
-mainWindow.ui.setup_ui()
-mainWindow.show()
+main_window = MainBattleWindow(window_config)
+main_window.ui = LandBattleView(main_window, initial_battle_state, None)
+main_window.ui.setup_ui()
+main_window.show()
 
 app.exec()

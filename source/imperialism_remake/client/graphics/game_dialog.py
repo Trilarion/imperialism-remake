@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,9 +15,12 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Graphics elements that are dependent on the tools and lib.graphics library, but not on any game specific (constants,
 scenario or otherwise) logic. Therefore kind of a intermediate abstraction between the fully independent lib.graphics
 module and the client game specific logic under folder client.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -27,7 +30,7 @@ from PySide6 import QtGui, QtCore, QtWidgets
 from imperialism_remake.base import tools
 from imperialism_remake.lib import qt
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class GameDialog(QtWidgets.QWidget):
@@ -38,9 +41,21 @@ class GameDialog(QtWidgets.QWidget):
     Reference it in stylesheets with 'game-dialog'.
     """
 
-    def __init__(self, parent, content, title=None, modal=True, delete_on_close=False, help_callback=None,
-                 close_callback=None):
+    def __init__(self, parent, content, title=None, modal: bool=True, delete_on_close: bool=False, help_callback=None,
+                 close_callback=None) -> None:
         # no frame but a standalone window
+        """
+        Initialize the instance.
+
+        Args:
+            parent: Value used for parent.
+            content: Value used for content.
+            title: Value used for title.
+            modal: Value used for modal.
+            delete_on_close: Value used for delete on close.
+            help_callback: Value used for help callback.
+            close_callback: Value used for close callback.
+        """
         super().__init__(parent, QtCore.Qt.WindowType.FramelessWindowHint | QtCore.Qt.WindowType.Window)
 
         # we need this
@@ -100,7 +115,8 @@ class GameDialog(QtWidgets.QWidget):
         """
         Can be used to prevent Alt+F4 or other automatic closes.
 
-        :param event: The close event
+        Args:
+            event: The close event
         """
         if self.close_callback and not self.close_callback(self):
             event.ignore()

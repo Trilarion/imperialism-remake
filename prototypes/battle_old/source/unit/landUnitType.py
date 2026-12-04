@@ -1,13 +1,19 @@
+"""
+Provide land unit type functionality.
+
+Copyright (c) 2026 The Imperialism Remake team
+"""
+
 #!/usr/bin/python3
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,13 +22,22 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 
-from PySide6.QtGui import QTransform, QPixmap
+from PySide6 import QtGui
 
 
 def mirror_pixmap(pixmap):
-    transform = QTransform()
+    """
+    Perform the mirror pixmap operation.
+
+    Args:
+        pixmap: Value used for pixmap.
+
+    Returns:
+        Result produced by this operation.
+    """
+    transform = QtGui.QTransform()
     transform.scale(-1, 1)
-    return QPixmap(pixmap.transformed(transform))
+    return QtGui.QPixmap(pixmap.transformed(transform))
 
 
 UNIT_WIDTH = 400
@@ -30,28 +45,39 @@ UNIT_HEIGHT = 400
 
 
 class LandUnitType:
+    """
+    Represent land unit type.
+    """
     def __init__(self, name, evolution_level, description, officer, attack_strength, fire_range, speed, creation_cost,
-                 upkeep, graphic_charge, graphic_shoot, graphic_stand):
-        """function __init__
-
-        :param name: str (not empty)
-        :param evolution_level: int range(0,3)
-        :param description; str (not empty)
-        :param officer: bool
-        :param attack_strength: int range(0,20)
-        :param fire_range: int range(2,8)
-        :param speed: int range(2,10)
-        :param creation_cost: float > 0
-        :param upkeep: float > 0
-        :param graphic_charge; QPixmap
-        :param graphic_shoot: QPixmap
-        :param graphic_stand: QPixmap
+                 upkeep, graphic_charge, graphic_shoot, graphic_stand) -> None:
         """
-        if not isinstance(graphic_charge, QPixmap) or graphic_charge is None or graphic_charge.isNull():
+        function __init__
+
+                :param description; str (not empty)
+                :param graphic_charge; QPixmap
+
+        Args:
+            name: str (not empty)
+            evolution_level: int range(0,3)
+            officer: bool
+            attack_strength: int range(0,20)
+            fire_range: int range(2,8)
+            speed: int range(2,10)
+            creation_cost: float > 0
+            upkeep: float > 0
+            graphic_shoot: QPixmap
+            graphic_stand: QPixmap
+            description: Value used for description.
+            graphic_charge: Value used for graphic charge.
+
+        Raises:
+            ValueError: Raised when the operation cannot complete.
+        """
+        if not isinstance(graphic_charge, QtGui.QPixmap) or graphic_charge is None or graphic_charge.isNull():
             raise ValueError('graphic_charge must be a QPixmap instance and not null')
-        if not isinstance(graphic_shoot, QPixmap) or graphic_shoot is None or graphic_shoot.isNull():
+        if not isinstance(graphic_shoot, QtGui.QPixmap) or graphic_shoot is None or graphic_shoot.isNull():
             raise ValueError('graphic_shoot must be a QPixmap instance and not null')
-        if not isinstance(graphic_stand, QPixmap) or graphic_stand is None or graphic_stand.isNull():
+        if not isinstance(graphic_stand, QtGui.QPixmap) or graphic_stand is None or graphic_stand.isNull():
             raise ValueError('graphic_stand must be a QPixmap instance and not null')
         if not isinstance(name, str) or name == '':
             raise ValueError('name must be a non empty string')
@@ -78,55 +104,82 @@ class LandUnitType:
         if graphic_stand.width() != UNIT_WIDTH or graphic_stand.height() != UNIT_HEIGHT:
             raise ValueError('graphic_stand must have the dimension ' + str(UNIT_WIDTH) + 'x' + str(UNIT_HEIGHT))
         self.name = name
-        self.evolutionLevel = evolution_level
+        self.evolution_level = evolution_level
         self.description = description
         self.officer = officer
-        self.attackStrength = attack_strength
-        self.fireRange = fire_range
+        self.attack_strength = attack_strength
+        self.fire_range = fire_range
         self.speed = speed
-        self.creationCost = creation_cost
+        self.creation_cost = creation_cost
         self.upkeep = upkeep
-        self.graphicCharge = graphic_charge
-        self.graphicShoot = graphic_shoot
-        self.graphicStand = graphic_stand
+        self.graphic_charge = graphic_charge
+        self.graphic_shoot = graphic_shoot
+        self.graphic_stand = graphic_stand
 
-    # Operations
-    def __str__(self):
+    # operations
+    def __str__(self) -> str:
+        """
+        Return a readable string representation of the instance.
+
+        Returns:
+            Result produced by this operation.
+        """
         return self.name
 
     def __repr__(self):
         # TODO - blurgh!
+        """
+        Return an unambiguous string representation of the instance.
+
+        Returns:
+            Result produced by this operation.
+        """
         return 'Name: %s\n\tEvolution level: %d\n\tDescription: %s\n\tOfficer: %r\n\t' \
                'Attacks: %d\n\tSpeed: %d\n\tRange: %d\n\tCreation Cost: %f\n\tUpkeep: %d\n' \
-               % (self.name, self.evolutionLevel, self.description, self.officer, self.attackStrength,
-                  self.speed, self.fireRange, self.creationCost, self.upkeep)
+               % (self.name, self.evolution_level, self.description, self.officer, self.attack_strength,
+                  self.speed, self.fire_range, self.creation_cost, self.upkeep)
 
-    def to_html_table_row(self):
-        """function to_html_table_row
+    def to_html_table_row(self) -> None:
+        """
+        function to_html_table_row
 
-        :return a row table describing the landUnit
+                :return a row table describing the landUnit
+
+        Raises:
+            NotImplementedError: Raised when the operation cannot complete.
         """
         # TODO
         raise NotImplementedError()
 
     def get_pixmap(self, status):
-        if status == 'Charge':
-            return self.graphicCharge
-        elif status == 'Shoot':
-            return self.graphicShoot
-        return self.graphicStand
-
-    def draw(self, defending, status, scene, size):
-        """function draw
-
-        :param defending: boolean
-        :param status: str {'Charge', 'Shoot', 'Stand'}
-        :param scene: QGraphicsScene
-        :param size: QSize
-
-        no return
         """
-        pix = QPixmap('')
+        Return pixmap.
+
+        Args:
+            status: Value used for status.
+
+        Returns:
+            Result produced by this operation.
+        """
+        if status == 'Charge':
+            return self.graphic_charge
+        elif status == 'Shoot':
+            return self.graphic_shoot
+        return self.graphic_stand
+
+    def draw(self, defending, status, scene, size) -> None:
+        """
+        function draw
+
+                no return
+
+        Args:
+            defending: boolean
+            status: str {'Charge', 'Shoot', 'Stand'}
+            scene: QGraphicsScene
+            size: QSize
+        """
+        pix = QtGui.QPixmap('')
         pix.width()
 
         unit_pixmap = self.get_pixmap(status).scaled(size.width() * 80 / 100, size.height() * 80 / 100)

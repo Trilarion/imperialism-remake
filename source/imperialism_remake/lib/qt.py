@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,9 +15,12 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Graphics (PySide6) based objects and algorithms that do not depend specifically on the project but only on PySide6.
 
 Abstraction of the used elements in the project to achieve an intermediate layer and to minimize dependencies.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import os
@@ -36,15 +39,16 @@ class RelativeLayoutConstraint:
     Defines a relative position. The position depends on our own size, the parent rectangle and a constant offset.
     """
 
-    def __init__(self, x=(0, 0, 0), y=(0, 0, 0)):
+    def __init__(self, x=(0, 0, 0), y=(0, 0, 0)) -> None:
         """
         Initialize so that the new object would be placed with the left-top corner exactly at the left-top-corner
         of the parent, regardless of parent frame or own size.
 
         See also calculate_relative_position()
 
-        :param x: list of three factors (scaling of parents width, scaling of element width, horizontal offset)
-        :param y: list of three factors (scaling of parents height, scaling of elements height, vertical offset)
+        Args:
+            x: list of three factors (scaling of parents width, scaling of element width, horizontal offset)
+            y: list of three factors (scaling of parents height, scaling of elements height, vertical offset)
         """
         self.x = x
         self.y = y
@@ -53,8 +57,11 @@ class RelativeLayoutConstraint:
         """
         Aligns south (at the lower border) of the parent frame. Only affects the y position.
 
-        :param gap: Distance between the bottom of the element and the bottom of the parent. Can be negative.
-        :return: Returns itself for chained calls.
+        Args:
+            gap: Distance between the bottom of the element and the bottom of the parent. Can be negative.
+
+        Returns:
+            Returns itself for chained calls.
         """
         """
 
@@ -66,8 +73,11 @@ class RelativeLayoutConstraint:
         """
         Same as south, only towards the north (upper border). Only affects the y position.
 
-        :param gap: Distance between the top of the element and the top of the parent. Can be negative.
-        :return: Returns itself for chained calls.
+        Args:
+            gap: Distance between the top of the element and the top of the parent. Can be negative.
+
+        Returns:
+            Returns itself for chained calls.
         """
         self.y = (0, 0, gap)
         return self
@@ -76,8 +86,11 @@ class RelativeLayoutConstraint:
         """
         Aligns west (to the left border) of the parent frame. Only affects the x position.
 
-        :param gap: Distance between left edge of the element and left edge of the parent. Can be negative.
-        :return: Returns itself for chained calls.
+        Args:
+            gap: Distance between left edge of the element and left edge of the parent. Can be negative.
+
+        Returns:
+            Returns itself for chained calls.
         """
         self.x = (0, 0, gap)
         return self
@@ -86,8 +99,11 @@ class RelativeLayoutConstraint:
         """
         Same as west, only to the east (right border) of the parent frame. Only affects the x position.
 
-        :param gap: Distance between right edge of the element and right edge of the parent. Can be negative.
-        :return: Returns itself for chained calls.
+        Args:
+            gap: Distance between right edge of the element and right edge of the parent. Can be negative.
+
+        Returns:
+            Returns itself for chained calls.
         """
         """
 
@@ -100,6 +116,9 @@ class RelativeLayoutConstraint:
         Centers the object horizontally, eg. the left upper corner of the element will be at the center of the
         parent frame horizontally and half the element size to the left, so the center of the element will exactly
         be at the center of the parent frame. Does not influence the vertical position.
+
+        Returns:
+            Result produced by this operation.
         """
         self.x = (0.5, -0.5, 0)
         return self
@@ -107,6 +126,9 @@ class RelativeLayoutConstraint:
     def center_vertical(self):
         """
         Same as center horizontally (centerH) but in the vertical direction.
+
+        Returns:
+            Result produced by this operation.
         """
         self.y = (0.5, -0.5, 0)
         return self
@@ -119,14 +141,17 @@ def calculate_relative_position(parent_rect: QtCore.QRect, own_size: QtCore.QSiz
     constraint. The position is the position of the parent plus the weighted size of the parent, the weighted size of
     the element and an offset. The weights and the offset are given by the constraint for each direction.
 
-    :param parent_rect: parent coordinates and size as rectangle
-    :param own_size: size of the element (width and height)
-    :param constraint: relative layout constraint to apply
-    :return: tuple of recommended x and y positions of the element
+    Args:
+        parent_rect: parent coordinates and size as rectangle
+        own_size: size of the element (width and height)
+        constraint: relative layout constraint to apply
+
+    Returns:
+        tuple of recommended x and y positions of the element
     """
     """
-        Returns the left, upper corner of an object if the parent rectangle (QRect) is given and our own size (QSize)
-        and a relative layout constraint (see RelativeLayoutConstraint).
+            Returns the left, upper corner of an object if the parent rectangle (QRect) is given and our own size (QSize)
+            and a relative layout constraint (see RelativeLayoutConstraint).
     """
     x = (parent_rect.x()
          + constraint.x[0] * parent_rect.width()
@@ -141,13 +166,19 @@ def calculate_relative_position(parent_rect: QtCore.QRect, own_size: QtCore.QSiz
 
 class RelativeLayout(QtWidgets.QLayout):
     """
-        An implementation of QLayout working with RelativeLayoutConstraints so the position can be estimated by
-        method calculate_relative_position()
+    An implementation of QLayout working with RelativeLayoutConstraints so the position can be estimated by
+    method calculate_relative_position()
 
-        Note: No margins in this layout. The elements must have been set to their target size.
+    Note: No margins in this layout. The elements must have been set to their target size.
     """
 
-    def __init__(self, *args):
+    def __init__(self, *args) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            *args: Value used for args.
+        """
         super().__init__(*args)
         self.setContentsMargins(0, 0, 0, 0)
         self.items = []
@@ -156,7 +187,11 @@ class RelativeLayout(QtWidgets.QLayout):
         """
         Only add items that have a layout_constraint attribute.
 
-        :param item: Item to be added, must have an attribute with name layout_constraint
+        Args:
+            item: Item to be added, must have an attribute with name layout_constraint
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
 
         if item.widget() is None or not hasattr(item.widget(), 'layout_constraint'):
@@ -166,6 +201,9 @@ class RelativeLayout(QtWidgets.QLayout):
     def sizeHint(self):  # noqa: N802
         """
         In most cases the size is set externally, but we prefer at least the minimum size.
+
+        Returns:
+            Result produced by this operation.
         """
         return self.minimumSize()
 
@@ -175,7 +213,8 @@ class RelativeLayout(QtWidgets.QLayout):
         and the sizes of the elements. The width and height are not changed but the offset is computed according to
         the layout constraint and the parent size.
 
-        :param rect: Position and size of the parent.
+        Args:
+            rect: Position and size of the parent.
         """
         for item in self.items:
             o_size = item.widget().size()  # TODO not sure if size should be used here, it might got resized by earlier setGeometry calls
@@ -194,8 +233,11 @@ class RelativeLayout(QtWidgets.QLayout):
         """
         Returns an item (must be implemented).
 
-        :param index: Index of the item to be returned.
-        :return: Item to be returned.
+        Args:
+            index: Index of the item to be returned.
+
+        Returns:
+            Item to be returned.
         """
         if index < len(self.items):
             return self.items[index]
@@ -206,8 +248,11 @@ class RelativeLayout(QtWidgets.QLayout):
         """
         Pops an item (must be implemented).
 
-        :param index: Index of the item to be returned.
-        :return: Item to be returned.
+        Args:
+            index: Index of the item to be returned.
+
+        Returns:
+            Item to be returned.
         """
         return self.items.pop(index)
 
@@ -215,6 +260,9 @@ class RelativeLayout(QtWidgets.QLayout):
         """
         Minimum size is the size so that every child is displayed in full with the offsets
         (see RelativeLayoutConstraint) however they could overlap.
+
+        Returns:
+            Result produced by this operation.
         """
         min_width = 0
         min_height = 0
@@ -245,15 +293,16 @@ class Notification(QtCore.QObject):
     clicked = QtCore.Signal(QtGui.QMouseEvent)
 
     def __init__(self, parent: QtWidgets.QWidget, content, fade_duration=2000, stay_duration=2000,
-                 position_constraint: RelativeLayoutConstraint = None):
+                 position_constraint: RelativeLayoutConstraint = None) -> None:
         """
-
-        :param parent: parent widget (QWidget)
-        :param content: either a widget or a string (is then placed into a QLabel widget) style it with stylesheet
         and modifier 'notification'
-        :param fade_duration: duration of fade in/out in ms
-        :param stay_duration: duration of stay in ms (if 0 stays forever)
-        :param position_constraint: a RelativeLayoutConstraint to be used with method calculate_relative_position()
+
+        Args:
+            parent: parent widget (QWidget)
+            content: either a widget or a string (is then placed into a QLabel widget) style it with stylesheet
+            fade_duration: duration of fade in/out in ms
+            stay_duration: duration of stay in ms (if 0 stays forever)
+            position_constraint: a RelativeLayoutConstraint to be used with method calculate_relative_position()
         """
         super().__init__()
 
@@ -299,7 +348,7 @@ class Notification(QtCore.QObject):
             x, y = calculate_relative_position(parent.geometry(), content.sizeHint(), position_constraint)
             self.widget.move(QtCore.QPoint(x, y))
 
-    def show(self):
+    def show(self) -> None:
         """
         Show and start fade in
         """
@@ -317,11 +366,15 @@ class FadeAnimation(QtCore.QObject):
     #: signal, fade out is finished
     fadeout_finished = QtCore.Signal()
 
-    def __init__(self, parent):
+    def __init__(self, parent) -> None:
         """
         Create property animations, sets the opacity to zero initially.
 
-        :param parent:
+        Args:
+            parent: Value used for parent.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         super().__init__()
         if isinstance(parent, QtWidgets.QGraphicsItem):
@@ -343,16 +396,19 @@ class FadeAnimation(QtCore.QObject):
 
         self.forward = True
 
-    def set_duration(self, duration):
+    def set_duration(self, duration) -> None:
         """
         Sets the duration in ms.
 
-        :param duration:
-        :return:
+        Args:
+            duration: Value used for duration.
+
+        Returns:
+            Result produced by this operation.
         """
         self.fade.setDuration(duration)
 
-    def fadein(self):
+    def fadein(self) -> None:
         """
         Starts to fade in.
         """
@@ -360,7 +416,7 @@ class FadeAnimation(QtCore.QObject):
         self.forward = True
         self.fade.start()
 
-    def fadeout(self):
+    def fadeout(self) -> None:
         """
         Starts to fade out.
         """
@@ -368,7 +424,7 @@ class FadeAnimation(QtCore.QObject):
         self.forward = False
         self.fade.start()
 
-    def finished(self):
+    def finished(self) -> None:
         """
         Depending on the direction emit the appropriate signal.
         """
@@ -384,25 +440,35 @@ class GraphicsItemSet:
     Some collective actions are possible like setting a Z-value to each of them.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """
+        Initialize the instance.
+        """
         self._content = set()
 
-    def add_item(self, item: QtWidgets.QGraphicsItem):
+    def add_item(self, item: QtWidgets.QGraphicsItem) -> None:
         """
         Adds an item to the content list. Should be
 
-        :param item:
+        Args:
+            item: Value used for item.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
         if not isinstance(item, QtWidgets.QGraphicsItem):
             raise RuntimeError('Expected instance of QGraphicsItem!')
         self._content.add(item)
 
-    def set_zvalue(self, level):
+    def set_zvalue(self, level) -> None:
         """
         Sets the z value of all items in the set.
 
-        :param level:
-        :return:
+        Args:
+            level: Value used for level.
+
+        Returns:
+            Result produced by this operation.
         """
         for item in self._content:
             item.setZValue(level)
@@ -414,20 +480,26 @@ class ZStackingManager:
     floors have lower z-value.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """
         Start with empty list of floors.
         """
         self._floors = []
 
-    def new_floor(self, floor: GraphicsItemSet = None, above=True):
+    def new_floor(self, floor: GraphicsItemSet = None, above: bool=True):
         """
         Creates a new floor (set of items) and exposes it. Inserts the new floor either at the top (above is True)
         or at the bottom (above is False) or above or below a given floor.
 
-        :param floor:
-        :param above:
-        :return:
+        Args:
+            floor: Value used for floor.
+            above: Value used for above.
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
         """
 
         # if a floor is given, it should exist
@@ -444,7 +516,7 @@ class ZStackingManager:
         self._floors.insert(insert_position, new_floor)
         return new_floor
 
-    def stack(self):
+    def stack(self) -> None:
         """
         Set all items in the i-th floor to i (starting at 0).
         """
@@ -458,15 +530,22 @@ class ZoomableGraphicsView(QtWidgets.QGraphicsView):
     """
 
     #: Scaling increment/decrement factor
-    ScaleDeltaFactor = 1.15
+    SCALE_DELTA_FACTOR = 1.15
+    ScaleDeltaFactor = SCALE_DELTA_FACTOR
     #: Minimal scaling factor
-    MinimalScaleFactor = 0.5
+    MINIMAL_SCALE_FACTOR = 0.5
+    MinimalScaleFactor = MINIMAL_SCALE_FACTOR
     #: Maximal scaling factor
-    MaximalScaleFactor = 2
+    MAXIMAL_SCALE_FACTOR = 2
+    MaximalScaleFactor = MAXIMAL_SCALE_FACTOR
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         """
         Set the transformation anchor to below the current mouse position.
+
+        Args:
+            *args: Value used for args.
+            **kwargs: Value used for kwargs.
         """
         super().__init__(*args, **kwargs)
         self.setTransformationAnchor(QtWidgets.QGraphicsView.ViewportAnchor.AnchorUnderMouse)
@@ -475,18 +554,19 @@ class ZoomableGraphicsView(QtWidgets.QGraphicsView):
         """
         Upon a wheel event, change the zoom.
 
-        :param event:
+        Args:
+            event: Event handled by this method.
         """
         current_scale = self.transform().m11()  # horizontal scaling factor = vertical scaling factor
         if event.delta() > 0:
             # we are zooming in
-            f = ZoomableGraphicsView.ScaleDeltaFactor
-            if current_scale * f > ZoomableGraphicsView.MaximalScaleFactor:
+            f = ZoomableGraphicsView.SCALE_DELTA_FACTOR
+            if current_scale * f > ZoomableGraphicsView.MAXIMAL_SCALE_FACTOR:
                 return
         else:
             # we are zooming out
-            f = 1 / ZoomableGraphicsView.ScaleDeltaFactor
-            if current_scale * f < ZoomableGraphicsView.MinimalScaleFactor:
+            f = 1 / ZoomableGraphicsView.SCALE_DELTA_FACTOR
+            if current_scale * f < ZoomableGraphicsView.MINIMAL_SCALE_FACTOR:
                 return
         # scale
         self.scale(f, f)
@@ -497,25 +577,39 @@ class ZoomableGraphicsView(QtWidgets.QGraphicsView):
 def make_widget_clickable(parent):
     """
     Takes any QtWidgets.QWidget derived class and emits a signal emitting on mousePressEvent.
+
+    Args:
+        parent: Value used for parent.
+
+    Returns:
+        Result produced by this operation.
     """
 
     # noinspection PyPep8Naming
     class ClickableWidgetSubclass(parent):
         """
-            A widget that emits a clicked signal when the mouse is pressed.
+        A widget that emits a clicked signal when the mouse is pressed.
         """
 
         #: signal
         clicked = QtCore.Signal(QtGui.QMouseEvent)
 
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs) -> None:
+            """
+            Initialize the instance.
+
+            Args:
+                *args: Value used for args.
+                **kwargs: Value used for kwargs.
+            """
             super().__init__(*args, **kwargs)
 
         def mousePressEvent(self, event):  # noqa: N802
             """
             Mouse has been pressed, process the event, then emit the signal.
 
-            :param event:
+            Args:
+                event: Event handled by this method.
             """
             super().mousePressEvent(event)
             self.clicked.emit(event)
@@ -528,6 +622,12 @@ def make_widget_draggable(parent):
     Takes any QtWidgets.QWidget derived class and emits a signal on mouseMoveEvent emitting the position change since
     the last mousePressEvent. By default mouseMoveEvents are only invoked while the mouse is pressed. Therefore
     we can use it to listen to dragging or implement dragging.
+
+    Args:
+        parent: Value used for parent.
+
+    Returns:
+        Result produced by this operation.
     """
 
     # noinspection PyPep8Naming
@@ -539,7 +639,14 @@ def make_widget_draggable(parent):
         #: signal
         dragged = QtCore.Signal(QtCore.QPoint)
 
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs) -> None:
+            """
+            Initialize the instance.
+
+            Args:
+                *args: Value used for args.
+                **kwargs: Value used for kwargs.
+            """
             super().__init__(*args, **kwargs)
             self.position_on_click = None
 
@@ -547,7 +654,8 @@ def make_widget_draggable(parent):
             """
             The mouse is now pressed. Store initial position on screen.
 
-            :param event:
+            Args:
+                event: Event handled by this method.
             """
             self.position_on_click = event.globalPos()
             super().mousePressEvent(event)
@@ -558,7 +666,8 @@ def make_widget_draggable(parent):
 
             Note: This slot is only called if the mouse is also pressed (see documentation).
 
-            :param event:
+            Args:
+                event: Event handled by this method.
             """
             super().mouseMoveEvent(event)
             position_now = event.globalPos()
@@ -580,29 +689,42 @@ class ClickableGraphicsItemSignaller(QtCore.QObject):
     #: signal
     clicked = QtCore.Signal(QtWidgets.QGraphicsSceneMouseEvent)
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """
+        Initialize the instance.
+        """
         super().__init__()
 
 
 # noinspection PyPep8Naming
-def make_GraphicsItem_clickable(parent):
+def make_graphics_item_clickable(parent):
     """
     Takes a QtWidgets.QGraphicsItem and adds signals for entering, leaving and clicking on the item. For this the item
     must have setAcceptHoverEvents and it must also inherit from QObject to have signals. Only use it when really
     needed because there is some performance hit attached.
+
+    Args:
+        parent: Value used for parent.
+
+    Returns:
+        Result produced by this operation.
     """
 
     # class ClickableGraphicsItem(parent, QtCore.QObject):
     # noinspection PyPep8Naming
     class ClickableGraphicsItem(parent):
         """
-            Clickable GraphicsItem
+        Clickable GraphicsItem
         """
 
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs) -> None:
             """
             QGraphicsItems by default do not accept hover events or accept mouse buttons (for performance reasons).
             So we need to turn both on.
+
+            Args:
+                *args: Value used for args.
+                **kwargs: Value used for kwargs.
             """
             parent.__init__(self, *args, **kwargs)
             #           QtCore.QObject.__init__(self)
@@ -615,7 +737,8 @@ def make_GraphicsItem_clickable(parent):
             """
             Emit the entered signal after default handling.
 
-            :param event:
+            Args:
+                event: Event handled by this method.
             """
             self.parent.hoverEnterEvent(self, event)
             self.signaller.entered.emit(event)
@@ -624,7 +747,8 @@ def make_GraphicsItem_clickable(parent):
             """
             Emit the left signal after default handling.
 
-            :param event:
+            Args:
+                event: Event handled by this method.
             """
             self.parent.hoverLeaveEvent(self, event)
             self.signaller.left.emit(event)
@@ -633,7 +757,8 @@ def make_GraphicsItem_clickable(parent):
             """
             Emit the clicked signal after default handling.
 
-            :param event:
+            Args:
+                event: Event handled by this method.
             """
             self.parent.mousePressEvent(self, event)
             self.signaller.clicked.emit(event)
@@ -642,11 +767,17 @@ def make_GraphicsItem_clickable(parent):
 
 
 # noinspection PyPep8Naming
-def make_GraphicsItem_draggable(parent):
+def make_graphics_item_draggable(parent):
     """
     Takes a QtWidgets.QGraphicsItem and adds signals for dragging the object around. For this the item must have the
     ItemIsMovable and ItemSendsScenePositionChanges flags set. Only use it when really needed because there is
     some performance hit attached.
+
+    Args:
+        parent: Value used for parent.
+
+    Returns:
+        Result produced by this operation.
     """
 
     # noinspection PyPep8Naming
@@ -656,10 +787,14 @@ def make_GraphicsItem_draggable(parent):
         """
         changed = QtCore.Signal(object)
 
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs) -> None:
             """
             By default QGraphicsItems are not movable and also do not emit signals when the position is changed for
             performance reasons. We need to turn this on.
+
+            Args:
+                *args: Value used for args.
+                **kwargs: Value used for kwargs.
             """
             parent.__init__(self, *args, **kwargs)
             self.parent = parent
@@ -672,8 +807,12 @@ def make_GraphicsItem_draggable(parent):
             """
             Catch all item position changes and emit the changed signal with the value (which will be the position).
 
-            :param change:
-            :param value:
+            Args:
+                change: Value used for change.
+                value: Value used for value.
+
+            Returns:
+                Result produced by this operation.
             """
             if change == QtWidgets.QGraphicsItem.GraphicsItemChange.ItemPositionChange:
                 self.changed.emit(value)
@@ -683,14 +822,17 @@ def make_GraphicsItem_draggable(parent):
     return DraggableGraphicsItem
 
 
-# Some classes we need (just to make the naming clear), Name will be used in Stylesheet selectors
+# some classes we need (just to make the naming clear), Name will be used in Stylesheet selectors
 
 #: QToolBar made draggable
 DraggableToolBar = make_widget_draggable(QtWidgets.QToolBar)
 ClickableWidget = make_widget_clickable(QtWidgets.QWidget)
-ClickablePixmapItem = make_GraphicsItem_clickable(QtWidgets.QGraphicsPixmapItem)
-ClickablePathItem = make_GraphicsItem_clickable(QtWidgets.QGraphicsPathItem)
-DraggableRectItem = make_GraphicsItem_draggable(QtWidgets.QGraphicsRectItem)
+make_GraphicsItem_clickable = make_graphics_item_clickable
+make_GraphicsItem_draggable = make_graphics_item_draggable
+
+ClickablePixmapItem = make_graphics_item_clickable(QtWidgets.QGraphicsPixmapItem)
+ClickablePathItem = make_graphics_item_clickable(QtWidgets.QGraphicsPathItem)
+DraggableRectItem = make_graphics_item_draggable(QtWidgets.QGraphicsRectItem)
 
 
 class ClockLabel(QtWidgets.QLabel):
@@ -698,10 +840,14 @@ class ClockLabel(QtWidgets.QLabel):
     Just a clock label that shows hour : minute and updates itself every minute for as long as it lives.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         """
         We initialize the timer and set the update interval (one minute) and start it and update the clock at least
         once.
+
+        Args:
+            *args: Value used for args.
+            **kwargs: Value used for kwargs.
         """
         super().__init__(*args, **kwargs)
 
@@ -717,7 +863,7 @@ class ClockLabel(QtWidgets.QLabel):
         self.timer.setInterval(60000)
         self.timer.start()
 
-    def update_clock(self):
+    def update_clock(self) -> None:
         """
         We get the time, format it and update the label text.
         """
@@ -726,20 +872,23 @@ class ClockLabel(QtWidgets.QLabel):
 
 
 def create_action(icon: QtGui.QIcon, text, parent: QtCore.QObject, trigger_connection=None, toggle_connection=None,
-                  checkable=False) -> QtGui.QAction:
+                  checkable: bool=False) -> QtGui.QAction:
     """
     Shortcut for creation of an action and wiring.
 
     trigger_connection is the slot if the triggered signal of the QAction is fired
     toggle_connection is the slot if the toggled signal of the QAction is fired
 
-    :param icon:
-    :param text:
-    :param parent:
-    :param trigger_connection:
-    :param toggle_connection:
-    :param checkable:
-    :return: The action
+    Args:
+        icon: Value used for icon.
+        text: Value used for text.
+        parent: Value used for parent.
+        trigger_connection: Value used for trigger connection.
+        toggle_connection: Value used for toggle connection.
+        checkable: Value used for checkable.
+
+    Returns:
+        The action
     """
     action = QtGui.QAction(icon, text, parent)
     if trigger_connection is not None:
@@ -750,14 +899,17 @@ def create_action(icon: QtGui.QIcon, text, parent: QtCore.QObject, trigger_conne
     return action
 
 
-def wrap_in_boxlayout(items, horizontal=True, add_stretch=True) -> QtWidgets.QBoxLayout:
+def wrap_in_boxlayout(items, horizontal: bool=True, add_stretch: bool=True) -> QtWidgets.QBoxLayout:
     """
     Wraps widgets or layouts in a horizontal or vertical QBoxLayout.
 
-    :param items: Single widgets or list of widgets to wrap.
-    :param horizontal: If True horizontal box layout, otherwise vertical.
-    :param add_stretch: If True adds a stretch at the end.
-    :return: The box layout.
+    Args:
+        items: Single widgets or list of widgets to wrap.
+        horizontal: If True horizontal box layout, otherwise vertical.
+        add_stretch: If True adds a stretch at the end.
+
+    Returns:
+        The box layout.
     """
     if horizontal:
         layout = QtWidgets.QHBoxLayout()
@@ -777,9 +929,12 @@ def wrap_in_groupbox(item, title) -> QtWidgets.QGroupBox:
     """
     Shortcut for putting a widget or a layout into a QGroupBox (with a title). Returns the group box.
 
-    :param item: Widget or Layout to wrap.
-    :param title: Title string of the group box.
-    :return: Group box
+    Args:
+        item: Widget or Layout to wrap.
+        title: Title string of the group box.
+
+    Returns:
+        Group box
     """
     box = QtWidgets.QGroupBox(title)
     if isinstance(item, QtWidgets.QWidget):
@@ -798,13 +953,23 @@ class FitSceneInViewGraphicsView(QtWidgets.QGraphicsView):
     fitInView failing.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            *args: Value used for args.
+            **kwargs: Value used for kwargs.
+        """
         super().__init__(*args, **kwargs)
 
     def resizeEvent(self, event: QtGui.QResizeEvent):  # noqa: N802
         """
         The view is resized. We need to fit the scene rectangle into the view without distorting the scene proportions.
         We also need to center on the center in order to keep the scene centered.
+
+        Args:
+            event: Event handled by this method.
         """
         super().resizeEvent(event)
         scene_rect = self.sceneRect()
@@ -815,6 +980,12 @@ class FitSceneInViewGraphicsView(QtWidgets.QGraphicsView):
 def local_url(relative_path):
     """
     Some things have problems with URLs with relative paths, that's why we convert to absolute paths before.
+
+    Args:
+        relative_path: Value used for relative path.
+
+    Returns:
+        Result produced by this operation.
     """
     absolute_path = os.path.abspath(relative_path)
     url = QtCore.QUrl.fromLocalFile(absolute_path)
@@ -826,28 +997,49 @@ class WidgetSwitcher:
     Holds a simple layout that can switch between widgets. No margins.
     """
 
-    def __init__(self, parent):
+    def __init__(self, parent) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            parent: Value used for parent.
+        """
         self._layout = QtWidgets.QHBoxLayout(parent)
         self._layout.setContentsMargins(0, 0, 0, 0)
 
-    def switch(self, widget):
+    def switch(self, widget) -> None:
         """
         Exchange content with a new widget.
 
         If there is a widget in the layout, remove it and delete it. Then add the new widget.
         This ensures that there is at most only one widget in the layout.
+
+        Args:
+            widget: Value used for widget.
         """
 
         self._remove_previous_widget(True)
 
         self._layout.addWidget(widget)
 
-    def show(self, widget):
+    def show(self, widget) -> None:
+        """
+        Perform the show operation.
+
+        Args:
+            widget: Value used for widget.
+        """
         self._remove_previous_widget(False)
 
         self._layout.addWidget(widget)
 
-    def _remove_previous_widget(self, destroy_flag):
+    def _remove_previous_widget(self, destroy_flag) -> None:
+        """
+        Remove previous widget.
+
+        Args:
+            destroy_flag: Value used for destroy flag.
+        """
         if self._layout.count() > 0:
             item = self._layout.itemAt(self._layout.count() - 1)
             self._layout.removeItem(item)

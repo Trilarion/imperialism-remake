@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Provide buttons for selecting game orders.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -28,11 +31,21 @@ from imperialism_remake.client.game.order_screens.game_generic_order_screen impo
 
 BUTTON_WIDTH = constants.PANEL_VIEW_WIDTH // 5
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class OrderButtonsWidget(QtWidgets.QWidget):
-    def __init__(self, scenario: GameScenario, client):
+    """
+    Represent order buttons widget.
+    """
+    def __init__(self, scenario: GameScenario, client) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            scenario: Value used for scenario.
+            client: Value used for client.
+        """
         super().__init__()
         self.scenario = scenario
         self.client = client
@@ -76,28 +89,40 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         layout.addWidget(buttons)
         layout.addStretch()
 
-    def _transport_clicked(self):
+    def _transport_clicked(self) -> None:
+        """
+        Perform the transport clicked operation.
+        """
         logger.debug("_transport_clicked")
 
         widget = GameGenericOrderScreen(self.scenario, self.client)
         widget.set_transport_screen()
         self.client.widget_switcher.show(widget)
 
-    def _industry_clicked(self):
+    def _industry_clicked(self) -> None:
+        """
+        Perform the industry clicked operation.
+        """
         logger.debug("_industry_clicked")
 
         widget = GameGenericOrderScreen(self.scenario, self.client)
         widget.set_industry_screen()
         self.client.widget_switcher.show(widget)
 
-    def _market_clicked(self):
+    def _market_clicked(self) -> None:
+        """
+        Perform the market clicked operation.
+        """
         logger.debug("_market_clicked")
 
         widget = GameGenericOrderScreen(self.scenario, self.client)
         widget.set_market_screen()
         self.client.widget_switcher.show(widget)
 
-    def _diplomacy_clicked(self):
+    def _diplomacy_clicked(self) -> None:
+        """
+        Perform the diplomacy clicked operation.
+        """
         logger.debug("_diplomacy_clicked")
 
         widget = GameGenericOrderScreen(self.scenario, self.client)

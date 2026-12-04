@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Starts the client and delivers most of the code responsible for the main client screen and the diverse dialogs.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 # TODO automatic placement of help dialog depending on if another dialog is open
@@ -26,7 +29,7 @@ from PySide6 import QtCore
 
 from imperialism_remake.lib import qt
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class MapItem(QtCore.QObject):
@@ -38,7 +41,16 @@ class MapItem(QtCore.QObject):
     """
     description_change = QtCore.Signal(str)
 
-    def __init__(self, parent, pixmap, label, description):
+    def __init__(self, parent, pixmap, label, description) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            parent: Value used for parent.
+            pixmap: Value used for pixmap.
+            label: Value used for label.
+            description: Value used for description.
+        """
         super().__init__(parent)
         # store label and description
         self.label = label
@@ -57,13 +69,13 @@ class MapItem(QtCore.QObject):
         self.item.signaller.entered.connect(self.show_description)
         self.item.signaller.left.connect(self.hide_description)
 
-    def show_description(self):
+    def show_description(self) -> None:
         """
         Shows the description in the label.
         """
         self.label.setText('<font color=#ffffff size=6>{}</font>'.format(self.description))
 
-    def hide_description(self):
+    def hide_description(self) -> None:
         """
         Hides the description from the label.
         """

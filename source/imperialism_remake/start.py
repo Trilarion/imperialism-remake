@@ -3,12 +3,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -17,8 +17,11 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Starts the application (a client and a server).
 Start in project root folder and with '--debug' as parameter if wished.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import argparse
@@ -30,9 +33,12 @@ import sys
 APPLICATION_NAME = 'imperialism_remake'
 
 
-def get_arguments():
+def get_arguments() -> argparse.Namespace:
     """
-    Parses command line arguments.
+    Parse the command-line options supported by the application.
+
+    Returns:
+        Parsed command-line arguments.
     """
     parser = argparse.ArgumentParser(prog=APPLICATION_NAME)
     parser.add_argument('--debug', dest='debug', action='store_true',
@@ -40,9 +46,12 @@ def get_arguments():
     return parser.parse_args()
 
 
-def main():
+def main() -> None:
     """
     Main entry point. Called from the console script generated from pyproject.toml and called when running this module with python.
+
+    Raises:
+        RuntimeError: Raised when the operation cannot complete.
     """
 
     # guidelines at https://docs.python.org/3/library/multiprocessing.html#programming-guidelines
@@ -59,9 +68,9 @@ def main():
     except ImportError:
         raise RuntimeError('PySide6 must be installed.')
 
-    # Add the parent directory of the package directory to Python's search path.
-    # This allows the import of the 'imperialism_remake' modules.
-    # This is required at least for Linux distributions of Python3, since the current working
+    # add the parent directory of the package directory to Python's search path.
+    # this allows the import of the 'imperialism_remake' modules.
+    # this is required at least for Linux distributions of Python3, since the current working
     # directory is not part of Python's search path by default.
     source_directory = os.path.realpath(os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir))
     if source_directory not in sys.path:

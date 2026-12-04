@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -16,6 +16,9 @@
 
 """
 
+Provide shared behavior for game order screens.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -31,7 +34,7 @@ from imperialism_remake.client.game.order_screens.game_order_market_screen impor
 from imperialism_remake.client.game.order_screens.game_order_transport_screen import GameOrderTransportScreen
 from imperialism_remake.lib import qt
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class GameGenericOrderScreen(QtWidgets.QGraphicsView):
@@ -40,9 +43,13 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
     clicks on the editor pixmap in the client main screen.
     """
 
-    def __init__(self, scenario: GameScenario, client):
+    def __init__(self, scenario: GameScenario, client) -> None:
         """
         Create and setup all the elements.
+
+        Args:
+            scenario: Value used for scenario.
+            client: Value used for client.
         """
         super().__init__()
 
@@ -68,7 +75,10 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
 
         self._screen = None
 
-    def _add_order_buttons_on_top(self):
+    def _add_order_buttons_on_top(self) -> None:
+        """
+        Add order buttons on top.
+        """
         spacer = QtWidgets.QWidget()
         spacer.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Expanding)
         self._toolbar.addWidget(spacer)
@@ -101,7 +111,10 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         clock = qt.ClockLabel()
         self._toolbar.addWidget(clock)
 
-    def set_transport_screen(self):
+    def set_transport_screen(self) -> None:
+        """
+        Set transport screen.
+        """
         self._set_screen(GameOrderTransportScreen)
 
         self._transport_top_button.setDisabled(True)
@@ -109,7 +122,10 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         self._market_top_button.setDisabled(False)
         self._diplomacy_top_button.setDisabled(False)
 
-    def set_industry_screen(self):
+    def set_industry_screen(self) -> None:
+        """
+        Set industry screen.
+        """
         self._set_screen(GameOrderIndustryScreen)
 
         self._transport_top_button.setDisabled(False)
@@ -117,7 +133,10 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         self._market_top_button.setDisabled(False)
         self._diplomacy_top_button.setDisabled(False)
 
-    def set_market_screen(self):
+    def set_market_screen(self) -> None:
+        """
+        Set market screen.
+        """
         self._set_screen(GameOrderMarketScreen)
 
         self._transport_top_button.setDisabled(False)
@@ -125,7 +144,10 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         self._market_top_button.setDisabled(True)
         self._diplomacy_top_button.setDisabled(False)
 
-    def set_diplomacy_screen(self):
+    def set_diplomacy_screen(self) -> None:
+        """
+        Set diplomacy screen.
+        """
         self._set_screen(GameOrderDiplomacyScreen)
 
         self._transport_top_button.setDisabled(False)
@@ -133,21 +155,39 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         self._market_top_button.setDisabled(False)
         self._diplomacy_top_button.setDisabled(True)
 
-    def _set_screen(self, type_screen):
+    def _set_screen(self, type_screen) -> None:
+        """
+        Set screen.
+
+        Args:
+            type_screen: Value used for type screen.
+        """
         if self._screen:
             self._layout.removeWidget(self._screen)
 
         self._screen = type_screen(self.scenario, self.client)
         self._layout.addWidget(self._screen, 1, 1)
 
-    def _transport_clicked(self):
+    def _transport_clicked(self) -> None:
+        """
+        Perform the transport clicked operation.
+        """
         self.set_transport_screen()
 
-    def _industry_clicked(self):
+    def _industry_clicked(self) -> None:
+        """
+        Perform the industry clicked operation.
+        """
         self.set_industry_screen()
 
-    def _market_clicked(self):
+    def _market_clicked(self) -> None:
+        """
+        Perform the market clicked operation.
+        """
         self.set_market_screen()
 
-    def _diplomacy_clicked(self):
+    def _diplomacy_clicked(self) -> None:
+        """
+        Perform the diplomacy clicked operation.
+        """
         self.set_diplomacy_screen()

@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,7 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 The main game screen.
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging
@@ -39,15 +42,23 @@ from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.models.workforce_type import WorkforceType
 from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class GameMainScreen(GenericScreen):
     """
-        The whole screen (layout of single elements and interactions.
+    The whole screen (layout of single elements and interactions.
     """
 
-    def __init__(self, client, server_base_scenario, selected_nation):
+    def __init__(self, client, server_base_scenario, selected_nation) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            client: Value used for client.
+            server_base_scenario: Value used for server base scenario.
+            selected_nation: Value used for selected nation.
+        """
         logger.debug('__init__ server_base_scenario:%s, selected_nation:%s', server_base_scenario, selected_nation)
 
         self._selected_nation = selected_nation
@@ -109,7 +120,15 @@ class GameMainScreen(GenericScreen):
 
         logger.debug('__init__ finished')
 
-    def _create_workforce_widget(self, row, col, workforce_type):
+    def _create_workforce_widget(self, row, col, workforce_type) -> None:
+        """
+        Create workforce widget.
+
+        Args:
+            row: Value used for row.
+            col: Value used for col.
+            workforce_type: Value used for workforce type.
+        """
         workforce_primitive = Workforce(uuid.uuid4(), row, col, self._selected_nation, workforce_type)
         workforce = WorkforceFactory.create_new_workforce(self.scenario.server_scenario,
                                                           self._turn_manager.get_turn_planned(),
@@ -123,6 +142,13 @@ class GameMainScreen(GenericScreen):
         self._workforce_widgets[workforce_widget.get_workforce().get_id()] = workforce_widget
 
     def _main_map_mouse_press_event(self, main_map, event: QtGui.QMouseEvent) -> None:
+        """
+        Handle the main map mouse press event.
+
+        Args:
+            main_map: Value used for main map.
+            event: Event handled by this method.
+        """
         scene_position = main_map.mapToScene(event.pos()) / constants.TILE_SIZE
         column, row = self.scenario.server_scenario.map_position(scene_position.x(), scene_position.y())
 
@@ -143,9 +169,23 @@ class GameMainScreen(GenericScreen):
             self._selected_object.do_action(row, column)
 
     def _main_map_mouse_move_event(self, column: int, row: int) -> None:
+        """
+        Handle the main map mouse move event.
+
+        Args:
+            column: Value used for column.
+            row: Value used for row.
+        """
         self._update_cursor(row, column)
 
     def _update_cursor(self, row: int, column: int) -> None:
+        """
+        Update cursor.
+
+        Args:
+            row: Value used for row.
+            column: Value used for column.
+        """
         if self._selected_object.is_selected():
             cursor = self._selected_object.get_workforce_to_action_cursor(row, column)
 
@@ -160,11 +200,20 @@ class GameMainScreen(GenericScreen):
         elif self._default_cursor != self.main_map.viewport().cursor():
             self._set_default_cursor()
 
-    def _set_default_cursor(self):
+    def _set_default_cursor(self) -> None:
+        """
+        Set default cursor.
+        """
         logger.debug("_set_default_cursor set default cursor")
         self.main_map.viewport().setCursor(self._default_cursor)
 
     def _selected_widget_object_event(self, widget_object: WorkforceAnimatedWidget) -> None:
+        """
+        Handle the selected widget object event.
+
+        Args:
+            widget_object: Value used for widget object.
+        """
         self._set_default_cursor()
 
         self._selected_object.select_widget_object(widget_object)
@@ -174,10 +223,22 @@ class GameMainScreen(GenericScreen):
                      widget_object.get_workforce().get_type(), row, col)
 
     def _deselected_widget_object_event(self, widget_object: WorkforceAnimatedWidget) -> None:
+        """
+        Handle the deselected widget object event.
+
+        Args:
+            widget_object: Value used for widget object.
+        """
         logger.debug("_deselected_widget_object_event object type:%s", widget_object.get_workforce().get_type())
         self._set_default_cursor()
 
     def _event_turn_completed(self, turn_result: TurnResult) -> None:
+        """
+        Perform the event turn completed operation.
+
+        Args:
+            turn_result: Value used for turn result.
+        """
         logger.debug("_event_turn_completed")
 
         for k, wf_widget in self._workforce_widgets.items():
@@ -193,7 +254,10 @@ class GameMainScreen(GenericScreen):
 
         self._info_panel.refresh_nation_asset_info()
 
-    def _add_workforces(self):
+    def _add_workforces(self) -> None:
+        """
+        Add workforces.
+        """
         for nation in self.scenario.server_scenario.nations():
             for k, workforce in self.scenario.server_scenario.get_nation_asset(nation).get_workforces().items():
                 new_workforce = WorkforceFactory.create_new_workforce(self.scenario.server_scenario,
@@ -209,6 +273,9 @@ class GameMainScreen(GenericScreen):
                 self._workforce_widgets[new_workforce_widget.get_workforce().get_id()] = new_workforce_widget
 
     def deleteLater(self) -> None:
+        """
+        Delete later.
+        """
         logger.debug('deleteLater')
 
         self._turn_manager.destroy()

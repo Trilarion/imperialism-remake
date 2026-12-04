@@ -1,12 +1,12 @@
 # Imperialism remake
 # Copyright (C) The remake team
 #
-# This program is free software: you can redistribute it and/or modify
+# this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
+# this program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
@@ -15,10 +15,13 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
+
 Plays soundtrack music.
 
 soundtrack_player.play/stop
 soundtrack_playlist.next/previous
+
+Copyright (c) 2026 The Imperialism Remake team
 """
 
 from PySide6 import QtCore, QtMultimedia
@@ -29,36 +32,74 @@ from imperialism_remake.lib import utils, qt
 
 
 class SoundtrackPlaylist(QtCore.QObject):
-    """Stores soundtrack URLs and advances through them in a loop."""
+    """
+    Stores soundtrack URLs and advances through them in a loop.
+    """
 
     currentIndexChanged = QtCore.Signal(int)
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """
+        Initialize an empty playlist with no selected track.
+        """
         super().__init__()
         self._tracks: list[QtCore.QUrl] = []
         self._current_index = -1
 
     def add_track(self, url: QtCore.QUrl) -> None:
-        """Add a track URL to the playlist."""
+        """
+        Add a track URL to the end of the playlist.
+
+        Args:
+            url: URL of the track to add.
+        """
         self._tracks.append(url)
 
-    def mediaCount(self) -> int:
-        """Return the number of tracks."""
+    def media_count(self) -> int:
+        """
+        Return the number of tracks in the playlist.
+
+        Returns:
+            Result produced by this operation.
+        """
         return len(self._tracks)
 
+    mediaCount = media_count
+
     def track(self, index: int) -> QtCore.QUrl:
-        """Return the URL at a playlist position."""
+        """
+        Return the URL at a playlist position.
+
+        Args:
+            index: Zero-based position of the requested track.
+
+        Returns:
+            URL stored at the requested position.
+
+        Raises:
+            IndexError: If the index is outside the playlist.
+        """
         return self._tracks[index]
 
     def next(self) -> None:
-        """Select the next track, wrapping to the first track."""
+        """
+        Select the next track, wrapping to the first track when needed.
+        """
         self._select(self._current_index + 1)
 
     def previous(self) -> None:
-        """Select the previous track, wrapping to the last track."""
+        """
+        Select the previous track, wrapping to the last track when needed.
+        """
         self._select(self._current_index - 1)
 
     def _select(self, index: int) -> None:
+        """
+        Select a track and emit its updated index.
+
+        Args:
+            index: Candidate index, wrapped to the playlist length.
+        """
         if not self._tracks:
             return
         self._current_index = index % len(self._tracks)
@@ -69,11 +110,15 @@ soundtrack_player: QtMultimedia.QMediaPlayer | None = None
 soundtrack_playlist: SoundtrackPlaylist | None = None
 
 
-def load_soundtrack_playlist():
+def load_soundtrack_playlist() -> None:
     """
-    Loads the playlist of soundtracks and resolves each file to a full path.
+    Load soundtrack entries from the configured JSON file.
 
-    Each soundtrack entry contains a file path and a title.
+    Each entry's file path is resolved against the configured soundtrack folder.
+
+    Raises:
+        pydantic.ValidationError: If the configuration does not match its schema.
+        OSError: If the configuration file cannot be read.
     """
     global soundtrack_playlist
 
@@ -87,8 +132,13 @@ def load_soundtrack_playlist():
         soundtrack_playlist.add_track(qt.local_url(file))
 
 
-def setup_soundtrack_player():
-    """Initialize the singleton soundtrack player."""
+def setup_soundtrack_player() -> None:
+    """
+    Initialize the singleton soundtrack player and connect its signals.
+
+    Raises:
+        RuntimeError: If the player was already set up or the playlist is missing.
+    """
     global soundtrack_player
 
     if soundtrack_player:
@@ -100,12 +150,20 @@ def setup_soundtrack_player():
     soundtrack_player.setAudioOutput(QtMultimedia.QAudioOutput(soundtrack_player))
     soundtrack_playlist.currentIndexChanged.connect(_set_player_source)
     soundtrack_player.mediaStatusChanged.connect(_handle_media_status)
-    if soundtrack_playlist.mediaCount():
+    if soundtrack_playlist.media_count():
         soundtrack_playlist.next()
 
 
 def _set_player_source(index: int) -> None:
-    """Load a selected track and keep playback running when switching tracks."""
+    """
+    Load the selected track and resume playback if it was already active.
+
+    Args:
+        index: Index of the selected playlist track.
+
+    Raises:
+        RuntimeError: If the player or playlist has not been initialized.
+    """
     if soundtrack_player is None or soundtrack_playlist is None:
         raise RuntimeError('Soundtrack player is not initialized.')
     was_playing = soundtrack_player.playbackState() == QtMultimedia.QMediaPlayer.PlaybackState.PlayingState
@@ -115,7 +173,15 @@ def _set_player_source(index: int) -> None:
 
 
 def _handle_media_status(status: QtMultimedia.QMediaPlayer.MediaStatus) -> None:
-    """Advance the soundtrack after the current track finishes."""
+    """
+    Advance to the next soundtrack when the current track ends.
+
+    Args:
+        status: Playback status reported by the media player.
+
+    Raises:
+        RuntimeError: If the player or playlist has not been initialized.
+    """
     if soundtrack_player is None or soundtrack_playlist is None:
         raise RuntimeError('Soundtrack player is not initialized.')
     if status == QtMultimedia.QMediaPlayer.MediaStatus.EndOfMedia:
