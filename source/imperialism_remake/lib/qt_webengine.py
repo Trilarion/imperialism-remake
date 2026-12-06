@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,11 +15,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-
 Wraps around QtWebEngineWidgets.QWebEngineView to provide a simple browser with home, forward and
 backward functionality.
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 
 from PySide6 import QtCore, QtGui, QtWidgets

@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,11 +15,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-
 General utility functions (not graphics related) only based on Python or common libraries (not Qt) and not specific
 to the project.
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 import json
 import zipfile

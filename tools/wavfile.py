@@ -1,5 +1,20 @@
-"""
+# Imperialism remake
+# Copyright (c) 2026 The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
 
+"""
 taken from https://raw.githubusercontent.com/scipy/scipy/master/scipy/io/wavfile.py on 3rd of June 2014
 last change on 25th September 2013 see https://github.com/scipy/scipy/tree/01f7d4c0e8f65b8fd97cce3a87b244256f14691b
 license: http://www.scipy.org/scipylib/license.html
@@ -27,8 +42,6 @@ Functions
 `read`: Return the sample rate (in samples/sec) and data from a WAV file.
 
 `write`: Write a numpy array as a WAV file.
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 from __future__ import division, print_function, absolute_import
 

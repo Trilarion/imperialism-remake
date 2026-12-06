@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -16,8 +16,6 @@
 
 """
 Print PySide6 and Qt versions.
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 
 import PySide6

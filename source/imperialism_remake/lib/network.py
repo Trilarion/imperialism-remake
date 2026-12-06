@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,12 +15,9 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-
 Basic general network functionality (client and server) wrapping around QtNetwork.QTcpSocket and QtNetwork.QTcpServer.
 
 Messages are sent using pickle (for serialization) and zlib (for compression).
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging

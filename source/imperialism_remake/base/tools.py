@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,11 +15,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-
 Non-specific independent helper functions. Do not depend on any other part of the project except on package lib
 and base.constants and is specifically used by the project.
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 
 from PySide6 import QtGui, QtCore

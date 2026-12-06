@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,12 +15,9 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-
     A full screen, frameless window with the possibility to show child dialogs
 
     See also: https://stackoverflow.com/questions/24395747
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 
 if __name__ == '__main__':

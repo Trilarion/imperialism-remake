@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,12 +15,9 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-
 Graphics elements that are dependent on the tools and lib.graphics library, but not on any game specific (constants,
 scenario or otherwise) logic. Therefore kind of a intermediate abstraction between the fully independent lib.graphics
 module and the client game specific logic under folder client.
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging

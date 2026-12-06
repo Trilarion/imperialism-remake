@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,14 +15,11 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-
 Generates the playlist of the soundtrack (file names and titles displayed
 in the game).
 
 Phonon cannot read metadata under Windows sometimes, see:
 http://stackoverflow.com/questions/23288557/phonon-cant-get-meta-data-of-audio-files-in-python
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 
 import os

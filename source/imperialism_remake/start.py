@@ -1,7 +1,5 @@
-#!/usr/bin/env python3
-#
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -17,11 +15,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-
 Starts the application (a client and a server).
 Start in project root folder and with '--debug' as parameter if wished.
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 
 import argparse

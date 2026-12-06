@@ -3,7 +3,7 @@ name = "imperialism_remake"
 version = "0.2.2"
 description = "Open source remake of Imperialism"
 requires-python = ">=3.11"
-license = { text = "GPL" }
+license = { text = "GPL-3.0-or-later" }
 authors = [
     { name = "Trilarion", email = "imperialism_remake@twelvepm.de" },
 ]

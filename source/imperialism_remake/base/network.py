@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,11 +15,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-
 Using Signals of Qt, we refine on the network Client class in lib/network.py. Channels are
 introduced which have names and a signal to connect/disconnect to.
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging

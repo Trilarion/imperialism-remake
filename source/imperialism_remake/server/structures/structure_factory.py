@@ -1,11 +1,5 @@
-"""
-Provide structure factory functionality.
-
-Copyright (c) 2026 The Imperialism Remake team
-"""
-
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -19,6 +13,10 @@ Copyright (c) 2026 The Imperialism Remake team
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+Provide structure factory functionality.
+"""
 
 from imperialism_remake.server.models.structure_type import StructureType
 from imperialism_remake.server.server_scenario import ServerScenario

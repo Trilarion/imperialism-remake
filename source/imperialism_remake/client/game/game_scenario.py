@@ -1,5 +1,5 @@
 # Imperialism remake
-# Copyright (C) The remake team
+# Copyright (c) 2026 The Imperialism Remake team
 #
 # this program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -15,11 +15,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-
 GUI and internal working of the scenario editor. This is also partly of the client but since the client should not
 know anything about the scenario, we put it in the server module.
-
-Copyright (c) 2026 The Imperialism Remake team
 """
 
 import logging

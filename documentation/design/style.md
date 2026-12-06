@@ -22,12 +22,40 @@ This guide collects the code, documentation and development conventions used in 
 
 ## Python
 
+### License header
+
+- The project is licensed under the GNU General Public License, version 3 or later. Every Python
+  file tracked in the repository starts with the license header below, before the module
+  docstring.
+- Use the header text exactly as written, replacing `<YEAR>` with the current year. Do not add
+  author names or change the license wording.
+- The header is the only copyright notice in a Python file; do not repeat it in docstrings.
+- `tests/test/test_license_headers.py` fails when a tracked Python file lacks the header.
+
+```python
+# Imperialism remake
+# Copyright (c) <YEAR> The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+```
+
 ### General conventions
 
 - Support Python 3.11+ and use type hints where applicable.
 - Use `PascalCase` for classes, `snake_case` for functions and variables, and `UPPER_SNAKE_CASE`
   for constants. Prefix private or internal names with `_`.
-- Use UTF-8 source files. Do not add shebangs or encoding declarations.
+- Use UTF-8 source files. Do not use shebangs or encoding declarations.
 - Use `pathlib` for file paths.
 - In `source`, use module logging (`logging.getLogger(__name__)`) rather than `print()` or direct
   writes to `sys.stdout`.
@@ -52,10 +80,9 @@ This guide collects the code, documentation and development conventions used in 
 
 - Use single quotes for strings and f-strings. Use triple double quotes (`"""`) for docstrings.
 - Put the opening and closing docstring delimiters on their own lines.
-- Start every Python module with a docstring describing its purpose. Do not include author or
-  maintainer information. End the module docstring with
-  `Copyright (c) <YEAR> The Imperialism Remake team`, replacing `<YEAR>` with the current year.
-  Separate the notice from preceding text with a blank line.
+- Start every Python module with a docstring describing its purpose, placed after the license
+  header. Do not include author, maintainer or copyright information. Write the description
+  directly between the delimiters, without blank lines before or after it.
 - Give every function and method a comprehensive docstring describing its purpose, parameters,
   return value, and notable assumptions or side effects. Document potential exceptions where
   relevant. Use Google-style `Args:`, `Returns:` and `Raises:` sections as applicable.
@@ -98,10 +125,24 @@ This guide collects the code, documentation and development conventions used in 
 ## Example file structure
 
 ```python
+# Imperialism remake
+# Copyright (c) <YEAR> The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+
 """
 Brief description of module purpose and key functionality.
-
-Copyright (c) <YEAR> The Imperialism Remake team
 """
 
 from __future__ import annotations
