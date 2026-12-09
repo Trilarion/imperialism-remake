@@ -27,4 +27,9 @@ In general:
 
 ## Options
 
+Preferences and log files are stored in an "Imperialism Remake" folder in your user configuration
+location: `%LOCALAPPDATA%\Imperialism Remake` on Windows and `~/.config/Imperialism Remake` on Linux.
+Settings from the former "Imperialism Remake User Data" folder are copied there at the first start;
+the old folder is kept and can be deleted manually.
+
 ## Using the Editor

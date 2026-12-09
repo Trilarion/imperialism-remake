@@ -1,3 +1,14 @@
 {
-    "python-envs.defaultEnvManager": "ms-python.python:system"
+    "terminal.integrated.env.windows": {
+        "PYTHONPATH": "${workspaceFolder}\\source;${workspaceFolder}\\tests;${workspaceFolder}"
+        },
+    "editor.acceptSuggestionOnEnter": "on",
+    "python.REPL.enableREPLSmartSend": false,
+    "python.testing.pytestArgs": [
+        "tests"
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true,
+    "files.encoding": "utf8",
+    "files.autoGuessEncoding": false
 }

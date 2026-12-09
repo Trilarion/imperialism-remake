@@ -71,10 +71,26 @@ This guide collects the code, documentation and development conventions used in 
 - For PySide6, import only the modules `QtCore`, `QtGui`, `QtWidgets`, `QtNetwork` and
   `QtWebEngineWidgets` from the package, and qualify their members (for example,
   `QtWidgets.QWidget` and `QtCore.Signal`).
+- For project modules, import the module and qualify its members, as with
+  `from imperialism_remake import version` and `version.APPLICATION_NAME`. Do not import
+  individual names such as `from imperialism_remake.version import APPLICATION_NAME`.
 - Prefer absolute imports for clarity. Use `from __future__ import annotations` where needed, and
   use module-qualified imports for typing and libraries as described above.
 - Add or change dependencies only as described in the Dependency Policy in
   [AGENTS.md](../../AGENTS.md); dependencies are declared in `pyproject.toml`.
+
+### User data location
+
+- Settings, logs and other user data live in Qt's `QStandardPaths.AppConfigLocation` for the
+  application name `version.APPLICATION_NAME`. `constants.get_user_directory()` is the only place
+  that resolves it; do not build the path elsewhere.
+- We deliberately do **not** set an organization name (`QCoreApplication.setOrganizationName`).
+  The folder is therefore `%LOCALAPPDATA%/Imperialism Remake` on Windows and
+  `~/.config/Imperialism Remake` on Linux, without an extra organization folder. Setting an
+  organization name later would move the folder and requires a new migration.
+- At start, `constants.migrate_legacy_user_directory()` copies the folder of earlier versions
+  (`%USERPROFILE%/Imperialism Remake User Data` on Windows, `~/.config/imperialism_remake` on Linux)
+  to the new location if the new folder does not exist yet. The old folder is left untouched.
 
 ### Strings, docstrings and comments
 

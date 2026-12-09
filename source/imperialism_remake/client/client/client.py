@@ -23,6 +23,7 @@ Starts the client and delivers most of the code responsible for the main client 
 import logging
 import logging.config
 import os
+import sys
 from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -103,10 +104,10 @@ def create_start_screen_widget(actions):
     frame_pen = QtGui.QPen(QtGui.QBrush(QtGui.QColor(255, 255, 255, 64)), 6)
     for k, v in image_map.items():
         # add action from our predefined action dictionary
-        pixmap = QtGui.QPixmap(constants.extend(constants.GRAPHICS_UI_FOLDER, v['overlay']))
-        map_item = MapItem(scene, pixmap, label=subtitle, description=v['label'])
+        pixmap = QtGui.QPixmap(constants.extend(constants.GRAPHICS_UI_FOLDER, v.overlay))
+        map_item = MapItem(scene, pixmap, label=subtitle, description=v.label)
         map_item.item.setZValue(3)
-        offset = v['offset']
+        offset = v.offset
         map_item.item.setOffset(QtCore.QPointF(offset[0], offset[1]))
         map_item.item.signaller.clicked.connect(actions[k])
 
@@ -375,9 +376,16 @@ def local_network_connect() -> None:
 
     # connect network client of client
     logger.info('client tries to connect to server')
-    network_connection.start()
-    # TODO what if this is not possible
-    # that should always be possible, if not, we should try again, and then throw an error
+    try:
+        # retries several times before giving up
+        network_connection.start()
+    except RuntimeError as error:
+        logger.error('client could not connect to server: %s', error)
+        # noinspection PyTypeChecker
+        QtWidgets.QMessageBox.critical(None, 'Error',
+                                       'Could not connect to the local server.\n\n{}'.format(error))
+        QtWidgets.QApplication.quit()
+        return
 
     # tell name
     network_connection.send_client_name()
@@ -393,8 +401,14 @@ def start_client() -> None:
 
     logger.debug('start_client')
 
+    # on Windows, set the app id so the taskbar groups and shows the app with its own icon
+    if sys.platform == 'win32':
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(version.WINDOWS_APP_ID)
+
     # create app
     app = QtWidgets.QApplication([])
+    app.setApplicationName(version.APPLICATION_NAME)
 
     # test for desktop availability
     screen = QtGui.QGuiApplication.primaryScreen()

@@ -25,7 +25,7 @@ import multiprocessing
 import os
 import sys
 
-APPLICATION_NAME = 'imperialism_remake'
+from imperialism_remake import version
 
 
 def get_arguments() -> argparse.Namespace:
@@ -35,7 +35,7 @@ def get_arguments() -> argparse.Namespace:
     Returns:
         Parsed command-line arguments.
     """
-    parser = argparse.ArgumentParser(prog=APPLICATION_NAME)
+    parser = argparse.ArgumentParser(prog=version.APPLICATION_NAME)
     parser.add_argument('--debug', dest='debug', action='store_true',
                         help='enable detailed debug logging')
     return parser.parse_args()
@@ -77,9 +77,9 @@ def main() -> None:
     # user folder
     user_folder = constants.get_user_directory()
 
-    # if not existing, create user folder
-    if not os.path.isdir(user_folder):
-        os.mkdir(user_folder)
+    # if the user folder does not exist yet, copy the one of earlier versions (if any), then create it
+    migrated_from = constants.migrate_legacy_user_directory(user_folder)
+    os.makedirs(user_folder, exist_ok=True)
 
     # determine DEBUG_MODE from runtime arguments
     from imperialism_remake.base import switches
@@ -89,6 +89,8 @@ def main() -> None:
     logger.setLevel(logging.DEBUG if switches.DEBUG_MODE else logging.INFO)
 
     logger.info('user data stored in: {}'.format(user_folder))
+    if migrated_from is not None:
+        logger.info('user data copied from former folder: {}'.format(migrated_from))
 
     # search for existing options file, if not existing, save it once (should just save an empty dictionary)
     options_file = os.path.join(user_folder, 'options.json')

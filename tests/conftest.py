@@ -18,13 +18,15 @@
 Shared pytest configuration for the test suite.
 """
 
+import collections.abc
 import pathlib
 
 import pytest
+from PySide6 import QtCore
 
 
 @pytest.fixture(autouse=True)
-def isolated_user_directory(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> pathlib.Path:
+def isolated_user_directory(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> collections.abc.Iterator[pathlib.Path]:
     """
     Redirect the user home and configuration locations to a temporary directory.
 
@@ -44,4 +46,8 @@ def isolated_user_directory(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPa
     monkeypatch.setenv('HOME', str(home))
     monkeypatch.setenv('USERPROFILE', str(home))
     monkeypatch.setenv('XDG_CONFIG_HOME', str(home / '.config'))
-    return home
+    # Qt ignores these variables for some locations (for example `%LOCALAPPDATA%` on Windows), test mode
+    # redirects its standard paths to a `.qttest` folder in the home directory
+    QtCore.QStandardPaths.setTestModeEnabled(True)
+    yield home
+    QtCore.QStandardPaths.setTestModeEnabled(False)

@@ -39,7 +39,7 @@ class TestYAML(unittest.TestCase):
         """
         value = {
             "One": [2, 3, 'Four', None],
-            2: ("Cat", "Dog")
+            2: ["Cat", "Dog"]  # YAML has no tuple type, sequences are always read back as lists
         }
         temp_file = 'temporary_file'
         if os.path.exists(temp_file):

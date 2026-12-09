@@ -71,18 +71,20 @@ class ClientNetworkConnection:
         Perform the stop operation.
         """
         logger.debug('stop')
+        if not self._network_client.is_connected():
+            logger.warning('stop: not connected, cannot send shutdown to server')
+            return
         self._network_client.send(constants.C.SYSTEM, constants.M.SYSTEM_SHUTDOWN)
-        # TODO is this okay, is there a better way
-        self._network_client.socket.flush()
+        # the application exits right after this, so make sure the message is actually written
+        self._network_client.flush()
 
     def start(self) -> None:
         """
         Perform the start operation.
         """
         logger.debug('start')
+        # retries internally and raises RuntimeError if the server cannot be reached
         self._network_client.connect_to_host(constants.NETWORK_PORT)
-        # TODO what if this is not possible
-        # that should always be possible, if not, we should try again, and then throw an error
 
     def connect_to_lobby(self, callback) -> None:
         """

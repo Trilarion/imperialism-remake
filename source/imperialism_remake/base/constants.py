@@ -19,13 +19,19 @@ Game specific path locations for artwork, music, ...
 Only static values here.
 """
 
+import logging
 import os
+import shutil
 import typing
 from enum import unique
 
+from PySide6 import QtCore
+
+from imperialism_remake import version
 from imperialism_remake.base import switches
 from imperialism_remake.lib import utils
-from imperialism_remake.start import APPLICATION_NAME
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 def extend(path, *parts):
@@ -272,23 +278,73 @@ class OverviewMapMode(utils.AutoNumberedEnum):
     GEOGRAPHICAL = ()
 
 
-def get_user_directory():
+def get_user_directory() -> str:
     """
     Determines the location of the user folder.
 
+    This is Qt's application configuration location (`QStandardPaths.AppConfigLocation`) for
+    the application name in `version.APPLICATION_NAME`. No organization name is set, so the
+    folder is not nested in an organization folder (for example
+    `%LOCALAPPDATA%/Imperialism Remake` on Windows and `~/.config/Imperialism Remake` on Linux).
+
     Returns:
-        Result produced by this operation.
+        Absolute path of the user folder (it is not created).
+
+    Raises:
+        RuntimeError: Raised when Qt cannot provide a location.
     """
 
+    # the location depends on the application name, which is also required in processes
+    # without a QApplication (for example the server process)
+    QtCore.QCoreApplication.setApplicationName(version.APPLICATION_NAME)
+    location = QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppConfigLocation)
+    if not location:
+        raise RuntimeError('Qt provides no application configuration location.')
+    return os.path.abspath(location)
+
+
+def get_legacy_user_directories() -> list[str]:
+    """
+    Determines the locations earlier versions used as user folder, most likely first.
+
+    Returns:
+        Absolute paths of the former user folders (they might not exist).
+    """
+
+    home = os.path.expanduser('~')
+    legacy_folders = []
     if os.name == 'posix':
-        # Linux / Unix
-        # see 'XDG_CONFIG_HOME' in https://specifications.freedesktop.org/basedir-spec/
-        config_basedir = os.getenv('XDG_CONFIG_HOME',
-                                   os.path.join(os.path.expanduser('~'), '.config'))
-        user_folder = os.path.join(config_basedir, APPLICATION_NAME)
-    elif (os.name == 'nt') and (os.getenv('USERPROFILE') is not None):
-        # MS Windows
-        user_folder = os.path.join(os.getenv('USERPROFILE'), 'Imperialism Remake User Data')
+        config_basedir = os.getenv('XDG_CONFIG_HOME', os.path.join(home, '.config'))
+        legacy_folders.append(os.path.join(config_basedir, 'imperialism_remake'))
     else:
-        user_folder = os.path.join(os.path.expanduser('~'), 'Imperialism Remake User Data')
-    return os.path.abspath(user_folder)
+        legacy_folders.append(os.path.join(os.getenv('USERPROFILE', home), 'Imperialism Remake User Data'))
+        legacy_folders.append(os.path.join(home, 'Imperialism Remake User Data'))
+    return [os.path.abspath(folder) for folder in dict.fromkeys(legacy_folders)]
+
+
+def migrate_legacy_user_directory(user_folder: str) -> str | None:
+    """
+    Copies a former user folder to the user folder, if the latter does not exist yet.
+
+    The former folder is left untouched. A failed copy is removed again, so that it is retried at
+    the next start.
+
+    Args:
+        user_folder: Absolute path of the (new) user folder.
+
+    Returns:
+        Path of the former folder that was copied, or None if nothing was copied.
+    """
+
+    if os.path.exists(user_folder):
+        return None
+    for legacy_folder in get_legacy_user_directories():
+        if legacy_folder != os.path.abspath(user_folder) and os.path.isdir(legacy_folder):
+            try:
+                shutil.copytree(legacy_folder, user_folder)
+            except OSError:
+                shutil.rmtree(user_folder, ignore_errors=True)
+                logger.exception('could not copy former user folder %s to %s', legacy_folder, user_folder)
+                return None
+            return legacy_folder
+    return None

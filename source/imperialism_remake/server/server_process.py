@@ -42,7 +42,9 @@ class ServerProcess(multiprocessing.Process):
         """
         Initialize the instance.
         """
-        super().__init__()
+        # daemon: terminated with the client process, so a crashing client does not leave an orphaned server
+        # process holding the network port
+        super().__init__(daemon=True)
 
     def run(self) -> None:
         """

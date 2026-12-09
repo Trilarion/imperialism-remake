@@ -18,6 +18,8 @@ Imperialism Remake is an open source game project to create a game very similar 
 The current version can be found on the [download page](http://remake.twelvepm.de/home/download/). The packages for Windows,
 Linux and macOS (if existing) will provide Python environments. The minimal screen size is 1024x768.
 
+When running from the sources, Python 3.11 or newer is required. Dependencies are declared in `pyproject.toml`.
+
 ## Documentation
 
 [![Documentation Status](https://readthedocs.org/projects/imperialism-remake/badge/?version=latest)](http://imperialism-remake.readthedocs.io/en/latest/?badge=latest) Player Manual

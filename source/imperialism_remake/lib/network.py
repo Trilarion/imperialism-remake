@@ -93,6 +93,26 @@ class ExtendedTcpSocket(QtCore.QObject):
         """
         self.socket.disconnectFromHost()
 
+    def flush(self, timeout_ms: int = 1000) -> bool:
+        """
+        Writes pending data to the socket and waits until it has been written.
+
+        Needed before the process exits, because buffered data is otherwise never sent.
+
+        Args:
+            timeout_ms: Maximum time to wait for the data to be written in milliseconds.
+
+        Returns:
+            True if all pending data was written, False otherwise.
+        """
+        self.socket.flush()
+        if self.socket.bytesToWrite() == 0:
+            return True
+        if not self.socket.waitForBytesWritten(timeout_ms):
+            logger.warning('pending data could not be written within %d ms', timeout_ms)
+            return False
+        return True
+
     def connect_to_host(self, port, host: str='local') -> None:
         """
         Tries to connect to a host specified by port and host address.
@@ -119,7 +139,7 @@ class ExtendedTcpSocket(QtCore.QObject):
                 logger.warning("connection delayed - will try again")
                 failure_count += 1
                 if failure_count == 10:
-                    raise RuntimeError('Failed to connect to server: host=%s port=%d', host, port)
+                    raise RuntimeError('Failed to connect to server: host={} port={}'.format(host, port))
         logger.info('client successfully connected to host=%s port=%d', host, port)
 
     def is_connected(self) -> bool:
@@ -230,7 +250,8 @@ class ExtendedTcpServer(QtCore.QObject):
         host = SCOPE[scope]
         logger.info('server listens on host=%s port=%d', host, port)
         if not self.tcp_server.listen(host, port):
-            raise RuntimeError('Network error: cannot listen')
+            raise RuntimeError('Network error: cannot listen on port {}: {}'
+                               .format(port, self.tcp_server.errorString()))
         logger.info('is listening %s', self.tcp_server.isListening())
 
     def is_listening(self):

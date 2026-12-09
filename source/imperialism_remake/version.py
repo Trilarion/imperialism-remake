@@ -19,3 +19,5 @@ Current version.
 """
 
 VERSION = '0.2.2'
+APPLICATION_NAME = 'Imperialism Remake'
+WINDOWS_APP_ID = 'Imperialism Remake'
