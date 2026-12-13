@@ -15,13 +15,15 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests the lobby data assembled by the server.
+Tests the lobby data assembled by the server and the lobby messages.
 """
 
 import pytest
+import server_helpers
 
 from imperialism_remake.base import constants
-from imperialism_remake.server import server_lobby
+from imperialism_remake.server import messages, server_lobby
+from imperialism_remake.server.server_network_client import ServerNetworkClient
 
 
 class _FakeScenario:
@@ -98,3 +100,114 @@ def test_core_scenario_file_accepts_only_offered_ids(tmp_path) -> None:
     for scenario_id in ['readme.txt', 'b.scenario', '../a.scenario', str(tmp_path / 'a.scenario')]:
         with pytest.raises(ValueError):
             server_lobby.core_scenario_file(scenario_id, str(tmp_path))
+
+
+@pytest.fixture
+def receiver(qapp) -> server_lobby.LobbyReceiver:
+    """
+    A lobby receiver without connected clients.
+    """
+    return server_lobby.LobbyReceiver([])
+
+
+@pytest.fixture
+def client(receiver) -> server_helpers.RecordingClient:
+    """
+    A client on another computer, connected to the lobby receiver.
+    """
+    client = server_helpers.RecordingClient()
+    receiver.connect(client)
+    return client
+
+
+def test_lobby_lists_scenarios_by_id(client) -> None:
+    """
+    The lobby offers the core scenario by title and id, not by path.
+    """
+    server_helpers.deliver(client, constants.C.LOBBY, constants.M.LOBBY_SCENARIO_CORE_LIST, messages.Empty())
+
+    assert client.sent == [(constants.M.LOBBY_SCENARIO_CORE_LIST, messages.ScenarioList(
+        scenarios=[messages.ScenarioEntry(title='Europe 1814', scenario='Europe1814.scenario')]))]
+
+
+def test_lobby_preview_of_unknown_scenario_is_refused(client) -> None:
+    """
+    A preview request for a scenario the lobby does not offer, for example a path, is refused.
+    """
+    request = messages.ScenarioPreviewRequest(scenario='../../secret.scenario')
+    server_helpers.deliver(client, constants.C.LOBBY, constants.M.LOBBY_SCENARIO_PREVIEW, request)
+
+    assert client.sent == [(constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
+                            messages.ScenarioPreviewRefused(scenario='../../secret.scenario'))]
+
+
+def _preview(client: ServerNetworkClient, **source) -> None:
+    """
+    The client asks for the preview of a scenario or saved game.
+    """
+    server_helpers.deliver(client, constants.C.LOBBY, constants.M.LOBBY_SCENARIO_PREVIEW,
+                           messages.ScenarioPreviewRequest(**source))
+
+
+def test_local_client_previews_saved_game(client) -> None:
+    """
+    The client on the hosting computer gets the preview of a saved game by file name.
+    """
+    client.is_local = True
+    _preview(client, file_name=server_helpers.SAVED_GAME)
+
+    [(action, preview)] = client.sent
+    assert action == constants.M.LOBBY_SCENARIO_PREVIEW
+    assert preview.file_name == server_helpers.SAVED_GAME
+    assert preview.scenario is None
+    assert preview.title == 'Europe 1814'
+
+
+def test_remote_client_cannot_preview_files(client) -> None:
+    """
+    Other clients cannot make the server open files.
+    """
+    _preview(client, file_name=server_helpers.SAVED_GAME)
+
+    assert client.sent == [(constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
+                            messages.ScenarioPreviewRefused(file_name=server_helpers.SAVED_GAME))]
+
+
+@pytest.mark.parametrize('file_name', ['does_not_exist.scenario', __file__])
+def test_preview_of_broken_file_is_refused(client, file_name) -> None:
+    """
+    A missing file or a file that is no scenario archive is refused and raises nothing.
+    """
+    client.is_local = True
+    _preview(client, file_name=file_name)
+
+    assert client.sent == [(constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
+                            messages.ScenarioPreviewRefused(file_name=file_name))]
+
+
+@pytest.mark.parametrize('write_file', [server_helpers.corrupt_data, server_helpers.tiles_outside_map,
+                                        server_helpers.no_nations])
+def test_preview_of_damaged_scenario_is_refused(client, tmp_path, write_file) -> None:
+    """
+    An archive with damaged data or a scenario that cannot be shown is refused and raises nothing.
+    """
+    file_name = str(tmp_path / 'damaged.scenario')
+    write_file(file_name)
+    client.is_local = True
+    _preview(client, file_name=file_name)
+
+    assert client.sent == [(constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
+                            messages.ScenarioPreviewRefused(file_name=file_name))]
+
+
+def test_connected_clients_have_a_name(qapp) -> None:
+    """
+    The list of connected clients leaves out clients that have not told their name yet.
+    """
+    clients = [server_helpers.RecordingClient(name=name) for name in ('Alice', '', 'Bob')]
+    receiver = server_lobby.LobbyReceiver(clients)
+    receiver.connect(clients[0])
+
+    server_helpers.deliver(clients[0], constants.C.LOBBY, constants.M.LOBBY_CONNECTED_CLIENTS, messages.Empty())
+
+    assert clients[0].sent == [(constants.M.LOBBY_CONNECTED_CLIENTS, messages.ClientNames(names=['Alice', 'Bob']))]

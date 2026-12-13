@@ -22,6 +22,8 @@ import copy
 import logging
 import math
 import typing
+import zipfile
+import zlib
 
 from imperialism_remake.base import constants
 from imperialism_remake.base.constants import NationProperty
@@ -35,6 +37,9 @@ from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.technology_type import TechnologyType
 
 logger: logging.Logger = logging.getLogger(__name__)
+
+#: errors of an unknown scenario id, a file that cannot be read or written or is not a valid scenario archive
+SCENARIO_ERRORS = (ValueError, KeyError, IndexError, OSError, zipfile.BadZipFile, zlib.error)
 
 
 # TODO rivers are implemented inefficiently

@@ -18,6 +18,7 @@
 Tests the TCP socket wrapper (framing, limits) and the client network connection shutdown.
 """
 
+import gc
 import json
 import zlib
 
@@ -71,6 +72,24 @@ def test_flush_without_pending_data_returns_true(qapp) -> None:
     Flushing an unconnected socket with nothing to write succeeds immediately.
     """
     assert lib_network.ExtendedTcpSocket().flush() is True
+
+
+def test_connected_sockets_can_be_discarded(qtbot, server) -> None:
+    """
+    Both ends of a connection can be deleted without disconnecting first; this used to crash the interpreter.
+    """
+    client = lib_network.ExtendedTcpSocket()
+    client.connect_to_host(_port(server))
+    qtbot.waitUntil(lambda: len(server.accepted) == 1)
+    disconnected = []
+    server.accepted[0].disconnected.connect(lambda: disconnected.append(True))
+
+    del client
+    gc.collect()
+
+    qtbot.waitUntil(lambda: disconnected == [True])
+    server.accepted.clear()
+    gc.collect()
 
 
 def test_stop_when_not_connected_does_not_raise(qapp) -> None:

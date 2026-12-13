@@ -200,6 +200,13 @@ class ClientNetworkConnection:
         self._network_client.connect_to_channel(constants.C.CHAT, callback)
         self._network_client.send(constants.C.CHAT, constants.M.CHAT_SUBSCRIBE)
 
+    def request_chat_log(self) -> None:
+        """
+        Sends a request for the last chat messages.
+        """
+        logger.debug('request_chat_log')
+        self._network_client.send(constants.C.CHAT, constants.M.CHAT_LOG)
+
     def send_message_to_chat(self, chat_message) -> None:
         """
         Perform the send message to chat operation.
@@ -250,11 +257,14 @@ class ClientNetworkConnection:
 
     def send_client_name(self) -> None:
         """
-        Perform the send client name operation.
+        Send the name of the player. The server ignores a blank name and does not let a client without a name use the
+        lobby or start a game, therefore the default name replaces a blank one.
         """
         logger.debug('send_client_name')
-        self._network_client.send(constants.C.GENERAL, constants.M.GENERAL_NAME,
-                                  messages.ClientName(name=tools.get_option(constants.Option.LOCALCLIENT_NAME)))
+        name = tools.get_option(constants.Option.LOCALCLIENT_NAME)
+        if not name.strip():
+            name = constants.Option.LOCALCLIENT_NAME.default
+        self._network_client.send(constants.C.GENERAL, constants.M.GENERAL_NAME, messages.ClientName(name=name))
 
 
 network_connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))

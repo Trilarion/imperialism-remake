@@ -18,12 +18,16 @@
 Preferences Widget
 """
 
+import logging
+
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio
 from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.lib import qt
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class PreferencesWidget(QtWidgets.QWidget):
@@ -189,7 +193,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         # client
         layout = QtWidgets.QVBoxLayout()
         if network_connection.is_connected():
-            peer_address, peer_port = network_connection.peer_address()
+            peer_address, peer_port = network_connection.get_peer_address()
             status = 'Connected to {}:{}'.format(peer_address.toString(), peer_port)
         else:
             status = 'Disconnected'
@@ -205,7 +209,12 @@ class PreferencesWidget(QtWidgets.QWidget):
         # local server group box
         layout = QtWidgets.QVBoxLayout()
         import ipgetter2
-        local_ip = ipgetter2.IPGetter().get()
+        try:
+            local_ip = ipgetter2.IPGetter().get()
+        except ValueError as error:
+            # AddressNotFoundError, for example without an internet connection
+            logger.warning('public IP address not found: %s', error)
+            local_ip = 'unknown'
 
         layout.addWidget(QtWidgets.QLabel('Local public IP address: {}'.format(local_ip)))
         # accepts incoming connections checkbox
@@ -279,6 +288,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         # volume slide
         layout.addWidget(QtWidgets.QLabel('Volume'))
         slider = QtWidgets.QSlider(QtCore.Qt.Orientation.Horizontal)
+        slider.setRange(0, 100)
         slider.setTickInterval(25)
         slider.setTickPosition(QtWidgets.QSlider.TickPosition.TicksBelow)
         slider.setMaximumWidth(100)
@@ -331,7 +341,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         okay from user and update the options.
 
         Also react on some updated options (others might only take affect after a restart of the application).
-        We immediately : start/stop music (mute option)
+        We immediately : start/stop music (mute option) and set its volume
 
         Args:
             parent_widget: Value used for parent widget.
@@ -342,27 +352,34 @@ class PreferencesWidget(QtWidgets.QWidget):
         Raises:
             RuntimeError: Raised when the operation cannot complete.
         """
-        # check if something was changed
-        options_modified = any([box.isChecked() is not tools.get_option(option)
-                                for (box, option) in self._check_boxes])
-        # TODO line edits and sliders
+        changed_options = self._changed_options()
 
-        if options_modified:
+        if changed_options:
             answer = QtWidgets.QMessageBox.question(parent_widget, 'Preferences', 'Save modified preferences',
                                                     QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No,
                                                     QtWidgets.QMessageBox.StandardButton.Yes)
             if answer == QtWidgets.QMessageBox.StandardButton.Yes:
-                # all _check_boxes
-                for (box, option) in self._check_boxes:
-                    tools.set_option(option, box.isChecked())
+                for option, value in changed_options.items():
+                    tools.set_option(option, value)
                 # start/stop audio player (depending on mute)
                 soundtrack_player = audio.soundtrack_player
                 if soundtrack_player is None:
                     raise RuntimeError('Soundtrack player was not initialized.')
+                audio.set_soundtrack_volume(tools.get_option(constants.Option.SOUNDTRACK_VOLUME))
                 if tools.get_option(constants.Option.SOUNDTRACK_MUTE):
                     soundtrack_player.stop()
-                    pass
                 else:
                     soundtrack_player.play()
-                    pass
         return True
+
+    def _changed_options(self) -> dict:
+        """
+        Compare the input widgets with the current options. Blank names count as the default name.
+
+        Returns:
+            The new values of the options that differ.
+        """
+        values = {option: box.isChecked() for box, option in self._check_boxes}
+        values.update({option: edit.text().strip() or option.default for edit, option in self._line_edits})
+        values.update({option: slider.value() for slider, option in self._sliders})
+        return {option: value for option, value in values.items() if value != tools.get_option(option)}

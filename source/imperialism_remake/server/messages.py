@@ -66,6 +66,14 @@ class ChatText(Content):
     text: str
 
 
+class ChatLog(Content):
+    """
+    The last chat messages, oldest first.
+    """
+
+    messages: list[str]
+
+
 class ClientNames(Content):
     """
     Names of the connected clients.
@@ -298,6 +306,7 @@ TO_SERVER: typing.Mapping[constants.M, type[Content]] = {
     M.GENERAL_NAME: ClientName,
     M.CHAT_SUBSCRIBE: Empty,
     M.CHAT_UNSUBSCRIBE: Empty,
+    M.CHAT_LOG: Empty,
     M.CHAT_MESSAGE: ChatText,
     M.LOBBY_SCENARIO_CORE_LIST: Empty,
     M.LOBBY_SCENARIO_PREVIEW: ScenarioPreviewRequest,
@@ -311,6 +320,7 @@ TO_SERVER: typing.Mapping[constants.M, type[Content]] = {
 
 #: content models of the messages the server sends to a client
 TO_CLIENT: typing.Mapping[constants.M, type[Content]] = {
+    M.CHAT_LOG: ChatLog,
     M.CHAT_MESSAGE: ChatText,
     M.LOBBY_SCENARIO_CORE_LIST: ScenarioList,
     M.LOBBY_SCENARIO_PREVIEW: ScenarioPreview,

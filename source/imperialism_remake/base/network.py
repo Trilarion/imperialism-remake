@@ -35,7 +35,7 @@ from imperialism_remake.lib import network as lib_network
 logger: logging.Logger = logging.getLogger(__name__)
 
 #: version of the message protocol, increase it when messages change incompatibly
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION = 2
 
 #: content models of the actions a network client accepts
 ContentModels = typing.Mapping[constants.M, type[pydantic.BaseModel]]

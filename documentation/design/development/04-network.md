@@ -46,6 +46,13 @@ game code sees them; Python objects are never deserialized from the network.
   result to the player only when the answer arrives.
 - The system channel (shutdown, saving and loading games by file name, server monitor) is only available to
   clients connected from the same computer, that is the hosting player.
+- A client tells its name first. Until the server has accepted a name that is not blank, it drops the messages of
+  the client on the chat, lobby and game channels as well as requests to save and load games. Shutdown and the server
+  monitor work without a name, so the hosting player can always stop the server. The client sends the default name
+  if the alias in the preferences is blank.
+- The server keeps the last 100 chat messages and cuts each, including time and name, to 1000 characters. A client
+  that subscribes to the chat requests them with `CHAT_LOG`. The answer also contains the messages sent since the
+  subscription, so the client replaces the shown messages with it.
 
 # Turns
 
@@ -65,5 +72,17 @@ game code sees them; Python objects are never deserialized from the network.
 * Upon start the server binds to a port, then listens for incoming connections.
 * Every new connection is assigned a temporary status.A validation message is sent (regularly) which invalidates the state. If correct return comes, status is kept valid.
 * Client should send ID (for re-connecting) or request to get new ID.
+
+The messages are handled by these classes in `source/imperialism_remake/server`:
+
+- `ServerManager` (`server_manager.py`): connections, the list of connected clients, client names, shutdown and the
+  server monitor. It connects the other receivers to a client once the client has a name.
+- `GameReceiver` (`server_game.py`): the running game with its turn processor, turns on the game channel and, for
+  clients on the hosting computer only, saving and loading on the system channel.
+- `LobbyReceiver` (`server_lobby.py`): scenario list, previews and the names of the connected clients.
+- `ChatReceiver` (`server_chat.py`): chat subscriptions, distribution of messages and the chat log.
+
+To shut down, the server stops listening, ends the game without processing the current turn, disconnects all clients
+and then quits.
 
 # Client

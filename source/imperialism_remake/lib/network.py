@@ -79,6 +79,9 @@ class ExtendedTcpSocket(QtCore.QObject):
             self.socket = socket
         else:
             self.socket = QtNetwork.QTcpSocket()
+        # as a child the socket is deleted after its connections to this wrapper are cut; otherwise deleting both while
+        # connected emits disconnected into the already partly deleted wrapper and crashes
+        self.socket.setParent(self)
 
         # some wiring, new data is handled by _receive()
         self.socket.readyRead.connect(self._receive)

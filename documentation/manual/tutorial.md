@@ -29,6 +29,15 @@ Moving the mouse over an item shows its name below the picture.
   If the scenario or saved game cannot be started, a warning is shown and you stay where you are. The same happens
   if you load a saved game while playing: the current game goes on.
 
+## Chatting in the server lobby
+
+- In the game lobby choose the server lobby. It shows the connected players and the chat log with the last
+  100 messages, including those sent before you opened it.
+- Type a message in "Chat input" and press Enter to send it to all players in the server lobby. Very long messages
+  are cut.
+- Other players see the alias from the network preferences. A changed alias is used after the next start of the
+  application.
+
 ## Saving and loading a game
 
 - While playing, choose "Save scenario" in the toolbar and select a file. "Saved to" and the file name are shown once

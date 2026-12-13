@@ -15,19 +15,112 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Lobby data assembled by the server from scenarios: the list of core scenarios and scenario previews.
+The lobby on the server: receives the lobby messages of clients and assembles the lobby data from scenarios (the list
+of core scenarios and scenario previews).
 
 Clients refer to core scenarios by id, the file name in the core scenario folder, never by path.
 """
 
 import logging
 import pathlib
+import time
 
 from imperialism_remake.base import constants
 from imperialism_remake.server import messages
 from imperialism_remake.server.models import scenario_archive
+from imperialism_remake.server.server_network_client import ServerNetworkClient
+from imperialism_remake.server.server_scenario import SCENARIO_ERRORS, ServerScenario
 
 logger: logging.Logger = logging.getLogger(__name__)
+
+
+class LobbyReceiver:
+    """
+    Receives the lobby messages of clients and answers them.
+    """
+
+    def __init__(self, clients: list[ServerNetworkClient]) -> None:
+        """
+        Args:
+            clients: The connected clients, kept up to date by the server manager.
+        """
+        self._clients = clients
+
+    def connect(self, client: ServerNetworkClient) -> None:
+        """
+        Receive the lobby messages of a client.
+
+        Args:
+            client: The client.
+        """
+        client.connect_to_channel(constants.C.LOBBY, self._lobby_messages)
+
+    def _lobby_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+        """
+        Handles the requests for scenarios, previews and the connected clients.
+
+        Args:
+            client: The requesting client.
+            channel: The channel to answer on.
+            action: The action.
+            content: The request.
+        """
+        logger.debug('_lobby_messages action: %s', action)
+
+        if action == constants.M.LOBBY_SCENARIO_CORE_LIST:
+            # get list of scenarios and send it back
+            scenarios = [messages.ScenarioEntry(title=title, scenario=scenario_id)
+                         for title, scenario_id in scenario_core_titles()]
+            client.send(channel, action, messages.ScenarioList(scenarios=scenarios))
+
+        elif action == constants.M.LOBBY_SCENARIO_PREVIEW:
+            # get preview and send it back, saved games only for the client on the hosting computer
+            refused = messages.ScenarioPreviewRefused(scenario=content.scenario, file_name=content.file_name)
+            if content.file_name is not None and not client.is_local:
+                logger.warning('client %s is not local, no preview of file %r', client.client_id, content.file_name)
+                client.send(channel, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
+                return
+            try:
+                preview = self._scenario_preview(scenario=content.scenario, file_name=content.file_name)
+            except SCENARIO_ERRORS as error:
+                logger.warning('client %s: no preview, %r', client.client_id, error)
+                client.send(channel, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
+                return
+            client.send(channel, action, preview)
+
+        elif action == constants.M.LOBBY_CONNECTED_CLIENTS:
+            # get list of connected clients and send it back, clients without a name are not in the lobby yet
+            connected_clients = [c.name for c in self._clients if c.name]
+            client.send(channel, action, messages.ClientNames(names=connected_clients))
+
+    @staticmethod
+    def _scenario_preview(scenario: str | None = None, file_name: str | None = None) -> messages.ScenarioPreview:
+        """
+        Assemble the preview of a scenario offered by the lobby or of a saved game. Exactly one of scenario and file
+        name is given.
+
+        Args:
+            scenario: Id of a scenario offered by the lobby.
+            file_name: File of a saved game.
+
+        Returns:
+            The preview.
+
+        Raises:
+            ValueError: If the lobby does not offer a scenario with this id or the file is not a valid scenario.
+            IndexError: If a province has tiles outside the map.
+            OSError, KeyError, zipfile.BadZipFile, zlib.error: If the file cannot be read as a scenario archive.
+        """
+        t0 = time.perf_counter()
+
+        file_path = core_scenario_file(scenario) if scenario is not None else file_name
+        server_scenario = ServerScenario.from_file(file_path)
+        logger.info('reading of the file took {}s'.format(time.perf_counter() - t0))
+
+        preview = scenario_preview(server_scenario, scenario=scenario, file_name=file_name)
+        logger.info('generating preview took {}s'.format(time.perf_counter() - t0))
+
+        return preview
 
 
 def scenario_core_titles(folder: str = constants.CORE_SCENARIO_FOLDER) -> list[tuple[str, str]]:

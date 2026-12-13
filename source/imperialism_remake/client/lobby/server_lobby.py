@@ -20,7 +20,7 @@ Game lobby. Place for starting/loading games.
 
 import logging
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants, network as base_network
 from imperialism_remake.client.client.client_network_connection import network_connection
@@ -54,7 +54,8 @@ class ServerLobby(QtWidgets.QWidget):
         self.client_list_widget.setFixedWidth(200)
         layout.addWidget(qt.wrap_in_groupbox(self.client_list_widget, 'Players'))
 
-        self.chat_log_text_edit = QtWidgets.QTextEdit()
+        # plain text, messages of other players must not be shown as HTML
+        self.chat_log_text_edit = QtWidgets.QPlainTextEdit()
         self.chat_log_text_edit.setEnabled(False)
         chat_log_group = qt.wrap_in_groupbox(self.chat_log_text_edit, 'Chat log')
 
@@ -68,6 +69,7 @@ class ServerLobby(QtWidgets.QWidget):
 
         # chat messages
         network_connection.connect_to_chat(self.receive_chat_messages)
+        network_connection.request_chat_log()
 
         # LOBBY
         network_connection.connect_to_lobby(self.receive_lobby_messages)
@@ -91,7 +93,7 @@ class ServerLobby(QtWidgets.QWidget):
     def receive_chat_messages(self, client: base_network.NetworkClient, channel: constants.C, action: constants.M,
                               content) -> None:
         """
-        Receives a chat message. Adds it to the chat log.
+        Receives a chat message and adds it to the shown chat log, or receives the chat log of the server.
 
         Args:
             client: Value used for client.
@@ -100,7 +102,12 @@ class ServerLobby(QtWidgets.QWidget):
             content: Value used for content.
         """
         if action == constants.M.CHAT_MESSAGE:
-            self.chat_log_text_edit.append(content.text)
+            self.chat_log_text_edit.appendPlainText(content.text)
+
+        elif action == constants.M.CHAT_LOG:
+            # also contains the messages received since subscribing, therefore replaces them
+            self.chat_log_text_edit.setPlainText('\n'.join(content.messages))
+            self.chat_log_text_edit.moveCursor(QtGui.QTextCursor.MoveOperation.End)
 
     def request_updated_client_list(self) -> None:
         """

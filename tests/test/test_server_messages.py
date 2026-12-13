@@ -77,6 +77,7 @@ def test_every_sent_action_has_a_content_model(package, registry) -> None:
 
 @pytest.mark.parametrize('content', [
     messages.ClientName(name='Bob'),
+    messages.ChatLog(messages=['12:00:00: Bob - Hello']),
     messages.ScenarioList(scenarios=[messages.ScenarioEntry(title='Europe 1814', scenario='Europe1814.scenario')]),
     messages.ScenarioPreview(file_name='saved.scenario', title='A', description='', map_columns=2, map_rows=1,
                              nations=[messages.PreviewNation(id=0, name='N', color='#000000', description='')],

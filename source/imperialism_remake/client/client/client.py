@@ -471,6 +471,7 @@ def start_client() -> None:
     # setup sound system
     audio.load_soundtrack_playlist()
     audio.setup_soundtrack_player()
+    audio.set_soundtrack_volume(tools.get_option(constants.Option.SOUNDTRACK_VOLUME))
     soundtrack_player = audio.soundtrack_player
     if soundtrack_player is None:
         raise RuntimeError('Soundtrack player was not initialized.')

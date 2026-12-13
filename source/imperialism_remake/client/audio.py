@@ -151,6 +151,21 @@ def setup_soundtrack_player() -> None:
         soundtrack_playlist.next()
 
 
+def set_soundtrack_volume(volume: int) -> None:
+    """
+    Set the volume of the soundtrack, also while it is playing.
+
+    Args:
+        volume: Volume from 0 to 100.
+
+    Raises:
+        RuntimeError: If the player has not been initialized.
+    """
+    if soundtrack_player is None:
+        raise RuntimeError('Soundtrack player is not initialized.')
+    soundtrack_player.audioOutput().setVolume(volume / 100)
+
+
 def _set_player_source(index: int) -> None:
     """
     Load the selected track and resume playback if it was already active.

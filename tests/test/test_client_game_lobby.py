@@ -279,6 +279,38 @@ def test_leaving_server_lobby_ends_chat(network_lobby) -> None:
     assert network_client.channels[constants.C.LOBBY].callbacks == [network_lobby._receive_lobby_messages]
 
 
+def test_server_lobby_shows_chat_log(network_lobby) -> None:
+    """
+    The server lobby requests the chat log, which replaces messages shown before it arrived. Messages are plain text.
+    """
+    network_client = network_lobby.network_client
+    network_lobby.toggled_server_lobby(True)
+    assert network_client.sent.index(constants.M.CHAT_SUBSCRIBE) < network_client.sent.index(constants.M.CHAT_LOG)
+    channel = network_client.channels[constants.C.CHAT]
+
+    for action, content in [(constants.M.CHAT_MESSAGE, messages.ChatText(text='second')),
+                            (constants.M.CHAT_LOG, messages.ChatLog(messages=['first', 'second'])),
+                            (constants.M.CHAT_MESSAGE, messages.ChatText(text='<b>third</b>'))]:
+        channel.received.emit(network_client, constants.C.CHAT, action, content)
+
+    assert network_lobby.content.chat_log_text_edit.toPlainText() == 'first\nsecond\n<b>third</b>'
+
+
+@pytest.mark.parametrize('option, name', [('Alice', 'Alice'), ('', 'Bob'), ('  ', 'Bob')])
+def test_blank_client_name_is_replaced(monkeypatch, option, name) -> None:
+    """
+    The default name is sent instead of a blank one, the server would not let the client use the lobby.
+    """
+    network_client = NetworkClient(messages.TO_CLIENT)
+    sent = []
+    monkeypatch.setattr(network_client, 'send', lambda channel, action, content: sent.append((action, content)))
+    monkeypatch.setattr(client_network_connection.tools, 'get_option', lambda _: option)
+
+    client_network_connection.ClientNetworkConnection(network_client).send_client_name()
+
+    assert sent == [(constants.M.GENERAL_NAME, messages.ClientName(name=name))]
+
+
 def test_late_reply_does_not_replace_server_lobby(network_lobby) -> None:
     """
     A reply arriving after switching to the server lobby is not shown, the server lobby gets its own messages.
