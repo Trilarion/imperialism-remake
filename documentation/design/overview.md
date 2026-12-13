@@ -11,6 +11,8 @@ workflows belong in [the user manual](../manual/).
   including headings, wrapping, imports, docstrings, project organization, tests, and type checking.
 - [Artwork and Licenses](artwork.md) explains how to record the source and license of artwork and
   identifies the license metadata stored with UI, map, and soundtrack assets.
+- [PySide6 crash](pyside6_bug.md) is a bug report for the PySide6 team about signals connected to
+  lambdas that hold a parent object, with examples and the workaround used here.
 
 ## Development documentation
 
@@ -26,10 +28,11 @@ The [development](development/) section records coding practice and implementati
   and AI.
 - [Scenario](development/03-scenario.md) describes server-side and client-side scenario concepts,
   scenario editing, editable scenario parameters, and stored scenario/save-file behavior. Scenario
-  data is envisioned as zipped YAML-like files with integrity handling for referenced sub-files.
+  data is stored as zipped JSON files validated with Pydantic models, with integrity handling for
+  referenced sub-files envisioned.
 - [Network](development/04-network.md) proposes a thin-client TCP architecture. The server owns game
-  mechanics, while clients exchange serialized messages and events over connections that must
-  support disconnection and reconnection.
+  mechanics, while clients exchange JSON messages validated with Pydantic models over connections
+  that must support disconnection and reconnection.
 - [State](development/state.md) summarizes the prototype functionality at version 0.2.2, including
   the start screen, preferences, editor, lobby, client-server communication, and partial scenario
   support.

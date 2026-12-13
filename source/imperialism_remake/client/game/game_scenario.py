@@ -54,10 +54,12 @@ class GameScenario(GenericScenario):
         logger.debug('load file_name:%s', file_name)
 
         if os.path.isfile(file_name):
-            network_connection.send_game_to_load({'filename': file_name, 'nation': -1})
+            network_connection.send_game_to_load(file_name=file_name)
 
     def save(self, file_name) -> None:
         """
+        Ask the server to save the game. The client tells the player the result when the server answers.
+
         Args:
             file_name: Value used for file name.
         """

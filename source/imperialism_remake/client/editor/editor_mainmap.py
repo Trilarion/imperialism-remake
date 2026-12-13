@@ -139,20 +139,13 @@ class EditorMainMap(MainMap):
             menu: Value used for menu.
             row: Value used for row.
         """
-        roads = self.scenario.server_scenario.get_roads()
+        server_scenario = self.scenario.server_scenario
+        not_on_road = not server_scenario.is_on_road(row, column)
 
-        not_on_road = True
-        for road in roads:
-            if [row, column] in road:
-                not_on_road = False
-
-        road_tiles = []
-        for road in roads:
-            if len(road) > 0:
-                neighbors = self.scenario.server_scenario.neighbored_tiles(column, row)
-                for neighbor in neighbors:
-                    if [neighbor[1], neighbor[0]] in road:
-                        road_tiles.append([neighbor[0], neighbor[1]])
+        # neighbored tiles (column, row) that are on a road, neighbors outside the map are None
+        road_tiles = [[neighbor[0], neighbor[1]]
+                      for neighbor in server_scenario.neighbored_tiles(column, row)
+                      if neighbor is not None and server_scenario.is_on_road(neighbor[1], neighbor[0])]
 
         if not_on_road:
             province_id = self.scenario.server_scenario.province_at(column, row)
@@ -190,8 +183,8 @@ class EditorMainMap(MainMap):
             road_tiles: Value used for road tiles.
         """
         rand_road_index = random.randint(0, len(road_tiles) - 1)
-        self.scenario.server_scenario.add_road([row, column],
-                                               [road_tiles[rand_road_index][1], road_tiles[rand_road_index][0]])
+        self.scenario.server_scenario.add_road((row, column),
+                                               (road_tiles[rand_road_index][1], road_tiles[rand_road_index][0]))
 
         self._draw_roads()
 
@@ -204,17 +197,10 @@ class EditorMainMap(MainMap):
             row: Value used for row.
             road_tiles: Value used for road tiles.
         """
-        roads = self.scenario.server_scenario.get_roads()
-        for road in roads:
-            for road_tile in road_tiles:
-                if ([row, column], [road_tile[1], road_tile[0]]) == road:
-                    roads.remove(([row, column], [road_tile[1], road_tile[0]]))
-                    self._draw_roads()
-                    return
-                elif ([road_tile[1], road_tile[0]], [row, column]) == road:
-                    roads.remove(([road_tile[1], road_tile[0]], [row, column]))
-                    self._draw_roads()
-                    return
+        for road_tile in road_tiles:
+            if self.scenario.server_scenario.remove_road((row, column), (road_tile[1], road_tile[0])):
+                self._draw_roads()
+                return
 
     def _start_road_event(self, column, row, city_position) -> None:
         """
@@ -225,7 +211,7 @@ class EditorMainMap(MainMap):
             row: Value used for row.
             city_position: Value used for city position.
         """
-        self.scenario.server_scenario.add_road([row, column], [city_position[1], city_position[0]])
+        self.scenario.server_scenario.add_road((row, column), (city_position[1], city_position[0]))
 
         self._draw_roads()
 

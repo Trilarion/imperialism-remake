@@ -128,25 +128,30 @@ class ZipArchiveReader:
         """
         return self.zip.read(name)
 
-    def read_as_yaml(self, name):
+    def read_as_json(self, name: str) -> typing.Any:
         """
-        Reads the file name from the zip archive and interprets the byte array as UTF-8 YAML.
+        Reads the file name from the zip archive and decodes the byte array as UTF-8 JSON.
 
         Args:
             name: File name.
 
         Returns:
-            De-serialized Python value.
+            The decoded JSON value.
         """
-        data = self.read(name)
-        obj = yaml.load(data.decode())
-        return obj
+        return json.loads(self.read(name).decode('utf-8'))
+
+    def close(self) -> None:
+        """
+        Closes the zip file.
+        """
+        self.zip.close()
 
     def __del__(self) -> None:
         """
-        Closes the zip upon deletion.
+        Closes the zip upon deletion, if opening it succeeded.
         """
-        self.zip.close()
+        if hasattr(self, 'zip'):
+            self.zip.close()
 
 
 class ZipArchiveWriter:
@@ -175,22 +180,28 @@ class ZipArchiveWriter:
         """
         self.zip.writestr(name, data)
 
-    def write_as_yaml(self, name, obj) -> None:
+    def write_as_json(self, name: str, value: typing.Any) -> None:
         """
-        Writes a Python value as UTF-8 YAML into a file in the archive.
+        Writes a value as compact UTF-8 JSON into a file in the archive.
 
         Args:
             name: File name
-            obj: Python value
+            value: JSON-serializable value.
         """
-        data = yaml.dump(obj).encode()
-        self.write(name, data)
+        self.write(name, json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
+
+    def close(self) -> None:
+        """
+        Closes the zip file, which completes it.
+        """
+        self.zip.close()
 
     def __del__(self) -> None:
         """
-        Closes the zip upon deletion.
+        Closes the zip upon deletion, if opening it succeeded.
         """
-        self.zip.close()
+        if hasattr(self, 'zip'):
+            self.zip.close()
 
 
 class List2D:

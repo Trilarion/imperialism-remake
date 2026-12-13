@@ -75,22 +75,26 @@ class ServerMonitorWidget(QtWidgets.QWidget):
             action: Value used for action.
             content: Value used for content.
         """
+        # the system channel carries other messages too
+        if action != constants.M.SYSTEM_MONITOR_UPDATE:
+            return
+
         # get time and format it
         now = datetime.now().strftime('%H:%M:%S')
 
-        text = 'Last update: {} - {} connected clients'.format(now,
-                                                               content['number_connected_clients'])
+        text = 'Last update: {} - {} connected clients'.format(now, content.number_connected_clients)
         self.status.setText(text)
 
     def cleanup(self, parent_widget) -> bool:
         """
-        User wants to close the dialog
+        The dialog closes: stop the updates and stop listening on the system channel.
 
         Args:
-            parent_widget: Value used for parent widget.
+            parent_widget: The closing dialog.
 
         Returns:
-            Result produced by this operation.
+            True, the dialog may close.
         """
-        network_connection.disconnect_from_system(self.request_monitor_update)
+        self.timer.stop()
+        network_connection.disconnect_from_system(self.update_monitor)
         return True

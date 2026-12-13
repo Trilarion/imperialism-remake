@@ -18,23 +18,28 @@
 Provide server network client functionality.
 """
 
+from PySide6 import QtNetwork
+
 from imperialism_remake.base import network as base_network
+from imperialism_remake.server import messages
 
 
 class ServerNetworkClient(base_network.NetworkClient):
     """
-    Server network client.
+    Server side of a connection to a client. Accepts the messages clients send to the server.
     """
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, socket: QtNetwork.QTcpSocket | None = None) -> None:
         """
         Initialize the instance.
 
         Args:
-            *args: Value used for args.
-            **kwargs: Value used for kwargs.
+            socket: The socket of the connection, None to create one.
         """
-        super().__init__(*args, **kwargs)
+        super().__init__(messages.TO_SERVER, socket)
+
+        #: whether the client runs on the hosting computer, set by the server manager
+        self.is_local = False
 
         # important properties
         self.subscribed_to_chat = False

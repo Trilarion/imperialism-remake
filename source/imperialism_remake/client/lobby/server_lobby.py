@@ -100,7 +100,7 @@ class ServerLobby(QtWidgets.QWidget):
             content: Value used for content.
         """
         if action == constants.M.CHAT_MESSAGE:
-            self.chat_log_text_edit.append(content)
+            self.chat_log_text_edit.append(content.text)
 
     def request_updated_client_list(self) -> None:
         """
@@ -121,19 +121,24 @@ class ServerLobby(QtWidgets.QWidget):
         """
         if action == constants.M.LOBBY_CONNECTED_CLIENTS:
             self.client_list_widget.clear()
-            self.client_list_widget.addItems(content)
+            self.client_list_widget.addItems(content.names)
+
+    def stop(self) -> None:
+        """
+        The server lobby is left: unsubscribe from the chat and stop listening on the lobby channel.
+        """
+        network_connection.disconnect_from_chat(self.receive_chat_messages)
+        network_connection.disconnect_from_lobby(self.receive_lobby_messages)
 
     def cleanup(self, parent_widget) -> bool:
         """
         User wants to close the dialog
 
         Args:
-            parent_widget: Value used for parent widget.
+            parent_widget: The closing dialog.
 
         Returns:
-            Result produced by this operation.
+            True, the dialog may close.
         """
-        network_connection.disconnect_from_chat(self.receive_chat_messages)
-        network_connection.disconnect_from_lobby(self.receive_lobby_messages)
-
+        self.stop()
         return True

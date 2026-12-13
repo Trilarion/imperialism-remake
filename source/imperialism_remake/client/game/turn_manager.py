@@ -96,7 +96,7 @@ class TurnManager(QtCore.QObject):
         del self._turn_planned
         self._turn_planned = TurnPlanned(self._selected_nation)
 
-        self.event_turn_completed.emit(turn_result)
+        self.event_turn_completed.emit(TurnResult(turn_result.scenario.to_scenario_base()))
 
     def _send_turn_planned_to_server(self, turn_planned: TurnPlanned) -> None:
         """

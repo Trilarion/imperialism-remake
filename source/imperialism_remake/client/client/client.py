@@ -41,6 +41,7 @@ from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.preferences import PreferencesWidget
 from imperialism_remake.client.server_monitor import ServerMonitorWidget
 from imperialism_remake.lib import qt, utils
+from imperialism_remake.server import messages
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -258,7 +259,7 @@ class Client:
         monitor_widget = ServerMonitorWidget()
         dialog = GameDialog(self.main_window, monitor_widget, modal=False,
                             delete_on_close=True, title='Server Monitor',
-                            help_callback=self.show_help_browser)
+                            help_callback=self.show_help_browser, close_callback=monitor_widget.cleanup)
         dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
@@ -284,23 +285,24 @@ class Client:
 
         lobby_widget = GameLobbyWidget()
         dialog = GameDialog(self.main_window, lobby_widget, delete_on_close=True,
-                            title='Game Lobby', help_callback=self.show_help_browser)
+                            title='Game Lobby', help_callback=self.show_help_browser,
+                            close_callback=lobby_widget.cleanup)
         dialog.setFixedSize(QtCore.QSize(900, 700))
         lobby_widget.single_player_start.connect(self.single_player_start)
         dialog.show()
 
-    def single_player_start(self, scenario_file, selected_nation) -> None:
+    def single_player_start(self, request) -> None:
         """
-        Shows the main game screen which will start a scenario file and a selected nation.
+        Asks the server to start a scenario or saved game for the selected nation; the main game screen or, if the
+        server refuses, a warning is shown when the server answers.
 
         Args:
-            scenario_file: Value used for scenario file.
-            selected_nation: Value used for selected nation.
+            request: The scenario or saved game and the nation (messages.GameLoadRequest).
         """
-        logger.debug('single_player_start scenario_file:%s, selected_nation:%s', scenario_file, selected_nation)
+        logger.debug('single_player_start request:%s', request)
 
         # lobby_widget.close()
-        network_connection.send_game_to_load({'filename': scenario_file, 'nation': selected_nation})
+        network_connection.send_game_load_request(request)
 
     def switch_to_editor_screen(self) -> None:
         """
@@ -338,11 +340,38 @@ class Client:
         """
         if action == constants.M.GAME_LOAD_RESPONSE:
             logger.debug("_system_messages message action:%s, scenario:%s", action, content)
-            server_scenario_base = content['server_scenario_base']
-            selected_nation = content['nation']
+            server_scenario_base = content.scenario.to_scenario_base()
+            selected_nation = content.nation
 
             self.game_widget = GameMainScreen(self, server_scenario_base, selected_nation)
             self.widget_switcher.switch(self.game_widget)
+
+        elif action == constants.M.GAME_LOAD_REFUSED:
+            if content.file_name is not None:
+                self.show_warning('This saved game could not be loaded.')
+            else:
+                self.show_warning('This scenario could not be started.')
+
+        elif action == constants.M.GAME_SAVE_RESPONSE:
+            self.schedule_notification('Saved to {}'.format(os.path.basename(content.file_name)))
+
+        elif action == constants.M.GAME_SAVE_REFUSED:
+            self.show_warning('The game could not be saved to {}.\nAn existing file with this name was not changed.'
+                              .format(os.path.basename(content.file_name)))
+
+    def show_warning(self, text: str) -> None:
+        """
+        Show a warning. It does not block, so network messages are still handled while it is shown.
+
+        Args:
+            text: The text of the warning.
+        """
+        # on top of a modal dialog, for example the lobby, if one is open
+        parent = QtWidgets.QApplication.activeModalWidget() or self.main_window
+        box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Icon.Warning, 'Warning', text,
+                                    QtWidgets.QMessageBox.StandardButton.Ok, parent)
+        box.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
+        box.open()
 
     def quit(self) -> None:
         """

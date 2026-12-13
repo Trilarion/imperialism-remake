@@ -90,6 +90,26 @@ class Structure:
         """
         return self._level
 
+    def set_level(self, level: int) -> None:
+        """
+        Set the level, for example when loading a scenario.
+
+        Args:
+            level: New level, from 1 to the maximal level.
+        """
+        if not 1 <= level <= self._max_level:
+            raise ValueError('Level {} is not between 1 and {}.'.format(level, self._max_level))
+        self._level = level
+
+    def get_max_level(self) -> int:
+        """
+        Return the maximal level.
+
+        Returns:
+            Maximal level.
+        """
+        return self._max_level
+
     def get_raw_resource_type(self):
         """
         Return raw resource type.

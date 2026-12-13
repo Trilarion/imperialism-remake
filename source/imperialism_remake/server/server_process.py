@@ -30,9 +30,6 @@ from imperialism_remake.server.server_manager import ServerManager
 logger: logging.Logger = logging.getLogger(__name__)
 
 
-# TODO wait for a name but only change it once during a session
-
-
 class ServerProcess(multiprocessing.Process):
     """
     A Process that inside its run method executes a QCoreApplication which runs the server.

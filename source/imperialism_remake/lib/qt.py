@@ -166,7 +166,8 @@ class RelativeLayout(QtWidgets.QLayout):
     An implementation of QLayout working with RelativeLayoutConstraints so the position can be estimated by
     method calculate_relative_position()
 
-    Note: No margins in this layout. The elements must have been set to their target size.
+    Note: No margins in this layout. The elements must have been set to their target size. The layout never resizes
+    widgets, so widgets whose content changes must resize themselves (e.g. with adjustSize()).
     """
 
     def __init__(self, *args) -> None:
@@ -214,7 +215,9 @@ class RelativeLayout(QtWidgets.QLayout):
             rect: Position and size of the parent.
         """
         for item in self.items:
-            o_size = item.widget().size()  # TODO not sure if size should be used here, it might got resized by earlier setGeometry calls
+            # uses the current widget size, this layout never resizes widgets, so widgets whose content changes must
+            # resize themselves (e.g. with adjustSize())
+            o_size = item.widget().size()
 
             c = item.widget().layout_constraint
 
@@ -1038,7 +1041,8 @@ class WidgetSwitcher:
             destroy_flag: Value used for destroy flag.
         """
         if self._layout.count() > 0:
-            item = self._layout.itemAt(self._layout.count() - 1)
-            self._layout.removeItem(item)
+            # get the widget first, the layout item does not exist anymore after the removal
+            widget = self._layout.itemAt(self._layout.count() - 1).widget()
+            self._layout.removeWidget(widget)
             if destroy_flag:
-                item.widget().deleteLater()
+                widget.deleteLater()

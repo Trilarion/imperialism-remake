@@ -1,0 +1,55 @@
+# Imperialism remake
+# Copyright (c) 2026 The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+Tests that closing the server monitor stops its updates without disturbing other receivers of the system channel.
+"""
+
+from PySide6 import QtWidgets
+
+from imperialism_remake.base import constants
+from imperialism_remake.base.network import NetworkClient
+from imperialism_remake.client import server_monitor
+from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
+from imperialism_remake.client.graphics.game_dialog import GameDialog
+from imperialism_remake.server import messages
+
+
+def test_closing_monitor_keeps_game_start_receiver(qapp, monkeypatch) -> None:
+    """
+    Closing the monitor dialog stops the timer and removes only the monitor from the system channel; the client's
+    receiver of game load responses stays connected.
+    """
+    network_client = NetworkClient(messages.TO_CLIENT)
+    connection = ClientNetworkConnection(network_client)
+    requests = []
+    monkeypatch.setattr(connection, 'request_monitor_update_from_system', lambda: requests.append(True))
+    monkeypatch.setattr(server_monitor, 'network_connection', connection)
+
+    def game_start_receiver(*letter) -> None:
+        pass
+
+    connection.connect_to_system(game_start_receiver)
+    main_window = QtWidgets.QWidget()
+    monitor = server_monitor.ServerMonitorWidget()
+    dialog = GameDialog(main_window, monitor, modal=False, title='Server Monitor', close_callback=monitor.cleanup)
+    dialog.show()
+    assert requests == [True]
+
+    dialog.close()
+
+    assert not monitor.timer.isActive()
+    assert network_client.channels[constants.C.SYSTEM].callbacks == [game_start_receiver]

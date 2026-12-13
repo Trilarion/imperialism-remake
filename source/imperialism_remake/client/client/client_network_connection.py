@@ -22,6 +22,8 @@ import logging
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.base.network import NetworkClient
+from imperialism_remake.server import messages
+from imperialism_remake.server.models.turn_planned import TurnPlanned
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -103,15 +105,15 @@ class ClientNetworkConnection:
         logger.debug('request_scenario_list_from_lobby')
         self._network_client.send(constants.C.LOBBY, constants.M.LOBBY_SCENARIO_CORE_LIST)
 
-    def request_scenario_preview_from_lobby(self, scenario_file) -> None:
+    def request_scenario_preview_from_lobby(self, request: messages.ScenarioPreviewRequest) -> None:
         """
-        Perform the request scenario preview from lobby operation.
+        Request the preview of a scenario offered by the lobby or of a saved game.
 
         Args:
-            scenario_file: Value used for scenario file.
+            request: The scenario or saved game.
         """
         logger.debug('request_scenario_preview_from_lobby')
-        self._network_client.send(constants.C.LOBBY, constants.M.LOBBY_SCENARIO_PREVIEW, scenario_file)
+        self._network_client.send(constants.C.LOBBY, constants.M.LOBBY_SCENARIO_PREVIEW, request)
 
     def disconnect_from_lobby(self, callback) -> None:
         """
@@ -133,15 +135,16 @@ class ClientNetworkConnection:
         logger.debug('connect_to_game')
         self._network_client.connect_to_channel(constants.C.GAME, callback)
 
-    def request_turn_process_for_game(self, request) -> None:
+    def request_turn_process_for_game(self, turn_planned: TurnPlanned) -> None:
         """
-        Perform the request turn process for game operation.
+        Send the orders of the player for this turn.
 
         Args:
-            request: Value used for request.
+            turn_planned: The planned turn.
         """
         logger.debug('request_turn_process_for_game')
-        self._network_client.send(constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST, request)
+        self._network_client.send(constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST,
+                                  messages.TurnPlannedContent.from_runtime(turn_planned))
 
     def request_game_to_save(self, file_name) -> None:
         """
@@ -151,17 +154,30 @@ class ClientNetworkConnection:
             file_name: Value used for file name.
         """
         logger.debug('request_game_to_save:%s', file_name)
-        self._network_client.send(constants.C.SYSTEM, constants.M.GAME_SAVE_REQUEST, file_name)
+        self._network_client.send(constants.C.SYSTEM, constants.M.GAME_SAVE_REQUEST,
+                                  messages.GameSaveRequest(file_name=file_name))
 
-    def send_game_to_load(self, filename) -> None:
+    def send_game_to_load(self, scenario: str | None = None, file_name: str | None = None,
+                          nation: int | None = None) -> None:
         """
-        Perform the send game to load operation.
+        Request to start a scenario offered by the lobby or to load a saved game.
 
         Args:
-            filename: Value used for filename.
+            scenario: Id of a scenario offered by the lobby, or None.
+            file_name: File of a saved game, or None.
+            nation: Nation of the player, None for the nation stored in the file.
         """
-        logger.debug('send_game_to_load')
-        self._network_client.send(constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST, filename)
+        self.send_game_load_request(messages.GameLoadRequest(scenario=scenario, file_name=file_name, nation=nation))
+
+    def send_game_load_request(self, request: messages.GameLoadRequest) -> None:
+        """
+        Request to start a scenario offered by the lobby or to load a saved game.
+
+        Args:
+            request: The scenario or saved game and the nation of the player.
+        """
+        logger.debug('send_game_load_request')
+        self._network_client.send(constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST, request)
 
     def disconnect_from_game(self, callback) -> None:
         """
@@ -192,7 +208,7 @@ class ClientNetworkConnection:
             chat_message: Value used for chat message.
         """
         logger.debug('send_message_to_chat:%s', chat_message)
-        self._network_client.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, chat_message)
+        self._network_client.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, messages.ChatText(text=chat_message))
 
     def request_client_list_for_chat(self) -> None:
         """
@@ -209,7 +225,9 @@ class ClientNetworkConnection:
             callback: Value used for callback.
         """
         logger.debug('disconnect_from_chat')
-        self._network_client.send(constants.C.CHAT, constants.M.CHAT_UNSUBSCRIBE)
+        # without a connection there is no subscription left to end
+        if self._network_client.is_connected():
+            self._network_client.send(constants.C.CHAT, constants.M.CHAT_UNSUBSCRIBE)
         self._network_client.disconnect_from_channel(constants.C.CHAT, callback)
 
     def is_connected(self):
@@ -236,7 +254,7 @@ class ClientNetworkConnection:
         """
         logger.debug('send_client_name')
         self._network_client.send(constants.C.GENERAL, constants.M.GENERAL_NAME,
-                                  tools.get_option(constants.Option.LOCALCLIENT_NAME))
+                                  messages.ClientName(name=tools.get_option(constants.Option.LOCALCLIENT_NAME)))
 
 
-network_connection = ClientNetworkConnection(NetworkClient())
+network_connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))

@@ -39,25 +39,77 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 class ServerTurnProcessor:
     """
-    Represent server turn processor.
+    Processes the turns of the running game.
+
+    Clients become players when they are assigned a nation. A turn is processed once every player has sent its
+    orders; afterwards the orders are cleared and the next turn waits for every player again.
     """
     def __init__(self) -> None:
         """
         Initialize the instance.
         """
-        self._clients = []
+        # client id -> (client, nation) of the clients that play a nation
+        self._players = {}
+        # client id -> planned turn of the current turn
         self._clients_turn_planned = {}
         self._turn_processing_finished_event_handler = None
         self._server_scenario = None
 
     def set_scenario(self, server_scenario) -> None:
         """
-        Set scenario.
+        Set the scenario of the running game. A new game has no players yet.
 
         Args:
-            server_scenario: Value used for server scenario.
+            server_scenario: The scenario.
         """
         self._server_scenario = server_scenario
+        self._players = {}
+        self._clients_turn_planned = {}
+
+    def set_player(self, client, nation) -> None:
+        """
+        Make a client the player of a nation. A client plays one nation; a nation played by another client so far
+        is taken over.
+
+        Args:
+            client: The client.
+            nation: The nation.
+        """
+        for client_id, (other_client, other_nation) in list(self._players.items()):
+            if other_nation == nation and client_id != client.client_id:
+                logger.info('nation %s moves from client %s to client %s', nation, client_id, client.client_id)
+                self._remove_player(client_id)
+        self._players[client.client_id] = (client, nation)
+        # orders given for another nation do not count
+        self._clients_turn_planned.pop(client.client_id, None)
+        logger.info('client %s plays nation %s', client.client_id, nation)
+
+    def get_nation(self, client):
+        """
+        Return the nation a client plays.
+
+        Args:
+            client: The client.
+
+        Returns:
+            The nation, None if the client does not play.
+        """
+        player = self._players.get(client.client_id)
+        return player[1] if player is not None else None
+
+    def remove_client(self, client) -> None:
+        """
+        Remove a client, for example after it disconnected. If the remaining players have all sent their orders, the
+        turn is processed.
+
+        Args:
+            client: The client.
+        """
+        if client.client_id not in self._players:
+            return
+        self._remove_player(client.client_id)
+        logger.info('player %s removed', client.client_id)
+        self._process_turn_if_complete()
 
     def get_scenario(self):
         """
@@ -70,17 +122,19 @@ class ServerTurnProcessor:
 
     def client_turn_ended(self, client, turn_planned) -> None:
         """
-        Perform the client turn ended operation.
+        A client sent its orders for this turn. Orders of clients that do not play are ignored, new orders of a
+        player replace its earlier ones of the same turn.
 
         Args:
-            client: Value used for client.
-            turn_planned: Value used for turn planned.
+            client: The client.
+            turn_planned: The orders, for the nation of the client.
         """
         logger.debug('client_turn_ended: %s', client)
+        if client.client_id not in self._players:
+            logger.warning('client %s does not play a nation, ignoring its orders', client.client_id)
+            return
         self._clients_turn_planned[client.client_id] = turn_planned
-
-        if len(self._clients_turn_planned) == len(self._clients):
-            self._process_turn()
+        self._process_turn_if_complete()
 
     def set_turn_processing_finished_event_handler(self, turn_processing_finished_event_handler) -> None:
         """
@@ -91,28 +145,34 @@ class ServerTurnProcessor:
         """
         self._turn_processing_finished_event_handler = turn_processing_finished_event_handler
 
-    def add_client(self, client) -> None:
+    def _remove_player(self, client_id) -> None:
         """
-        Add client.
+        Remove a player and its orders.
 
         Args:
-            client: Value used for client.
+            client_id: Id of the client.
         """
-        logger.debug('add_client: %s', client)
-        self._clients.append(client)
+        del self._players[client_id]
+        self._clients_turn_planned.pop(client_id, None)
+
+    def _process_turn_if_complete(self) -> None:
+        """
+        Process the turn if there are players and all of them have sent their orders.
+        """
+        if self._players and set(self._clients_turn_planned) == set(self._players):
+            self._process_turn()
 
     def _process_turn(self) -> None:
         """
-        Process turn.
+        Process turn, send the results to the players and clear the orders.
         """
-        logger.debug('_process_turn for %s clients', len(self._clients))
+        logger.debug('_process_turn for %s players', len(self._players))
 
         old_roads = copy.deepcopy(self._server_scenario.get_roads())
         old_structures = copy.deepcopy(self._server_scenario.get_structures())
 
         self._process_common_turn_result()
-        for client in self._clients:
-            nation_id = self._clients_turn_planned[client.client_id].get_nation()
+        for client, nation_id in list(self._players.values()):
 
             self._calculate_nation_asset(nation_id, old_roads, old_structures)
 
@@ -120,6 +180,8 @@ class ServerTurnProcessor:
 
             scenario_base_for_nation = self._server_scenario.get_scenario_base_for_nation(nation_id)
             self._turn_processing_finished_event_handler(client, TurnResult(scenario_base_for_nation))
+
+        self._clients_turn_planned = {}
 
     def _process_personal_turn_result(self, client) -> None:
         """
@@ -170,8 +232,8 @@ class ServerTurnProcessor:
         """
         Process common turn result.
         """
-        for client in self._clients:
-            old_workforces = self._clients_turn_planned[client.client_id].get_workforces()
+        for turn_planned in self._clients_turn_planned.values():
+            old_workforces = turn_planned.get_workforces()
 
             for k, w in old_workforces.items():
                 r, c = w.get_new_position()

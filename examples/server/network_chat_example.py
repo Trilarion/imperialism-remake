@@ -38,8 +38,8 @@ def clients_send_names() -> None:
     """
     Clients send their names.
     """
-    client_a.send(constants.C.GENERAL, constants.M.GENERAL_NAME, 'Alice')
-    client_b.send(constants.C.GENERAL, constants.M.GENERAL_NAME, 'Bob')
+    client_a.send(constants.C.GENERAL, constants.M.GENERAL_NAME, messages.ClientName(name='Alice'))
+    client_b.send(constants.C.GENERAL, constants.M.GENERAL_NAME, messages.ClientName(name='Bob'))
 
 
 def client_a_subscribes() -> None:
@@ -69,21 +69,21 @@ def receives_chat(client, channel, action, message) -> None:
         message: Value used for message.
     """
     if action == constants.M.CHAT_MESSAGE:
-        print('client {} received chat {}'.format(client, message))
+        print('client {} received chat {}'.format(client, message.text))
 
 
 def client_a_chats() -> None:
     """
     Client A chats.
     """
-    client_a.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, "I'm fine Bob, and you?")
+    client_a.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, messages.ChatText(text="I'm fine Bob, and you?"))
 
 
 def client_b_chats() -> None:
     """
     Client B chats.
     """
-    client_b.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, 'Hi Alice, how are you?')
+    client_b.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, messages.ChatText(text='Hi Alice, how are you?'))
 
 
 if __name__ == '__main__':
@@ -95,12 +95,13 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     from imperialism_remake.base import constants, network as base_network
+    from imperialism_remake.server import messages
 
     app = QtCore.QCoreApplication([])
 
     server_manager = imperialism_remake.server.server_manager.ServerManager()
-    client_a = base_network.NetworkClient()
-    client_b = base_network.NetworkClient()
+    client_a = base_network.NetworkClient(messages.TO_CLIENT)
+    client_b = base_network.NetworkClient(messages.TO_CLIENT)
 
     # actions
     QtCore.QTimer.singleShot(0, server_manager.start)

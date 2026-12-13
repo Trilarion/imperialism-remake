@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.client.client.client_network_connection import network_connection
+from imperialism_remake.server import messages
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -37,36 +37,20 @@ class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
 
     # TODO if the height is higher than the window we may have to enable scroll bars, not now with one scenario though
 
-    def __init__(self) -> None:
+    def __init__(self, scenario_list: messages.ScenarioList) -> None:
         """
+        Show the titles in the order of the list.
+
+        Args:
+            scenario_list: The available scenarios as received from the server.
         """
         super().__init__()
         self.setTitle('Select Scenario')
         self.layout = QtWidgets.QVBoxLayout(self)
 
-        # add a channel for us
-        network_connection.connect_to_lobby(self.received_titles)
-
-        # send message and ask for scenario titles
-        network_connection.request_scenario_list_from_lobby()
-
-    def received_titles(self, client, channel, action, content) -> None:
-        """
-        Received all available scenario titles as a list together with the file names
-        which act as unique identifiers. The list is sorted by title.
-
-        Args:
-            client: Value used for client.
-            channel: Value used for channel.
-            action: Value used for action.
-            content: Value used for content.
-        """
-
-        # immediately close the channel, we do not want to get this content twice
-        network_connection.disconnect_from_lobby(self.received_titles)
-
-        # unpack content
-        scenario_titles, self.scenario_files = zip(*content)
+        scenario_titles = [entry.title for entry in scenario_list.scenarios]
+        # the ids of the scenarios, in the same order as the titles
+        self.scenario_files = [entry.scenario for entry in scenario_list.scenarios]
 
         # create list widget
         self.list = QtWidgets.QListWidget()
@@ -89,10 +73,3 @@ class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
         scenario_file = self.scenario_files[row]
         # emit title selected signal
         self.title_selected.emit(scenario_file)
-
-    def stop(self) -> None:
-        """
-        Interruption. Clean up network channels and the like.
-        """
-        # network channel might still be open
-        network_connection.disconnect_from_lobby(self.received_titles)

@@ -17,11 +17,15 @@
 """
 Basic general network functionality (client and server) wrapping around QtNetwork.QTcpSocket and QtNetwork.QTcpServer.
 
-Messages are sent using pickle (for serialization) and zlib (for compression).
+Messages are JSON values, encoded as UTF-8 and compressed with zlib. Each message is sent as one frame: a 4-byte
+big-endian length followed by the compressed bytes (the same layout as a QByteArray written with QDataStream).
+
+Received data is untrusted: frames larger than MAX_MESSAGE_SIZE, messages that decompress to more than
+MAX_UNCOMPRESSED_SIZE and anything that is not valid JSON close the connection.
 """
 
+import json
 import logging
-import pickle
 import time
 import typing
 import zlib
@@ -36,12 +40,19 @@ SCOPE = {
 
 logger: logging.Logger = logging.getLogger(__name__)
 
+#: maximal size of a received compressed message in bytes
+MAX_MESSAGE_SIZE = 16 * 1024 * 1024
+#: maximal size of a received message after decompression in bytes
+MAX_UNCOMPRESSED_SIZE = 64 * 1024 * 1024
+#: size of the length header of a frame in bytes
+_HEADER_SIZE = 4
+
 
 class ExtendedTcpSocket(QtCore.QObject):
     """
     Wrapper around QtNetwork.QTcpSocket. The socket can either be given in the initialization or be created there.
-    Sends and reads messages via serialization (pickle), compression (zlib) and wrapping (QByteArray) as well as
-    un-wrapping, de-compressing and de-serialization on the other side.
+    Sends and reads messages via serialization (JSON), compression (zlib) and framing (length header) as well as
+    un-framing, de-compressing and de-serialization on the other side.
     """
 
     #: signal for socket connected
@@ -149,37 +160,50 @@ class ExtendedTcpSocket(QtCore.QObject):
         """
         return self.socket.state() == QtNetwork.QAbstractSocket.SocketState.ConnectedState
 
+    def reject(self, reason: str) -> None:
+        """
+        Closes the connection immediately because the peer sent something unacceptable.
+
+        Args:
+            reason: Why the connection is closed, for the log.
+        """
+        logger.warning('closing connection to %s:%s, %s', self.socket.peerAddress().toString(),
+                       self.socket.peerPort(), reason)
+        self.socket.abort()
+
     def _receive(self) -> None:
         """
         Called by the sockets readyRead signal. Not intended for outside use.
-        While there are messages available read them and process them.
-        Reading is reading of a QByteArray from the TCPSocket, un-compressing and de-serializing.
+        Processes every complete frame that is available; an incomplete frame stays in the socket buffer until the
+        rest arrives.
         """
-        while self.socket.bytesAvailable() > 0:
-            logger.info('socket will receive')
-            # read a QByteArray using a data stream
-            reader = QtCore.QDataStream(self.socket)
-            bytearray = QtCore.QByteArray()
-            reader >> bytearray
+        while self.socket.state() == QtNetwork.QAbstractSocket.SocketState.ConnectedState:
+            if self.socket.bytesAvailable() < _HEADER_SIZE:
+                return
+            size = int.from_bytes(self.socket.peek(_HEADER_SIZE).data(), 'big')
+            if size > MAX_MESSAGE_SIZE:
+                self.reject('message of {} bytes is too large'.format(size))
+                return
+            if self.socket.bytesAvailable() < _HEADER_SIZE + size:
+                return
+            self.socket.read(_HEADER_SIZE)
+            payload = self.socket.read(size).data()
 
-            # uncompress bytes from bytearray
-            uncompressed = zlib.decompress(bytearray.data())
-
-            # security validator (check for everything that we do not like (!!python)
-            # TODO implement this
-
-            value = pickle.loads(uncompressed)
+            try:
+                value = _decode(payload)
+            except ValueError as error:
+                self.reject(str(error))
+                return
 
             logger.debug('socket received: %s', value)
-
             self.received.emit(value)
 
     def send(self, value) -> None:
         """
-        Sends a message by serializing, compressing and wrapping to a QByteArray, then streaming over the TCP socket.
+        Sends a message by serializing, compressing and framing it, then writing it to the TCP socket.
 
         Args:
-            value: The message to send.
+            value: The message to send, a JSON-serializable value.
 
         Raises:
             RuntimeError: Raised when the operation cannot complete.
@@ -189,15 +213,8 @@ class ExtendedTcpSocket(QtCore.QObject):
 
         logger.debug('socket send: %s', value)
 
-        compressed = zlib.compress(pickle.dumps(value))
-
-        # wrap in QByteArray
-        bytearray = QtCore.QByteArray(compressed)
-
-        # write using a data stream
-        writer = QtCore.QDataStream(self.socket)
-        writer.setVersion(QtCore.QDataStream.Version.Qt_5_10)
-        writer << bytearray
+        compressed = zlib.compress(json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
+        self.socket.write(QtCore.QByteArray(len(compressed).to_bytes(_HEADER_SIZE, 'big') + compressed))
 
     def count_bytes_written(self, bytes) -> None:
         """
@@ -281,3 +298,32 @@ class ExtendedTcpServer(QtCore.QObject):
             socket = self.tcp_server.nextPendingConnection()
             # emit signal
             self.new_client.emit(socket)
+
+
+def _decode(payload: bytes) -> typing.Any:
+    """
+    Decompresses and decodes a received message.
+
+    Args:
+        payload: The compressed message.
+
+    Returns:
+        The JSON value.
+
+    Raises:
+        ValueError: If the payload is not a complete zlib stream, decompresses to more than MAX_UNCOMPRESSED_SIZE
+            or is not valid UTF-8 JSON.
+    """
+    decompressor = zlib.decompressobj()
+    try:
+        data = decompressor.decompress(payload, MAX_UNCOMPRESSED_SIZE)
+    except zlib.error as error:
+        raise ValueError('message cannot be decompressed: {}'.format(error)) from error
+    if decompressor.unconsumed_tail:
+        raise ValueError('message decompresses to more than {} bytes'.format(MAX_UNCOMPRESSED_SIZE))
+    if not decompressor.eof or decompressor.unused_data:
+        raise ValueError('message is not a single complete zlib stream')
+    try:
+        return json.loads(data.decode('utf-8'))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError('message is not valid JSON: {}'.format(error)) from error

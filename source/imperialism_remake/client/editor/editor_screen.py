@@ -19,6 +19,7 @@ Provide the main scenario editor screen.
 """
 
 import logging
+import os
 import uuid
 
 from PySide6 import QtCore
@@ -103,6 +104,23 @@ class EditorScreen(GenericScreen):
         self._add_help_and_exit_buttons(client)
 
         self._workforce_widgets = {}
+
+    def _save_scenario(self, file_name: str) -> None:
+        """
+        Save the edited scenario and tell the user whether that worked.
+
+        Args:
+            file_name: The file.
+        """
+        name = os.path.basename(file_name)
+        try:
+            super()._save_scenario(file_name)
+        except (OSError, ValueError, KeyError) as error:
+            logger.warning('scenario not saved to %r, %r', file_name, error)
+            self._client.show_warning('The scenario could not be saved to {}.\n'
+                                      'An existing file with this name was not changed.'.format(name))
+            return
+        self._client.schedule_notification('Saved to {}'.format(name))
 
     def new_scenario_dialog(self) -> None:
         """

@@ -64,11 +64,12 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     from imperialism_remake.base import constants, network as base_network
+    from imperialism_remake.server import messages
 
     app = QtCore.QCoreApplication([])
 
     server_manager = imperialism_remake.server.server_manager.ServerManager()
-    client = base_network.NetworkClient()
+    client = base_network.NetworkClient(messages.TO_CLIENT)
 
     # actions
     QtCore.QTimer.singleShot(0, server_manager.start)

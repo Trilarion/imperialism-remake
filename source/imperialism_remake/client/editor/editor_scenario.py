@@ -60,9 +60,14 @@ class EditorScenario(GenericScenario):
         """
         Args:
             file_name: Value used for file name.
+
+        Raises:
+            ValueError: If there is no scenario yet.
         """
         logger.debug('save file_name:%s', file_name)
 
+        if self.server_scenario is None:
+            raise ValueError('There is no scenario to save.')
         self.server_scenario.save(file_name)
 
     def create(self, properties) -> None:

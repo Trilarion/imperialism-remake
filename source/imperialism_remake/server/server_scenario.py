@@ -25,9 +25,9 @@ import typing
 
 from imperialism_remake.base import constants
 from imperialism_remake.base.constants import NationProperty
-from imperialism_remake.lib import utils
 from imperialism_remake.server.models.nation_asset import NationAsset
 from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
+from imperialism_remake.server.models import scenario_archive
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
@@ -134,14 +134,13 @@ class ServerScenario:
 
         server_scenario = ServerScenario(ServerScenarioBase())
 
-        reader = utils.ZipArchiveReader(file_path)
-
-        server_scenario.get_scenario_base().properties = reader.read_as_yaml(constants.SCENARIO_FILE_PROPERTIES)
-        server_scenario.get_scenario_base().maps = reader.read_as_yaml(constants.SCENARIO_FILE_MAPS)
-        server_scenario.get_scenario_base().provinces = reader.read_as_yaml(constants.SCENARIO_FILE_PROVINCES)
+        properties, maps, provinces, nations = scenario_archive.ScenarioArchive.read(file_path).to_runtime()
+        server_scenario.get_scenario_base().properties = properties
+        server_scenario.get_scenario_base().maps = maps
+        server_scenario.get_scenario_base().provinces = provinces
         # TODO check all ids are smaller then len()
 
-        server_scenario.get_scenario_base().nations = reader.read_as_yaml(constants.SCENARIO_FILE_NATIONS)
+        server_scenario.get_scenario_base().nations = nations
         # TODO check all ids are smaller then len()
 
         # read rule file
@@ -206,23 +205,61 @@ class ServerScenario:
         """
         Add a road section unless the same section already exists in either direction.
 
+        Road sections are stored as tuples, so that equal sections compare equal and their tiles can be used as
+        dictionary keys, whatever sequence type the caller passes.
+
         Args:
-            start: Starting tile coordinate.
-            stop: Ending tile coordinate.
+            start: Starting tile (row, column).
+            stop: Ending tile (row, column).
         """
-        if (start, stop) not in self._scenario_base.maps[ServerScenarioBase.ROAD] and (stop, start) not in \
-                self._scenario_base.maps[ServerScenarioBase.ROAD]:
+        start, stop = tuple(start), tuple(stop)
+        roads = self._scenario_base.maps[ServerScenarioBase.ROAD]
+        if (start, stop) not in roads and (stop, start) not in roads:
             logger.debug('add_road section start:%s, stop:%s', start, stop)
-            self._scenario_base.maps[ServerScenarioBase.ROAD].append((start, stop))
+            roads.append((start, stop))
         else:
             logger.debug('add_road section start:%s, stop:%s already in roads. Skip.', start, stop)
 
-    def get_roads(self) -> list[tuple[typing.Sequence[int], typing.Sequence[int]]]:
+    def remove_road(self, start: typing.Sequence[int], stop: typing.Sequence[int]) -> bool:
+        """
+        Remove a road section, in whichever direction it is stored.
+
+        Args:
+            start: One tile (row, column) of the section.
+            stop: The other tile (row, column) of the section.
+
+        Returns:
+            Whether a section was removed.
+        """
+        start, stop = tuple(start), tuple(stop)
+        roads = self._scenario_base.maps[ServerScenarioBase.ROAD]
+        for section in ((start, stop), (stop, start)):
+            if section in roads:
+                roads.remove(section)
+                logger.debug('remove_road section start:%s, stop:%s', start, stop)
+                return True
+        return False
+
+    def is_on_road(self, row: int, column: int) -> bool:
+        """
+        Return whether a tile is the start or end of any road section.
+
+        Args:
+            row: Row of the tile.
+            column: Column of the tile.
+
+        Returns:
+            Whether the tile is on a road.
+        """
+        tile = (row, column)
+        return any(tile in section for section in self._scenario_base.maps[ServerScenarioBase.ROAD])
+
+    def get_roads(self) -> list[tuple[tuple[int, int], tuple[int, int]]]:
         """
         Return roads.
 
         Returns:
-            Road sections, each containing two endpoint coordinates.
+            Road sections, each a pair of tiles (row, column).
         """
         return self._scenario_base.maps[ServerScenarioBase.ROAD]
 
@@ -981,11 +1018,9 @@ class ServerScenario:
         """
         logger.debug('save file_name:%s', file_name)
 
-        writer = utils.ZipArchiveWriter(file_name)
-        writer.write_as_yaml(constants.SCENARIO_FILE_PROPERTIES, self._scenario_base.properties)
-        writer.write_as_yaml(constants.SCENARIO_FILE_MAPS, self._scenario_base.maps)
-        writer.write_as_yaml(constants.SCENARIO_FILE_PROVINCES, self._scenario_base.provinces)
-        writer.write_as_yaml(constants.SCENARIO_FILE_NATIONS, self._scenario_base.nations)
+        scenario_archive.ScenarioArchive.from_runtime(self._scenario_base.properties, self._scenario_base.maps,
+                                                      self._scenario_base.provinces,
+                                                      self._scenario_base.nations).write(file_name)
 
         # rules are never updated by this mechanism
 
@@ -1054,10 +1089,11 @@ class ServerScenario:
             Result produced by this operation.
         """
         scenario_base_for_nation = copy.deepcopy(self.get_scenario_base())
+        # other nations' assets and prospector results are secret
         for key, nation in scenario_base_for_nation.nations.items():
             if key != nation_id:
-                if NationProperty.ASSETS in nation:
-                    del nation[NationProperty.ASSETS]
+                nation.pop(NationProperty.ASSETS, None)
+                nation.pop(NationProperty.PROSPECTOR_RESOURCE_STATE, None)
 
         # make prospector resources invisible on map for a client
         for i, terrain_resource_on_map in enumerate(scenario_base_for_nation.maps[ServerScenarioBase.RESOURCE]):

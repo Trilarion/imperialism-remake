@@ -15,14 +15,19 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests the TCP socket wrapper and the client network connection shutdown.
+Tests the TCP socket wrapper (framing, limits) and the client network connection shutdown.
 """
 
+import json
+import zlib
+
 import pytest
+from PySide6 import QtNetwork
 
 from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
 from imperialism_remake.lib import network as lib_network
+from imperialism_remake.server import messages
 
 
 @pytest.fixture
@@ -51,13 +56,13 @@ def test_flush_delivers_pending_message(qtbot, server) -> None:
     client = lib_network.ExtendedTcpSocket()
     client.connect_to_host(_port(server))
     qtbot.waitUntil(lambda: len(server.accepted) == 1)
-    messages = []
-    server.accepted[0].received.connect(messages.append)
+    received = []
+    server.accepted[0].received.connect(received.append)
 
     client.send({'key': 'value'})
 
     assert client.flush() is True
-    qtbot.waitUntil(lambda: messages == [{'key': 'value'}])
+    qtbot.waitUntil(lambda: received == [{'key': 'value'}])
     client.disconnect_from_host()
 
 
@@ -72,23 +77,90 @@ def test_stop_when_not_connected_does_not_raise(qapp) -> None:
     """
     Quitting without a server connection must not fail because of the shutdown message.
     """
-    ClientNetworkConnection(NetworkClient()).stop()
+    ClientNetworkConnection(NetworkClient(messages.TO_CLIENT)).stop()
 
 
 def test_stop_sends_shutdown_when_connected(qtbot, server) -> None:
     """
     Stopping a connected client delivers the shutdown message to the server.
     """
-    network_client = NetworkClient()
+    network_client = NetworkClient(messages.TO_CLIENT)
     network_client.connect_to_host(_port(server))
     qtbot.waitUntil(lambda: len(server.accepted) == 1)
-    messages = []
-    server.accepted[0].received.connect(messages.append)
+    received = []
+    server.accepted[0].received.connect(received.append)
 
     ClientNetworkConnection(network_client).stop()
 
-    qtbot.waitUntil(lambda: len(messages) == 1)
+    qtbot.waitUntil(lambda: len(received) == 1)
     network_client.disconnect_from_host()
+
+
+def _frame(payload: bytes) -> bytes:
+    """
+    A frame as ExtendedTcpSocket sends it: length header and payload.
+    """
+    return len(payload).to_bytes(4, 'big') + payload
+
+
+def _connected_raw_client(qtbot, server) -> lib_network.ExtendedTcpSocket:
+    """
+    A client connected to the server fixture, whose socket is used to write raw bytes.
+    """
+    client = lib_network.ExtendedTcpSocket()
+    client.connect_to_host(_port(server))
+    qtbot.waitUntil(lambda: len(server.accepted) == 1)
+    return client
+
+
+def _write(client: lib_network.ExtendedTcpSocket, data: bytes) -> None:
+    """
+    Write raw bytes and wait until they are sent.
+    """
+    client.socket.write(data)
+    client.flush()
+
+
+def test_message_split_over_several_deliveries_is_received_once(qtbot, server) -> None:
+    """
+    A frame that arrives in parts is processed once it is complete, two frames in one delivery are both processed.
+    """
+    client = _connected_raw_client(qtbot, server)
+    received = []
+    server.accepted[0].received.connect(received.append)
+    frame = _frame(zlib.compress(json.dumps({'part': 'one'}).encode('utf-8')))
+
+    _write(client, frame[:3])
+    qtbot.wait(100)
+    _write(client, frame[3:10])
+    qtbot.wait(100)
+    assert received == []
+
+    _write(client, frame[10:] + _frame(zlib.compress(b'[2]')))
+    qtbot.waitUntil(lambda: len(received) == 2)
+    assert received == [{'part': 'one'}, [2]]
+    client.disconnect_from_host()
+
+
+@pytest.mark.parametrize('data', [
+    (lib_network.MAX_MESSAGE_SIZE + 1).to_bytes(4, 'big'),
+    _frame(zlib.compress(b' ' * (lib_network.MAX_UNCOMPRESSED_SIZE + 1))),
+    _frame(b'not compressed'),
+    _frame(zlib.compress(b'{not json')),
+    _frame(zlib.compress(b'[1]') + b'trailing'),
+], ids=['too large', 'decompresses too large', 'not compressed', 'not json', 'trailing data'])
+def test_invalid_message_closes_connection(qtbot, server, data) -> None:
+    """
+    Oversized, undecodable or invalid messages close the connection without being processed.
+    """
+    client = _connected_raw_client(qtbot, server)
+    received = []
+    server.accepted[0].received.connect(received.append)
+
+    _write(client, data)
+
+    qtbot.waitUntil(lambda: client.socket.state() == QtNetwork.QAbstractSocket.SocketState.UnconnectedState)
+    assert received == []
 
 
 def test_local_network_connect_reports_failure(qapp, monkeypatch) -> None:

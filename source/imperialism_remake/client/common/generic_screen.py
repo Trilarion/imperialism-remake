@@ -19,7 +19,6 @@ Provide shared behavior for generic client screens.
 """
 
 import logging
-import os
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
@@ -145,7 +144,13 @@ class GenericScreen(QtWidgets.QWidget):
         file_name = QtWidgets.QFileDialog.getSaveFileName(self, 'Save Scenario', constants.SCENARIO_FOLDER,
                                                           'Scenario Files (*.scenario)')[0]
         if file_name:
-            self.scenario.save(file_name)
+            self._save_scenario(file_name)
 
-            path, name = os.path.split(file_name)
-            self._client.schedule_notification('Saved to {}'.format(name))
+    def _save_scenario(self, file_name: str) -> None:
+        """
+        Save the scenario to the chosen file. Reporting the result is up to the screen or scenario that saves.
+
+        Args:
+            file_name: The file.
+        """
+        self.scenario.save(file_name)

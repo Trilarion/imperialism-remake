@@ -23,10 +23,10 @@ from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import constants, tools
-from imperialism_remake.client.client.client_network_connection import network_connection
+from imperialism_remake.base import tools
 from imperialism_remake.client.graphics.minimap_nation_item import MiniMapNationItem
 from imperialism_remake.lib import qt, utils
+from imperialism_remake.server import messages
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -41,41 +41,20 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
     #: signal, emitted if a nation is selected and the start button is pressed
     nation_selected = QtCore.Signal(int)
 
-    def __init__(self, scenario_file) -> None:
+    def __init__(self, preview: messages.ScenarioPreview) -> None:
         """
-        Given a scenario file name, get the preview from the server.
+        Show the preview of a scenario or saved game.
 
         Args:
-            scenario_file: Value used for scenario file.
+            preview: The preview as received from the server.
         """
-        # TODO move the network communication outside this class.
         super().__init__()
 
-        # add a channel for us
-        network_connection.connect_to_lobby(self.received_preview)
-
-        # send a message and ask for preview
-        network_connection.request_scenario_preview_from_lobby(scenario_file)
-
+        self.preview = preview
         self.selected_nation = None
 
-    def received_preview(self, client, channel, action, message) -> None:
-        """
-        Populates the widget after the network reply comes from the server with the preview.
-
-        Args:
-            client: Value used for client.
-            channel: Value used for channel.
-            action: Value used for action.
-            message: Value used for message.
-        """
-
-        # immediately unsubscribe, we need it only once
-        network_connection.disconnect_from_lobby(self.received_preview)
-
-        # unpack message
-        nations = [(message[constants.SCENARIO_FILE_NATIONS][key][constants.NationProperty.NAME], key) for key in
-                   message[constants.SCENARIO_FILE_NATIONS]]
+        # sort nations by name
+        nations = [(nation.name, nation.id) for nation in preview.nations]
         nations = sorted(nations)  # by first element, which is the name
         nation_names, self.nation_ids = zip(*nations)
 
@@ -109,7 +88,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         self.description.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.description.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.description.setReadOnly(True)
-        self.description.setPlainText(message[constants.ScenarioProperty.DESCRIPTION])
+        self.description.setPlainText(preview.description)
         height = self.description.fontMetrics().lineSpacing() * 4  # 4 lines high
         self.description.setFixedHeight(height)
         layout.addWidget(qt.wrap_in_groupbox(self.description, 'Description'), 1, 0, 1, 2)  # goes over two columns
@@ -134,8 +113,8 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         layout.addWidget(toolbar, 3, 0, 1, 2, alignment=QtCore.Qt.AlignmentFlag.AlignRight)
 
         # draw the map
-        columns = message[constants.ScenarioProperty.MAP_COLUMNS]
-        rows = message[constants.ScenarioProperty.MAP_ROWS]
+        columns = preview.map_columns
+        rows = preview.map_rows
         self.map_scene.setSceneRect(0, 0, columns, rows)
 
         # fill the ground layer with a neutral color
@@ -145,22 +124,22 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         item.setZValue(0)
 
         # for all nations
-        for nation_id, nation in message[constants.SCENARIO_FILE_NATIONS].items():
+        for nation in preview.nations:
+            nation_id = nation.id
 
             # get nation color
-            color_string = nation[constants.NationProperty.COLOR]
             color = QtGui.QColor()
-            color.setNamedColor(color_string)
+            color.setNamedColor(nation.color)
 
             # get nation name
-            nation_name = nation[constants.NationProperty.NAME]
+            nation_name = nation.name
 
             # get nation outline
             path = QtGui.QPainterPath()
             # TODO traversing everything is quite slow go only once and add to paths
             for column in range(0, columns):
                 for row in range(0, rows):
-                    if nation_id == message['map'][column + row * columns]:
+                    if nation_id == preview.map[column + row * columns]:
                         path.addRect(column, row, 1, 1)
             path = path.simplified()
 
@@ -181,8 +160,6 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
 
             self.map_scene.addItem(item)
         #           item = self.map_scene.addPath(path, brush=brush) # will use the default pen for outline
-
-        self.preview = message
 
     def change_map_name(self, nation_name, event) -> None:
         """
@@ -213,8 +190,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         nation_id = self.nation_ids[row]
         #       self.selected_nation = self.preview['nations'][nation_id][constants.NationProperty.NAME]
         self.selected_nation = nation_id
-        nation_description = self.preview[constants.SCENARIO_FILE_NATIONS][nation_id][
-            constants.NationProperty.DESCRIPTION]
+        nation_description = next(nation.description for nation in self.preview.nations if nation.id == nation_id)
         self.nation_info.setPlainText(nation_description)
 
     def start_scenario_clicked(self) -> None:
@@ -223,10 +199,3 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         """
         if self.selected_nation is not None:
             self.nation_selected.emit(self.selected_nation)
-
-    def stop(self) -> None:
-        """
-        Interruption. Clean up network channels and the like.
-        """
-        # TODO is this right? network channel might still be open
-        network_connection.disconnect_from_lobby(self.received_preview)

@@ -10,6 +10,8 @@ In general:
 
 ## The Start Screen
 
+Moving the mouse over an item shows its name below the picture.
+
 - The Window: Opens help browser
 - The Throne: Opens game lobby (start, join, continue single/multi player games)
 - The Fireplace: Opens the options window where preferences can be set/reset
@@ -20,8 +22,20 @@ In general:
 - In the start screen choose the throne (game lobby).
 - In the game lobby choose single player scenario selection.
 - There choose a scenario title from all available scenarios to get a preview.
+  "Loading…" is shown until the scenario list or the preview is available.
+  If a scenario or saved game cannot be opened, a message is shown with a button to choose another one.
 - In the preview, choose a nation on the map or in the list.
 - Choose start scenario.
+  If the scenario or saved game cannot be started, a warning is shown and you stay where you are. The same happens
+  if you load a saved game while playing: the current game goes on.
+
+## Saving and loading a game
+
+- While playing, choose "Save scenario" in the toolbar and select a file. "Saved to" and the file name are shown once
+  the game is saved. If it cannot be saved, a warning is shown and an existing file with this name is not changed.
+- Choose "Load scenario" in the toolbar to load a saved game, or continue it from the game lobby.
+
+Saving a scenario in the editor works the same way.
 
 ## Network setup
 

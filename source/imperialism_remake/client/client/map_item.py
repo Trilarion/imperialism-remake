@@ -71,9 +71,12 @@ class MapItem(QtCore.QObject):
         Shows the description in the label.
         """
         self.label.setText('<font color=#ffffff size=6>{}</font>'.format(self.description))
+        # the relative layout does not resize widgets, so the label has to fit itself to the new text
+        self.label.adjustSize()
 
     def hide_description(self) -> None:
         """
         Hides the description from the label.
         """
         self.label.setText('')
+        self.label.adjustSize()
