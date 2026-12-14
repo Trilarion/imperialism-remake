@@ -24,7 +24,7 @@ from imperialism_remake.base import constants
 
 
 def put_pixmap_in_tile_center(scene: QtWidgets.QGraphicsScene, pixmap: QtGui.QPixmap, row: float, column: float,
-                              z_value: int) -> None:
+                              z_value: int) -> QtWidgets.QGraphicsPixmapItem | None:
     """
     Perform the put pixmap in tile center operation.
 
@@ -34,15 +34,19 @@ def put_pixmap_in_tile_center(scene: QtWidgets.QGraphicsScene, pixmap: QtGui.QPi
         row: Value used for row.
         column: Value used for column.
         z_value: Value used for z value.
+
+    Returns:
+        The new item in the scene, None without a pixmap.
     """
     if pixmap is None:
-        return
+        return None
 
     x = (row + 0.5) * constants.TILE_SIZE - pixmap.width() / 2
     y = (column + 0.5) * constants.TILE_SIZE - pixmap.height() / 2
     item = scene.addPixmap(pixmap)
     item.setOffset(x, y)
     item.setZValue(z_value)
+    return item
 
 
 def put_widget_in_tile_center(widget: QtWidgets.QWidget, row: int, column: int) -> None:

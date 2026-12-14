@@ -99,9 +99,14 @@ class GenericScreen(QtWidgets.QWidget):
         self._toolbar.addAction(a)
 
         a = QtGui.QAction(tools.load_ui_icon('icon.back_to_startscreen.png'), 'Exit to main menu', self)
-        a.triggered.connect(client.switch_to_start_screen)
-        # TODO ask if something is changed we should save.. (you might loose progress)
+        a.triggered.connect(self._exit)
         self._toolbar.addAction(a)
+
+    def _exit(self) -> None:
+        """
+        Leave this screen for the start screen.
+        """
+        self._client.switch_to_start_screen()
 
     def scenario_changed(self) -> None:
         """
@@ -129,14 +134,26 @@ class GenericScreen(QtWidgets.QWidget):
         file_name = QtWidgets.QFileDialog.getOpenFileName(self, 'Load Scenario', constants.SCENARIO_FOLDER,
                                                           'Scenario Files (*.scenario)')[0]
         if file_name:
-            self.scenario.load(file_name)
+            self._load_scenario(file_name)
             # TODO: on fast PC notification is shown after loading and leads to black screen
             # self.client.schedule_notification('Loaded scenario {}'
             #                                  .format(editor_scenario.scenario[constants.ScenarioProperty.TITLE]))
 
-    def save_scenario_dialog(self) -> None:
+    def _load_scenario(self, file_name: str) -> None:
+        """
+        Load the chosen scenario file. Reporting a failure is up to the screen or scenario that loads.
+
+        Args:
+            file_name: The file.
+        """
+        self.scenario.load(file_name)
+
+    def save_scenario_dialog(self) -> str:
         """
         Show the save a scenario dialog. Then saves it.
+
+        Returns:
+            The chosen file, empty if the user chose none.
         """
         logger.debug("save_scenario_dialog")
 
@@ -145,6 +162,7 @@ class GenericScreen(QtWidgets.QWidget):
                                                           'Scenario Files (*.scenario)')[0]
         if file_name:
             self._save_scenario(file_name)
+        return file_name
 
     def _save_scenario(self, file_name: str) -> None:
         """

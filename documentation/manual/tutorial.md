@@ -43,8 +43,12 @@ Moving the mouse over an item shows its name below the picture.
 - While playing, choose "Save scenario" in the toolbar and select a file. "Saved to" and the file name are shown once
   the game is saved. If it cannot be saved, a warning is shown and an existing file with this name is not changed.
 - Choose "Load scenario" in the toolbar to load a saved game, or continue it from the game lobby.
+- "Exit to main menu" asks whether to save the game first. If you choose "Save", you leave once the game is saved; if it
+  cannot be saved or you choose no file, you stay in the game. "Discard" leaves without saving, "Cancel" returns to the
+  game. Only completed turns are saved, not the orders of the current turn.
 
-Saving a scenario in the editor works the same way.
+Saving a scenario in the editor works the same way. If a file cannot be loaded in the editor, for example because it is
+damaged or its provinces and nations do not fit together, a warning is shown and you keep editing the current scenario.
 
 ## Network setup
 
@@ -56,3 +60,56 @@ Settings from the former "Imperialism Remake User Data" folder are copied there 
 the old folder is kept and can be deleted manually.
 
 ## Using the Editor
+
+### General properties
+
+"Edit general properties" in the toolbar opens the title and description of the scenario, which the game lobby shows,
+and the first and last year of the game. The years have no effect in the game yet. Changes apply when you close the
+dialog. If the title is empty, the scenario keeps its previous one.
+
+### Unsaved changes
+
+If there are unsaved changes when you exit to the main menu, load or create another scenario or close the application
+window, the editor asks what to do:
+
+- Save: choose a file. If the scenario cannot be saved or you choose no file, you stay in the editor.
+- Discard: the changes are lost.
+- Cancel: you stay in the editor.
+
+### Nations
+
+"Edit nations" in the toolbar opens the list of nations. Choose a nation to see and change its properties; changes
+apply immediately and are kept in the file when you save the scenario.
+
+- Description: shown in the preview when a player chooses the nation.
+- Color: click the colored button to choose another color.
+- Capital: choose one of the provinces of the nation. "None" is shown if the nation has no capital, "(no town)" marks
+  provinces that still need a town.
+
+The buttons at the top add a nation or remove the selected one. Without nations, only adding is possible.
+
+### Provinces
+
+"Edit provinces" in the toolbar opens the list of provinces, where you can add and remove provinces and choose the
+nation a province belongs to. If the capital of a nation moves to another nation, the first nation needs a new capital.
+
+Right-click a land tile on the map to change its province:
+
+- "Set nation" assigns the tile to a province. Choose a nation and then one of its provinces; the tile changes
+  immediately.
+- "Set town" places the town of the province on this tile. A province has one town, an existing one moves. If the tile
+  with the town is assigned to another province or becomes sea, the province loses its town.
+
+### Adding a nation
+
+Every nation needs a capital with a town. Until then the scenario cannot be saved; a message names the nations and what
+they lack. It is best to complete one nation before adding the next:
+
+1. Add the nation with "Edit nations".
+2. Add a province with "Edit provinces" and choose the new nation for it.
+3. Right-click land tiles and assign them to the province with "Set nation". In a new scenario, turn sea into land with
+   "Set terrain" first.
+4. Right-click one of these tiles and choose "Set town".
+5. Choose the province as capital with "Edit nations".
+
+Scenarios without any nation can be saved, for example while you draw the terrain, but not played.

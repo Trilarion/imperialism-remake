@@ -46,6 +46,20 @@ dictionaries of `ServerScenarioBase` (keyed by `ScenarioProperty`, `ProvinceProp
 - Workforce locations of a nation are not stored; they are rebuilt from the workforces on load.
 - Records reject unknown fields. `scenario-properties` carries `format_version`; increase it for incompatible format
   changes.
+- Loading also checks that the records fit together (`ScenarioArchive.check_consistency`): map lengths match the map
+  size, ids are unique, province tiles and towns are inside the map, no tile is used twice, provinces and nations
+  refer to each other, and a capital belongs to its nation. Ids may have gaps. Provinces without a nation and nations
+  without a capital are allowed, so the editor can open and complete such files.
+- Absent properties of a nation have defaults when they are read (`ServerScenario.nation_property`): a gray color, the
+  name `Nation <id>`, an empty description and no capital (`None`). An absent scenario description is empty, an
+  absent range of game years is 1814 to 1914. These defaults are never stored.
+- The editor detects unsaved changes by comparing the content that would be saved (`ServerScenario.to_archive`) with
+  the content after the last loading, creating or saving, so editing functions do not have to report changes.
+- Every nation needs a capital with a town, also those without a player (`ServerScenario.check_capitals`). Other
+  scenarios cannot be saved, and the server refuses their previews and games. Scenarios without nations can be saved
+  but not played.
+- The town of a province is on one of its land tiles (`ServerScenario.set_town`). If that tile moves to another
+  province or becomes sea, the province has no town anymore.
 - The lobby reads only the `scenario-properties` member to list scenarios.
 - An archive is written to `<file name>.tmp` in the same folder, which replaces the scenario file only when it is
   complete. If writing fails, an existing file stays as it was.

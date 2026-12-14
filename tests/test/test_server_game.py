@@ -171,10 +171,13 @@ def test_game_load_is_refused(receiver, client, request_values) -> None:
 
 
 @pytest.mark.parametrize('write_file, nation', [(server_helpers.corrupt_data, 2), (server_helpers.no_nations, 2),
-                                                 (_no_player_nation, None)])
+                                                 (server_helpers.no_rules, 2), (_no_player_nation, None),
+                                                 (server_helpers.no_capital, 2), (server_helpers.no_capital, 0),
+                                                 (server_helpers.no_capital_town, 2)])
 def test_load_of_damaged_game_is_refused(receiver, client, tmp_path, write_file, nation) -> None:
     """
-    A damaged saved game, one without nations and one without a nation for the player are refused.
+    A damaged saved game and one without nations, without rules or without a nation for the player are refused, also if
+    any nation (here 0), not only that of the player, has no capital with a town.
     """
     file_name = str(tmp_path / 'damaged.scenario')
     write_file(file_name)

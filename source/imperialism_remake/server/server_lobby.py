@@ -82,7 +82,8 @@ class LobbyReceiver:
                 return
             try:
                 preview = self._scenario_preview(scenario=content.scenario, file_name=content.file_name)
-            except SCENARIO_ERRORS as error:
+            except (*SCENARIO_ERRORS, RuntimeError) as error:
+                # RuntimeError: the scenario lacks a property without default, for example the title
                 logger.warning('client %s: no preview, %r', client.client_id, error)
                 client.send(channel, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
                 return
@@ -108,8 +109,8 @@ class LobbyReceiver:
 
         Raises:
             ValueError: If the lobby does not offer a scenario with this id or the file is not a valid scenario.
-            IndexError: If a province has tiles outside the map.
             OSError, KeyError, zipfile.BadZipFile, zlib.error: If the file cannot be read as a scenario archive.
+            RuntimeError: If the scenario lacks a property without default, for example the title.
         """
         t0 = time.perf_counter()
 
@@ -173,8 +174,9 @@ def scenario_preview(server_scenario, scenario: str | None = None,
         Scenario properties, nation properties and a map of nation ids per tile (-1 means no nation).
 
     Raises:
-        ValueError: If the scenario has no nations, nobody could play it.
+        ValueError: If the scenario has no nations or a nation has no capital, nobody could play it.
         IndexError: If a province has tiles outside the map.
+        RuntimeError: If the scenario lacks a property without default, for example the title.
     """
     columns = server_scenario[constants.ScenarioProperty.MAP_COLUMNS]
     rows = server_scenario[constants.ScenarioProperty.MAP_ROWS]
@@ -194,6 +196,7 @@ def scenario_preview(server_scenario, scenario: str | None = None,
 
     if not nations:
         raise ValueError('The scenario has no nations.')
+    server_scenario.check_capitals()
 
     return messages.ScenarioPreview(scenario=scenario, file_name=file_name,
                                     title=server_scenario[constants.ScenarioProperty.TITLE],

@@ -72,6 +72,7 @@ class MainMap(QtWidgets.QGraphicsView):
         self._borders = []
         self._rivers = []
         self._roads = []
+        self._towns = []
 
     def redraw(self) -> None:
         """
@@ -80,6 +81,11 @@ class MainMap(QtWidgets.QGraphicsView):
         logger.debug('redraw started')
 
         self.scene.clear()
+        # these items do not exist anymore
+        self._borders = []
+        self._rivers = []
+        self._roads = []
+        self._towns = []
 
         columns = self.scenario.server_scenario[constants.ScenarioProperty.MAP_COLUMNS]
         rows = self.scenario.server_scenario[constants.ScenarioProperty.MAP_ROWS]
@@ -124,6 +130,13 @@ class MainMap(QtWidgets.QGraphicsView):
         self._draw_prospector_terrain_resources()
 
         logger.debug('partial_redraw finished')
+
+    def redraw_provinces(self) -> None:
+        """
+        Draw the towns, province names and borders again, after provinces or nations have changed.
+        """
+        self._draw_towns_and_names()
+        self._draw_province_and_nation_borders()
 
     def _fill_textures(self, columns, rows, mapper, obj_type_getter) -> None:
         """
@@ -225,24 +238,31 @@ class MainMap(QtWidgets.QGraphicsView):
 
     def _draw_towns_and_names(self) -> None:
         """
-        Draw towns and names.
+        Draw towns and names of all provinces that belong to a nation and have a town.
         """
         logger.debug("_draw_towns_and_names")
+        for item in self._towns:
+            self.scene.removeItem(item)
+        self._towns = []
+
         # draw towns and names
         city_pixmap = QtGui.QPixmap(constants.extend(constants.GRAPHICS_MAP_FOLDER, 'city.png'))
         for nation in self.scenario.server_scenario.nations():
             # get all provinces of this nation
             provinces = self.scenario.server_scenario.provinces_of_nation(nation)
             for province in provinces:
-                column, row = self.scenario.server_scenario.province_property(province,
-                                                                              constants.ProvinceProperty.TOWN_LOCATION)
+                town = self.scenario.server_scenario.town_location(province)
+                if town is None:
+                    continue
+                column, row = town
                 sx, sy = scene_position(column, row)
                 # center city image on center of tile
-                scene_utils.put_pixmap_in_tile_center(self.scene, city_pixmap, sx, sy, 6)
+                self._towns.append(scene_utils.put_pixmap_in_tile_center(self.scene, city_pixmap, sx, sy, 6))
                 # display province name below
                 province_name = self.scenario.server_scenario.province_property(province,
                                                                                 constants.ProvinceProperty.NAME)
                 item = self.scene.addSimpleText(province_name)
+                self._towns.append(item)
                 item.setPen(qt.TRANSPARENT_PEN)
                 item.setBrush(QtGui.QBrush(QtCore.Qt.GlobalColor.darkRed))
                 x = (sx + 0.5) * constants.TILE_SIZE - item.boundingRect().width() / 2
@@ -259,6 +279,7 @@ class MainMap(QtWidgets.QGraphicsView):
                 path.addRoundedRect(background, 50, 50)
                 item = self.scene.addPath(path, pen=qt.TRANSPARENT_PEN,
                                           brush=QtGui.QBrush(QtGui.QColor(128, 128, 255, 64)))
+                self._towns.append(item)
                 item.setZValue(5)
 
     def _draw_province_and_nation_borders(self) -> None:

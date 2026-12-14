@@ -48,7 +48,6 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
         widget_layout = QtWidgets.QVBoxLayout(self)
 
         # title
-        # TODO validator for title, no empty string
         self.title_edit = QtWidgets.QLineEdit()
         self.title_edit.setFixedWidth(300)
         self.title_edit.setText(self.scenario.server_scenario[constants.ScenarioProperty.TITLE])
@@ -62,12 +61,16 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
 
         # game years
         game_range = self.scenario.server_scenario[constants.ScenarioProperty.GAME_YEAR_RANGE]
-        self.game_year_from = QtWidgets.QLineEdit()
+        self.game_year_from = QtWidgets.QSpinBox()
         self.game_year_from.setFixedWidth(100)
-        self.game_year_from.setText(str(game_range[0]))
-        self.game_year_to = QtWidgets.QLineEdit()
+        self.game_year_from.setRange(1, 9999)
+        self.game_year_to = QtWidgets.QSpinBox()
         self.game_year_to.setFixedWidth(100)
-        self.game_year_to.setText(str(game_range[1]))
+        self.game_year_to.setRange(1, 9999)
+        # the last year is never before the first one
+        self.game_year_from.valueChanged.connect(self.game_year_to.setMinimum)
+        self.game_year_from.setValue(game_range[0])
+        self.game_year_to.setValue(game_range[1])
         widget_layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Time range from'), self.game_year_from,
                                                       QtWidgets.QLabel('to'), self.game_year_to)))
 
@@ -84,7 +87,8 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
 
     def close_request(self, parent_widget) -> bool:
         """
-        Dialog will be closed, save data.
+        Dialog will be closed, store the properties that were changed. An empty title is not stored, the scenario keeps
+        its title then.
 
         Args:
             parent_widget: Value used for parent widget.
@@ -94,7 +98,14 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
         """
         logger.debug('close_request')
 
-        self.scenario.server_scenario[constants.ScenarioProperty.TITLE] = self.title_edit.text()
-        self.scenario.server_scenario[constants.ScenarioProperty.DESCRIPTION] = self.description_edit.text()
+        server_scenario = self.scenario.server_scenario
+        values = {constants.ScenarioProperty.DESCRIPTION: self.description_edit.text(),
+                  constants.ScenarioProperty.GAME_YEAR_RANGE: (self.game_year_from.value(), self.game_year_to.value())}
+        if self.title_edit.text().strip():
+            values[constants.ScenarioProperty.TITLE] = self.title_edit.text()
+        for key, value in values.items():
+            # defaults that were only shown are not stored, that would be an unsaved change
+            if server_scenario[key] != value:
+                server_scenario[key] = value
 
         return True

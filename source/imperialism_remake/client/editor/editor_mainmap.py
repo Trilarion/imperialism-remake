@@ -71,8 +71,23 @@ class EditorMainMap(MainMap):
         # get mouse position in scene coordinates
         scene_position = self.mapToScene(event.pos()) / constants.TILE_SIZE
         column, row = self.scenario.server_scenario.map_position(scene_position.x(), scene_position.y())
+        if column < 0:
+            # outside the map
+            return
 
-        # create context menu
+        self._create_context_menu(column, row).exec(event.globalPos())
+
+    def _create_context_menu(self, column: int, row: int) -> QtWidgets.QMenu:
+        """
+        Create the context menu of a tile.
+
+        Args:
+            column: Column of the tile.
+            row: Row of the tile.
+
+        Returns:
+            The menu.
+        """
         menu = QtWidgets.QMenu(self)
 
         # change terrain
@@ -86,6 +101,8 @@ class EditorMainMap(MainMap):
 
             province = self._add_menu_item_province_info(column, menu, row)
 
+            self._add_menu_item_set_town(column, menu, province, row)
+
             nation = self._add_menu_item_nation_info(column, menu, row)
 
             self._add_menu_item_set_nation(column, menu, nation, province, row)
@@ -96,11 +113,11 @@ class EditorMainMap(MainMap):
 
             self._add_menu_item_workforce(column, menu, row)
 
-        menu.exec(event.globalPos())
+        return menu
 
     def _add_menu_item_workforce(self, column, menu, row) -> None:
         """
-        Add menu item workforce.
+        Add menu item workforce. Workers belong to the nation of the tile, without a nation there is no item.
 
         Args:
             column: Value used for column.
@@ -110,6 +127,8 @@ class EditorMainMap(MainMap):
         on_workforce = None
 
         selected_nation = self.scenario.server_scenario.nation_at(row, column)
+        if selected_nation is None:
+            return
         workforces = self.scenario.server_scenario.get_nation_asset(selected_nation).get_workforces()
 
         for id, w in workforces.items():
@@ -142,16 +161,15 @@ class EditorMainMap(MainMap):
         server_scenario = self.scenario.server_scenario
         not_on_road = not server_scenario.is_on_road(row, column)
 
-        # neighbored tiles (column, row) that are on a road, neighbors outside the map are None
+        # neighbored tiles (column, row) that are on a road
         road_tiles = [[neighbor[0], neighbor[1]]
                       for neighbor in server_scenario.neighbored_tiles(column, row)
-                      if neighbor is not None and server_scenario.is_on_road(neighbor[1], neighbor[0])]
+                      if server_scenario.is_on_road(neighbor[1], neighbor[0])]
 
         if not_on_road:
-            province_id = self.scenario.server_scenario.province_at(column, row)
-            city_position = self.scenario.server_scenario.province_property(province_id,
-                                                                            constants.ProvinceProperty.TOWN_LOCATION)
-            if city_position in self.scenario.server_scenario.neighbored_tiles(column, row):
+            # None, if the tile has no province or the province has no town
+            city_position = server_scenario.town_location(server_scenario.province_at(column, row))
+            if city_position in server_scenario.neighbored_tiles(column, row):
                 a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'),
                                      'Start road from city',
                                      self,
@@ -337,7 +355,7 @@ class EditorMainMap(MainMap):
             Result produced by this operation.
         """
         nation = self.scenario.server_scenario.nation_at(row, column)
-        if nation:
+        if nation is not None:
             a = qt.create_action(tools.load_ui_icon('icon.editor.nation_info.png'), 'Nation info', self,
                                  partial(self.nation_info.emit, nation))
             menu.addAction(a)
@@ -356,11 +374,40 @@ class EditorMainMap(MainMap):
             Result produced by this operation.
         """
         province = self.scenario.server_scenario.province_at(column, row)
-        if province:
+        if province is not None:
             a = qt.create_action(tools.load_ui_icon('icon.editor.province_info.png'), 'Province info', self,
                                  partial(self.province_info.emit, province))
             menu.addAction(a)
         return province
+
+    def _add_menu_item_set_town(self, column, menu, province, row) -> None:
+        """
+        Add the menu item that places the town of a province, unless the tile has no province or is the town already.
+
+        Args:
+            column: Column of the tile.
+            menu: The menu.
+            province: Province of the tile or None.
+            row: Row of the tile.
+        """
+        if province is None or self.scenario.server_scenario.town_location(province) == [column, row]:
+            return
+        a = qt.create_action(tools.load_ui_icon('icon.editor.province_info.png'), 'Set town', self,
+                             partial(self._set_town_event, column, row, province))
+        menu.addAction(a)
+
+    def _set_town_event(self, column, row, province) -> None:
+        """
+        Place the town of a province.
+
+        Args:
+            column: Column of the tile.
+            row: Row of the tile.
+            province: The province.
+        """
+        self.scenario.server_scenario.set_town(province, column, row)
+
+        self.redraw_provinces()
 
     def _add_menu_item_set_resource(self, column, menu, row) -> None:
         """
@@ -387,11 +434,10 @@ class EditorMainMap(MainMap):
 
         terrain = self.scenario.server_scenario.terrain_at(column, row)
         province = self.scenario.server_scenario.province_at(column, row)
-        if province:
-            if terrain == TerrainType.SEA.value:
-                self.scenario.server_scenario.remove_province_map_tile(province, [column, row])
+        if province is not None and terrain == TerrainType.SEA.value:
+            self.scenario.server_scenario.remove_province_map_tile(province, [column, row])
 
-        self._draw_province_and_nation_borders()
+        self.redraw_provinces()
 
     def change_nation_tile(self, row, column, province) -> None:
         """
@@ -406,4 +452,4 @@ class EditorMainMap(MainMap):
 
         self.scenario.server_scenario.change_province_map_tile(province, [column, row])
 
-        self._draw_province_and_nation_borders()
+        self.redraw_provinces()

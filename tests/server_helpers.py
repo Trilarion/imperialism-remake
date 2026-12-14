@@ -95,4 +95,54 @@ def no_nations(file_name: str) -> None:
     """
     archive = scenario_archive.ScenarioArchive.read(SAVED_GAME)
     archive.nations.clear()
+    for province in archive.provinces:
+        province.nation = None
+    archive.write(file_name)
+
+
+def no_title(file_name: str) -> None:
+    """
+    Write a scenario without a title.
+    """
+    archive = scenario_archive.ScenarioArchive.read(SAVED_GAME)
+    archive.properties.title = None
+    archive.write(file_name)
+
+
+def no_descriptions(file_name: str) -> None:
+    """
+    Write a scenario without a description, whose first nation has no name, color and description.
+    """
+    archive = scenario_archive.ScenarioArchive.read(SAVED_GAME)
+    archive.properties.description = None
+    nation = archive.nations[0]
+    nation.name = nation.color = nation.description = None
+    archive.write(file_name)
+
+
+def no_capital(file_name: str) -> None:
+    """
+    Write a scenario whose first nation has no capital.
+    """
+    archive = scenario_archive.ScenarioArchive.read(SAVED_GAME)
+    archive.nations[0].capital_province = None
+    archive.write(file_name)
+
+
+def no_capital_town(file_name: str) -> None:
+    """
+    Write a scenario whose first nation has a capital without a town.
+    """
+    archive = scenario_archive.ScenarioArchive.read(SAVED_GAME)
+    capital = next(province for province in archive.provinces if province.id == archive.nations[0].capital_province)
+    capital.town_location = None
+    archive.write(file_name)
+
+
+def no_rules(file_name: str) -> None:
+    """
+    Write a scenario that does not name its rules.
+    """
+    archive = scenario_archive.ScenarioArchive.read(SAVED_GAME)
+    archive.properties.rules = None
     archive.write(file_name)

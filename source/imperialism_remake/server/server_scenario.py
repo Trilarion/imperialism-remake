@@ -35,14 +35,21 @@ from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.technology_type import TechnologyType
+from imperialism_remake.server.models.terrain_type import TerrainType
 
 logger: logging.Logger = logging.getLogger(__name__)
 
 #: errors of an unknown scenario id, a file that cannot be read or written or is not a valid scenario archive
 SCENARIO_ERRORS = (ValueError, KeyError, IndexError, OSError, zipfile.BadZipFile, zlib.error)
 
+#: color of nations without one, differs from the light gray background of the political maps
+DEFAULT_NATION_COLOR = '#808080'
 
-# TODO rivers are implemented inefficiently
+#: first and last year of a game in scenarios that do not define them
+DEFAULT_GAME_YEAR_RANGE = (1814, 1914)
+
+
+# rivers are a plain list of tile lists that is searched linearly, which is fast enough for the few rivers of a map
 
 class ServerScenario:
     """
@@ -132,26 +139,27 @@ class ServerScenario:
 
         Returns:
             Result produced by this operation.
-        """
-        # TODO what if not a valid scenario file, we should raise an error then
 
+        Raises:
+            SCENARIO_ERRORS: If the file cannot be read, is not a valid and consistent scenario archive or
+                names no rules.
+        """
         logger.debug('from_file file: %s', file_path)
 
         server_scenario = ServerScenario(ServerScenarioBase())
 
-        properties, maps, provinces, nations = scenario_archive.ScenarioArchive.read(file_path).to_runtime()
+        archive = scenario_archive.ScenarioArchive.read(file_path)
+        archive.check_consistency()
+        properties, maps, provinces, nations = archive.to_runtime()
         server_scenario.get_scenario_base().properties = properties
         server_scenario.get_scenario_base().maps = maps
         server_scenario.get_scenario_base().provinces = provinces
-        # TODO check all ids are smaller then len()
-
         server_scenario.get_scenario_base().nations = nations
-        # TODO check all ids are smaller then len()
 
         # read rule file
-        # TODO how to specify which rules file apply
-        rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER,
-                                     server_scenario[constants.ScenarioProperty.RULES])
+        if constants.ScenarioProperty.RULES not in properties:
+            raise ValueError('The scenario {!r} names no rules.'.format(file_path))
+        rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER, properties[constants.ScenarioProperty.RULES])
         server_scenario.get_scenario_base().rules = ScenarioRules.from_file(
             rule_file
         ).to_runtime_data()
@@ -591,8 +599,8 @@ class ServerScenario:
             else:
                 return None
         elif direction is constants.TileDirections.NORTH_WEST:
-            # north-west
-            if row > 0:
+            # north-west, even rows start left of odd rows
+            if row > 0 and (row % 2 == 1 or column > 0):
                 if row % 2 == 0:
                     # even rows (0, 2, 4, ..)
                     return [column - 1, row - 1]
@@ -602,8 +610,9 @@ class ServerScenario:
             else:
                 return None
         elif direction is constants.TileDirections.NORTH_EAST:
-            # north-east
-            if row > 0:
+            # north-east, odd rows end right of even rows
+            if row > 0 and (
+                    row % 2 == 0 or column < self._scenario_base.properties[constants.ScenarioProperty.MAP_COLUMNS] - 1):
                 if row % 2 == 0:
                     # even rows (0, 2, 4, ..)
                     return [column, row - 1]
@@ -619,8 +628,9 @@ class ServerScenario:
             else:
                 return None
         elif direction is constants.TileDirections.SOUTH_EAST:
-            # south-east
-            if row < self._scenario_base.properties[constants.ScenarioProperty.MAP_ROWS] - 1:
+            # south-east, odd rows end right of even rows
+            if row < self._scenario_base.properties[constants.ScenarioProperty.MAP_ROWS] - 1 and (
+                    row % 2 == 0 or column < self._scenario_base.properties[constants.ScenarioProperty.MAP_COLUMNS] - 1):
                 if row % 2 == 0:
                     # even rows (0, 2, 4, ..)
                     return [column, row + 1]
@@ -630,8 +640,9 @@ class ServerScenario:
             else:
                 return None
         elif direction is constants.TileDirections.SOUTH_WEST:
-            # south-west
-            if row < self._scenario_base.properties[constants.ScenarioProperty.MAP_ROWS] - 1:
+            # south-west, even rows start left of odd rows
+            if row < self._scenario_base.properties[constants.ScenarioProperty.MAP_ROWS] - 1 and (
+                    row % 2 == 1 or column > 0):
                 if row % 2 == 0:
                     # even rows (0, 2, 4, ..)
                     return [column - 1, row + 1]
@@ -643,20 +654,18 @@ class ServerScenario:
 
     def neighbored_tiles(self, column, row):
         """
-        For all directions, get all neighbored tiles. Just executes neighbor_position() for all possible
-        TileDirections
+        Return the neighbored tiles in all directions (see neighbor_position()). Tiles at the edge of the map have fewer
+        neighbors.
 
         Args:
-            column: Value used for column.
-            row: Value used for row.
+            column: Column of the tile.
+            row: Row of the tile.
 
         Returns:
-            Result produced by this operation.
+            Neighbored tiles [column, row] inside the map.
         """
-        tiles = []
-        for direction in constants.TileDirections:
-            tiles.append(self.neighbor_position(column, row, direction))
-        return tiles
+        neighbors = (self.neighbor_position(column, row, direction) for direction in constants.TileDirections)
+        return [neighbor for neighbor in neighbors if neighbor is not None]
 
     def __setitem__(self, key, value) -> None:
         """
@@ -675,7 +684,8 @@ class ServerScenario:
 
     def __getitem__(self, key):
         """
-        Given a key, returns a scenario property. One can only obtain properties that have been set before.
+        Given a key, returns a scenario property. One can only obtain properties that have been set before, except for
+        the description and the range of game years, which have defaults.
 
         Args:
             key: The key
@@ -684,11 +694,30 @@ class ServerScenario:
             The value
 
         Raises:
-            RuntimeError: Raised when the operation cannot complete.
+            RuntimeError: If the property is absent and has no default.
         """
         if key not in self._scenario_base.properties:
+            # new scenarios do not have these properties, the defaults are not stored
+            if key == constants.ScenarioProperty.DESCRIPTION:
+                return ''
+            if key == constants.ScenarioProperty.GAME_YEAR_RANGE:
+                return DEFAULT_GAME_YEAR_RANGE
             raise RuntimeError('Unknown property {}.'.format(key))
         return self._scenario_base.properties[key]
+
+    @staticmethod
+    def _unused_id(elements: dict[int, dict]) -> int:
+        """
+        Return an id for a new province or nation. The number of elements is not suitable, because removing elements
+        leaves gaps in the ids.
+
+        Args:
+            elements: The existing provinces or nations by id.
+
+        Returns:
+            The id after the highest existing one.
+        """
+        return max(elements, default=-1) + 1
 
     def add_province(self) -> int:
         """
@@ -697,12 +726,10 @@ class ServerScenario:
         Returns:
             Result produced by this operation.
         """
-        province = len(
-            self._scenario_base.provinces)  # this always works because we check after loading the integrity of the keys
+        province = self._unused_id(self._scenario_base.provinces)
 
         logger.debug('add_province province:%s', province)
 
-        # TODO unless we delete provinces, some more checks might be good here (like first non-used)
         self._scenario_base.provinces[province] = {
             constants.ProvinceProperty.TILES: [],
             constants.ProvinceProperty.NATION: None
@@ -711,7 +738,8 @@ class ServerScenario:
 
     def remove_province(self, province) -> None:
         """
-        Removes a province. Call from editor. This has irreversible and very far reaching consequences.
+        Removes a province. Call from editor. This has irreversible and very far reaching consequences. If it was the
+        capital province of a nation, the nation has no capital province afterwards.
 
         Args:
             province: Province
@@ -724,12 +752,24 @@ class ServerScenario:
         if province not in self._scenario_base.provinces:
             raise RuntimeError('Unknown province {}.'.format(province))
 
-        # delete reference to province in nation
-        nation = self._scenario_base.provinces[province][constants.ProvinceProperty.NATION]
-        self._scenario_base.nations[nation][constants.NationProperty.PROVINCES].remove(province)
+        self._remove_province_from_nations(province)
 
         # delete province
         del self._scenario_base.provinces[province]
+
+    def _remove_province_from_nations(self, province) -> None:
+        """
+        Remove all references of nations to a province, including as their capital. A province without a nation has
+        none.
+
+        Args:
+            province: Province
+        """
+        for nation in self._scenario_base.nations.values():
+            if province in nation[constants.NationProperty.PROVINCES]:
+                nation[constants.NationProperty.PROVINCES].remove(province)
+            if nation.get(constants.NationProperty.CAPITAL_PROVINCE) == province:
+                del nation[constants.NationProperty.CAPITAL_PROVINCE]
 
     def set_province_property(self, province, key, value) -> None:
         """
@@ -775,38 +815,81 @@ class ServerScenario:
 
     def change_province_map_tile(self, province, position) -> None:
         """
-        Adds a position to a province.
+        Moves a tile to a province. If the town of its previous province was there, that province has no town
+        afterwards. Nothing changes if the tile already belongs to the province or the province does not exist.
 
         Args:
-            province: Value used for province.
-            position: Value used for position.
-
-        Returns:
-            Result produced by this operation.
+            province: The new province.
+            position: The tile [column, row].
         """
         logger.debug('add_province_map_tile province:%s, position:%s', province, position)
 
         if province in self._scenario_base.provinces:
-            # todo remove from proper province
-            self.remove_province_map_tile(self.province_at(position[0], position[1]), position)
+            previous_province = self.province_at(position[0], position[1])
+            if previous_province == province:
+                return
+            self.remove_province_map_tile(previous_province, position)
             self._scenario_base.provinces[province][constants.ProvinceProperty.TILES].append(position)
 
     def remove_province_map_tile(self, province, position) -> None:
         """
-        Adds a position to a province.
+        Removes a tile from a province. If its town was there, the province has no town afterwards.
 
         Args:
-            province: Value used for province.
-            position: Value used for position.
-
-        Returns:
-            Result produced by this operation.
+            province: The province.
+            position: The tile [column, row].
         """
         logger.debug('remove_province_map_tile province:%s, position:%s', province, position)
 
         if province in self._scenario_base.provinces and position in self._scenario_base.provinces[province][
             constants.ProvinceProperty.TILES]:
             self._scenario_base.provinces[province][constants.ProvinceProperty.TILES].remove(position)
+            if self.town_location(province) == position:
+                del self._scenario_base.provinces[province][constants.ProvinceProperty.TOWN_LOCATION]
+
+    def nation_of_province(self, province) -> int | None:
+        """
+        Return the nation a province belongs to.
+
+        Args:
+            province: The province.
+
+        Returns:
+            The nation, None if the province does not exist or belongs to no nation.
+        """
+        return self._scenario_base.provinces.get(province, {}).get(constants.ProvinceProperty.NATION)
+
+    def town_location(self, province) -> list[int] | None:
+        """
+        Return where the town of a province is.
+
+        Args:
+            province: The province.
+
+        Returns:
+            The tile [column, row], None if the province does not exist or has no town.
+        """
+        return self._scenario_base.provinces.get(province, {}).get(constants.ProvinceProperty.TOWN_LOCATION)
+
+    def set_town(self, province, column: int, row: int) -> None:
+        """
+        Place the town of a province. It replaces the previous town, each province has only one.
+
+        Args:
+            province: The province.
+            column: Column of the tile.
+            row: Row of the tile.
+
+        Raises:
+            RuntimeError: If the province does not exist.
+            ValueError: If the tile does not belong to the province or is sea.
+        """
+        position = [column, row]
+        if position not in self.province_property(province, constants.ProvinceProperty.TILES):
+            raise ValueError('Tile {} does not belong to province {}.'.format(position, province))
+        if self.terrain_at(column, row) == TerrainType.SEA.value:
+            raise ValueError('Tile {} is sea.'.format(position))
+        self.set_province_property(province, constants.ProvinceProperty.TOWN_LOCATION, position)
 
     def provinces(self):
         """
@@ -832,7 +915,6 @@ class ServerScenario:
         """
         logger.debug('provinces_of_nation nation:%s', nation)
 
-        # TODO not needed, replace
         if nation in self._scenario_base.nations:
             return self._scenario_base.nations[nation][constants.NationProperty.PROVINCES]
         else:
@@ -851,7 +933,7 @@ class ServerScenario:
         """
         # logger.debug('province_at column:%s, row:%s', column, row)
 
-        #  TODO speed up by having a reference in the map. (see also programmers.SE question)
+        # linear search over all provinces, a tile to province index would be faster but must follow every tile change
         position = [column, row]
         for province in self._scenario_base.provinces:
             if position in self._scenario_base.provinces[province][constants.ProvinceProperty.TILES]:
@@ -860,16 +942,26 @@ class ServerScenario:
 
     def transfer_province_to_nation(self, province, nation) -> None:
         """
-        Moves a province to a nation.
+        Moves a province to a nation. If it was the capital province of its previous nation, that nation has no capital
+        province afterwards. Nothing changes if the province already belongs to the nation.
 
         Args:
             province: Value used for province.
             nation: Value used for nation.
+
+        Raises:
+            RuntimeError: If the province or the nation does not exist.
         """
         logger.debug('transfer_province_to_nation province:%s, nation:%s', province, nation)
 
-        # TODO this is not right yet
-        # wire it in both ways
+        if province not in self._scenario_base.provinces:
+            raise RuntimeError('Unknown province {}.'.format(province))
+        if nation not in self._scenario_base.nations:
+            raise RuntimeError('Unknown nation {}.'.format(nation))
+        if self._scenario_base.provinces[province].get(constants.ProvinceProperty.NATION) == nation:
+            return
+
+        self._remove_province_from_nations(province)
         self._scenario_base.nations[nation][constants.NationProperty.PROVINCES].append(province)
         self._scenario_base.provinces[province][constants.ProvinceProperty.NATION] = nation
 
@@ -907,12 +999,10 @@ class ServerScenario:
         Returns:
             Result produced by this operation.
         """
-        nation = len(
-            self._scenario_base.nations)  # this always gives a new unique number because we check after loading
+        nation = self._unused_id(self._scenario_base.nations)
 
         logger.debug('add_nation nation:%s', nation)
 
-        # TODO as long as we do not delete nations, some more checks here might be good
         self._scenario_base.nations[nation] = {
             constants.NationProperty.PROVINCES: [],
         }
@@ -966,18 +1056,17 @@ class ServerScenario:
 
     def nation_property(self, nation_key, property_key):
         """
-        Gets a nation property. One can only obtain properties that have been set before and only for nations
-        that exist.
+        Gets a nation property. Only for nations that exist. Absent properties have defaults, except for the provinces.
 
         Args:
-            nation_key: Value used for nation key.
-            property_key: Value used for property key.
+            nation_key: Id of the nation.
+            property_key: The property (constants.NationProperty).
 
         Returns:
-            Result produced by this operation.
+            The value or the default of an absent property. The capital province is None if the nation has none.
 
         Raises:
-            RuntimeError: Raised when the operation cannot complete.
+            RuntimeError: If the nation does not exist or the property is absent and has no default.
         """
         logger.debug('nation_property nation_key:%s, property_key:%s', nation_key, property_key)
 
@@ -986,17 +1075,54 @@ class ServerScenario:
         except KeyError:
             raise RuntimeError('Unknown nation "{}" (known nations: {}).'
                                .format(nation_key, ", ".join([str(key) for key in self._scenario_base.nations])))
-        # TODO remove this once scenario is saved with this property
+        # these properties can be absent: scenarios need not store them, new nations do not have them and clients do not
+        # get those of other nations
         if constants.NationProperty.ASSETS not in nation:
             nation[constants.NationProperty.ASSETS] = NationAsset(nation_key)
         if constants.NationProperty.PROSPECTOR_RESOURCE_STATE not in nation:
             nation[constants.NationProperty.PROSPECTOR_RESOURCE_STATE] = {}
-        # end of TODO
-        try:
+        if property_key in nation:
             return nation[property_key]
+        # these defaults are not stored, so that saving a scenario does not add them
+        defaults = {
+            constants.NationProperty.COLOR: DEFAULT_NATION_COLOR,
+            constants.NationProperty.NAME: 'Nation {}'.format(nation_key),
+            constants.NationProperty.DESCRIPTION: '',
+            constants.NationProperty.CAPITAL_PROVINCE: None
+        }
+        try:
+            return defaults[property_key]
         except KeyError:
             raise RuntimeError('Unknown nation property "{}" (known properties: {}).'
                                .format(property_key, ", ".join([str(key) for key in nation])))
+
+    def nations_without_capital(self) -> list[int]:
+        """
+        Find the incomplete nations, that is those without a capital or whose capital has no town.
+
+        Returns:
+            Ids of the nations.
+        """
+        nations = []
+        for nation in self.nations():
+            capital = self.nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE)
+            if self.town_location(capital) is None:
+                nations.append(nation)
+        return nations
+
+    def check_capitals(self) -> None:
+        """
+        Check that every nation has a capital with a town. Only then the scenario can be saved and played, also if
+        players choose other nations.
+
+        Raises:
+            ValueError: If a nation has no capital or its capital has no town.
+        """
+        nations = self.nations_without_capital()
+        if nations:
+            names = ['{} ({})'.format(self.nation_property(nation, constants.NationProperty.NAME), nation)
+                     for nation in nations]
+            raise ValueError('Nations without a capital with a town: {}.'.format(', '.join(names)))
 
     def get_capital_position(self, nation_id):
         """
@@ -1007,27 +1133,45 @@ class ServerScenario:
 
         Returns:
             Result produced by this operation.
+
+        Raises:
+            RuntimeError: If the nation does not exist or has no capital or the capital has no town.
         """
         logger.debug('get_capital_position nation_id:%s', nation_id)
         province_id = self.nation_property(nation_id, constants.NationProperty.CAPITAL_PROVINCE)
+        if province_id is None:
+            raise RuntimeError('Nation {} has no capital.'.format(nation_id))
         column, row = self.province_property(province_id, constants.ProvinceProperty.TOWN_LOCATION)
         logger.debug('get_capital_position column:%s, row:%s', column, row)
         return column, row
 
     def save(self, file_name) -> None:
         """
-        Saves/serializes all internal variables into a zipped archive.
+        Saves/serializes all internal variables into a zipped archive. If that fails, an existing file is not changed.
 
         Args:
             file_name: Value used for file name.
+
+        Raises:
+            ValueError: If a nation has no capital or its capital has no town.
+            OSError: If the file cannot be written.
         """
         logger.debug('save file_name:%s', file_name)
 
-        scenario_archive.ScenarioArchive.from_runtime(self._scenario_base.properties, self._scenario_base.maps,
-                                                      self._scenario_base.provinces,
-                                                      self._scenario_base.nations).write(file_name)
+        self.check_capitals()
 
-        # rules are never updated by this mechanism
+        self.to_archive().write(file_name)
+
+    def to_archive(self) -> scenario_archive.ScenarioArchive:
+        """
+        Convert the scenario to the content of a scenario file. The rules are not part of it.
+
+        Returns:
+            The content, independent of later changes of the scenario.
+        """
+        return scenario_archive.ScenarioArchive.from_runtime(self._scenario_base.properties, self._scenario_base.maps,
+                                                             self._scenario_base.provinces,
+                                                             self._scenario_base.nations)
 
     def get_terrain_settings(self):
         """

@@ -24,6 +24,7 @@ import server_helpers
 from imperialism_remake.base import constants
 from imperialism_remake.server import messages, server_lobby
 from imperialism_remake.server.server_network_client import ServerNetworkClient
+from imperialism_remake.server.server_scenario import DEFAULT_NATION_COLOR
 
 
 class _FakeScenario:
@@ -48,6 +49,9 @@ class _FakeScenario:
 
     def nation_property(self, nation, key):
         return '{}-{}'.format(key.name, nation)
+
+    def check_capitals(self):
+        pass
 
     def provinces_of_nation(self, nation):
         return self._provinces[nation]
@@ -163,6 +167,22 @@ def test_local_client_previews_saved_game(client) -> None:
     assert preview.title == 'Europe 1814'
 
 
+def test_preview_of_scenario_with_missing_properties(client, tmp_path) -> None:
+    """
+    Missing descriptions and missing nation properties are replaced by defaults.
+    """
+    file_name = str(tmp_path / 'unfinished.scenario')
+    server_helpers.no_descriptions(file_name)
+    client.is_local = True
+    _preview(client, file_name=file_name)
+
+    [(action, preview)] = client.sent
+    assert action == constants.M.LOBBY_SCENARIO_PREVIEW
+    assert preview.description == ''
+    nation = preview.nations[0]
+    assert (nation.name, nation.color, nation.description) == ('Nation {}'.format(nation.id), DEFAULT_NATION_COLOR, '')
+
+
 def test_remote_client_cannot_preview_files(client) -> None:
     """
     Other clients cannot make the server open files.
@@ -186,7 +206,9 @@ def test_preview_of_broken_file_is_refused(client, file_name) -> None:
 
 
 @pytest.mark.parametrize('write_file', [server_helpers.corrupt_data, server_helpers.tiles_outside_map,
-                                        server_helpers.no_nations])
+                                        server_helpers.no_nations, server_helpers.no_rules,
+                                        server_helpers.no_title, server_helpers.no_capital,
+                                        server_helpers.no_capital_town])
 def test_preview_of_damaged_scenario_is_refused(client, tmp_path, write_file) -> None:
     """
     An archive with damaged data or a scenario that cannot be shown is refused and raises nothing.

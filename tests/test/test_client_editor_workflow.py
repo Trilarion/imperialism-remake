@@ -1,0 +1,342 @@
+# Imperialism remake
+# Copyright (c) 2026 The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+Tests creating and completing scenarios in the editor with the map and the dialogs together.
+"""
+
+from unittest import mock
+
+import pytest
+import server_helpers
+from PySide6 import QtWidgets
+
+from imperialism_remake.base import constants
+from imperialism_remake.base.constants import ScenarioProperty
+from imperialism_remake.client.editor.editor_screen import EditorScreen
+from imperialism_remake.client.editor.nation_properties_widget import NationPropertiesWidget
+from imperialism_remake.client.editor.province_property_widget import ProvincePropertiesWidget
+from imperialism_remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
+from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
+from imperialism_remake.client.graphics.game_dialog import GameDialog
+from imperialism_remake.server import messages
+from imperialism_remake.server.server_game import GameReceiver
+from imperialism_remake.server.server_lobby import LobbyReceiver
+
+Button = QtWidgets.QMessageBox.StandardButton
+
+
+@pytest.fixture
+def question(monkeypatch) -> mock.Mock:
+    """
+    Replaces the question about unsaved changes, which would block. The answer is to discard them, also when the window
+    closes at the end of a test.
+    """
+    question = mock.Mock(return_value=Button.Discard)
+    monkeypatch.setattr(QtWidgets.QMessageBox, 'question', question)
+    return question
+
+
+@pytest.fixture
+def screen(qtbot, question) -> EditorScreen:
+    """
+    The editor without a scenario.
+    """
+    main_window = QtWidgets.QWidget()
+    qtbot.addWidget(main_window)
+    client = mock.Mock(main_window=main_window, show_help_browser=lambda: None)
+    screen = EditorScreen(client)
+    qtbot.addWidget(screen)
+    return screen
+
+
+def _create_scenario(screen) -> None:
+    """
+    Create a new scenario, which is all sea.
+    """
+    screen.scenario.create({ScenarioProperty.TITLE: 'New', ScenarioProperty.MAP_COLUMNS: 6,
+                            ScenarioProperty.MAP_ROWS: 5})
+
+
+def _menu(screen, column: int, row: int) -> dict:
+    """
+    The actions in the context menu of a tile by text.
+    """
+    return {action.text(): action for action in screen.main_map._create_context_menu(column, row).actions()}
+
+
+def _open(screen, open_dialog, widget_class) -> QtWidgets.QWidget:
+    """
+    Open a dialog and return its content.
+    """
+    open_dialog()
+    [widget] = screen._client.main_window.findChildren(widget_class)
+    return widget
+
+
+def _close(qtbot, screen) -> None:
+    """
+    Close the open dialog.
+    """
+    [dialog] = screen._client.main_window.findChildren(GameDialog)
+    dialog.close()
+    qtbot.waitUntil(lambda: not screen._client.main_window.findChildren(GameDialog))
+
+
+def test_create_complete_scenario(qtbot, screen, monkeypatch, tmp_path) -> None:
+    """
+    From a new scenario to a game, only with the functions of the editor.
+    """
+    toolbar = {action.text(): action for action in screen._toolbar.actions()}
+    file_name = str(tmp_path / 'new.scenario')
+    monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName', lambda *args: (file_name, ''))
+    _create_scenario(screen)
+    scenario = screen.scenario.server_scenario
+    widget = _open(screen, toolbar['Edit general properties'].trigger, ScenarioPropertiesWidget)
+    qtbot.keyClicks(widget.description_edit, 'A small world')
+    widget.game_year_to.setValue(1850)
+    _close(qtbot, screen)
+    tiles = [(0, 0), (1, 0), (5, 4)]
+    for column, row in tiles:
+        scenario.set_terrain_at(column, row, 1)
+        screen.main_map.change_texture_tile(row, column)
+
+    monkeypatch.setattr(QtWidgets.QInputDialog, 'getText', lambda *args: ('Prussia', True))
+    _open(screen, toolbar['Edit nations'].trigger, NationPropertiesWidget).add_nation()
+    _close(qtbot, screen)
+    toolbar['Save scenario'].trigger()
+    assert 'Prussia: no capital' in screen._client.show_warning.call_args.args[0]
+
+    monkeypatch.setattr(QtWidgets.QInputDialog, 'getText', lambda *args: ('Berlin', True))
+    widget = _open(screen, toolbar['Edit provinces'].trigger, ProvincePropertiesWidget)
+    widget.add_province()
+    qtbot.keyClicks(widget.nation_combobox, 'Prussia')
+    _close(qtbot, screen)
+
+    for column, row in tiles:
+        assert 'Set town' not in _menu(screen, column, row)
+        widget = _open(screen, _menu(screen, column, row)['Set nation'].trigger, SetNationWidget)
+        qtbot.keyClicks(widget.nation_combobox, 'Prussia')
+        _close(qtbot, screen)
+    assert scenario.province_property(0, constants.ProvinceProperty.TILES) == [list(tile) for tile in tiles]
+
+    # both ids are 0
+    menu = _menu(screen, 0, 0)
+    assert {'Province info', 'Nation info', 'Set town', 'Add worker'} <= set(menu)
+    menu['Set town'].trigger()
+    assert 'Set town' not in _menu(screen, 0, 0)
+    assert len(screen.main_map._towns) == 3
+
+    widget = _open(screen, _menu(screen, 0, 0)['Nation info'].trigger, NationPropertiesWidget)
+    qtbot.keyClicks(widget.capital_combobox, 'Berlin')
+    _close(qtbot, screen)
+
+    screen._client.show_warning.reset_mock()
+    toolbar['Save scenario'].trigger()
+    screen._client.show_warning.assert_not_called()
+    screen._client.schedule_notification.assert_called_once_with('Saved to new.scenario')
+
+    # the editor can load it again and the server offers and starts it
+    screen._load_scenario(file_name)
+    assert screen.scenario.server_scenario is not scenario
+    assert screen.scenario.server_scenario[ScenarioProperty.DESCRIPTION] == 'A small world'
+    assert screen.scenario.server_scenario[ScenarioProperty.GAME_YEAR_RANGE] == (1814, 1850)
+    client = server_helpers.RecordingClient(is_local=True)
+    receivers = [LobbyReceiver([]), GameReceiver()]
+    for receiver in receivers:
+        receiver.connect(client)
+    server_helpers.deliver(client, constants.C.LOBBY, constants.M.LOBBY_SCENARIO_PREVIEW,
+                           messages.ScenarioPreviewRequest(file_name=file_name))
+    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST,
+                           messages.GameLoadRequest(file_name=file_name, nation=0))
+    # the capital is at the edge of the map
+    server_helpers.deliver(client, constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST,
+                           messages.TurnPlannedContent(nation=0, workforces=[]))
+    assert [action for action, _ in client.sent] == [
+        constants.M.LOBBY_SCENARIO_PREVIEW, constants.M.GAME_LOAD_RESPONSE, constants.M.GAME_TURN_PROCESS_RESPONSE]
+
+
+def test_context_menu_of_every_tile(screen) -> None:
+    """
+    The menu works on all land and sea tiles without a province, also at the edges.
+    """
+    _create_scenario(screen)
+    scenario = screen.scenario.server_scenario
+    for row in range(5):
+        for column in range(6):
+            assert set(_menu(screen, column, row)) == {'Set terrain'}
+            scenario.set_terrain_at(column, row, 1)
+            menu = _menu(screen, column, row)
+            assert 'Set nation' in menu
+            assert not {'Set town', 'Add worker', 'Province info', 'Nation info'} & set(menu)
+            scenario.set_terrain_at(column, row, 0)
+
+
+def test_town_in_sea_is_removed(screen) -> None:
+    """
+    If the tile of a town becomes sea, the province has no town and it is not drawn anymore.
+    """
+    screen._load_scenario(server_helpers.SAVED_GAME)
+    scenario = screen.scenario.server_scenario
+    drawn = len(screen.main_map._towns)
+    column, row = scenario.town_location(0)
+
+    scenario.set_terrain_at(column, row, 0)
+    screen.main_map.change_texture_tile(row, column)
+
+    assert scenario.town_location(0) is None
+    assert len(screen.main_map._towns) == drawn - 3
+
+
+def test_load_several_scenarios(screen) -> None:
+    """
+    Scenarios can be loaded and created one after the other.
+    """
+    screen._load_scenario(server_helpers.SAVED_GAME)
+    drawn = len(screen.main_map._towns)
+    screen._load_scenario(server_helpers.SAVED_GAME)
+    assert len(screen.main_map._towns) == drawn > 0
+    _create_scenario(screen)
+    assert screen.main_map._towns == []
+
+
+def test_general_properties(qtbot, screen) -> None:
+    """
+    The years are in order and an empty title is not stored. Only looking at the defaults changes nothing.
+    """
+    _create_scenario(screen)
+    scenario = screen.scenario.server_scenario
+    widget = _open(screen, screen.general_properties_dialog, ScenarioPropertiesWidget)
+    assert (widget.game_year_from.value(), widget.game_year_to.value()) == (1814, 1914)
+    _close(qtbot, screen)
+    assert not screen.scenario.has_unsaved_changes()
+
+    widget = _open(screen, screen.general_properties_dialog, ScenarioPropertiesWidget)
+    widget.title_edit.setText(' ')
+    widget.game_year_from.setValue(1920)
+    assert widget.game_year_to.value() == 1920
+    widget.game_year_to.setValue(1900)
+    _close(qtbot, screen)
+
+    assert scenario[ScenarioProperty.TITLE] == 'New'
+    assert scenario[ScenarioProperty.GAME_YEAR_RANGE] == (1920, 1920)
+    assert screen.scenario.has_unsaved_changes()
+
+
+def test_unsaved_changes_are_detected(qtbot, screen, tmp_path) -> None:
+    """
+    Only changes of the content count, not looking at it, and not after they were taken back or saved.
+    """
+    assert not screen.scenario.has_unsaved_changes()
+    screen._load_scenario(server_helpers.SAVED_GAME)
+    for open_dialog, widget_class in ((screen.general_properties_dialog, ScenarioPropertiesWidget),
+                                      (screen.nations_dialog, NationPropertiesWidget),
+                                      (screen.provinces_dialog, ProvincePropertiesWidget)):
+        _open(screen, open_dialog, widget_class)
+        _close(qtbot, screen)
+    assert not screen.scenario.has_unsaved_changes()
+
+    scenario = screen.scenario.server_scenario
+    nation = scenario.add_nation()
+    assert screen.scenario.has_unsaved_changes()
+    scenario.remove_nation(nation)
+    assert not screen.scenario.has_unsaved_changes()
+
+    scenario.add_road((1, 1), (1, 2))
+    assert screen.scenario.has_unsaved_changes()
+    screen._save_scenario(str(tmp_path / 'saved.scenario'))
+    assert not screen.scenario.has_unsaved_changes()
+
+
+def _exit_to_menu(screen) -> bool:
+    """
+    Exit to the main menu and return whether that happened.
+    """
+    {action.text(): action for action in screen._toolbar.actions()}['Exit to main menu'].trigger()
+    return screen._client.switch_to_start_screen.called
+
+
+def _load(screen) -> bool:
+    """
+    Load a scenario and return whether that happened.
+    """
+    before = screen.scenario.server_scenario
+    with mock.patch.object(QtWidgets.QFileDialog, 'getOpenFileName', lambda *args: (server_helpers.SAVED_GAME, '')):
+        screen.load_scenario_dialog()
+    return screen.scenario.server_scenario is not before
+
+
+def _new(screen) -> bool:
+    """
+    Open the dialog for a new scenario and return whether that happened.
+    """
+    screen.new_scenario_dialog()
+    dialogs = screen._client.main_window.findChildren(GameDialog)
+    for dialog in dialogs:
+        # an open modal dialog would become the parent of the warnings in later tests
+        dialog.close()
+    return bool(dialogs)
+
+
+def _close_window(screen) -> bool:
+    """
+    Close the application window and return whether that happened.
+    """
+    screen._client.main_window.show()
+    return screen._client.main_window.close()
+
+
+@pytest.mark.parametrize('leave', [_exit_to_menu, _load, _new, _close_window])
+@pytest.mark.parametrize('answer, complete, file_chosen, leaves', [
+    (Button.Discard, True, True, True),
+    (Button.Cancel, True, True, False),
+    (Button.Save, True, True, True),
+    (Button.Save, True, False, False),
+    (Button.Save, False, True, False),
+])
+def test_question_about_unsaved_changes(screen, question, monkeypatch, tmp_path, leave, answer, complete, file_chosen,
+                                        leaves) -> None:
+    """
+    The scenario is only closed or replaced if the changes are saved or may be discarded.
+    """
+    _create_scenario(screen)
+    scenario = screen.scenario.server_scenario
+    scenario.set_terrain_at(0, 0, 1)
+    if not complete:
+        scenario.add_nation()
+    saved_file = tmp_path / 'saved.scenario'
+    monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName',
+                        lambda *args: (str(saved_file) if file_chosen else '', ''))
+    question.return_value = answer
+
+    assert leave(screen) == leaves
+
+    question.assert_called_once()
+    assert saved_file.exists() == (answer == Button.Save and leaves)
+    assert screen._client.show_warning.called == (not complete)
+    # the window closes at the end of the test
+    question.return_value = Button.Discard
+
+
+@pytest.mark.parametrize('leave', [_exit_to_menu, _load, _new, _close_window])
+def test_no_question_without_changes(screen, question, leave) -> None:
+    """
+    A scenario without changes is closed or replaced without a question.
+    """
+    _create_scenario(screen)
+
+    assert leave(screen)
+    question.assert_not_called()

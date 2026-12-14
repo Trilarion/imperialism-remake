@@ -484,10 +484,91 @@ class ScenarioArchive(_Record):
                 {record.id: record.to_runtime() for record in self.provinces},
                 {record.id: record.to_runtime() for record in self.nations})
 
+    def check_consistency(self) -> None:
+        """
+        Check that the records fit together: the map size, unique ids, province tiles inside the map and the references
+        between provinces and nations. Provinces without a nation and nations without a capital are allowed, so that
+        the editor can open and complete such scenarios (see ServerScenario.check_capitals). This is not part of the validation of the records, so that it
+        never prevents saving.
+
+        Raises:
+            ValueError: If the records do not fit together.
+        """
+        columns, rows = self.properties.map_columns, self.properties.map_rows
+        if columns is None or rows is None or columns < 1 or rows < 1:
+            raise ValueError('Invalid map size {} x {}.'.format(columns, rows))
+        for name, tiles in ((_MAP_TERRAIN, self.maps.terrain), (_MAP_RESOURCE, self.maps.resource)):
+            if len(tiles) != columns * rows:
+                raise ValueError('Map {} has {} tiles, expected {}.'.format(name, len(tiles), columns * rows))
+
+        provinces = {province.id: province for province in self.provinces}
+        if len(provinces) != len(self.provinces):
+            raise ValueError('Several provinces have the same id.')
+        nations = {nation.id: nation for nation in self.nations}
+        if len(nations) != len(self.nations):
+            raise ValueError('Several nations have the same id.')
+
+        self._check_provinces(nations, columns, rows)
+        self._check_nations(provinces)
+
+    def _check_provinces(self, nations: dict[int, NationRecord], columns: int, rows: int) -> None:
+        """
+        Check the positions of all provinces and that their nations list them.
+
+        Args:
+            nations: The nations by id.
+            columns: Number of map columns.
+            rows: Number of map rows.
+
+        Raises:
+            ValueError: If a province is inconsistent.
+        """
+        used_tiles = set()
+        for province in self.provinces:
+            tiles = province.tiles or []
+            positions = tiles if province.town_location is None else [*tiles, province.town_location]
+            for column, row in positions:
+                if not (0 <= column < columns and 0 <= row < rows):
+                    raise ValueError('Province {} has position ({}, {}) outside the map.'
+                                     .format(province.id, column, row))
+            for tile in tiles:
+                if tile in used_tiles:
+                    raise ValueError('Tile {} of province {} is used more than once.'.format(tile, province.id))
+                used_tiles.add(tile)
+            if province.nation is not None:
+                if province.nation not in nations:
+                    raise ValueError('Province {} has unknown nation {}.'.format(province.id, province.nation))
+                if province.id not in (nations[province.nation].provinces or []):
+                    raise ValueError('Nation {} does not list its province {}.'.format(province.nation, province.id))
+
+    def _check_nations(self, provinces: dict[int, ProvinceRecord]) -> None:
+        """
+        Check that all nations list only their own provinces, each once, and that their capital is one of them.
+
+        Args:
+            provinces: The provinces by id.
+
+        Raises:
+            ValueError: If a nation is inconsistent.
+        """
+        for nation in self.nations:
+            province_ids = nation.provinces or []
+            if len(set(province_ids)) != len(province_ids):
+                raise ValueError('Nation {} lists a province more than once.'.format(nation.id))
+            for province_id in province_ids:
+                if province_id not in provinces:
+                    raise ValueError('Nation {} has unknown province {}.'.format(nation.id, province_id))
+                if provinces[province_id].nation != nation.id:
+                    raise ValueError('Nation {} lists province {}, which belongs to nation {}.'
+                                     .format(nation.id, province_id, provinces[province_id].nation))
+            if nation.capital_province is not None and nation.capital_province not in province_ids:
+                raise ValueError('Nation {} does not own its capital province {}.'
+                                 .format(nation.id, nation.capital_province))
+
     @classmethod
     def read(cls, file_name: str) -> 'ScenarioArchive':
         """
-        Read and validate a scenario archive.
+        Read a scenario archive and validate its records, but not whether they fit together (see check_consistency).
 
         Args:
             file_name: The scenario file.

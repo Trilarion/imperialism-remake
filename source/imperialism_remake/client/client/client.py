@@ -354,10 +354,12 @@ class Client:
 
         elif action == constants.M.GAME_SAVE_RESPONSE:
             self.schedule_notification('Saved to {}'.format(os.path.basename(content.file_name)))
+            self.game_widget.saving_finished(content.file_name, True)
 
         elif action == constants.M.GAME_SAVE_REFUSED:
             self.show_warning('The game could not be saved to {}.\nAn existing file with this name was not changed.'
                               .format(os.path.basename(content.file_name)))
+            self.game_widget.saving_finished(content.file_name, False)
 
     def show_warning(self, text: str) -> None:
         """

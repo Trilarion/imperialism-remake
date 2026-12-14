@@ -21,7 +21,7 @@ The main game screen.
 import logging
 import uuid
 
-from PySide6 import QtGui, QtCore
+from PySide6 import QtGui, QtCore, QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.common.generic_screen import GenericScreen
@@ -59,6 +59,8 @@ class GameMainScreen(GenericScreen):
         logger.debug('__init__ server_base_scenario:%s, selected_nation:%s', server_base_scenario, selected_nation)
 
         self._selected_nation = selected_nation
+        # file the game is being saved to before leaving, empty if the player does not want to leave
+        self._leave_after_saving_to = ''
         self.scenario = GameScenario()
 
         self._main_map = MainMap(self.scenario, selected_nation)
@@ -116,6 +118,37 @@ class GameMainScreen(GenericScreen):
         self._selected_object.set_workforce_widgets_getter(lambda: self._workforce_widgets)
 
         logger.debug('__init__ finished')
+
+    def _exit(self) -> None:
+        """
+        Ask whether to save the game before leaving it. If so, the screen is left when the server confirms that the game
+        is saved (see saving_finished).
+        """
+        buttons = QtWidgets.QMessageBox.StandardButton
+        answer = QtWidgets.QMessageBox.question(self, 'Leave game',
+                                                'Do you want to save the game before leaving it?\n'
+                                                'Orders of the current turn are not saved.',
+                                                buttons.Save | buttons.Discard | buttons.Cancel, buttons.Save)
+        self._leave_after_saving_to = ''
+        if answer == buttons.Save:
+            self._leave_after_saving_to = self.save_scenario_dialog()
+        elif answer == buttons.Discard:
+            super()._exit()
+
+    def saving_finished(self, file_name: str, saved: bool) -> None:
+        """
+        The server answered a request to save the game. If the player wanted to leave after saving, leave now, but stay
+        if the game could not be saved.
+
+        Args:
+            file_name: The file of the request.
+            saved: Whether the game was saved.
+        """
+        if not self._leave_after_saving_to or file_name != self._leave_after_saving_to:
+            return
+        self._leave_after_saving_to = ''
+        if saved:
+            super()._exit()
 
     def _create_workforce_widget(self, row, col, workforce_type) -> None:
         """

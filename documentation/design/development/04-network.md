@@ -31,19 +31,20 @@ game code sees them; Python objects are never deserialized from the network.
   of scenarios it offers, so clients cannot make it open other files. Saved games are previewed and loaded by file
   name, which the server accepts only from the client on the hosting computer. Preview and load requests name
   either a scenario id or a file name.
-- If there is no preview (unknown scenario id, unreadable file, or a saved game requested from another computer),
-  the server answers with `LOBBY_SCENARIO_PREVIEW_REFUSED`, which only names the requested scenario or file. The
-  reason is logged on the server but not sent, so clients cannot find out which files exist there.
+- If there is no preview (unknown scenario id, unreadable file, a nation without a capital, or a saved game requested
+  from another computer), the server answers with `LOBBY_SCENARIO_PREVIEW_REFUSED`, which only names the
+  requested scenario or file. The reason is logged on the server but not sent, so clients cannot find out which
+  files exist there.
 - In the client the game lobby widget requests the scenario list and previews; the pages showing them only display
   the received content. It ignores replies the current page does not wait for, including previews of another
   scenario or saved game than the one requested last. The server lobby page handles its own messages.
 - A game is loaded completely before it replaces the running one. If that fails (unknown scenario id, unreadable
-  file, or a nation the scenario does not have), the server answers with `GAME_LOAD_REFUSED`, which like the refused
-  preview gives no reason, and the running game and its players stay. The client shows a warning and keeps its
-  current screen.
+  file, a nation the scenario does not have, or any nation without a capital), the server answers with
+  `GAME_LOAD_REFUSED`, which like the refused preview gives no reason, and the running game and its players stay. The
+  client shows a warning and keeps its current screen.
 - The server answers a request to save the running game with `GAME_SAVE_RESPONSE` or, if that fails, with
   `GAME_SAVE_REFUSED`; both name the file and the reason of a failure is logged on the server. The client reports the
-  result to the player only when the answer arrives.
+  result to the player only when the answer arrives. A player who saves when leaving the game also stays until then.
 - The system channel (shutdown, saving and loading games by file name, server monitor) is only available to
   clients connected from the same computer, that is the hosting player.
 - A client tells its name first. Until the server has accepted a name that is not blank, it drops the messages of

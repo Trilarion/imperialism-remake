@@ -33,8 +33,6 @@ class NationPropertiesWidget(QtWidgets.QWidget):
     Modify nation properties dialog
     """
 
-    # TODO when exiting redraw the big map
-
     def __init__(self, scenario, main_map, initial_nation=None) -> None:
         """
         Initialize the instance.
@@ -58,8 +56,9 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         toolbar = QtWidgets.QToolBar()
         a = qt.create_action(tools.load_ui_icon('icon.add.png'), 'Add nation', toolbar, self.add_nation)
         toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.delete.png'), 'Remove nation', toolbar, self.remove_nation)
-        toolbar.addAction(a)
+        self.remove_action = qt.create_action(tools.load_ui_icon('icon.delete.png'), 'Remove nation', toolbar,
+                                              self.remove_nation)
+        toolbar.addAction(self.remove_action)
         widget_layout.addLayout(qt.wrap_in_boxlayout(toolbar))
 
         # nation selection combo box
@@ -75,7 +74,8 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         # description
         self.description_edit = QtWidgets.QLineEdit()
         self.description_edit.setFixedWidth(300)
-        self.description_edit.setText('Test')
+        # only emitted for user input, not if a nation is selected
+        self.description_edit.textEdited.connect(self.description_edited)
         layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Description'), self.description_edit)))
 
         # color
@@ -85,9 +85,12 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Color'), self.color_picker)))
 
         # capital province
-        self.capital_province_edit = QtWidgets.QLineEdit()
-        self.capital_province_edit.setFixedWidth(300)
-        layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Capital'), self.capital_province_edit)))
+        self.capital_combobox = QtWidgets.QComboBox()
+        self.capital_combobox.setFixedWidth(300)
+        self.capital_combobox.setPlaceholderText('None')
+        # only emitted for user input, not if a nation is selected
+        self.capital_combobox.activated.connect(self.capital_chosen)
+        layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Capital'), self.capital_combobox)))
 
         # all provinces
         self.provinces_combobox = QtWidgets.QComboBox()
@@ -100,11 +103,12 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         # vertical stretch
         widget_layout.addStretch()
 
-        # reset content
+        # reset content, without nations no nation is selected
+        self._clear_info()
         self.reset_content()
 
         # select initial nation if given
-        if initial_nation:
+        if initial_nation is not None:
             index = utils.index_of_element(self.nations, initial_nation)
             self.nation_combobox.setCurrentIndex(index)
 
@@ -149,17 +153,17 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         A nation is selected
 
         Args:
-            index: Value used for index.
+            index: Position in the list of nations, -1 if no nation is selected.
         """
         logger.debug('nation_selected index:%s', index)
+
+        if index < 0:
+            self._clear_info()
+            return
 
         nation = self.nations[index]
         self.description_edit.setText(self.scenario.server_scenario.nation_property(nation,
                                                                                     constants.NationProperty.DESCRIPTION))
-
-        province = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE)
-        self.capital_province_edit.setText(self.scenario.server_scenario.province_property(province,
-                                                                                           constants.ProvinceProperty.NAME))
 
         # color
         color_name = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.COLOR)
@@ -172,6 +176,59 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         self.number_provinces_label.setText('Provinces ({})'.format(len(provinces)))
         self.provinces_combobox.clear()
         self.provinces_combobox.addItems(provinces_names)
+
+        # only provinces of the nation can be its capital
+        self.capital_combobox.clear()
+        for province, name in zip(provinces, provinces_names):
+            if self.scenario.server_scenario.town_location(province) is None:
+                name += ' (no town)'
+            self.capital_combobox.addItem(name, province)
+        capital = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE)
+        self.capital_combobox.setCurrentIndex(-1 if capital is None else self.capital_combobox.findData(capital))
+
+        self._set_editable(True)
+
+    def description_edited(self, text: str) -> None:
+        """
+        The user changed the description, store it.
+
+        Args:
+            text: The new description.
+        """
+        nation = self.nations[self.nation_combobox.currentIndex()]
+        self.scenario.server_scenario.set_nation_property(nation, constants.NationProperty.DESCRIPTION, text)
+
+    def capital_chosen(self, index: int) -> None:
+        """
+        The user chose a capital, store it.
+
+        Args:
+            index: Position in the list of provinces.
+        """
+        nation = self.nations[self.nation_combobox.currentIndex()]
+        self.scenario.server_scenario.set_nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE,
+                                                          self.capital_combobox.itemData(index))
+
+    def _clear_info(self) -> None:
+        """
+        Show no nation properties and allow no changes, because no nation is selected.
+        """
+        self._set_editable(False)
+        self.description_edit.clear()
+        self.capital_combobox.clear()
+        self.color_picker.setStyleSheet('')
+        self.number_provinces_label.clear()
+        self.provinces_combobox.clear()
+
+    def _set_editable(self, editable: bool) -> None:
+        """
+        Allow or prevent changing and removing the selected nation.
+
+        Args:
+            editable: Whether a nation is selected.
+        """
+        for item in (self.remove_action, self.description_edit, self.color_picker, self.capital_combobox):
+            item.setEnabled(editable)
 
     def add_nation(self) -> None:
         """

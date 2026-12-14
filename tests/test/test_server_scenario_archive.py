@@ -102,6 +102,25 @@ def test_save_replaces_existing_file(tmp_path) -> None:
     assert list(folder.iterdir()) == [saved_file]
 
 
+def test_scenario_without_capital_is_not_saved(tmp_path) -> None:
+    """
+    A scenario with a nation without a capital is not saved, an existing file stays. Without nations it is saved.
+    """
+    saved_file = tmp_path / 'saved.scenario'
+    saved_file.write_bytes(b'old')
+    server_scenario = ServerScenario.from_file(SAVED_GAME)
+    nation = server_scenario.add_nation()
+
+    with pytest.raises(ValueError, match='Nation {}'.format(nation)):
+        server_scenario.save(str(saved_file))
+    assert saved_file.read_bytes() == b'old'
+
+    for nation in list(server_scenario.nations()):
+        server_scenario.remove_nation(nation)
+    server_scenario.save(str(saved_file))
+    assert not ServerScenario.from_file(str(saved_file)).nations()
+
+
 @pytest.mark.parametrize('owner, name', [(utils.ZipArchiveWriter, 'write'), (os, 'replace')])
 def test_failed_save_keeps_existing_file(tmp_path, monkeypatch, owner, name) -> None:
     """
@@ -184,3 +203,55 @@ def test_lobby_lists_and_previews_core_scenario() -> None:
     assert preview.title == 'Europe 1814'
     assert len(preview.map) == 100 * 60
     assert len(preview.nations) == 23
+
+
+@pytest.mark.parametrize('change, message', [
+    (lambda archive: setattr(archive.properties, 'map_rows', None), 'Invalid map size'),
+    (lambda archive: setattr(archive.properties, 'map_columns', 0), 'Invalid map size'),
+    (lambda archive: archive.maps.terrain.pop(), 'Map terrain has'),
+    (lambda archive: archive.maps.resource.append(0), 'Map resource has'),
+    (lambda archive: archive.provinces.append(archive.provinces[0]), 'provinces have the same id'),
+    (lambda archive: archive.nations.append(archive.nations[0]), 'nations have the same id'),
+    (lambda archive: archive.provinces[0].tiles.append((100, 0)), 'outside the map'),
+    (lambda archive: archive.provinces[0].tiles.append((0, -1)), 'outside the map'),
+    (lambda archive: setattr(archive.provinces[0], 'town_location', (0, 60)), 'outside the map'),
+    (lambda archive: archive.provinces[0].tiles.append(archive.provinces[1].tiles[0]), 'used more than once'),
+    (lambda archive: setattr(archive.provinces[0], 'nation', 999), 'unknown nation 999'),
+    (lambda archive: archive.nations[0].provinces.pop(), 'does not list its province'),
+    (lambda archive: archive.nations[0].provinces.append(archive.nations[0].provinces[0]), 'more than once'),
+    (lambda archive: archive.nations[0].provinces.append(999), 'unknown province 999'),
+    (lambda archive: archive.nations[0].provinces.append(archive.nations[1].provinces[0]), 'belongs to nation 1'),
+    (lambda archive: setattr(archive.nations[0], 'capital_province', archive.nations[1].provinces[0]),
+     'does not own its capital'),
+])
+def test_inconsistent_scenario_is_not_loaded(tmp_path, change, message) -> None:
+    """
+    A scenario whose records do not fit together can be written, but loading it is an error.
+    """
+    archive = scenario_archive.ScenarioArchive.read(CORE_SCENARIO)
+    change(archive)
+    file_name = str(tmp_path / 'inconsistent.scenario')
+    archive.write(file_name)
+
+    with pytest.raises(ValueError, match=message):
+        ServerScenario.from_file(file_name)
+
+
+def test_unfinished_scenario_is_loaded(tmp_path) -> None:
+    """
+    A file with gaps in the ids, provinces without a nation and nations without provinces or a capital can be loaded,
+    for example to complete it in the editor.
+    """
+    server_scenario = ServerScenario.from_file(CORE_SCENARIO)
+    server_scenario.remove_nation(0)
+    server_scenario.remove_province(server_scenario.nation_property(1, constants.NationProperty.CAPITAL_PROVINCE))
+    server_scenario.add_nation()
+    server_scenario.add_province()
+    file_name = str(tmp_path / 'unfinished.scenario')
+    base = server_scenario.get_scenario_base()
+    scenario_archive.ScenarioArchive.from_runtime(base.properties, base.maps, base.provinces,
+                                                  base.nations).write(file_name)
+
+    loaded = ServerScenario.from_file(file_name)
+    assert list(loaded.nations()) == list(server_scenario.nations())
+    assert list(loaded.provinces()) == list(server_scenario.provinces())

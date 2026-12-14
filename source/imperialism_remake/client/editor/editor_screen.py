@@ -22,9 +22,9 @@ import logging
 import os
 import uuid
 
-from PySide6 import QtCore
+from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.base import tools
+from imperialism_remake.base import constants, tools
 from imperialism_remake.client.common.generic_screen import GenericScreen
 from imperialism_remake.client.editor.add_workforce_widget import AddWorkforceWidget
 from imperialism_remake.client.editor.change_terrain_resource_widget import ChangeTerrainResourceWidget
@@ -42,6 +42,7 @@ from imperialism_remake.lib import qt
 from imperialism_remake.server.models.workforce import Workforce
 from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.models.workforce_type import WorkforceType
+from imperialism_remake.server.server_scenario import SCENARIO_ERRORS
 from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -84,14 +85,15 @@ class EditorScreen(GenericScreen):
         self.main_map.add_workforce_event.connect(self.add_workforce_dialog)
         self.main_map.remove_workforce_event.connect(self.remove_workforce_event_impl)
 
-        # edit properties (general, nations, provinces) actions
+        # edit properties (general, nations, provinces) actions, the lambdas drop the checked state of the actions
         a = qt.create_action(tools.load_ui_icon('icon.editor.general.png'), 'Edit general properties', self,
                              self.general_properties_dialog)
         self._toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.editor.nations.png'), 'Edit nations', self, self.nations_dialog)
+        a = qt.create_action(tools.load_ui_icon('icon.editor.nations.png'), 'Edit nations', self,
+                             lambda: self.nations_dialog())
         self._toolbar.addAction(a)
         a = qt.create_action(tools.load_ui_icon('icon.editor.provinces.png'), 'Edit provinces', self,
-                             self.provinces_dialog)
+                             lambda: self.provinces_dialog())
         self._toolbar.addAction(a)
 
         self._layout.addWidget(self._toolbar, 0, 0, 1, 2)
@@ -104,6 +106,73 @@ class EditorScreen(GenericScreen):
         self._add_help_and_exit_buttons(client)
 
         self._workforce_widgets = {}
+
+        # to ask about unsaved changes before the application window closes
+        client.main_window.installEventFilter(self)
+
+    def eventFilter(self, watched: QtCore.QObject, event: QtCore.QEvent) -> bool:  # noqa: N802
+        """
+        The application window only closes if no unsaved changes are lost or the user agrees.
+
+        Args:
+            watched: The application window.
+            event: Any event of the window.
+
+        Returns:
+            Whether the event is not handled any further, so the window stays open.
+        """
+        if event.type() == QtCore.QEvent.Type.Close and not self._may_lose_scenario():
+            event.ignore()
+            return True
+        return super().eventFilter(watched, event)
+
+    def _may_lose_scenario(self) -> bool:
+        """
+        If there are unsaved changes, ask whether to save or discard them before the scenario is closed or replaced.
+
+        Returns:
+            Whether to go on. False if the user cancels or chooses to save and the scenario is not saved, because it is
+            incomplete, no file was chosen or the file cannot be written.
+        """
+        if not self.scenario.has_unsaved_changes():
+            return True
+        buttons = QtWidgets.QMessageBox.StandardButton
+        answer = QtWidgets.QMessageBox.question(self, 'Unsaved changes',
+                                                'The scenario has unsaved changes. Do you want to save them?',
+                                                buttons.Save | buttons.Discard | buttons.Cancel, buttons.Save)
+        if answer == buttons.Save:
+            self.save_scenario_dialog()
+            return not self.scenario.has_unsaved_changes()
+        return answer == buttons.Discard
+
+    def _exit(self) -> None:
+        """
+        Leave the editor, unless the user wants to keep unsaved changes.
+        """
+        if self._may_lose_scenario():
+            super()._exit()
+
+    def load_scenario_dialog(self) -> None:
+        """
+        Ask for a file and load it, unless the user wants to keep unsaved changes.
+        """
+        if self._may_lose_scenario():
+            super().load_scenario_dialog()
+
+    def _load_scenario(self, file_name: str) -> None:
+        """
+        Load a scenario to edit and tell the user if that did not work. The edited scenario is kept then.
+
+        Args:
+            file_name: The file.
+        """
+        try:
+            super()._load_scenario(file_name)
+        except SCENARIO_ERRORS as error:
+            logger.warning('scenario not loaded from %r, %r', file_name, error)
+            self._client.show_warning('The scenario could not be loaded from {}.\n'
+                                      'The file cannot be read or is not a valid scenario.'
+                                      .format(os.path.basename(file_name)))
 
     def _save_scenario(self, file_name: str) -> None:
         """
@@ -122,10 +191,62 @@ class EditorScreen(GenericScreen):
             return
         self._client.schedule_notification('Saved to {}'.format(name))
 
+    def save_scenario_dialog(self) -> str:
+        """
+        Ask for a file and save the scenario there. If nations have no capital with a town, it cannot be saved and the
+        user is told what is missing instead.
+
+        Returns:
+            The chosen file, empty if the scenario is incomplete or the user chose none.
+        """
+        missing = self._missing_capitals() if self.scenario.server_scenario else []
+        if missing:
+            self._client.show_warning('The scenario cannot be saved yet.\n'
+                                      'Every nation needs a capital with a town:\n{}'.format('\n'.join(missing)))
+            return ''
+        return super().save_scenario_dialog()
+
+    def _missing_capitals(self) -> list[str]:
+        """
+        Describe what the nations lack before the scenario can be saved.
+
+        Returns:
+            One line for each incomplete nation, sorted by name.
+        """
+        server_scenario = self.scenario.server_scenario
+        lines = []
+        for nation in server_scenario.nations_without_capital():
+            name = server_scenario.nation_property(nation, constants.NationProperty.NAME)
+            capital = server_scenario.nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE)
+            if capital is None:
+                lines.append('{}: no capital'.format(name))
+            else:
+                capital_name = server_scenario.province_property(capital, constants.ProvinceProperty.NAME)
+                lines.append('{}: no town in the capital {}'.format(name, capital_name))
+        return sorted(lines)
+
+    def _refresh_maps(self, parent_widget) -> bool:
+        """
+        A dialog that changes nations or provinces closes, show the changes in the maps.
+
+        Args:
+            parent_widget: The closing dialog.
+
+        Returns:
+            True, the dialog may close.
+        """
+        self.main_map.redraw_provinces()
+        self._mini_map.redraw()
+        return True
+
     def new_scenario_dialog(self) -> None:
         """
-        Shows the dialog for creation of a new scenario dialog and connect the "create new scenario" signal.
+        Shows the dialog for creation of a new scenario dialog and connect the "create new scenario" signal, unless the
+        user wants to keep unsaved changes.
         """
+        if not self._may_lose_scenario():
+            return
+
         content_widget = NewScenarioWidget()
         content_widget.finished.connect(self.scenario.create)
         dialog = GameDialog(self._client.main_window, content_widget, title='New Scenario',
@@ -217,7 +338,7 @@ class EditorScreen(GenericScreen):
 
         content_widget = SetNationWidget(self.scenario, self.main_map, row, col, nation, province)
         dialog = GameDialog(self._client.main_window, content_widget, title='Nations', delete_on_close=True,
-                            help_callback=self._client.show_help_browser)
+                            help_callback=self._client.show_help_browser, close_callback=self._refresh_maps)
         dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
@@ -233,7 +354,7 @@ class EditorScreen(GenericScreen):
 
         content_widget = NationPropertiesWidget(self.scenario, self.main_map, nation)
         dialog = GameDialog(self._client.main_window, content_widget, title='Nations', delete_on_close=True,
-                            help_callback=self._client.show_help_browser)
+                            help_callback=self._client.show_help_browser, close_callback=self._refresh_maps)
         dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
@@ -249,7 +370,7 @@ class EditorScreen(GenericScreen):
 
         content_widget = ProvincePropertiesWidget(self.scenario, province)
         dialog = GameDialog(self._client.main_window, content_widget, title='Provinces', delete_on_close=True,
-                            help_callback=self._client.show_help_browser)
+                            help_callback=self._client.show_help_browser, close_callback=self._refresh_maps)
         dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 

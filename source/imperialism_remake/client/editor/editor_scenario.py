@@ -20,10 +20,10 @@ know anything about the scenario, we put it in the server module.
 """
 
 import logging
-import os
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.common.generic_scenario import GenericScenario
+from imperialism_remake.server.models.scenario_archive import ScenarioArchive
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.server_scenario import ServerScenario
@@ -43,18 +43,25 @@ class EditorScenario(GenericScenario):
         super().__init__()
 
         self.server_scenario = None
+        # content when the scenario was loaded, created or saved last
+        self._unchanged_content = None
 
     def load(self, file_name) -> None:
         """
+        Load a scenario. If that fails, the current scenario is kept.
+
         Args:
             file_name: Value used for file name.
+
+        Raises:
+            SCENARIO_ERRORS: If the file cannot be read or is not a valid scenario.
         """
         logger.debug('load file_name:%s', file_name)
 
-        if os.path.isfile(file_name):
-            self.server_scenario = ServerScenario.from_file(file_name)
+        self.server_scenario = ServerScenario.from_file(file_name)
+        self._unchanged_content = self._content()
 
-            self._init()
+        self._init()
 
     def save(self, file_name) -> None:
         """
@@ -62,13 +69,35 @@ class EditorScenario(GenericScenario):
             file_name: Value used for file name.
 
         Raises:
-            ValueError: If there is no scenario yet.
+            ValueError: If there is no scenario yet or a nation has no capital with a town.
         """
         logger.debug('save file_name:%s', file_name)
 
         if self.server_scenario is None:
             raise ValueError('There is no scenario to save.')
         self.server_scenario.save(file_name)
+        self._unchanged_content = self._content()
+
+    def has_unsaved_changes(self) -> bool:
+        """
+        Compare the scenario with its state after it was loaded, created or saved last.
+
+        Returns:
+            Whether changes would be lost without saving. An unchanged new scenario has none.
+        """
+        return self.server_scenario is not None and self._content() != self._unchanged_content
+
+    def _content(self) -> ScenarioArchive:
+        """
+        Return everything of the scenario that would be saved.
+
+        Returns:
+            The content, independent of later changes of the scenario.
+        """
+        # reading the assets of a nation adds empty ones if absent, which is no change of the user
+        for nation in self.server_scenario.nations():
+            self.server_scenario.get_nation_asset(nation)
+        return self.server_scenario.to_archive()
 
     def create(self, properties) -> None:
         """
@@ -94,5 +123,6 @@ class EditorScenario(GenericScenario):
         self.server_scenario.get_scenario_base()._rules = ScenarioRules.from_file(
             rule_file
         ).to_runtime_data()
+        self._unchanged_content = self._content()
 
         self._init()

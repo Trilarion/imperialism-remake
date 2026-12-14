@@ -175,13 +175,15 @@ class GameReceiver:
             The scenario and the answer.
 
         Raises:
-            SCENARIO_ERRORS: If the scenario cannot be read or does not have the nation of the player.
+            SCENARIO_ERRORS: If the scenario cannot be read, does not have the nation of the player or has a nation
+                without a capital.
         """
         if request.scenario is not None:
             file_name = server_lobby.core_scenario_file(request.scenario)
         else:
             file_name = request.file_name
         server_scenario = ServerScenario.from_file(file_name)
+        server_scenario.check_capitals()
 
         nation = request.nation
         if nation is None:

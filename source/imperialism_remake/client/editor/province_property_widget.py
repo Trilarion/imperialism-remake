@@ -51,8 +51,9 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         toolbar = QtWidgets.QToolBar()
         a = qt.create_action(tools.load_ui_icon('icon.add.png'), 'Add province', toolbar, self.add_province)
         toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.delete.png'), 'Remove province', toolbar, self.remove_province)
-        toolbar.addAction(a)
+        self.remove_action = qt.create_action(tools.load_ui_icon('icon.delete.png'), 'Remove province', toolbar,
+                                              self.remove_province)
+        toolbar.addAction(self.remove_action)
         widget_layout.addLayout(qt.wrap_in_boxlayout(toolbar))
 
         # provinces selection combo box
@@ -67,19 +68,29 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         layout = QtWidgets.QVBoxLayout()
 
         # nation
-        self.nation_label = QtWidgets.QLabel('Nation')
-        layout.addWidget(self.nation_label)
+        self.nation_combobox = QtWidgets.QComboBox()
+        self.nation_combobox.setFixedWidth(200)
+        self.nation_combobox.setPlaceholderText('None')
+        server_scenario = self.scenario.server_scenario
+        nations = [(server_scenario.nation_property(nation, constants.NationProperty.NAME), nation)
+                   for nation in server_scenario.nations()]
+        for name, nation in sorted(nations):  # by first element, which is the name
+            self.nation_combobox.addItem(name, nation)
+        # only emitted for user input, not if a province is selected
+        self.nation_combobox.activated.connect(self.nation_chosen)
+        layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Nation'), self.nation_combobox)))
 
         widget_layout.addWidget(qt.wrap_in_groupbox(layout, 'Info'))
 
         # vertical stretch
         widget_layout.addStretch()
 
-        # reset content
+        # reset content, without provinces no province is selected
+        self.province_combobox_index_changed(-1)
         self.reset_content()
 
         # if province is given, select it
-        if initial_province:
+        if initial_province is not None:
             index = utils.index_of_element(self.provinces, initial_province)
             self.provinces_combobox.setCurrentIndex(index)
 
@@ -106,18 +117,29 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
 
     def province_combobox_index_changed(self, index) -> None:
         """
+        A province is selected, show its nation.
+
         Args:
-            index: Value used for index.
+            index: Position in the list of provinces, -1 if no province is selected.
         """
         logger.debug('province_combobox_index_changed index:%s', index)
 
-        province = self.provinces[index]
-        nation = self.scenario.server_scenario.province_property(province, constants.ProvinceProperty.NATION)
-        if nation:
-            self.nation_label.setText(
-                self.scenario.server_scenario.nation_property(nation, constants.NationProperty.NAME))
-        else:
-            self.nation_label.setText('None')
+        self.remove_action.setEnabled(index >= 0)
+        self.nation_combobox.setEnabled(index >= 0)
+        nation = None
+        if index >= 0:
+            nation = self.scenario.server_scenario.nation_of_province(self.provinces[index])
+        self.nation_combobox.setCurrentIndex(-1 if nation is None else self.nation_combobox.findData(nation))
+
+    def nation_chosen(self, index: int) -> None:
+        """
+        The user chose a nation, the selected province belongs to it now.
+
+        Args:
+            index: Position in the list of nations.
+        """
+        province = self.provinces[self.provinces_combobox.currentIndex()]
+        self.scenario.server_scenario.transfer_province_to_nation(province, self.nation_combobox.itemData(index))
 
     def add_province(self) -> None:
         """

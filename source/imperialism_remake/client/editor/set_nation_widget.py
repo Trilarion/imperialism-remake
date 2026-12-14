@@ -33,8 +33,6 @@ class SetNationWidget(QtWidgets.QWidget):
     Modify nation properties dialog
     """
 
-    # TODO when exiting redraw the big map
-
     def __init__(self, scenario, main_map, row, column, nation, province) -> None:
         """
         Initialize the instance.
@@ -44,8 +42,8 @@ class SetNationWidget(QtWidgets.QWidget):
             main_map: Value used for main map.
             row: Value used for row.
             column: Value used for column.
-            nation: Value used for nation.
-            province: Value used for province.
+            nation: Current nation of the tile or None.
+            province: Current province of the tile or None.
         """
         super().__init__()
 
@@ -63,7 +61,9 @@ class SetNationWidget(QtWidgets.QWidget):
         label = QtWidgets.QLabel('Choose')
         self.nation_combobox = QtWidgets.QComboBox()
         self.nation_combobox.setFixedWidth(200)
-        self.nation_combobox.currentIndexChanged.connect(self.nation_selected)
+        self.nation_combobox.setPlaceholderText('None')
+        # only emitted for user input, opening the dialog does not change the tile
+        self.nation_combobox.activated.connect(self.nation_chosen)
         widget_layout.addWidget(qt.wrap_in_groupbox(qt.wrap_in_boxlayout((label, self.nation_combobox)), 'Nations'))
 
         # nation info panel
@@ -77,7 +77,7 @@ class SetNationWidget(QtWidgets.QWidget):
         # all provinces
         self.provinces_combobox = QtWidgets.QComboBox()
         self.provinces_combobox.setFixedWidth(300)
-        self.provinces_combobox.currentIndexChanged.connect(self.province_selected)
+        self.provinces_combobox.activated.connect(self.province_chosen)
         self.number_provinces_label = QtWidgets.QLabel()
         layout.addLayout(qt.wrap_in_boxlayout((self.number_provinces_label, self.provinces_combobox)))
 
@@ -89,18 +89,12 @@ class SetNationWidget(QtWidgets.QWidget):
         # reset content
         self.reset_content()
 
-        # select initial nation if given
-        if nation:
-            index = utils.index_of_element(self.nations, nation)
-            self.nation_combobox.setCurrentIndex(index)
-        elif self.nations:
-            index = utils.index_of_element(self.nations, self.nations[0])
-            self.nation_combobox.setCurrentIndex(index)
-
-        if province:
-            provinces = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.PROVINCES)
-            index = utils.index_of_element(provinces, province)
-            self.provinces_combobox.setCurrentIndex(index)
+        # show the current nation and province of the tile, nothing is selected without them
+        self._shown_nation_index = -1
+        if nation is not None:
+            self._show_nation(utils.index_of_element(self.nations, nation))
+            provinces = self.scenario.server_scenario.provinces_of_nation(nation)
+            self.provinces_combobox.setCurrentIndex(utils.index_of_element(provinces, province))
 
     def reset_content(self) -> None:
         """
@@ -122,41 +116,54 @@ class SetNationWidget(QtWidgets.QWidget):
 
         self.nation_combobox.clear()
         self.nation_combobox.addItems(nation_names)
+        self.nation_combobox.setCurrentIndex(-1)
 
-    def nation_selected(self, index) -> None:
+    def _show_nation(self, index: int) -> None:
         """
-        A nation is selected
+        Show a nation and its provinces, without changing the tile.
 
         Args:
-            index: Value used for index.
+            index: Position in the list of nations.
         """
-        logger.debug('nation_selected index:%s', index)
-
+        self._shown_nation_index = index
+        self.nation_combobox.setCurrentIndex(index)
         nation = self.nations[index]
 
         # color
         color_name = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.COLOR)
         self.color_picker.setStyleSheet('QPushButton { background-color: ' + color_name + '; }')
 
-        provinces = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.PROVINCES)
+        provinces = self.scenario.server_scenario.provinces_of_nation(nation)
         provinces_names = [self.scenario.server_scenario.province_property(p, constants.ProvinceProperty.NAME)
                            for p in provinces]
         self.number_provinces_label.setText('Provinces ({})'.format(len(provinces)))
         self.provinces_combobox.clear()
         self.provinces_combobox.addItems(provinces_names)
 
-        self._main_map.change_nation_tile(self._row, self._column, provinces[0])
-
-    def province_selected(self, index) -> None:
+    def nation_chosen(self, index: int) -> None:
         """
-        Perform the province selected operation.
+        The user chose a nation. The tile is added to its first province; if it has none, the tile stays as it is.
+        Choosing the same nation again changes nothing.
 
         Args:
-            index: Value used for index.
+            index: Position in the list of nations.
         """
-        logger.debug('province_selected index:%s', index)
+        logger.debug('nation_chosen index:%s', index)
 
-        nation = self.nations[self.nation_combobox.currentIndex()]
-        provinces = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.PROVINCES)
+        if index == self._shown_nation_index:
+            return
+        self._show_nation(index)
+        if self.provinces_combobox.count():
+            self.province_chosen(0)
 
+    def province_chosen(self, index: int) -> None:
+        """
+        The user chose a province. The tile is added to it.
+
+        Args:
+            index: Position in the list of provinces of the shown nation.
+        """
+        logger.debug('province_chosen index:%s', index)
+
+        provinces = self.scenario.server_scenario.provinces_of_nation(self.nations[self._shown_nation_index])
         self._main_map.change_nation_tile(self._row, self._column, provinces[index])
