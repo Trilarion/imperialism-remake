@@ -40,7 +40,7 @@ class ChangeTerrainResourceWidget(ChangeTextureWidget):
             column: Value used for column.
             row: Value used for row.
         """
-        super().__init__(screen.main_map, column, row, screen.scenario.server_scenario.get_terrain_resources_settings(),
+        super().__init__(screen.main_map, column, row, screen.scenario.server_scenario.rules.terrain_resources_settings,
                          screen.scenario.get_terrain_resource_to_pixmap_mapper(),
                          self._custom_set_terrain_resource_at)
         self._screen = screen

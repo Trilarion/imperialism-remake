@@ -20,6 +20,7 @@ thin client).
 """
 
 from imperialism_remake.base import constants
+from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.technology_type import TechnologyType
 
 
@@ -32,7 +33,7 @@ class ServerScenarioBase:
     * _nations is a
     * _maps is a dictionary of different maps (terrain, resource)
       each map is a linear list, the map size is a scenario property
-    * _rules is a dictionary of rules properties
+    * _rules are the rules (ScenarioRules), None until they are set
 
     Notes:
     * See also constants.ScenarioProperties, constants.NationProperties, constants.ProvinceProperties
@@ -53,7 +54,7 @@ class ServerScenarioBase:
         self._provinces = {}
         self._nations = {}
         self._maps = {}
-        self._rules = {}
+        self._rules = None
 
         self._available_technologies = set()
 
@@ -160,21 +161,21 @@ class ServerScenarioBase:
         self._nations = nations
 
     @property
-    def rules(self):
+    def rules(self) -> ScenarioRules | None:
         """
-        Perform the rules operation.
+        Return the rules.
 
         Returns:
-            Result produced by this operation.
+            The rules, None if they have not been set.
         """
         return self._rules
 
     @rules.setter
-    def rules(self, rules) -> None:
+    def rules(self, rules: ScenarioRules) -> None:
         """
-        Perform the rules operation.
+        Set the rules.
 
         Args:
-            rules: Value used for rules.
+            rules: The rules.
         """
         self._rules = rules

@@ -37,8 +37,7 @@ class TerrainResourceToPixmapMapper(TerrainToPixmapMapper):
         Args:
             server_scenario: Value used for server scenario.
         """
-        super().__init__(server_scenario.get_terrain_resources_settings(), constants.GRAPHICS_TERRAIN_RESOURCES_FOLDER,
-                         'texture_filename')
+        super().__init__(server_scenario.rules.terrain_resources_settings, constants.GRAPHICS_TERRAIN_RESOURCES_FOLDER)
 
     def get_pixmap_of_type(self, resource_type: int):
         """

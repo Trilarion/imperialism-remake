@@ -19,6 +19,7 @@ Pydantic schemas and loading helpers for the standard scenario rules.
 """
 
 import enum
+import typing
 
 import pydantic
 
@@ -30,6 +31,8 @@ from imperialism_remake.server.models.structure_type import StructureType
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.models.workforce_type import WorkforceType
+
+_Setting = typing.TypeVar('_Setting', bound=pydantic.BaseModel)
 
 
 class TerrainSetting(pydantic.BaseModel):
@@ -132,9 +135,30 @@ class StructureSetting(pydantic.BaseModel):
     texture_filename: str
 
 
+def _find(settings: typing.Sequence[_Setting], setting_id: enum.Enum) -> _Setting:
+    """
+    Find a record by its id. The lists are short, a linear search is fast enough.
+
+    Args:
+        settings: The records.
+        setting_id: Id of the wanted record.
+
+    Returns:
+        The record.
+
+    Raises:
+        KeyError: If there is no record with this id.
+    """
+    for setting in settings:
+        if setting.id is setting_id:
+            return setting
+    raise KeyError('No rules for {}.'.format(setting_id))
+
+
 class ScenarioRules(pydantic.BaseModel):
     """
-    Validated standard rules, stored as JSON records with stable numeric IDs.
+    Validated standard rules, stored as JSON records with stable numeric IDs. They are the same for the file, the
+    network and the running game and must not be changed.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -161,44 +185,92 @@ class ScenarioRules(pydantic.BaseModel):
         """
         return cls.model_validate(utils.read_as_json(file_name))
 
-    def to_runtime_data(self) -> dict[str, dict[int | enum.Enum, dict[str, object]]]:
+    def terrain(self, terrain_id: TerrainType) -> TerrainSetting:
         """
-        Convert records to the numeric and enum keys expected by gameplay.
+        Return the rules of a terrain type.
+
+        Args:
+            terrain_id: The terrain type.
 
         Returns:
-            Rules keyed by runtime identifiers.
+            The rules.
+
+        Raises:
+            KeyError: If there are no rules for it.
         """
-        return {
-            'terrain_settings': {
-                entry.id.value: entry.model_dump(exclude={'id'})
-                for entry in self.terrain_settings
-            },
-            'terrain_resources_settings': {
-                entry.id.value: entry.model_dump(exclude={'id'})
-                for entry in self.terrain_resources_settings
-            },
-            'raw_resources_settings': {
-                entry.id.value: entry.model_dump(exclude={'id'})
-                for entry in self.raw_resources_settings
-            },
-            'material_settings': {
-                entry.id: entry.model_dump(exclude={'id'})
-                for entry in self.material_settings
-            },
-            'goods_settings': {
-                entry.id: entry.model_dump(exclude={'id'})
-                for entry in self.goods_settings
-            },
-            'workforce_settings': {
-                entry.id.value: entry.model_dump(exclude={'id'})
-                for entry in self.workforce_settings
-            },
-            'workforce_action_cursors': {
-                entry.id.value: entry.model_dump(exclude={'id'})
-                for entry in self.workforce_action_cursors
-            },
-            'structure_settings': {
-                entry.id.value: entry.model_dump(exclude={'id'})
-                for entry in self.structure_settings
-            },
-        }
+        return _find(self.terrain_settings, terrain_id)
+
+    def terrain_resource(self, terrain_resource_id: TerrainResourceType) -> TerrainResourceSetting:
+        """
+        Return the rules of a terrain resource.
+
+        Args:
+            terrain_resource_id: The terrain resource.
+
+        Returns:
+            The rules.
+
+        Raises:
+            KeyError: If there are no rules for it.
+        """
+        return _find(self.terrain_resources_settings, terrain_resource_id)
+
+    def raw_resource(self, raw_resource_id: RawResourceType) -> RawResourceSetting:
+        """
+        Return the rules of a raw resource.
+
+        Args:
+            raw_resource_id: The raw resource.
+
+        Returns:
+            The rules.
+
+        Raises:
+            KeyError: If there are no rules for it.
+        """
+        return _find(self.raw_resources_settings, raw_resource_id)
+
+    def material(self, material_id: Materials) -> MaterialSetting:
+        """
+        Return the rules of a material.
+
+        Args:
+            material_id: The material.
+
+        Returns:
+            The rules.
+
+        Raises:
+            KeyError: If there are no rules for it.
+        """
+        return _find(self.material_settings, material_id)
+
+    def good(self, good_id: Goods) -> GoodsSetting:
+        """
+        Return the rules of a good.
+
+        Args:
+            good_id: The good.
+
+        Returns:
+            The rules.
+
+        Raises:
+            KeyError: If there are no rules for it.
+        """
+        return _find(self.goods_settings, good_id)
+
+    def workforce(self, workforce_id: WorkforceType) -> WorkforceSetting:
+        """
+        Return the rules of a workforce type.
+
+        Args:
+            workforce_id: The workforce type.
+
+        Returns:
+            The rules.
+
+        Raises:
+            KeyError: If there are no rules for it.
+        """
+        return _find(self.workforce_settings, workforce_id)

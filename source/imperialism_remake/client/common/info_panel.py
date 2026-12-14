@@ -26,6 +26,7 @@ from imperialism_remake.base import constants
 from imperialism_remake.client.common.generic_scenario import GenericScenario
 from imperialism_remake.client.game.unit_buttons_widget import UnitButtonsWidget
 from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
+from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -103,7 +104,7 @@ class InfoPanel(QtWidgets.QWidget):
         text = 'Position ({}, {})'.format(column, row)
 
         terrain = self.scenario.server_scenario.terrain_at(column, row)
-        terrain_name = self.scenario.server_scenario.terrain_name(terrain)
+        terrain_name = self.scenario.server_scenario.rules.terrain(TerrainType(terrain)).name
         text += '<br>Terrain: {}'.format(terrain_name)
 
         if terrain != TerrainType.SEA.value:
@@ -131,17 +132,20 @@ class InfoPanel(QtWidgets.QWidget):
         """
         resource = self.scenario.server_scenario.terrain_resource_at(column, row)
         if resource > 0:
-            resource_name = self.scenario.server_scenario.terrain_resource_name(resource)
+            resource_name = self.scenario.server_scenario.rules.terrain_resource(
+                TerrainResourceType(resource)).name
             resource_text = 'Resource: {}'.format(resource_name)
             self.resource_label.setText(resource_text)
         else:
             resource_text = ''
             player_nation = self.scenario.server_scenario.get_player_nation()
-            if player_nation:
+            # 0 is a valid nation id
+            if player_nation is not None:
                 for prospector_resource_id, prospector_resource_state in self.scenario.server_scenario.get_nation_prospector_resource_state(
-                        self.scenario.server_scenario.get_player_nation(), row, column).items():
+                        player_nation, row, column).items():
                     if prospector_resource_state == ProspectorResourceState.REVEALED or prospector_resource_state == ProspectorResourceState.PROCESSED:
-                        resource_name = self.scenario.server_scenario.terrain_resource_name(prospector_resource_id)
+                        resource_name = self.scenario.server_scenario.rules.terrain_resource(
+                            TerrainResourceType(prospector_resource_id)).name
                         if resource_text == '':
                             resource_text = 'Resource: {}'.format(resource_name)
                         else:
@@ -177,59 +181,32 @@ class InfoPanel(QtWidgets.QWidget):
         """
         Perform the refresh nation asset info operation.
         """
-        asset_text = self._print_data_using_value(self.scenario.server_scenario.get_nation_asset(
-            self.scenario.server_scenario.get_player_nation()).get_raw_resources(),
-                                                  self.scenario.server_scenario.raw_resource_name)
+        server_scenario = self.scenario.server_scenario
+        rules = server_scenario.rules
+        asset = server_scenario.get_nation_asset(server_scenario.get_player_nation())
 
-        asset_text += self._print_data(self.scenario.server_scenario.get_nation_asset(
-            self.scenario.server_scenario.get_player_nation()).get_materials(),
-                                       self.scenario.server_scenario.material_name)
-
-        asset_text += self._print_data(self.scenario.server_scenario.get_nation_asset(
-            self.scenario.server_scenario.get_player_nation()).get_goods(),
-                                       self.scenario.server_scenario.good_name)
+        asset_text = self._print_data(asset.get_raw_resources(), rules.raw_resource)
+        asset_text += self._print_data(asset.get_materials(), rules.material)
+        asset_text += self._print_data(asset.get_goods(), rules.good)
         self.nation_asset_label.setText(asset_text)
 
-    def _print_data_using_value(self, resources, name_getter):
+    @staticmethod
+    def _print_data(amounts, get_setting) -> str:
         """
-        Perform the print data using value operation.
+        Format amounts with the names of their kinds, three per line.
 
         Args:
-            resources: Value used for resources.
-            name_getter: Value used for name getter.
+            amounts: Amounts by kind (a raw resource, material or good).
+            get_setting: Function returning the rules of a kind.
 
         Returns:
-            Result produced by this operation.
+            The text.
         """
         asset_text = '<br>==='
-        i = 0
-        for name, resource in resources.items():
+        for i, (kind, amount) in enumerate(amounts.items()):
             if i % 3 == 0:
-                asset_text += '<br>{}: {} '.format(name_getter(name.value), resource)
-            else:
-                asset_text += '{}: {} '.format(name_getter(name.value), resource)
-            i += 1
-        return asset_text
-
-    def _print_data(self, resources, name_getter):
-        """
-        Perform the print data operation.
-
-        Args:
-            resources: Value used for resources.
-            name_getter: Value used for name getter.
-
-        Returns:
-            Result produced by this operation.
-        """
-        asset_text = '<br>==='
-        i = 0
-        for name, resource in resources.items():
-            if i % 3 == 0:
-                asset_text += '<br>{}: {} '.format(name_getter(name), resource)
-            else:
-                asset_text += '{}: {} '.format(name_getter(name), resource)
-            i += 1
+                asset_text += '<br>'
+            asset_text += '{}: {} '.format(get_setting(kind).name, amount)
         return asset_text
 
     def show_unit_buttons(self, workforce) -> None:

@@ -304,7 +304,7 @@ class EditorScreen(GenericScreen):
         if not self.scenario.server_scenario:
             return
 
-        content_widget = AddWorkforceWidget(row, col, self.scenario.server_scenario.get_workforce_settings(),
+        content_widget = AddWorkforceWidget(row, col, self.scenario.server_scenario.rules.workforce_settings,
                                             self.scenario.get_workforce_to_texture_mapper(),
                                             self.create_workforce_widget)
         dialog = GameDialog(self._client.main_window, content_widget, title='Workers', delete_on_close=True,

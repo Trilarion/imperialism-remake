@@ -144,8 +144,9 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
             path = path.simplified()
 
             item = MiniMapNationItem(path)
+            # by id, because names need not be unique
             item.signaller.clicked.connect(
-                partial(self.map_selected_nation, utils.index_of_element(nation_names, nation_name)))
+                partial(self.map_selected_nation, utils.index_of_element(self.nation_ids, nation_id)))
             #           item.signaller.entered.connect(partial(self.change_map_name, nation_name))
             #           item.signaller.left.connect(partial(self.change_map_name, ''))
             brush = QtGui.QBrush(color)

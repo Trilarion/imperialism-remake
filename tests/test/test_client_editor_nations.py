@@ -84,13 +84,12 @@ def test_select_nation_without_capital(widget, server_scenario) -> None:
     assert widget.provinces_combobox.count() == 0
 
 
-def test_add_and_select_nation(widget, monkeypatch) -> None:
+def test_added_nation_is_selected(widget, monkeypatch) -> None:
     """
-    A nation that was just added can be selected and has default properties.
+    A nation that was just added is selected and has default properties.
     """
     monkeypatch.setattr(QtWidgets.QInputDialog, 'getText', lambda *args: ('Prussia', True))
     widget.add_nation()
-    widget.nation_combobox.setCurrentIndex(1)
 
     assert widget.nation_combobox.currentText() == 'Prussia'
     assert widget.description_edit.text() == ''
@@ -223,6 +222,78 @@ def test_dialog_without_nations(qtbot, monkeypatch) -> None:
 
     assert widget.nation_combobox.currentText() == 'Prussia'
     assert _editable(widget)
+
+
+@pytest.fixture(params=['nation', 'province'])
+def names(request, qtbot, server_scenario) -> types.SimpleNamespace:
+    """
+    The nation or province dialog: how to add a name, all names and the selected one. Vienna and Austria exist.
+    """
+    scenario = types.SimpleNamespace(server_scenario=server_scenario)
+    if request.param == 'nation':
+        widget = NationPropertiesWidget(scenario, None)
+        add, combobox, existing = widget.add_nation, widget.nation_combobox, 'Austria'
+    else:
+        widget = ProvincePropertiesWidget(scenario)
+        add, combobox, existing = widget.add_province, widget.provinces_combobox, 'Vienna'
+    qtbot.addWidget(widget)
+    return types.SimpleNamespace(widget=widget, add=add, existing=existing, selected=combobox.currentText,
+                                 all=lambda: [combobox.itemText(index) for index in range(combobox.count())])
+
+
+def _answer(monkeypatch, *answers: tuple[str, bool]) -> tuple[mock.Mock, mock.Mock]:
+    """
+    The user gives these answers to the questions for a name.
+
+    Returns:
+        The mocks of the question and of the warning.
+    """
+    question, warning = mock.Mock(side_effect=answers), mock.Mock()
+    monkeypatch.setattr(QtWidgets.QInputDialog, 'getText', question)
+    monkeypatch.setattr(QtWidgets.QMessageBox, 'warning', warning)
+    return question, warning
+
+
+@pytest.mark.parametrize('refused, message', [('', 'Please enter a name.'), ('  ', 'Please enter a name.'),
+                                              ('{}', 'The name {} is already used.'),
+                                              (' {} ', 'The name {} is already used.')])
+def test_refused_name_can_be_corrected(names, monkeypatch, refused, message) -> None:
+    """
+    Empty and used names are refused with a message, then the refused text is offered again.
+    """
+    existing = names.existing.upper()  # case makes no difference
+    refused, message = refused.format(existing), message.format(existing)
+    question, warning = _answer(monkeypatch, (refused, True), ('Zeta', True))
+    names.add()
+
+    assert [call.args[-1] for call in question.call_args_list] == ['', refused]
+    assert [call.args[-1] for call in warning.call_args_list] == [message]
+    assert names.all() == [names.existing, 'Zeta']
+
+
+@pytest.mark.parametrize('answers', [[('Zeta', False)], [('', True), ('', False)]])
+def test_cancel_adds_nothing(names, monkeypatch, answers) -> None:
+    """
+    Nothing is added if the user cancels, also not after a refused name.
+    """
+    question, _ = _answer(monkeypatch, *answers)
+    names.add()
+
+    assert question.call_count == len(answers)
+    assert names.all() == [names.existing]
+
+
+@pytest.mark.parametrize('text', ['Österreich-Ungarn', "Côte d'Ivoire", '  Zeta ', 'Aachen'])
+def test_added_name_is_selected(names, monkeypatch, text) -> None:
+    """
+    All characters are allowed, surrounding spaces are removed and the new entry is selected wherever it is sorted.
+    """
+    _, warning = _answer(monkeypatch, (text, True))
+    names.add()
+
+    warning.assert_not_called()
+    assert names.selected() == text.strip()
+    assert len(names.all()) == 2
 
 
 def test_edits_are_stored_for_selected_nation(qtbot, server_scenario) -> None:

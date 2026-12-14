@@ -83,7 +83,7 @@ class WorkforceCommon:
         Returns:
             Result produced by this operation.
         """
-        return self._server_scenario.get_workforce_settings()[self.get_type().value]['name']
+        return self._server_scenario.rules.workforce(self.get_type()).name
 
     def plan_action(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> None:
         """

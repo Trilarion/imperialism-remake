@@ -50,6 +50,29 @@ def _port(server) -> int:
     return server.tcp_server.serverPort()
 
 
+def test_connecting_while_connected_raises(qtbot, server) -> None:
+    """
+    Connecting again is refused and leaves the existing connection usable; after disconnecting it is possible.
+    """
+    client = lib_network.ExtendedTcpSocket()
+    client.connect_to_host(_port(server))
+    qtbot.waitUntil(lambda: len(server.accepted) == 1)
+    received = []
+    server.accepted[0].received.connect(received.append)
+
+    with pytest.raises(RuntimeError, match='Already connected'):
+        client.connect_to_host(_port(server))
+
+    client.send([1])
+    qtbot.waitUntil(lambda: received == [[1]])
+
+    client.disconnect_from_host()
+    qtbot.waitUntil(lambda: not client.is_connected())
+    client.connect_to_host(_port(server))
+    assert client.is_connected()
+    client.disconnect_from_host()
+
+
 def test_flush_delivers_pending_message(qtbot, server) -> None:
     """
     A message sent and flushed arrives completely on the server side.

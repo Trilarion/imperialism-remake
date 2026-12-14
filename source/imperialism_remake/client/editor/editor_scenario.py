@@ -120,9 +120,7 @@ class EditorScenario(GenericScenario):
         # TODO rules as extra?
         rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER,
                                      self.server_scenario[constants.ScenarioProperty.RULES])
-        self.server_scenario.get_scenario_base()._rules = ScenarioRules.from_file(
-            rule_file
-        ).to_runtime_data()
+        self.server_scenario.get_scenario_base().rules = ScenarioRules.from_file(rule_file)
         self._unchanged_content = self._content()
 
         self._init()

@@ -22,7 +22,6 @@ these models; base.network.NetworkClient validates incoming messages against the
 the records of the scenario archive plus the rules.
 """
 
-import functools
 import typing
 
 import pydantic
@@ -209,8 +208,7 @@ class ScenarioState(Content):
     @classmethod
     def from_scenario_base(cls, scenario_base: server_scenario_base_module.ServerScenarioBase) -> 'ScenarioState':
         """
-        Convert a runtime scenario. The rules are read from the rules file the scenario names, they do not change
-        while a scenario runs.
+        Convert a runtime scenario.
 
         Args:
             scenario_base: The scenario.
@@ -220,7 +218,7 @@ class ScenarioState(Content):
         """
         archive = scenario_archive.ScenarioArchive.from_runtime(scenario_base.properties, scenario_base.maps,
                                                                 scenario_base.provinces, scenario_base.nations)
-        return cls(archive=archive, rules=_read_rules(scenario_base.properties[constants.ScenarioProperty.RULES]))
+        return cls(archive=archive, rules=scenario_base.rules)
 
     def to_scenario_base(self) -> server_scenario_base_module.ServerScenarioBase:
         """
@@ -232,7 +230,7 @@ class ScenarioState(Content):
         scenario_base = server_scenario_base_module.ServerScenarioBase()
         (scenario_base.properties, scenario_base.maps, scenario_base.provinces,
          scenario_base.nations) = self.archive.to_runtime()
-        scenario_base.rules = self.rules.to_runtime_data()
+        scenario_base.rules = self.rules
         return scenario_base
 
 
@@ -333,17 +331,3 @@ TO_CLIENT: typing.Mapping[constants.M, type[Content]] = {
     M.GAME_LOAD_REFUSED: GameLoadRefused,
     M.GAME_TURN_PROCESS_RESPONSE: TurnResultContent,
 }
-
-
-@functools.lru_cache(maxsize=8)
-def _read_rules(rules_file_name: str) -> scenario_rules.ScenarioRules:
-    """
-    Read the rules of a scenario.
-
-    Args:
-        rules_file_name: File name of the rules in the rules folder.
-
-    Returns:
-        The validated rules.
-    """
-    return scenario_rules.ScenarioRules.from_file(constants.extend(constants.SCENARIO_RULESET_FOLDER, rules_file_name))

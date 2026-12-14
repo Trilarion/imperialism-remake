@@ -23,6 +23,7 @@ import logging
 from PySide6 import QtWidgets
 
 from imperialism_remake.base import tools, constants
+from imperialism_remake.client.editor import name_input
 from imperialism_remake.lib import qt, utils
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -143,19 +144,21 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
 
     def add_province(self) -> None:
         """
-        Adds a province.
+        Adds a province with a name chosen by the user and selects it.
         """
         logger.debug('add_province')
 
-        name, ok = QtWidgets.QInputDialog.getText(self, 'Add Province', 'Name')
-        if ok:
-            # TODO what if province with the same name already exists
-            # TODO check for sanity of name (no special letters, minimal number of letters)
-            province = self.scenario.server_scenario.add_province()
-            self.scenario.server_scenario.set_province_property(province, constants.ProvinceProperty.NAME, name)
+        server_scenario = self.scenario.server_scenario
+        existing_names = [server_scenario.province_property(province, constants.ProvinceProperty.NAME)
+                          for province in server_scenario.provinces()]
+        name = name_input.ask_for_new_name(self, 'Add Province', existing_names)
+        if name is not None:
+            province = server_scenario.add_province()
+            server_scenario.set_province_property(province, constants.ProvinceProperty.NAME, name)
 
             # reset content
             self.reset_content()
+            self.provinces_combobox.setCurrentIndex(utils.index_of_element(self.provinces, province))
 
     def remove_province(self) -> None:
         """

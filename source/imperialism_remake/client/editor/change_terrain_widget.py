@@ -38,7 +38,7 @@ class ChangeTerrainWidget(ChangeTextureWidget):
             column: Value used for column.
             row: Value used for row.
         """
-        super().__init__(screen.main_map, column, row, screen.scenario.server_scenario.get_terrain_settings(),
+        super().__init__(screen.main_map, column, row, screen.scenario.server_scenario.rules.terrain_settings,
                          screen.scenario.get_terrain_type_to_pixmap_mapper(),
                          screen.scenario.server_scenario.set_terrain_at)
 

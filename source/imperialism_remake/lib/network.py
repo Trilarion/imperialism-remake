@@ -136,9 +136,11 @@ class ExtendedTcpSocket(QtCore.QObject):
             host: The host address (or 'local' for the local host) to connect to.
 
         Raises:
-            RuntimeError: Raised when the operation cannot complete.
+            RuntimeError: Raised when the socket is already connected or the host cannot be reached.
         """
-        # TODO only if not yet connected
+        # Qt would keep the existing connection and the wait below would report success, even for a different host
+        if self.is_connected():
+            raise RuntimeError('Already connected, disconnect first.')
         if host == 'local':
             host = SCOPE['local']
         logger.info('client connecting to host=%s port=%d', host, port)

@@ -188,7 +188,7 @@ class MiniMap(QtWidgets.QWidget):
 
             # go through each position
             paths = {}
-            for t in range(1, len(self.scenario.server_scenario.get_terrain_settings())):
+            for t in range(1, len(self.scenario.server_scenario.rules.terrain_settings)):
                 paths[t] = QtGui.QPainterPath()
             for column in range(0, columns):
                 for row in range(0, rows):

@@ -25,6 +25,7 @@ from imperialism_remake.base import constants, tools
 from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
 from imperialism_remake.server import messages
+from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.server_manager import ServerManager
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
@@ -160,7 +161,7 @@ def test_game_load_over_the_network(qtbot, manager, monkeypatch) -> None:
     assert action == constants.M.GAME_LOAD_RESPONSE
     base = content.scenario.to_scenario_base()
     assert len(base.provinces) == 213
-    assert base.rules['terrain_settings'][0]['name'] == 'Sea'
+    assert base.rules.terrain(TerrainType.SEA).name == 'Sea'
 
     network_client.disconnect_from_host()
     manager.server.stop()

@@ -27,6 +27,7 @@ from PySide6 import QtWidgets
 from imperialism_remake.base import constants
 from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.client import client_network_connection
+from imperialism_remake.client.graphics.minimap_nation_item import MiniMapNationItem
 from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.lobby.single_player_scenario_preview import SinglePlayerScenarioPreview
 from imperialism_remake.client.lobby.single_player_scenario_title_selection import SinglePlayerScenarioTitleSelection
@@ -118,6 +119,24 @@ def test_title_selection_ignores_other_replies(lobby) -> None:
 
     receive(lobby, constants.M.LOBBY_SCENARIO_CORE_LIST, SCENARIO_LIST)
     assert isinstance(lobby.content, SinglePlayerScenarioTitleSelection)
+
+
+def test_map_selects_nation_with_same_name(qtbot) -> None:
+    """
+    A click on the map selects the clicked nation, also if another one has the same name.
+    """
+    preview = make_preview(scenario='a.scenario')
+    for nation in preview.nations:
+        nation.name = 'Prussia'
+    widget = SinglePlayerScenarioPreview(preview)
+    qtbot.addWidget(widget)
+    items = [item for item in widget.map_scene.items() if isinstance(item, MiniMapNationItem)]
+    assert len(items) == 2
+
+    for item in items:
+        item.signaller.clicked.emit(None)
+        # the map has one row
+        assert widget.selected_nation == preview.map[int(item.path().boundingRect().x())]
 
 
 def test_preview_of_other_request_is_ignored(lobby) -> None:

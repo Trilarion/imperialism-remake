@@ -35,6 +35,7 @@ from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.technology_type import TechnologyType
+from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -60,7 +61,7 @@ class ServerScenario:
     * _nations is a
     * _maps is a dictionary of different maps (terrain, resource)
       each map is a linear list, the map size is a scenario property
-    * _rules is a dictionary of rules properties
+    * rules are the rules of the game (ScenarioRules)
 
     Notes:
     * See also constants.ScenarioProperties, constants.NationProperties, constants.ProvinceProperties
@@ -86,6 +87,16 @@ class ServerScenario:
             Result produced by this operation.
         """
         return self._scenario_base
+
+    @property
+    def rules(self) -> ScenarioRules | None:
+        """
+        Return the rules of the game.
+
+        Returns:
+            The rules, None if the scenario has none yet.
+        """
+        return self._scenario_base.rules
 
     def update_scenario_base(self, scenario_base) -> None:
         """
@@ -155,14 +166,14 @@ class ServerScenario:
         server_scenario.get_scenario_base().maps = maps
         server_scenario.get_scenario_base().provinces = provinces
         server_scenario.get_scenario_base().nations = nations
+        # files saved after their player nation was removed can still name it
+        server_scenario._forget_unknown_player_nation()
 
         # read rule file
         if constants.ScenarioProperty.RULES not in properties:
             raise ValueError('The scenario {!r} names no rules.'.format(file_path))
         rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER, properties[constants.ScenarioProperty.RULES])
-        server_scenario.get_scenario_base().rules = ScenarioRules.from_file(
-            rule_file
-        ).to_runtime_data()
+        server_scenario.get_scenario_base().rules = ScenarioRules.from_file(rule_file)
 
         if ServerScenarioBase.ROAD not in server_scenario._scenario_base.maps:
             server_scenario._scenario_base.maps[ServerScenarioBase.ROAD] = []
@@ -368,32 +379,6 @@ class ServerScenario:
         """
         return self._scenario_base.maps[ServerScenarioBase.TERRAIN][self._map_index(column, row)]
 
-    def terrain_name(self, terrain):
-        """
-        Get a special property from the rules.
-
-        Args:
-            terrain: Value used for terrain.
-
-        Returns:
-            Result produced by this operation.
-        """
-        # TODO move this to a special rules class. Only have rules() and setRules() here.
-        return self._scenario_base.rules['terrain_settings'][terrain]['name']
-
-    def terrain_resource_name(self, terrain):
-        """
-        Get a special property from the rules.
-
-        Args:
-            terrain: Value used for terrain.
-
-        Returns:
-            Result produced by this operation.
-        """
-        # TODO move this to a special rules class. Only have rules() and setRules() here.
-        return self._scenario_base.rules['terrain_resources_settings'][terrain]['name']
-
     def set_terrain_resource_at(self, column, row, resource) -> None:
         """
         Sets the resource value at a given position. No check is performed for valid resources.
@@ -419,62 +404,21 @@ class ServerScenario:
         """
         return self._scenario_base.maps[ServerScenarioBase.RESOURCE][self._map_index(column, row)]
 
-    def raw_resource_name(self, resource_type_value):
+    def get_raw_resource_type(self, row, column) -> RawResourceType | None:
         """
-        Get a special property from the rules.
+        Return the raw resource that the terrain resource of a tile yields.
 
         Args:
-            resource_type_value: Value used for resource type value.
+            row: Row of the tile.
+            column: Column of the tile.
 
         Returns:
-            Result produced by this operation.
-        """
-        # TODO move this to a special rules class. Only have rules() and setRules() here.
-        return self._scenario_base.rules['raw_resources_settings'][resource_type_value]['name']
-
-    def get_raw_resource_type(self, row, column) -> RawResourceType:
-        """
-        Return raw resource type.
-
-        Args:
-            row: Value used for row.
-            column: Value used for column.
-
-        Returns:
-            Result produced by this operation.
+            The raw resource, None if the tile has no terrain resource.
         """
         terrain_resource = self.terrain_resource_at(column, row)
-        if terrain_resource in self.get_terrain_resources_settings():
-            terrain_resource_description = self.get_terrain_resources_settings()[terrain_resource]
-            if terrain_resource_description is not None and 'raw_resource_type' in terrain_resource_description:
-                return terrain_resource_description['raw_resource_type']
-        return None
-
-    def material_name(self, material):
-        """
-        Get a special property from the rules.
-
-        Args:
-            material: Value used for material.
-
-        Returns:
-            Result produced by this operation.
-        """
-        # TODO move this to a special rules class. Only have rules() and setRules() here.
-        return self._scenario_base.rules['material_settings'][material]['name']
-
-    def good_name(self, good):
-        """
-        Get a special property from the rules.
-
-        Args:
-            good: Value used for good.
-
-        Returns:
-            Result produced by this operation.
-        """
-        # TODO move this to a special rules class. Only have rules() and setRules() here.
-        return self._scenario_base.rules['goods_settings'][good]['name']
+        if terrain_resource == 0:
+            return None
+        return self.rules.terrain_resource(TerrainResourceType(terrain_resource)).raw_resource_type
 
     def set_nation_prospector_resource_state(self, nation_key, row, column, terrain_resource,
                                              state: ProspectorResourceState) -> None:
@@ -1010,7 +954,8 @@ class ServerScenario:
 
     def remove_nation(self, nation) -> None:
         """
-        Removes a nation. Call from editor. This has irreversible and very far reaching consequences.
+        Removes a nation. Call from editor. This has irreversible and very far reaching consequences. If it was the
+        nation of the player, the scenario has no player nation afterwards.
 
         Args:
             nation: Nation
@@ -1029,6 +974,14 @@ class ServerScenario:
 
         # delete nation
         del self._scenario_base.nations[nation]
+        self._forget_unknown_player_nation()
+
+    def _forget_unknown_player_nation(self) -> None:
+        """
+        Remove the player nation if there is no such nation. Scenarios without a player nation are allowed.
+        """
+        if self.get_player_nation() not in self._scenario_base.nations:
+            self._scenario_base.properties.pop(constants.ScenarioProperty.PLAYER_NATION, None)
 
     def set_nation_property(self, nation, key, value) -> None:
         """
@@ -1173,60 +1126,6 @@ class ServerScenario:
                                                              self._scenario_base.provinces,
                                                              self._scenario_base.nations)
 
-    def get_terrain_settings(self):
-        """
-        Return terrain settings.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._scenario_base.rules['terrain_settings']
-
-    def get_terrain_resources_settings(self):
-        """
-        Return terrain resources settings.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._scenario_base.rules['terrain_resources_settings']
-
-    def get_raw_resources_settings(self):
-        """
-        Return raw resources settings.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._scenario_base.rules['raw_resources_settings']
-
-    def get_workforce_settings(self):
-        """
-        Return workforce settings.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._scenario_base.rules['workforce_settings']
-
-    def get_workforce_action_cursor_settings(self):
-        """
-        Return workforce action cursor settings.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._scenario_base.rules['workforce_action_cursors']
-
-    def get_structure_settings(self):
-        """
-        Return structure settings.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._scenario_base.rules['structure_settings']
-
     def get_scenario_base_for_nation(self, nation_id):
         """
         Return scenario base for nation.
@@ -1245,10 +1144,9 @@ class ServerScenario:
                 nation.pop(NationProperty.PROSPECTOR_RESOURCE_STATE, None)
 
         # make prospector resources invisible on map for a client
-        for i, terrain_resource_on_map in enumerate(scenario_base_for_nation.maps[ServerScenarioBase.RESOURCE]):
-            if terrain_resource_on_map != 0:
-                terrain_resource_description = self.get_terrain_resources_settings()[terrain_resource_on_map]
-                if terrain_resource_description is not None and 'invisible' in terrain_resource_description:
-                    if terrain_resource_description['invisible']:
-                        scenario_base_for_nation.maps[ServerScenarioBase.RESOURCE][i] = 0
+        invisible = {setting.id.value: setting.invisible for setting in self.rules.terrain_resources_settings}
+        resources = scenario_base_for_nation.maps[ServerScenarioBase.RESOURCE]
+        for i, terrain_resource in enumerate(resources):
+            if terrain_resource != 0 and invisible[terrain_resource]:
+                resources[i] = 0
         return scenario_base_for_nation

@@ -69,7 +69,9 @@ them can execute code from the file. `tools/convert_pickled_scenarios.py` conver
 saved games, to the JSON format.
 
 The standard ruleset is stored separately as JSON records in `data/scenarios/rules/standard.rules` and validated
-with Pydantic models.
+with Pydantic models. The validated object (`ScenarioRules`) is used unchanged while the game runs and is sent to the
+clients. `ServerScenario.rules` gives access to it, its methods look up records by enum member, for example
+`rules.terrain(TerrainType.SEA).name`.
 
 Adjustable parameters of stored save games upon load:
 * Player nation

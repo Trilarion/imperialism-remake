@@ -41,19 +41,17 @@ class WorkforceToTextureMapper:
         """
         super().__init__()
 
-        workforce_settings = server_scenario.get_workforce_settings()
-
         self.pixmaps_stand = {}
         self.pixmaps_on_duty = {}
-        for workforce_type in workforce_settings:
+        for setting in server_scenario.rules.workforce_settings:
+            workforce_type = setting.id.value
             pixmap_stand = QtGui.QPixmap(
-                constants.extend(constants.GRAPHICS_WORKFORCE_FOLDER,
-                                 workforce_settings[workforce_type]['texture_filename_stand']))
+                constants.extend(constants.GRAPHICS_WORKFORCE_FOLDER, setting.texture_filename_stand))
             self.pixmaps_stand[workforce_type] = pixmap_stand.scaled(constants.WORKFORCE_SIZE[0],
                                                                      constants.WORKFORCE_SIZE[1])
 
             duty_image = QtGui.QImage(constants.extend(constants.GRAPHICS_WORKFORCE_FOLDER,
-                                                       workforce_settings[workforce_type]['texture_filename_on_duty']))
+                                                       setting.texture_filename_on_duty))
 
             # must be sure that sprite is divided evenly
             hor_count = int(duty_image.width() / constants.WORKFORCE_SIZE[0])

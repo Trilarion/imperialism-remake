@@ -19,8 +19,10 @@ Tests adding, removing and transferring provinces and nations of a server scenar
 """
 
 import pytest
+import server_helpers
 
 from imperialism_remake.base.constants import NationProperty, ProvinceProperty, ScenarioProperty
+from imperialism_remake.server.models import scenario_archive
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.server_scenario import DEFAULT_NATION_COLOR, ServerScenario
 
@@ -69,6 +71,34 @@ def test_add_nation_after_removal_keeps_existing_nations(server_scenario) -> Non
     assert server_scenario.add_nation() == 2
     assert list(server_scenario.nations()) == [1, 2]
     assert list(server_scenario.provinces_of_nation(1)) == [2]
+
+
+def test_remove_player_nation(server_scenario) -> None:
+    """
+    Removing the nation of the player leaves no player nation, also not for a new nation that gets the same id. Removing
+    another nation keeps it.
+    """
+    server_scenario.set_player_nation(1)
+
+    server_scenario.remove_nation(0)
+    assert server_scenario.get_player_nation() == 1
+
+    server_scenario.remove_nation(1)
+    assert server_scenario.get_player_nation() is None
+    assert server_scenario.add_nation() == 0
+    assert server_scenario.get_player_nation() is None
+
+
+def test_unknown_player_nation_in_file_is_ignored(tmp_path) -> None:
+    """
+    A file that names a player nation it does not contain is loaded without a player nation.
+    """
+    file_name = str(tmp_path / 'removed.scenario')
+    archive = scenario_archive.ScenarioArchive.read(server_helpers.SAVED_GAME)
+    archive.properties.player_nation = 99
+    archive.write(file_name)
+
+    assert ServerScenario.from_file(file_name).get_player_nation() is None
 
 
 def test_remove_province_without_nation(server_scenario) -> None:

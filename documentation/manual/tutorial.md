@@ -86,12 +86,15 @@ apply immediately and are kept in the file when you save the scenario.
 - Capital: choose one of the provinces of the nation. "None" is shown if the nation has no capital, "(no town)" marks
   provinces that still need a town.
 
-The buttons at the top add a nation or remove the selected one. Without nations, only adding is possible.
+The buttons at the top add a nation or remove the selected one. Without nations, only adding is possible. A new nation
+needs a name that no other nation has; upper and lower case make no difference. It is selected right away, so that you
+can continue with its properties.
 
 ### Provinces
 
 "Edit provinces" in the toolbar opens the list of provinces, where you can add and remove provinces and choose the
 nation a province belongs to. If the capital of a nation moves to another nation, the first nation needs a new capital.
+A new province needs a name that no other province has, also not one of another nation. It is selected right away.
 
 Right-click a land tile on the map to change its province:
 

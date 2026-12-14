@@ -44,22 +44,26 @@ class WorkforceToActionCursorMapper:
         self._cursors = {}
         self._cursor_not_allowed = {}
 
-        workforce_action_cursor_settings = server_scenario.get_workforce_action_cursor_settings()
-        for workforce_type in workforce_action_cursor_settings:
-            if workforce_type not in self._cursors:
-                self._cursors[workforce_type] = {}
+        for setting in server_scenario.rules.workforce_action_cursors:
+            workforce_type = setting.id.value
+            self._cursors[workforce_type] = {
+                WorkforceAction.MOVE: self._load_cursor(setting.workforce_action_cursor_move),
+                WorkforceAction.DUTY_ACTION: self._load_cursor(setting.workforce_action_cursor_duty_action)
+            }
+            self._cursor_not_allowed[workforce_type] = self._load_cursor(setting.workforce_action_cursor_not_allowed)
 
-            self._cursors[workforce_type][WorkforceAction.MOVE] = QtGui.QCursor(QtGui.QPixmap(
-                constants.extend(constants.GRAPHICS_MAP_ICON_FOLDER,
-                                 workforce_action_cursor_settings[workforce_type]['workforce_action_cursor_move'])))
-            self._cursors[workforce_type][WorkforceAction.DUTY_ACTION] = QtGui.QCursor(QtGui.QPixmap(
-                constants.extend(constants.GRAPHICS_MAP_ICON_FOLDER,
-                                 workforce_action_cursor_settings[workforce_type][
-                                     'workforce_action_cursor_duty_action'])))
-            self._cursor_not_allowed[workforce_type] = QtGui.QCursor(QtGui.QPixmap(
-                constants.extend(constants.GRAPHICS_MAP_ICON_FOLDER,
-                                 workforce_action_cursor_settings[workforce_type][
-                                     'workforce_action_cursor_not_allowed'])))
+    @staticmethod
+    def _load_cursor(file_name: str) -> QtGui.QCursor:
+        """
+        Load a cursor.
+
+        Args:
+            file_name: File name of the image in the map icon folder.
+
+        Returns:
+            The cursor.
+        """
+        return QtGui.QCursor(QtGui.QPixmap(constants.extend(constants.GRAPHICS_MAP_ICON_FOLDER, file_name)))
 
     def get_cursor_of_type(self, workforce_type: int, action: WorkforceAction):
         """

@@ -15,36 +15,78 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests standard scenario rule validation and runtime conversion.
+Tests standard scenario rule validation and lookups.
 """
 
 import pytest
 import pydantic
+import server_helpers
 
 from imperialism_remake.base import constants
 from imperialism_remake.lib import utils
 from imperialism_remake.server.models.goods import Goods
+from imperialism_remake.server.models.materials import Materials
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
+from imperialism_remake.server.models.workforce_type import WorkforceType
+from imperialism_remake.server.server_scenario import ServerScenario
 
 
-def test_standard_rules_validate_and_preserve_runtime_keys() -> None:
+@pytest.fixture
+def rules() -> ScenarioRules:
     """
-    Convert JSON rule records into the keys expected by gameplay.
+    The standard rules.
     """
-    runtime_rules = ScenarioRules.from_file(
-        constants.SCENARIO_RULESET_STANDARD_FILE
-    ).to_runtime_data()
+    return ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
 
-    assert runtime_rules['terrain_settings'][TerrainType.SEA.value]['name'] == 'Sea'
-    assert runtime_rules['workforce_settings'][0]['name'] == 'Engineer'
-    assert runtime_rules['goods_settings'][Goods.ARMAMENTS]['name'] == 'Armaments'
-    assert (
-        runtime_rules['terrain_resources_settings'][TerrainResourceType.HORSE.value]['raw_resource_type']
-        == RawResourceType.MEAT
-    )
+
+def test_lookup_by_id(rules) -> None:
+    """
+    Every kind of rules is found by its enum member.
+    """
+    assert rules.terrain(TerrainType.SEA).name == 'Sea'
+    assert rules.terrain_resource(TerrainResourceType.HORSE).raw_resource_type is RawResourceType.MEAT
+    assert rules.raw_resource(RawResourceType.COAL).name == 'Coal'
+    assert rules.material(Materials.STEEL).name == 'Steel'
+    assert rules.good(Goods.ARMAMENTS).name == 'Armaments'
+    assert rules.workforce(WorkforceType.ENGINEER).name == 'Engineer'
+
+
+@pytest.mark.parametrize('lookup, kinds', [('terrain', TerrainType), ('terrain_resource', TerrainResourceType),
+                                           ('raw_resource', RawResourceType), ('material', Materials),
+                                           ('good', Goods),
+                                           # drillers are not implemented yet
+                                           ('workforce', set(WorkforceType) - {WorkforceType.DRILLER})])
+def test_standard_rules_are_complete(rules, lookup: str, kinds) -> None:
+    """
+    The standard rules have a record for every member of the enums, except for drillers.
+    """
+    for kind in kinds:
+        assert getattr(rules, lookup)(kind).id is kind
+
+
+def test_missing_rules_are_an_error(rules) -> None:
+    """
+    Looking up something without rules fails.
+    """
+    rules.goods_settings.clear()
+
+    with pytest.raises(KeyError):
+        rules.good(Goods.ARMAMENTS)
+
+
+def test_raw_resource_type_of_tile() -> None:
+    """
+    A tile yields the raw resource of its terrain resource, a tile without one yields nothing.
+    """
+    server_scenario = ServerScenario.from_file(server_helpers.SAVED_GAME)
+    server_scenario.set_terrain_resource_at(1, 0, 0)
+    server_scenario.set_terrain_resource_at(2, 0, TerrainResourceType.HORSE.value)
+
+    assert server_scenario.get_raw_resource_type(0, 1) is None
+    assert server_scenario.get_raw_resource_type(0, 2) is RawResourceType.MEAT
 
 
 def test_invalid_rule_enum_id_is_rejected() -> None:

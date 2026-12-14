@@ -37,8 +37,7 @@ class StructureTypeToPixmapMapper(TerrainToPixmapMapper):
         Args:
             server_scenario: Value used for server scenario.
         """
-        super().__init__(server_scenario.get_structure_settings(), constants.GRAPHICS_STRUCTURE_FOLDER,
-                         'texture_filename')
+        super().__init__(server_scenario.rules.structure_settings, constants.GRAPHICS_STRUCTURE_FOLDER)
 
     def get_pixmap_of_type(self, structure_type: int):
         """

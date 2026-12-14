@@ -23,6 +23,7 @@ import logging
 from PySide6 import QtWidgets, QtGui
 
 from imperialism_remake.base import tools, constants
+from imperialism_remake.client.editor import name_input
 from imperialism_remake.lib import qt, utils
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -232,18 +233,21 @@ class NationPropertiesWidget(QtWidgets.QWidget):
 
     def add_nation(self) -> None:
         """
-        Adds a nation.
+        Adds a nation with a name chosen by the user and selects it.
         """
         logger.debug('add_nation')
 
-        name, ok = QtWidgets.QInputDialog.getText(self, 'Add Nation', 'Name')
-        if ok:
-            # TODO what if nation with the same name already exists
-            # TODO check for sanity of name (no special letters, minimal number of letters)
-            nation = self.scenario.server_scenario.add_nation()
-            self.scenario.server_scenario.set_nation_property(nation, constants.NationProperty.NAME, name)
+        server_scenario = self.scenario.server_scenario
+        existing_names = [server_scenario.nation_property(nation, constants.NationProperty.NAME)
+                          for nation in server_scenario.nations()]
+        name = name_input.ask_for_new_name(self, 'Add Nation', existing_names)
+        if name is not None:
+            nation = server_scenario.add_nation()
+            server_scenario.set_nation_property(nation, constants.NationProperty.NAME, name)
+
             # reset content
             self.reset_content()
+            self.nation_combobox.setCurrentIndex(utils.index_of_element(self.nations, nation))
 
     def remove_nation(self) -> None:
         """
