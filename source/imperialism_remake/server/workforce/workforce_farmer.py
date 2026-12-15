@@ -42,9 +42,9 @@ class WorkforceFarmer(WorkforceCommon):
         """
         _tech_to_structure_level_map = {
             TerrainResourceType.ORCHARD.value: {
-                1: TechnologyType.FARMER_GRAIN_LEVEL1,
-                2: TechnologyType.FARMER_GRAIN_LEVEL2,
-                3: TechnologyType.FARMER_GRAIN_LEVEL3},
+                1: TechnologyType.FARMER_ORCHARD_LEVEL1,
+                2: TechnologyType.FARMER_ORCHARD_LEVEL2,
+                3: TechnologyType.FARMER_ORCHARD_LEVEL3},
             TerrainResourceType.GRAIN.value: {
                 1: TechnologyType.FARMER_GRAIN_LEVEL1,
                 2: TechnologyType.FARMER_GRAIN_LEVEL2,

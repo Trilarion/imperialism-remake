@@ -28,6 +28,7 @@ from imperialism_remake.server.models.goods import Goods
 from imperialism_remake.server.models.materials import Materials
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
+from imperialism_remake.server.models.technology_type import TechnologyType
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.models.workforce_type import WorkforceType
@@ -87,6 +88,46 @@ def test_raw_resource_type_of_tile() -> None:
 
     assert server_scenario.get_raw_resource_type(0, 1) is None
     assert server_scenario.get_raw_resource_type(0, 2) is RawResourceType.MEAT
+
+
+def test_standard_starting_technologies(rules) -> None:
+    """
+    The standard rules start with the basic technologies.
+    """
+    assert set(rules.starting_technologies) == {
+        TechnologyType.ROAD_THROUGH_HILLS,
+        TechnologyType.ROAD_THROUGH_PLAINS,
+        TechnologyType.PROSPECTOR_WORK_MOUNTAIN,
+        TechnologyType.PROSPECTOR_WORK_HILLS,
+        TechnologyType.FORESTER_FOREST_LEVEL1,
+        TechnologyType.FARMER_ORCHARD_LEVEL1,
+        TechnologyType.FARMER_GRAIN_LEVEL1,
+        TechnologyType.MINER_MINE_LEVEL1,
+        TechnologyType.RANCHER_LIVESTOCK_LEVEL1,
+        TechnologyType.RANCHER_WOOL_LEVEL1
+    }
+
+
+def test_available_technologies_follow_the_rules() -> None:
+    """
+    Only the starting technologies of the rules are available.
+    """
+    server_scenario = ServerScenario.from_file(server_helpers.SAVED_GAME)
+    server_scenario.rules.starting_technologies[:] = [TechnologyType.ROAD_THROUGH_SWAMP]
+
+    assert server_scenario.is_technology_available(TechnologyType.ROAD_THROUGH_SWAMP)
+    assert not server_scenario.is_technology_available(TechnologyType.ROAD_THROUGH_PLAINS)
+
+
+def test_unknown_starting_technology_is_rejected() -> None:
+    """
+    Reject starting technologies that are not members of the enum.
+    """
+    rules_data = utils.read_as_json(constants.SCENARIO_RULESET_STANDARD_FILE)
+    rules_data['starting_technologies'].append(999)
+
+    with pytest.raises(pydantic.ValidationError):
+        ScenarioRules.model_validate(rules_data)
 
 
 def test_invalid_rule_enum_id_is_rejected() -> None:

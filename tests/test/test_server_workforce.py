@@ -1,0 +1,62 @@
+# Imperialism remake
+# Copyright (c) 2026 The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+Tests which actions the technologies allow workers.
+"""
+
+import uuid
+
+import pytest
+
+from imperialism_remake.base import constants
+from imperialism_remake.server.models.nation_asset import NationAsset
+from imperialism_remake.server.models.scenario_rules import ScenarioRules
+from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
+from imperialism_remake.server.models.technology_type import TechnologyType
+from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
+from imperialism_remake.server.models.terrain_type import TerrainType
+from imperialism_remake.server.models.turn_planned import TurnPlanned
+from imperialism_remake.server.models.workforce import Workforce
+from imperialism_remake.server.models.workforce_action import WorkforceAction
+from imperialism_remake.server.models.workforce_type import WorkforceType
+from imperialism_remake.server.server_scenario import ServerScenario
+from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
+
+NATION = 1
+
+
+@pytest.mark.parametrize('technology, allowed_resource, refused_resource', [
+    (TechnologyType.FARMER_ORCHARD_LEVEL1, TerrainResourceType.ORCHARD, TerrainResourceType.GRAIN),
+    (TechnologyType.FARMER_GRAIN_LEVEL1, TerrainResourceType.GRAIN, TerrainResourceType.ORCHARD)])
+def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resource, refused_resource) -> None:
+    """
+    A farmer can build on orchards and grain only with the technology for that resource.
+    """
+    scenario_base = ServerScenarioBase()
+    scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
+    scenario_base.rules.starting_technologies[:] = [technology]
+    scenario_base.nations[NATION] = {constants.NationProperty.ASSETS: NationAsset(NATION)}
+    server_scenario = ServerScenario(scenario_base)
+    server_scenario.create_empty_map(3, 1)
+    for column, resource in ((1, allowed_resource), (2, refused_resource)):
+        server_scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
+        server_scenario.set_terrain_resource_at(column, 0, resource.value)
+    farmer = WorkforceFactory.create_new_workforce(server_scenario, TurnPlanned(NATION),
+                                                   Workforce(uuid.uuid4(), 0, 0, NATION, WorkforceType.FARMER))
+
+    assert farmer.is_action_allowed(0, 1, WorkforceAction.DUTY_ACTION)
+    assert not farmer.is_action_allowed(0, 2, WorkforceAction.DUTY_ACTION)

@@ -109,15 +109,15 @@ class ServerScenario:
 
     def is_technology_available(self, tech_type: TechnologyType) -> bool:
         """
-        Return whether technology available.
+        Return whether a technology is available. All nations have the starting technologies of the rules.
 
         Args:
-            tech_type: Value used for tech type.
+            tech_type: The technology.
 
         Returns:
-            Result produced by this operation.
+            True if it is available.
         """
-        return tech_type in self._scenario_base.available_technologies
+        return tech_type in self.rules.starting_technologies
 
     def set_player_nation(self, player_nation) -> None:
         """

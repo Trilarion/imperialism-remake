@@ -19,10 +19,14 @@ Shared pytest configuration for the test suite.
 """
 
 import collections.abc
+import os
 import pathlib
 
 import pytest
 from PySide6 import QtCore
+
+# no windows on the screen during tests, read by Qt when the application is created; a value that is already set is kept
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 
 @pytest.fixture(autouse=True)

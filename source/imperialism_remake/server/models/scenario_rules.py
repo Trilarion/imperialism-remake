@@ -28,6 +28,7 @@ from imperialism_remake.server.models.goods import Goods
 from imperialism_remake.server.models.materials import Materials
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.structure_type import StructureType
+from imperialism_remake.server.models.technology_type import TechnologyType
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.models.workforce_type import WorkforceType
@@ -171,6 +172,8 @@ class ScenarioRules(pydantic.BaseModel):
     workforce_settings: list[WorkforceSetting]
     workforce_action_cursors: list[WorkforceActionCursorSetting]
     structure_settings: list[StructureSetting]
+    #: technologies that all nations have from the start
+    starting_technologies: list[TechnologyType]
 
     @classmethod
     def from_file(cls, file_name: str) -> 'ScenarioRules':

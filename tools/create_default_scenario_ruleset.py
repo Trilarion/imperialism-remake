@@ -26,6 +26,7 @@ from imperialism_remake.server.models.goods import Goods
 from imperialism_remake.server.models.materials import Materials
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.structure_type import StructureType
+from imperialism_remake.server.models.technology_type import TechnologyType
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.models.workforce_type import WorkforceType
@@ -162,6 +163,19 @@ if __name__ == '__main__':
         StructureType.MINE.value: {'name': 'Mine', 'texture_filename': 'miner.mine.png'},
         StructureType.RANCH.value: {'name': 'Ranch', 'texture_filename': 'rancher.ranch.png'}
     }
+    # technologies that all nations have from the start
+    starting_technologies = [
+        TechnologyType.ROAD_THROUGH_HILLS,
+        TechnologyType.ROAD_THROUGH_PLAINS,
+        TechnologyType.PROSPECTOR_WORK_MOUNTAIN,
+        TechnologyType.PROSPECTOR_WORK_HILLS,
+        TechnologyType.FORESTER_FOREST_LEVEL1,
+        TechnologyType.FARMER_ORCHARD_LEVEL1,
+        TechnologyType.FARMER_GRAIN_LEVEL1,
+        TechnologyType.MINER_MINE_LEVEL1,
+        TechnologyType.RANCHER_LIVESTOCK_LEVEL1,
+        TechnologyType.RANCHER_WOOL_LEVEL1
+    ]
     rules = ScenarioRules.model_validate({
         'terrain_settings': as_records(terrain_settings),
         'terrain_resources_settings': as_records(terrain_resources_settings),
@@ -171,6 +185,7 @@ if __name__ == '__main__':
         'workforce_settings': as_records(workforce_settings),
         'workforce_action_cursors': as_records(workforce_action_cursors),
         'structure_settings': as_records(structure_settings),
+        'starting_technologies': starting_technologies,
     })
 
     # save

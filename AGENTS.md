@@ -73,5 +73,9 @@ import path. Qt-dependent tests already exist (for example `tests/test/test_lib_
 and `tests/test/test_client_audio.py`); pytest-qt is part of the `test` extra, so new Qt tests
 should use its `qapp` and `qtbot` fixtures. Prefer focused test modules when changing code.
 
+Tests run offscreen: `tests/conftest.py` sets `QT_QPA_PLATFORM` to `offscreen` unless it is already set. To see the
+windows, set it to the platform of the system before running pytest (`windows`, `xcb` or `cocoa`). Fonts, focus,
+native dialogs and screen sizes can differ offscreen, so check changes that depend on them onscreen too.
+
 Tests must never change the user's real configuration or application data. The autouse fixture in
 `tests/conftest.py` redirects the user directory to a temporary folder for every test.

@@ -21,7 +21,6 @@ thin client).
 
 from imperialism_remake.base import constants
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
-from imperialism_remake.server.models.technology_type import TechnologyType
 
 
 class ServerScenarioBase:
@@ -55,30 +54,6 @@ class ServerScenarioBase:
         self._nations = {}
         self._maps = {}
         self._rules = None
-
-        self._available_technologies = set()
-
-        # TODO read technologies from scenario/properties/rules...
-        self._available_technologies.add(TechnologyType.ROAD_THROUGH_HILLS)
-        self._available_technologies.add(TechnologyType.ROAD_THROUGH_PLAINS)
-        self._available_technologies.add(TechnologyType.PROSPECTOR_WORK_HILLS)
-        self._available_technologies.add(TechnologyType.PROSPECTOR_WORK_MOUNTAIN)
-        self._available_technologies.add(TechnologyType.FARMER_ORCHARD_LEVEL1)
-        self._available_technologies.add(TechnologyType.FARMER_GRAIN_LEVEL1)
-        self._available_technologies.add(TechnologyType.FORESTER_FOREST_LEVEL1)
-        self._available_technologies.add(TechnologyType.RANCHER_WOOL_LEVEL1)
-        self._available_technologies.add(TechnologyType.RANCHER_LIVESTOCK_LEVEL1)
-        self._available_technologies.add(TechnologyType.MINER_MINE_LEVEL1)
-
-    @property
-    def available_technologies(self):
-        """
-        Perform the available technologies operation.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._available_technologies
 
     @property
     def maps(self):

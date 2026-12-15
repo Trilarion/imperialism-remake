@@ -73,6 +73,11 @@ with Pydantic models. The validated object (`ScenarioRules`) is used unchanged w
 clients. `ServerScenario.rules` gives access to it, its methods look up records by enum member, for example
 `rules.terrain(TerrainType.SEA).name`.
 
+`starting_technologies` in the ruleset lists the technologies (`TechnologyType`, stored as numbers) that all nations
+have from the start. They limit what workers can do (`ServerScenario.is_technology_available`). Scenario files and
+saved games only name their ruleset, so changing it also affects existing saved games. `standard.rules` is generated
+by `tools/create_default_scenario_ruleset.py`; change both together.
+
 Adjustable parameters of stored save games upon load:
 * Player nation
 * Difficulty level of AI opponents
