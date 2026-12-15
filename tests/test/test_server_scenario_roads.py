@@ -29,6 +29,7 @@ from imperialism_remake.server.models.server_scenario_base import ServerScenario
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.structure_type import StructureType
+from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.server_scenario import ServerScenario
 from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
 
@@ -129,3 +130,41 @@ def test_warehouse_and_farm_on_the_same_tile() -> None:
 
     without_farm[RawResourceType.WHEAT] += 1
     assert with_farm == without_farm
+
+
+@pytest.mark.parametrize('roads, warehouses, grain', [
+    (((0, 4),), (4,), 5),
+    (((0, 4), (4, 7)), (4,), 5),
+    (((4, 0), (4, 7)), (4,), 5),
+    (((0, 4), (4, 6)), (4, 6), 5),
+    (((0, 2),), (2,), 1)],
+    ids=['end of road', 'middle of road', 'middle of road, built outwards', 'between two warehouses',
+         'between warehouse and capital'])
+def test_resource_tile_delivers_once(roads, warehouses, grain) -> None:
+    """
+    A resource tile delivers once, whatever the direction of the roads and however many warehouses reach it. Positions
+    are columns relative to the capital.
+    """
+    server_scenario = ServerScenario.from_file(os.path.join(constants.SCENARIO_FOLDER, 'test01.scenario'))
+    nation = server_scenario[constants.ScenarioProperty.PLAYER_NATION]
+    capital_column, row = server_scenario.get_capital_position(nation)
+    server_scenario.get_roads().clear()
+    server_scenario.get_structures().clear()
+    for tile_column in range(server_scenario[constants.ScenarioProperty.MAP_COLUMNS]):
+        for tile_row in range(server_scenario[constants.ScenarioProperty.MAP_ROWS]):
+            server_scenario.set_terrain_resource_at(tile_column, tile_row, 0)
+    server_scenario.set_terrain_resource_at(capital_column + grain, row, TerrainResourceType.GRAIN.value)
+    for start, stop in roads:
+        server_scenario.add_road((row, capital_column + start), (row, capital_column + stop))
+    for warehouse in warehouses:
+        column = capital_column + warehouse
+        server_scenario.add_structure(row, column,
+                                      Structure(uuid.uuid4(), row, column, StructureType.WAREHOUSE, None, 1))
+
+    calculator = ResourceCalculator(server_scenario, nation, server_scenario.get_roads(),
+                                    server_scenario.get_structures())
+    calculator.calculate()
+    amounts = collections.defaultdict(int)
+    calculator.update_raw_resources(amounts)
+
+    assert amounts == {RawResourceType.WHEAT: 1}

@@ -137,18 +137,16 @@ class ResourceCalculator:
         visited.add((self._capital_row, self._capital_col))
         while len(queue) > 0:
             road_part = queue.pop()
+            # every tile is visited only once, so every warehouse is collected only once
+            warehouse = __get_wh_structure(self._old_structures, road_part)
+            if warehouse is not None:
+                capital_reachable_warehouses.append(warehouse)
             if road_part in forward_road_hash_map:
-                structure = __get_wh_structure(self._old_structures, road_part)
-                if structure is not None:
-                    capital_reachable_warehouses.append(structure)
                 for road_other_part in forward_road_hash_map[road_part]:
                     if road_other_part not in visited:
                         queue.insert(0, road_other_part)
                         visited.add(road_other_part)
             if road_part in backward_road_hash_map:
-                structure = __get_wh_structure(self._old_structures, road_part)
-                if structure is not None:
-                    capital_reachable_warehouses.append(structure)
                 for road_other_part in backward_road_hash_map[road_part]:
                     if road_other_part not in visited:
                         queue.insert(0, road_other_part)
@@ -171,22 +169,23 @@ class ResourceCalculator:
             self._produced_raw_resources[raw_resource_type] += structure.get_level()
 
         # collect resources with no structures
-        reachable_terrain_resources = []
+        # a set, because a tile in the area of several warehouses or the capital delivers only once
+        reachable_terrain_resources = set()
         for wh in capital_reachable_warehouses:
             row, col = wh.get_position()
             terrain_resource = self._server_scenario.terrain_resource_at(col, row)
             if terrain_resource in self._collectable_raw_resources:
-                reachable_terrain_resources.append((row, col))
+                reachable_terrain_resources.add((row, col))
             for neighbour_tile_col, neighbour_tile_row in self._server_scenario.neighbored_tiles(col, row):
                 terrain_resource = self._server_scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
                 if terrain_resource in self._collectable_raw_resources:
-                    reachable_terrain_resources.append((neighbour_tile_row, neighbour_tile_col))
+                    reachable_terrain_resources.add((neighbour_tile_row, neighbour_tile_col))
 
         for neighbour_tile_col, neighbour_tile_row in self._server_scenario.neighbored_tiles(self._capital_col,
                                                                                              self._capital_row):
             terrain_resource = self._server_scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
             if terrain_resource in self._collectable_raw_resources:
-                reachable_terrain_resources.append((neighbour_tile_row, neighbour_tile_col))
+                reachable_terrain_resources.add((neighbour_tile_row, neighbour_tile_col))
 
         for position in reachable_terrain_resources:
             raw_resource_type = self._server_scenario.get_raw_resource_type(position[0], position[1])
