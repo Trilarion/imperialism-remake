@@ -66,11 +66,10 @@ game code sees them; Python objects are never deserialized from the network.
   its earlier ones. After processing, the orders are cleared and the next turn waits for every player again.
 - A disconnected client is forgotten. If it was the last player the others were waiting for, the turn is processed.
 - The server checks the orders when it receives them (`turn_processing/order_validator.py`). It takes the type and the
-  position of known workers from its own state and allows only the actions the client allows too: both use
+  position of the workers from its own state and allows only the actions the client allows too: both use
   `WorkforceCommon.is_action_allowed` on what the nation can see, so refusing an order does not reveal hidden
   resources. Workers with refused orders stay where they are; the reason is only logged on the server.
-- The game screen still creates some workers for testing. Until the server creates all workers, it accepts unknown ones
-  on land tiles.
+- Only the server creates workers. Orders for workers that the nation does not have are dropped.
 
 # Server
 

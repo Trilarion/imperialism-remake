@@ -19,7 +19,6 @@ The main game screen.
 """
 
 import logging
-import uuid
 
 from PySide6 import QtGui, QtCore, QtWidgets
 
@@ -34,9 +33,6 @@ from imperialism_remake.client.game.turn_manager import TurnManager
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.lib import qt
 from imperialism_remake.server.models.turn_result import TurnResult
-from imperialism_remake.server.models.workforce import Workforce
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.models.workforce_type import WorkforceType
 from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -61,6 +57,8 @@ class GameMainScreen(GenericScreen):
         self._selected_nation = selected_nation
         # file the game is being saved to before leaving, empty if the player does not want to leave
         self._leave_after_saving_to = ''
+        # whether the map was centered on the capital
+        self._centered = False
         self.scenario = GameScenario()
 
         self._main_map = MainMap(self.scenario, selected_nation)
@@ -93,15 +91,6 @@ class GameMainScreen(GenericScreen):
 
         self._workforce_widgets = {}
 
-        # !!! TODO this is just to test, remove me a little bit later!!!
-        self._create_workforce_widget(13, 29, WorkforceType.ENGINEER)
-        self._create_workforce_widget(11, 27, WorkforceType.PROSPECTOR)
-        self._create_workforce_widget(12, 30, WorkforceType.FARMER)
-        self._create_workforce_widget(15, 29, WorkforceType.FORESTER)
-        self._create_workforce_widget(14, 29, WorkforceType.MINER)
-        self._create_workforce_widget(13, 28, WorkforceType.RANCHER)
-        # !!! TODO remove above
-
         a = qt.create_action(tools.load_ui_icon('icon.scenario.load.png'), 'Load scenario', self,
                              self.load_scenario_dialog)
         self._toolbar.addAction(a)
@@ -118,6 +107,26 @@ class GameMainScreen(GenericScreen):
         self._selected_object.set_workforce_widgets_getter(lambda: self._workforce_widgets)
 
         logger.debug('__init__ finished')
+
+    def showEvent(self, event: QtGui.QShowEvent) -> None:  # noqa: N802
+        """
+        Center the map on the capital when the screen is shown for the first time.
+
+        Args:
+            event: The event.
+        """
+        super().showEvent(event)
+        if not self._centered:
+            self._centered = True
+            # the map gets its final size only after this event
+            QtCore.QTimer.singleShot(0, self, self._center_on_capital)
+
+    def _center_on_capital(self) -> None:
+        """
+        Center the map on the capital of the player and show the visible part in the mini map.
+        """
+        self.main_map.center_on_tile(*self.scenario.server_scenario.get_capital_position(self._selected_nation))
+        self._mini_map.activate_tracker(self.main_map.visible_rect())
 
     def _exit(self) -> None:
         """
@@ -149,27 +158,6 @@ class GameMainScreen(GenericScreen):
         self._leave_after_saving_to = ''
         if saved:
             super()._exit()
-
-    def _create_workforce_widget(self, row, col, workforce_type) -> None:
-        """
-        Create workforce widget.
-
-        Args:
-            row: Value used for row.
-            col: Value used for col.
-            workforce_type: Value used for workforce type.
-        """
-        workforce_primitive = Workforce(uuid.uuid4(), row, col, self._selected_nation, workforce_type)
-        workforce = WorkforceFactory.create_new_workforce(self.scenario.server_scenario,
-                                                          self._turn_manager.get_turn_planned(),
-                                                          workforce_primitive)
-        workforce_widget = WorkforceAnimatedWidget(self._main_map, self._info_panel, workforce)
-        workforce_widget.plan_action(row, col, WorkforceAction.STAND)
-
-        workforce_widget.event_widget_selected.connect(self._selected_widget_object_event)
-        workforce_widget.event_widget_deselected.connect(self._deselected_widget_object_event)
-
-        self._workforce_widgets[workforce_widget.get_workforce().get_id()] = workforce_widget
 
     def _main_map_mouse_press_event(self, main_map, event: QtGui.QMouseEvent) -> None:
         """

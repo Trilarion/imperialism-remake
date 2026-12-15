@@ -43,7 +43,8 @@ def validate_orders(server_scenario: ServerScenario, turn_planned: TurnPlanned) 
         turn_planned: The orders of a client, for the nation the server assigned to it.
 
     Returns:
-        The allowed orders. Type and position of known workers are those of the server.
+        The allowed orders, without those of workers the nation does not have. Type and position of the workers are
+        those of the server.
     """
     nation = turn_planned.get_nation()
     validated = TurnPlanned(nation)
@@ -80,18 +81,12 @@ def _create_workforce(server_scenario: ServerScenario, nation, order: Workforce)
         order: The worker as sent by the client.
 
     Returns:
-        The worker, None if the nation cannot have it.
+        The worker, None if the nation does not have it.
     """
     known = server_scenario.get_nation_asset(nation).get_workforces().get(order.get_id())
     if known is None:
-        # TODO refuse unknown workers once the server creates all workers (the game screen creates some for testing)
-        row, column = order.get_current_position()
-        if not server_scenario.is_land_at(column, row) or any(
-                order.get_id() in server_scenario.get_nation_asset(other).get_workforces()
-                for other in server_scenario.nations()):
-            _log_refused(nation, order)
-            return None
-        known = order
+        _log_refused(nation, order)
+        return None
 
     position = known.get_current_position()
     workforce = Workforce(known.get_id(), *position, nation, known.get_type())

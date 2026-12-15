@@ -86,6 +86,7 @@ class PropertiesRecord(_Record):
     rules: str | None = None
     game_year_range: tuple[int, int] | None = None
     player_nation: int | None = None
+    starting_workforces_placed: bool | None = None
 
     @classmethod
     def from_runtime(cls, properties: dict) -> 'PropertiesRecord':

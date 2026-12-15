@@ -467,6 +467,17 @@ class MainMap(QtWidgets.QGraphicsView):
         # center on it
         self.centerOn(x, y)
 
+    def center_on_tile(self, column: int, row: int) -> None:
+        """
+        Center the visible part of the view on a tile, as far as the edges of the map allow.
+
+        Args:
+            column: Column of the tile.
+            row: Row of the tile.
+        """
+        x, y = self.scenario.server_scenario.scene_position(column, row)
+        self.centerOn((x + 0.5) * constants.TILE_SIZE, (y + 0.5) * constants.TILE_SIZE)
+
     def mouseMoveEvent(self, event) -> None:  # noqa: N802
         """
         The mouse on the view has been moved. Emit signal mouse_position_changed if we now hover over a different tile.

@@ -18,6 +18,7 @@
 Tests the turn bookkeeping of the server: players, orders per turn and disconnects.
 """
 
+import copy
 import os
 import uuid
 
@@ -61,16 +62,6 @@ def processor():
     return processor
 
 
-def _orders(nation, *workforce_ids) -> TurnPlanned:
-    """
-    Orders that keep new engineers standing at a land tile.
-    """
-    turn_planned = TurnPlanned(nation)
-    for workforce_id in workforce_ids:
-        turn_planned.add_workforce(Workforce(workforce_id, 13, 29, nation, WorkforceType.ENGINEER))
-    return turn_planned
-
-
 def test_turn_waits_for_all_players_every_turn(processor) -> None:
     """
     A turn is processed when every player has sent orders, and the next turn waits for every player again.
@@ -79,13 +70,13 @@ def test_turn_waits_for_all_players_every_turn(processor) -> None:
     processor.set_player(alice, 0)
     processor.set_player(bob, 1)
 
-    processor.client_turn_ended(alice, _orders(0))
+    processor.client_turn_ended(alice, TurnPlanned(0))
     assert processor.results == []
-    processor.client_turn_ended(bob, _orders(1))
+    processor.client_turn_ended(bob, TurnPlanned(1))
     assert sorted(processor.results) == ['alice', 'bob']
 
     processor.results.clear()
-    processor.client_turn_ended(alice, _orders(0))
+    processor.client_turn_ended(alice, TurnPlanned(0))
     assert processor.results == []
 
 
@@ -96,9 +87,9 @@ def test_orders_of_non_players_are_ignored(processor) -> None:
     player, spectator = _Client('player'), _Client('spectator')
     processor.set_player(player, 0)
 
-    processor.client_turn_ended(spectator, _orders(1))
+    processor.client_turn_ended(spectator, TurnPlanned(1))
     assert processor.results == []
-    processor.client_turn_ended(player, _orders(0))
+    processor.client_turn_ended(player, TurnPlanned(0))
     assert processor.results == ['player']
 
 
@@ -109,15 +100,19 @@ def test_new_orders_replace_earlier_ones_of_the_same_turn(processor) -> None:
     alice, bob = _Client('alice'), _Client('bob')
     processor.set_player(alice, 0)
     processor.set_player(bob, 1)
-    first, second = uuid.uuid4(), uuid.uuid4()
+    worker = Workforce(uuid.uuid4(), 13, 29, 0, WorkforceType.ENGINEER)
+    processor.get_scenario().get_nation_asset(0).add_or_update_workforce(worker)
 
-    processor.client_turn_ended(alice, _orders(0, first))
-    processor.client_turn_ended(alice, _orders(0, second))
-    processor.client_turn_ended(bob, _orders(1))
+    for target in ((13, 28), (14, 29)):
+        order = Workforce(worker.get_id(), 13, 29, 0, WorkforceType.ENGINEER)
+        order.plan_action(*target, WorkforceAction.MOVE)
+        turn_planned = TurnPlanned(0)
+        turn_planned.add_workforce(order)
+        processor.client_turn_ended(alice, turn_planned)
+    processor.client_turn_ended(bob, TurnPlanned(1))
 
     workforces = processor.get_scenario().get_nation_asset(0).get_workforces()
-    assert second in workforces
-    assert first not in workforces
+    assert workforces[worker.get_id()].get_current_position() == (14, 29)
 
 
 def test_disconnect_of_waited_for_player_processes_the_turn(processor) -> None:
@@ -128,7 +123,7 @@ def test_disconnect_of_waited_for_player_processes_the_turn(processor) -> None:
     processor.set_player(alice, 0)
     processor.set_player(bob, 1)
 
-    processor.client_turn_ended(alice, _orders(0))
+    processor.client_turn_ended(alice, TurnPlanned(0))
     processor.remove_client(bob)
 
     assert processor.results == ['alice']
@@ -157,7 +152,7 @@ def test_new_scenario_has_no_players(processor) -> None:
     processor.set_scenario(ServerScenario.from_file(SAVED_GAME))
 
     assert processor.get_nation(alice) is None
-    processor.client_turn_ended(alice, _orders(0))
+    processor.client_turn_ended(alice, TurnPlanned(0))
     assert processor.results == []
 
 
@@ -174,11 +169,12 @@ def _prepare_grain_tile(processor, *technologies) -> tuple[int, int]:
     return row, column
 
 
-def _work_orders(nation, tile, workforce_type) -> TurnPlanned:
+def _work_orders(processor, nation, tile, workforce_type) -> TurnPlanned:
     """
-    Orders for a new worker to work on the tile it stands on.
+    Add a worker to the state of the server and return orders for it to work on the tile it stands on.
     """
     workforce = Workforce(uuid.uuid4(), *tile, nation, workforce_type)
+    processor.get_scenario().get_nation_asset(nation).add_or_update_workforce(copy.deepcopy(workforce))
     workforce.plan_action(*tile, WorkforceAction.DUTY_ACTION)
     turn_planned = TurnPlanned(nation)
     turn_planned.add_workforce(workforce)
@@ -197,7 +193,7 @@ def test_farmers_build_and_upgrade_up_to_the_available_technology(processor) -> 
 
     for level in (1, 2, 2):
         workforces.clear()
-        processor.client_turn_ended(alice, _work_orders(0, tile, WorkforceType.FARMER))
+        processor.client_turn_ended(alice, _work_orders(processor, 0, tile, WorkforceType.FARMER))
         structure, = processor.get_scenario().get_structures_at(*tile)
         assert structure.get_type() == StructureType.FARM_ELEVATOR
         assert structure.get_raw_resource_type() == RawResourceType.WHEAT
@@ -213,8 +209,8 @@ def test_structure_develops_once_per_turn(processor) -> None:
     processor.set_player(alice, 0)
     processor.set_player(bob, 1)
 
-    processor.client_turn_ended(alice, _work_orders(0, tile, WorkforceType.FARMER))
-    processor.client_turn_ended(bob, _work_orders(1, tile, WorkforceType.FARMER))
+    processor.client_turn_ended(alice, _work_orders(processor, 0, tile, WorkforceType.FARMER))
+    processor.client_turn_ended(bob, _work_orders(processor, 1, tile, WorkforceType.FARMER))
 
     structure, = processor.get_scenario().get_structures_at(*tile)
     assert structure.get_level() == 1
@@ -230,7 +226,7 @@ def test_only_one_warehouse_per_tile(processor) -> None:
 
     for _ in range(2):
         processor.get_scenario().get_nation_asset(0).get_workforces().clear()
-        processor.client_turn_ended(alice, _work_orders(0, tile, WorkforceType.ENGINEER))
+        processor.client_turn_ended(alice, _work_orders(processor, 0, tile, WorkforceType.ENGINEER))
 
     structure, = processor.get_scenario().get_structures_at(*tile)
     assert structure.get_type() == StructureType.WAREHOUSE
@@ -245,7 +241,30 @@ def test_refused_order_has_no_effect(processor) -> None:
     alice = _Client('alice')
     processor.set_player(alice, 0)
 
-    processor.client_turn_ended(alice, _work_orders(0, tile, WorkforceType.FARMER))
+    processor.client_turn_ended(alice, _work_orders(processor, 0, tile, WorkforceType.FARMER))
 
     assert processor.results == ['alice']
     assert processor.get_scenario().get_structures_at(*tile) is None
+
+
+def test_disbanding_pays_only_for_existing_workers(processor) -> None:
+    """
+    A nation gets money for a worker it disbands, but nothing for a worker that the server does not know.
+    """
+    alice = _Client('alice')
+    processor.set_player(alice, 0)
+    asset = processor.get_scenario().get_nation_asset(0)
+    workforce = Workforce(uuid.uuid4(), 13, 29, 0, WorkforceType.FARMER)
+    disband = copy.deepcopy(workforce)
+    disband.plan_action(13, 29, WorkforceAction.DISBAND)
+    turn_planned = TurnPlanned(0)
+    turn_planned.add_workforce(disband)
+    money = asset.get_raw_resources()[RawResourceType.MONEY]
+
+    processor.client_turn_ended(alice, turn_planned)
+    assert asset.get_raw_resources()[RawResourceType.MONEY] == money
+
+    asset.add_or_update_workforce(workforce)
+    processor.client_turn_ended(alice, turn_planned)
+    assert asset.get_raw_resources()[RawResourceType.MONEY] > money
+    assert asset.get_workforces() == {}

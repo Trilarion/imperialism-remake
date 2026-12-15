@@ -70,8 +70,8 @@ class MiniMap(QtWidgets.QWidget):
         self.tracker.hide()
         self.scene.addItem(self.tracker)
 
-        # the view on the scene (no scroll bars)
-        self.view = QtWidgets.QGraphicsView(self.scene)
+        # the view on the scene (no scroll bars), it gets its final size only when it is shown
+        self.view = qt.FitSceneInViewGraphicsView(self.scene)
         self.view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(self.view)
@@ -134,7 +134,7 @@ class MiniMap(QtWidgets.QWidget):
 
         # set scene rect
         self.scene.setSceneRect(0, 0, columns * tile_size, rows * tile_size)
-        self.view.fitInView(self.scene.sceneRect())
+        self.view.fitInView(self.scene.sceneRect(), QtCore.Qt.AspectRatioMode.KeepAspectRatio)
         # by design there should be almost no scaling or anything else
 
         if self.mode == constants.OverviewMapMode.POLITICAL:
@@ -255,7 +255,7 @@ class MiniMap(QtWidgets.QWidget):
 
         # apply min/max to keep inside the map area
         x = min(max(x, 0), self.scene.width() - tracker_rect.width())
-        y = min(max(y, 0), self.scene.width() - tracker_rect.height())
+        y = min(max(y, 0), self.scene.height() - tracker_rect.height())
 
         # check if position of tracker should change
         if x != tracker_rect.x() or y != tracker_rect.y():

@@ -78,6 +78,12 @@ have from the start. They limit what workers can do (`ServerScenario.is_technolo
 saved games only name their ruleset, so changing it also affects existing saved games. `standard.rules` is generated
 by `tools/create_default_scenario_ruleset.py`; change both together.
 
+`starting_workforces` in the ruleset lists the workers (`WorkforceType`) that all nations have from the start. The server
+places them when it loads a game (`ServerScenario.place_starting_workforces`), one per tile on the land of the nation
+closest to the town of its capital, leaving the tile of the town free. Nations that already have workers, for example from
+the editor, keep only those. The scenario property `starting_workforces_placed` is stored in saved games, so the workers
+are placed only once per game; scenarios and older saved games without it get them when they are loaded.
+
 Adjustable parameters of stored save games upon load:
 * Player nation
 * Difficulty level of AI opponents

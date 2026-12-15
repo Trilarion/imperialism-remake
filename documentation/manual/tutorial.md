@@ -29,6 +29,12 @@ Moving the mouse over an item shows its name below the picture.
   If the scenario or saved game cannot be started, a warning is shown and you stay where you are. The same happens
   if you load a saved game while playing: the current game goes on.
 
+The map is centered on the capital of your nation at the start, also when you load a saved game. Click on the mini map to
+show another part.
+
+Every nation starts with six workers next to its capital: an engineer, a prospector, a farmer, a forester, a miner and a
+rancher. If the scenario already contains workers for a nation, it starts with those instead.
+
 ## Chatting in the server lobby
 
 - In the game lobby choose the server lobby. It shows the connected players and the chat log with the last

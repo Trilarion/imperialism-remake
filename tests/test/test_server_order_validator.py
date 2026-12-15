@@ -191,11 +191,10 @@ def test_prospecting_does_not_reveal_hidden_oil(scenario) -> None:
 
 def test_unknown_workers(scenario) -> None:
     """
-    New workers are accepted on land only, workers of other nations are not.
+    Workers that the server does not know and workers of other nations are refused.
     """
-    new, at_sea, off_map = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    unknown = uuid.uuid4()
     foreign = _add_worker(scenario, 0, 3, nation=OTHER_NATION)
 
-    assert _validate(scenario, *(_order(key, tile, tile, WorkforceAction.STAND) for key, tile in (
-        (new, (0, 0)), (at_sea, (1, 4)), (off_map, (7, 7)), (foreign, (0, 3))))) == {
-            new: (WorkforceAction.STAND, (0, 0))}
+    assert _validate(scenario, _order(unknown, (0, 0), (0, 0), WorkforceAction.STAND),
+                     _order(foreign, (0, 3), (0, 3), WorkforceAction.STAND)) == {}

@@ -227,6 +227,8 @@ class ScenarioProperty(utils.AutoNumberedEnum):
     RULES = ()
     GAME_YEAR_RANGE = ()
     PLAYER_NATION = ()
+    #: True once the server has placed the starting workers of the rules
+    STARTING_WORKFORCES_PLACED = ()
 
 
 @unique

@@ -24,7 +24,7 @@ from unittest import mock
 
 import pytest
 import server_helpers
-from PySide6 import QtWidgets
+from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.client.client import Client
@@ -32,6 +32,7 @@ from imperialism_remake.client.common.generic_screen import GenericScreen
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game import game_scenario
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
+from imperialism_remake.lib import qt
 from imperialism_remake.server import messages
 from imperialism_remake.server.server_scenario import ServerScenario
 
@@ -202,8 +203,10 @@ def game(client, qtbot, monkeypatch) -> GameMainScreen:
     client.switch_to_start_screen = lambda: client.left.append(True)
     monkeypatch.setattr(game_scenario.network_connection, 'request_game_to_save', client.requests.append)
     monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName', lambda *args: ('C:/saves/a.scenario', ''))
-    scenario_base = ServerScenario.from_file(server_helpers.SAVED_GAME).get_scenario_base()
-    client.game_widget = GameMainScreen(client, scenario_base, 6)
+    scenario = ServerScenario.from_file(server_helpers.CORE_SCENARIO)
+    scenario.set_player_nation(6)
+    scenario.place_starting_workforces()
+    client.game_widget = GameMainScreen(client, scenario.get_scenario_base_for_nation(6), 6)
     qtbot.addWidget(client.game_widget)
     return client.game_widget
 
@@ -259,3 +262,76 @@ def test_stay_in_game_if_not_saved(client, game, monkeypatch) -> None:
     _leave(game, monkeypatch, QtWidgets.QMessageBox.StandardButton.Save)
     assert len(client.requests) == 2
     assert client.left == []
+
+
+def test_game_starts_at_the_capital(client, game, qtbot) -> None:
+    """
+    When the screen is shown, the map is centered on the capital of the player and the mini map shows this part. The
+    player can then move the map, showing the screen again does not move it back.
+    """
+    main_map = game.main_map
+    switcher = qt.WidgetSwitcher(client.main_window)
+    client.main_window.resize(1200, 800)
+    switcher.switch(game)
+
+    column, row = game.scenario.server_scenario.get_capital_position(6)
+    x, y = game.scenario.server_scenario.scene_position(column, row)
+    capital = QtCore.QPointF(x + 0.5, y + 0.5) * constants.TILE_SIZE
+
+    def is_centered() -> bool:
+        offset = main_map.mapToScene(main_map.viewport().rect()).boundingRect().center() - capital
+        return offset.manhattanLength() < 5
+
+    qtbot.waitUntil(is_centered)
+    assert main_map.width() > 600
+    visible = main_map.visible_rect()
+    tracker = game._mini_map.tracker.rect()
+    assert tracker.x() == pytest.approx(visible.x() * game._mini_map.scene.width())
+    assert tracker.width() == pytest.approx(visible.width() * game._mini_map.scene.width())
+
+    main_map.set_center_position(0, 0)
+    game.hide()
+    game.show()
+    qtbot.wait(50)
+    assert not is_centered()
+
+
+def test_mini_map_shows_the_whole_map(client, game, qtbot) -> None:
+    """
+    The mini map shows the whole map without distortion, and a click on it centers the map there, as far as the edges
+    allow.
+    """
+    switcher = qt.WidgetSwitcher(client.main_window)
+    client.main_window.resize(1200, 800)
+    switcher.switch(game)
+    mini_map = game._mini_map
+    qtbot.waitUntil(lambda: game._centered and mini_map.tracker.isVisible() and game.main_map.width() > 600)
+    qtbot.wait(50)
+
+    transform = mini_map.view.transform()
+    assert transform.m11() == transform.m22() == pytest.approx(1, abs=0.05)
+    viewport = mini_map.view.viewport().rect()
+    shown = mini_map.view.mapFromScene(mini_map.scene.sceneRect()).boundingRect()
+    assert viewport.contains(shown.adjusted(1, 1, -1, -1))
+
+    middle = mini_map.view.mapFromScene(mini_map.scene.sceneRect().center())
+    qtbot.mouseClick(mini_map.view.viewport(), QtCore.Qt.MouseButton.LeftButton, pos=middle)
+    center = game.main_map.visible_rect().center()
+    assert (center.x(), center.y()) == pytest.approx((0.5, 0.5), abs=0.03)
+
+    # the frame stays inside the mini map
+    corner = mini_map.view.viewport().rect().bottomRight() - QtCore.QPoint(3, 3)
+    qtbot.mouseClick(mini_map.view.viewport(), QtCore.Qt.MouseButton.LeftButton, pos=corner)
+    assert mini_map.tracker.rect().bottom() == pytest.approx(mini_map.scene.height())
+    assert mini_map.tracker.rect().right() == pytest.approx(mini_map.scene.width())
+
+
+def test_game_shows_the_workers_of_the_server(game) -> None:
+    """
+    The game screen shows the workers of the player and creates none itself.
+    """
+    workforces = game.scenario.server_scenario.get_nation_asset(6).get_workforces()
+
+    assert len(workforces) == 6
+    assert set(game._workforce_widgets) == set(workforces)
+    assert set(game._turn_manager.get_turn_planned().get_workforces()) == set(workforces)

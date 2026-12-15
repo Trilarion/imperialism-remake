@@ -108,6 +108,14 @@ def test_standard_starting_technologies(rules) -> None:
     }
 
 
+def test_standard_starting_workers(rules) -> None:
+    """
+    The standard rules start with one worker of each type that has rules.
+    """
+    assert len(rules.starting_workforces) == 6
+    assert set(rules.starting_workforces) == {setting.id for setting in rules.workforce_settings}
+
+
 def test_available_technologies_follow_the_rules() -> None:
     """
     Only the starting technologies of the rules are available.

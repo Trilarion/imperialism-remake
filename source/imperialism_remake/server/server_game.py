@@ -184,6 +184,7 @@ class GameReceiver:
             file_name = request.file_name
         server_scenario = ServerScenario.from_file(file_name)
         server_scenario.check_capitals()
+        server_scenario.place_starting_workforces()
 
         nation = request.nation
         if nation is None:

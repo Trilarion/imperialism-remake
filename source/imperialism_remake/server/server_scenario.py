@@ -18,10 +18,12 @@
 Defines a scenario, can be loaded and saved. Should only be known to the server, never to the client (which is a
 thin client).
 """
+import collections
 import copy
 import logging
 import math
 import typing
+import uuid
 import zipfile
 import zlib
 
@@ -37,6 +39,7 @@ from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.technology_type import TechnologyType
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
+from imperialism_remake.server.models.workforce import Workforce
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -1093,6 +1096,56 @@ class ServerScenario:
             names = ['{} ({})'.format(self.nation_property(nation, constants.NationProperty.NAME), nation)
                      for nation in nations]
             raise ValueError('Nations without a capital with a town: {}.'.format(', '.join(names)))
+
+    def place_starting_workforces(self) -> None:
+        """
+        Give every nation without workers the starting workers of the rules. They are placed on the land tiles of the
+        nation next to the town of its capital. This is done only once per game, so nations that lost all their workers
+        do not get new ones when a saved game is loaded. All nations need a capital with a town (see check_capitals).
+        """
+        if self._scenario_base.properties.get(constants.ScenarioProperty.STARTING_WORKFORCES_PLACED):
+            return
+        self._scenario_base.properties[constants.ScenarioProperty.STARTING_WORKFORCES_PLACED] = True
+
+        workforce_types = self.rules.starting_workforces
+        for nation in self.nations():
+            asset = self.get_nation_asset(nation)
+            if asset.get_workforces():
+                continue
+            tiles = self._land_tiles_near_capital(nation, len(workforce_types))
+            if len(tiles) < len(workforce_types):
+                logger.warning('nation %s has land for only %s of %s starting workers', nation, len(tiles),
+                               len(workforce_types))
+            for workforce_type, (column, row) in zip(workforce_types, tiles):
+                asset.add_or_update_workforce(Workforce(uuid.uuid4(), row, column, nation, workforce_type))
+
+    def _land_tiles_near_capital(self, nation, count: int) -> list[tuple[int, int]]:
+        """
+        Find the land tiles of a nation that are closest to the town of its capital, without the tile of the town.
+        Distances are measured across sea and other nations too, so land on other islands is found.
+
+        Args:
+            nation: The nation, it needs a capital with a town.
+            count: The maximal number of tiles.
+
+        Returns:
+            Up to count tiles (column, row), the closest first.
+        """
+        own_tiles = {tuple(tile) for province in self.provinces_of_nation(nation)
+                     for tile in self.province_property(province, constants.ProvinceProperty.TILES)}
+        town = tuple(self.town_location(self.nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE)))
+
+        found = []
+        seen = {town}
+        to_visit = collections.deque([town])
+        while to_visit and len(found) < count:
+            for neighbor in map(tuple, self.neighbored_tiles(*to_visit.popleft())):
+                if neighbor not in seen:
+                    seen.add(neighbor)
+                    to_visit.append(neighbor)
+                    if neighbor in own_tiles and self.is_land_at(*neighbor):
+                        found.append(neighbor)
+        return found[:count]
 
     def get_capital_position(self, nation_id):
         """

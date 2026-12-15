@@ -174,6 +174,8 @@ class ScenarioRules(pydantic.BaseModel):
     structure_settings: list[StructureSetting]
     #: technologies that all nations have from the start
     starting_technologies: list[TechnologyType]
+    #: workers that all nations have from the start, one per entry
+    starting_workforces: list[WorkforceType]
 
     @classmethod
     def from_file(cls, file_name: str) -> 'ScenarioRules':

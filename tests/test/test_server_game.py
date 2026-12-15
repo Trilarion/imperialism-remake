@@ -18,14 +18,13 @@
 Tests the game messages on the server: loading, saving and turns.
 """
 
-import uuid
-
 import pytest
 import server_helpers
 
 from imperialism_remake.base import constants
 from imperialism_remake.server import messages
 from imperialism_remake.server.models import scenario_archive
+from imperialism_remake.server.models.workforce import Workforce
 from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.models.workforce_type import WorkforceType
 from imperialism_remake.server.server_game import GameReceiver
@@ -71,13 +70,20 @@ def _load_game(client: ServerNetworkClient, nation: int = 3) -> None:
     server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST, request)
 
 
-def _turn_request(nation: int, workforce_id: uuid.UUID) -> messages.TurnPlannedContent:
+def _workforces(receiver, nation: int) -> dict:
     """
-    Orders naming a nation, with a new engineer standing at a tile.
+    The workers of a nation in the running game.
     """
-    return messages.TurnPlannedContent(nation=nation, workforces=[scenario_archive.WorkforceRecord(
-        id=workforce_id, type=WorkforceType.ENGINEER, action=WorkforceAction.STAND,
-        row=13, column=29, new_row=13, new_column=29)])
+    return receiver._server_turn_processor.get_scenario().get_nation_asset(nation).get_workforces()
+
+
+def _turn_request(nation: int, *workforces: Workforce) -> messages.TurnPlannedContent:
+    """
+    Orders naming a nation, that disband workers.
+    """
+    return messages.TurnPlannedContent(nation=nation, workforces=[
+        scenario_archive.WorkforceRecord.from_runtime(workforce).model_copy(update={'action': WorkforceAction.DISBAND})
+        for workforce in workforces])
 
 
 def test_game_load_makes_client_the_player(receiver, client) -> None:
@@ -94,14 +100,12 @@ def test_turn_orders_apply_to_the_assigned_nation(receiver, client) -> None:
     The nation named in a turn request is ignored, the orders are for the nation of the client.
     """
     _load_game(client, 3)
-    workforce_id = uuid.uuid4()
+    worker = next(iter(_workforces(receiver, 3).values()))
 
-    server_helpers.deliver(client, constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST,
-                           _turn_request(5, workforce_id))
+    server_helpers.deliver(client, constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST, _turn_request(5, worker))
 
-    scenario = receiver._server_turn_processor.get_scenario()
-    assert workforce_id in scenario.get_nation_asset(3).get_workforces()
-    assert workforce_id not in scenario.get_nation_asset(5).get_workforces()
+    assert len(_workforces(receiver, 3)) == 5
+    assert len(_workforces(receiver, 5)) == 6
     assert client.sent[-1][0] == constants.M.GAME_TURN_PROCESS_RESPONSE
 
 
@@ -109,8 +113,7 @@ def test_turn_request_without_game_is_ignored(client) -> None:
     """
     A client that does not play a nation cannot give orders.
     """
-    server_helpers.deliver(client, constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST,
-                           _turn_request(3, uuid.uuid4()))
+    server_helpers.deliver(client, constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST, _turn_request(3))
 
     assert client.sent == []
 
@@ -225,3 +228,37 @@ def test_game_save_without_game_is_refused(client, tmp_path) -> None:
 
     assert client.sent == [(constants.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name=str(file_name)))]
     assert not file_name.exists()
+
+
+def test_new_game_has_starting_workers(receiver, client) -> None:
+    """
+    Every nation starts with one worker of each type and the player gets its own.
+    """
+    _load_game(client, 3)
+
+    for nation in receiver._server_turn_processor.get_scenario().nations():
+        types = [workforce.get_type() for workforce in _workforces(receiver, nation).values()]
+        assert len(types) == 6
+        assert set(types) == set(WorkforceType) - {WorkforceType.DRILLER}
+    [(_, response)] = client.sent
+    sent = {nation.id: nation.assets for nation in response.scenario.archive.nations}
+    assert {workforce.id for workforce in sent[3].workforces} == set(_workforces(receiver, 3))
+
+
+def test_saved_game_gets_no_new_workers(receiver, client, tmp_path) -> None:
+    """
+    Loading a saved game keeps its workers, a nation that disbanded all of them does not get new ones.
+    """
+    _load_game(client, 3)
+    server_helpers.deliver(client, constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST,
+                           _turn_request(3, *_workforces(receiver, 3).values()))
+    others = set(_workforces(receiver, 5))
+    file_name = str(tmp_path / 'saved.scenario')
+    _save(client, file_name)
+
+    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST,
+                           messages.GameLoadRequest(file_name=file_name))
+
+    assert client.sent[-1][0] == constants.M.GAME_LOAD_RESPONSE
+    assert _workforces(receiver, 3) == {}
+    assert set(_workforces(receiver, 5)) == others

@@ -176,6 +176,15 @@ if __name__ == '__main__':
         TechnologyType.RANCHER_LIVESTOCK_LEVEL1,
         TechnologyType.RANCHER_WOOL_LEVEL1
     ]
+    # workers that all nations have from the start
+    starting_workforces = [
+        WorkforceType.ENGINEER,
+        WorkforceType.PROSPECTOR,
+        WorkforceType.FARMER,
+        WorkforceType.FORESTER,
+        WorkforceType.MINER,
+        WorkforceType.RANCHER
+    ]
     rules = ScenarioRules.model_validate({
         'terrain_settings': as_records(terrain_settings),
         'terrain_resources_settings': as_records(terrain_resources_settings),
@@ -186,6 +195,7 @@ if __name__ == '__main__':
         'workforce_action_cursors': as_records(workforce_action_cursors),
         'structure_settings': as_records(structure_settings),
         'starting_technologies': starting_technologies,
+        'starting_workforces': starting_workforces,
     })
 
     # save
