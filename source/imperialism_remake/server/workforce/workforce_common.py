@@ -21,7 +21,6 @@ Provide workforce common functionality.
 import uuid
 
 from imperialism_remake.server.models.technology_type import TechnologyType
-from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.models.turn_planned import TurnPlanned
 from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.models.workforce_type import WorkforceType
@@ -60,15 +59,13 @@ class WorkforceCommon:
         Returns:
             Result produced by this operation.
         """
-        if new_column < 0 or new_row < 0:
+        if not self._server_scenario.is_land_at(new_column, new_row):
             return False
 
-        terrain_type = self._server_scenario.terrain_at(new_column, new_row)
-        if terrain_type == TerrainType.SEA.value:
-            return False
-
-        for w_id, workforce in self._server_scenario.get_nation_asset(
-                self._turn_planned.get_nation()).get_workforces().items():
+        # new workers are only in the planned turn, workers without orders only in the nation asset
+        nation_asset = self._server_scenario.get_nation_asset(self._turn_planned.get_nation())
+        workforces = {**nation_asset.get_workforces(), **self._turn_planned.get_workforces()}
+        for w_id, workforce in workforces.items():
             if w_id != self.get_id():
                 w_row, w_col = workforce.get_new_position()
                 if new_row == w_row and new_column == w_col:

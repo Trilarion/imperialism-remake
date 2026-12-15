@@ -31,6 +31,7 @@ from imperialism_remake.server.models.turn_result import TurnResult
 from imperialism_remake.server.models.workforce import Workforce
 from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.models.workforce_type import WorkforceType
+from imperialism_remake.server.turn_processing import order_validator
 from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
 from imperialism_remake.server.workforce.workforce_price import WorkforcePrice
 
@@ -54,6 +55,8 @@ class ServerTurnProcessor:
         self._clients_turn_planned = {}
         self._turn_processing_finished_event_handler = None
         self._server_scenario = None
+        # (row, column, structure type) of the structures built or upgraded in the turn being processed
+        self._developed_structures = set()
 
     def set_scenario(self, server_scenario) -> None:
         """
@@ -123,7 +126,7 @@ class ServerTurnProcessor:
     def client_turn_ended(self, client, turn_planned) -> None:
         """
         A client sent its orders for this turn. Orders of clients that do not play are ignored, new orders of a
-        player replace its earlier ones of the same turn.
+        player replace its earlier ones of the same turn. Orders that the rules do not allow are dropped.
 
         Args:
             client: The client.
@@ -133,7 +136,8 @@ class ServerTurnProcessor:
         if client.client_id not in self._players:
             logger.warning('client %s does not play a nation, ignoring its orders', client.client_id)
             return
-        self._clients_turn_planned[client.client_id] = turn_planned
+        self._clients_turn_planned[client.client_id] = order_validator.validate_orders(self._server_scenario,
+                                                                                       turn_planned)
         self._process_turn_if_complete()
 
     def set_turn_processing_finished_event_handler(self, turn_processing_finished_event_handler) -> None:
@@ -232,6 +236,7 @@ class ServerTurnProcessor:
         """
         Process common turn result.
         """
+        self._developed_structures.clear()
         for turn_planned in self._clients_turn_planned.values():
             old_workforces = turn_planned.get_workforces()
 
@@ -265,6 +270,30 @@ class ServerTurnProcessor:
         resource_calculator.calculate()
         resource_calculator.update_raw_resources(self._server_scenario.get_nation_asset(nation_id).get_raw_resources())
 
+    def _build_or_upgrade(self, row, column, structure_type, raw_resource_type, max_level) -> None:
+        """
+        Upgrade the structure of this type on a tile by one level or build it if there is none. A structure develops
+        only once per turn, even if workers of several nations work on it.
+
+        Args:
+            row: Row of the tile.
+            column: Column of the tile.
+            structure_type: The type of the structure.
+            raw_resource_type: The raw resource a new structure delivers, None for none.
+            max_level: The maximal level of a new structure.
+        """
+        key = (row, column, structure_type)
+        if key in self._developed_structures:
+            return
+        self._developed_structures.add(key)
+
+        for structure in self._server_scenario.get_structures_at(row, column) or []:
+            if structure.get_type() == structure_type:
+                structure.upgrade()
+                return
+        self._server_scenario.add_structure(
+            row, column, Structure(uuid.uuid4(), row, column, structure_type, raw_resource_type, max_level))
+
     def _process_engineer(self, c, r, w) -> None:
         """
         Process engineer.
@@ -283,8 +312,7 @@ class ServerTurnProcessor:
 
         # add structures
         if old_r == r and old_c == c:
-            wh = Structure(uuid.uuid4(), r, c, StructureType.WAREHOUSE, None, 1)
-            self._server_scenario.add_structure(r, c, wh)
+            self._build_or_upgrade(r, c, StructureType.WAREHOUSE, None, 1)
 
     def _process_forester(self, c, r) -> None:
         """
@@ -297,9 +325,7 @@ class ServerTurnProcessor:
         logger.debug('_process_forester c:%s, r:%s', c, r)
 
         # add structures
-        structure = Structure(uuid.uuid4(), r, c, StructureType.LOGGING,
-                              self._server_scenario.get_raw_resource_type(r, c), 3)
-        self._server_scenario.add_structure(r, c, structure)
+        self._build_or_upgrade(r, c, StructureType.LOGGING, self._server_scenario.get_raw_resource_type(r, c), 3)
 
     def _process_farmer(self, c, r) -> None:
         """
@@ -312,9 +338,7 @@ class ServerTurnProcessor:
         logger.debug('_process_farmer c:%s, r:%s', c, r)
 
         # add structures
-        structure = Structure(uuid.uuid4(), r, c, StructureType.FARM_ELEVATOR,
-                              self._server_scenario.get_raw_resource_type(r, c), 3)
-        self._server_scenario.add_structure(r, c, structure)
+        self._build_or_upgrade(r, c, StructureType.FARM_ELEVATOR, self._server_scenario.get_raw_resource_type(r, c), 3)
 
     def _process_prospector(self, nation_id, c, r) -> None:
         """
@@ -342,9 +366,7 @@ class ServerTurnProcessor:
         logger.debug('_process_miner c:%s, r:%s', c, r)
 
         # add structures
-        structure = Structure(uuid.uuid4(), r, c, StructureType.MINE,
-                              self._server_scenario.get_raw_resource_type(r, c), 3)
-        self._server_scenario.add_structure(r, c, structure)
+        self._build_or_upgrade(r, c, StructureType.MINE, self._server_scenario.get_raw_resource_type(r, c), 3)
 
     def _process_rancher(self, c, r) -> None:
         """
@@ -357,6 +379,4 @@ class ServerTurnProcessor:
         logger.debug('_process_rancher c:%s, r:%s', c, r)
 
         # add structures
-        structure = Structure(uuid.uuid4(), r, c, StructureType.RANCH,
-                              self._server_scenario.get_raw_resource_type(r, c), 3)
-        self._server_scenario.add_structure(r, c, structure)
+        self._build_or_upgrade(r, c, StructureType.RANCH, self._server_scenario.get_raw_resource_type(r, c), 3)

@@ -379,6 +379,23 @@ class ServerScenario:
         """
         return self._scenario_base.maps[ServerScenarioBase.TERRAIN][self._map_index(column, row)]
 
+    def is_land_at(self, column, row) -> bool:
+        """
+        Return whether a position is a land tile of the map.
+
+        Args:
+            column: Column position
+            row: Row position
+
+        Returns:
+            True for land, False for sea and positions outside of the map.
+        """
+        properties = self._scenario_base.properties
+        if not (0 <= column < properties[constants.ScenarioProperty.MAP_COLUMNS]
+                and 0 <= row < properties[constants.ScenarioProperty.MAP_ROWS]):
+            return False
+        return self.terrain_at(column, row) != TerrainType.SEA.value
+
     def set_terrain_resource_at(self, column, row, resource) -> None:
         """
         Sets the resource value at a given position. No check is performed for valid resources.

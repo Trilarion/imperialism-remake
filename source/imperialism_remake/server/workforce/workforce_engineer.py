@@ -95,4 +95,6 @@ class WorkforceEngineer(WorkforceCommon):
         Returns:
             Result produced by this operation.
         """
+        if terrain_type not in self._tech_to_terrain_type:
+            return False
         return self._is_tech_allowed_on_map(self._tech_to_terrain_type[terrain_type])

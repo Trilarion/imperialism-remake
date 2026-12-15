@@ -77,7 +77,7 @@ def _turn_request(nation: int, workforce_id: uuid.UUID) -> messages.TurnPlannedC
     """
     return messages.TurnPlannedContent(nation=nation, workforces=[scenario_archive.WorkforceRecord(
         id=workforce_id, type=WorkforceType.ENGINEER, action=WorkforceAction.STAND,
-        row=5, column=5, new_row=5, new_column=5)])
+        row=13, column=29, new_row=13, new_column=29)])
 
 
 def test_game_load_makes_client_the_player(receiver, client) -> None:

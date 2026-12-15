@@ -18,12 +18,17 @@
 Tests road sections of a server scenario.
 """
 
+import collections
 import os
+import uuid
 
 import pytest
 
 from imperialism_remake.base import constants
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
+from imperialism_remake.server.models.raw_resource_type import RawResourceType
+from imperialism_remake.server.models.structure import Structure
+from imperialism_remake.server.models.structure_type import StructureType
 from imperialism_remake.server.server_scenario import ServerScenario
 from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
 
@@ -94,3 +99,33 @@ def test_resource_calculation_with_editor_roads() -> None:
     calculator = ResourceCalculator(server_scenario, nation, server_scenario.get_roads(),
                                     server_scenario.get_structures())
     calculator.calculate()
+
+
+def test_warehouse_and_farm_on_the_same_tile() -> None:
+    """
+    The farm delivers even if the warehouse was built first on its tile, and surrounding resources count only once.
+    """
+    server_scenario = ServerScenario.from_file(os.path.join(constants.SCENARIO_FOLDER, 'test01.scenario'))
+    nation = server_scenario[constants.ScenarioProperty.PLAYER_NATION]
+    column, row = server_scenario.get_capital_position(nation)
+    server_scenario.get_roads().clear()
+    server_scenario.get_structures().clear()
+    tile = (row, column + 3)
+    server_scenario.add_road((row, column), tile)
+
+    def produced() -> dict:
+        calculator = ResourceCalculator(server_scenario, nation, server_scenario.get_roads(),
+                                        server_scenario.get_structures())
+        calculator.calculate()
+        amounts = collections.defaultdict(int)
+        calculator.update_raw_resources(amounts)
+        return amounts
+
+    server_scenario.add_structure(*tile, Structure(uuid.uuid4(), *tile, StructureType.WAREHOUSE, None, 1))
+    without_farm = produced()
+    server_scenario.add_structure(*tile, Structure(uuid.uuid4(), *tile, StructureType.FARM_ELEVATOR,
+                                                   RawResourceType.WHEAT, 3))
+    with_farm = produced()
+
+    without_farm[RawResourceType.WHEAT] += 1
+    assert with_farm == without_farm

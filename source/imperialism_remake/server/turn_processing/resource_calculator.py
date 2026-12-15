@@ -86,9 +86,8 @@ class ResourceCalculator:
             if position[0] in structures and position[1] in structures[position[0]]:
                 for structure in structures[position[0]][position[1]]:
                     if structure.get_type() == StructureType.WAREHOUSE:
-                        return structures[position[0]][position[1]]
-            else:
-                return None
+                        return structure
+            return None
 
         def __get_not_wh_structure(structures, position):
             """
@@ -104,9 +103,8 @@ class ResourceCalculator:
             if position[0] in structures and position[1] in structures[position[0]]:
                 for structure in structures[position[0]][position[1]]:
                     if structure.get_type() != StructureType.WAREHOUSE:
-                        return structures[position[0]][position[1]]
-            else:
-                return None
+                        return structure
+            return None
 
         def __add_neighbor_not_wh_structures(capital_reachable_structures, row, col) -> None:
             """
@@ -130,8 +128,8 @@ class ResourceCalculator:
                 col: Value used for col.
             """
             not_wh = __get_not_wh_structure(self._old_structures, (row, col))
-            if not_wh is not None and not_wh[0] not in capital_reachable_structures:
-                capital_reachable_structures.add(not_wh[0])
+            if not_wh is not None:
+                capital_reachable_structures.add(not_wh)
 
         capital_reachable_warehouses = []
         queue = [(self._capital_row, self._capital_col)]
@@ -159,10 +157,9 @@ class ResourceCalculator:
         # collect reources using structures
         capital_reachable_structures = set()
         for wh in capital_reachable_warehouses:
-            for wh_part in wh:
-                row, col = wh_part.get_position()
-                __add_not_wh_structure(capital_reachable_structures, row, col)
-                __add_neighbor_not_wh_structures(capital_reachable_structures, row, col)
+            row, col = wh.get_position()
+            __add_not_wh_structure(capital_reachable_structures, row, col)
+            __add_neighbor_not_wh_structures(capital_reachable_structures, row, col)
 
         __add_neighbor_not_wh_structures(capital_reachable_structures,
                                          self._capital_row, self._capital_col)
@@ -176,15 +173,14 @@ class ResourceCalculator:
         # collect resources with no structures
         reachable_terrain_resources = []
         for wh in capital_reachable_warehouses:
-            for wh_part in wh:
-                row, col = wh_part.get_position()
-                terrain_resource = self._server_scenario.terrain_resource_at(col, row)
+            row, col = wh.get_position()
+            terrain_resource = self._server_scenario.terrain_resource_at(col, row)
+            if terrain_resource in self._collectable_raw_resources:
+                reachable_terrain_resources.append((row, col))
+            for neighbour_tile_col, neighbour_tile_row in self._server_scenario.neighbored_tiles(col, row):
+                terrain_resource = self._server_scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
                 if terrain_resource in self._collectable_raw_resources:
-                    reachable_terrain_resources.append((row, col))
-                for neighbour_tile_col, neighbour_tile_row in self._server_scenario.neighbored_tiles(col, row):
-                    terrain_resource = self._server_scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
-                    if terrain_resource in self._collectable_raw_resources:
-                        reachable_terrain_resources.append((neighbour_tile_row, neighbour_tile_col))
+                    reachable_terrain_resources.append((neighbour_tile_row, neighbour_tile_col))
 
         for neighbour_tile_col, neighbour_tile_row in self._server_scenario.neighbored_tiles(self._capital_col,
                                                                                              self._capital_row):

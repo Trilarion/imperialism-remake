@@ -24,8 +24,14 @@ import uuid
 import pytest
 
 from imperialism_remake.base import constants
+from imperialism_remake.server.models.raw_resource_type import RawResourceType
+from imperialism_remake.server.models.structure_type import StructureType
+from imperialism_remake.server.models.technology_type import TechnologyType
+from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
+from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.models.turn_planned import TurnPlanned
 from imperialism_remake.server.models.workforce import Workforce
+from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.models.workforce_type import WorkforceType
 from imperialism_remake.server.server_scenario import ServerScenario
 from imperialism_remake.server.turn_processing.server_turn_processor import ServerTurnProcessor
@@ -57,11 +63,11 @@ def processor():
 
 def _orders(nation, *workforce_ids) -> TurnPlanned:
     """
-    Orders that keep new engineers standing at a tile.
+    Orders that keep new engineers standing at a land tile.
     """
     turn_planned = TurnPlanned(nation)
     for workforce_id in workforce_ids:
-        turn_planned.add_workforce(Workforce(workforce_id, 5, 5, nation, WorkforceType.ENGINEER))
+        turn_planned.add_workforce(Workforce(workforce_id, 13, 29, nation, WorkforceType.ENGINEER))
     return turn_planned
 
 
@@ -153,3 +159,93 @@ def test_new_scenario_has_no_players(processor) -> None:
     assert processor.get_nation(alice) is None
     processor.client_turn_ended(alice, _orders(0))
     assert processor.results == []
+
+
+def _prepare_grain_tile(processor, *technologies) -> tuple[int, int]:
+    """
+    Make a tile a plain with grain and without structures, and set the available technologies.
+    """
+    row, column = 13, 29
+    scenario = processor.get_scenario()
+    scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
+    scenario.set_terrain_resource_at(column, row, TerrainResourceType.GRAIN.value)
+    scenario.get_structures().clear()
+    scenario.rules.starting_technologies[:] = technologies
+    return row, column
+
+
+def _work_orders(nation, tile, workforce_type) -> TurnPlanned:
+    """
+    Orders for a new worker to work on the tile it stands on.
+    """
+    workforce = Workforce(uuid.uuid4(), *tile, nation, workforce_type)
+    workforce.plan_action(*tile, WorkforceAction.DUTY_ACTION)
+    turn_planned = TurnPlanned(nation)
+    turn_planned.add_workforce(workforce)
+    return turn_planned
+
+
+def test_farmers_build_and_upgrade_up_to_the_available_technology(processor) -> None:
+    """
+    Working on a tile builds a structure, then upgrades it as far as the technologies allow.
+    """
+    tile = _prepare_grain_tile(processor, TechnologyType.FARMER_GRAIN_LEVEL1, TechnologyType.FARMER_GRAIN_LEVEL2)
+    alice = _Client('alice')
+    processor.set_player(alice, 0)
+    # the worker of the last turn has to leave the tile for the next one
+    workforces = processor.get_scenario().get_nation_asset(0).get_workforces()
+
+    for level in (1, 2, 2):
+        workforces.clear()
+        processor.client_turn_ended(alice, _work_orders(0, tile, WorkforceType.FARMER))
+        structure, = processor.get_scenario().get_structures_at(*tile)
+        assert structure.get_type() == StructureType.FARM_ELEVATOR
+        assert structure.get_raw_resource_type() == RawResourceType.WHEAT
+        assert structure.get_level() == level
+
+
+def test_structure_develops_once_per_turn(processor) -> None:
+    """
+    Workers of two nations on the same tile develop the structure by one level only.
+    """
+    tile = _prepare_grain_tile(processor, TechnologyType.FARMER_GRAIN_LEVEL1, TechnologyType.FARMER_GRAIN_LEVEL2)
+    alice, bob = _Client('alice'), _Client('bob')
+    processor.set_player(alice, 0)
+    processor.set_player(bob, 1)
+
+    processor.client_turn_ended(alice, _work_orders(0, tile, WorkforceType.FARMER))
+    processor.client_turn_ended(bob, _work_orders(1, tile, WorkforceType.FARMER))
+
+    structure, = processor.get_scenario().get_structures_at(*tile)
+    assert structure.get_level() == 1
+
+
+def test_only_one_warehouse_per_tile(processor) -> None:
+    """
+    Building a warehouse where one exists changes nothing.
+    """
+    tile = _prepare_grain_tile(processor)
+    alice = _Client('alice')
+    processor.set_player(alice, 0)
+
+    for _ in range(2):
+        processor.get_scenario().get_nation_asset(0).get_workforces().clear()
+        processor.client_turn_ended(alice, _work_orders(0, tile, WorkforceType.ENGINEER))
+
+    structure, = processor.get_scenario().get_structures_at(*tile)
+    assert structure.get_type() == StructureType.WAREHOUSE
+    assert structure.get_level() == 1
+
+
+def test_refused_order_has_no_effect(processor) -> None:
+    """
+    Without the technology nothing is built.
+    """
+    tile = _prepare_grain_tile(processor)
+    alice = _Client('alice')
+    processor.set_player(alice, 0)
+
+    processor.client_turn_ended(alice, _work_orders(0, tile, WorkforceType.FARMER))
+
+    assert processor.results == ['alice']
+    assert processor.get_scenario().get_structures_at(*tile) is None
