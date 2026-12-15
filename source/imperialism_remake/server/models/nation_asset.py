@@ -44,7 +44,7 @@ class NationAsset:
         self._materials = {}
         self._goods = {}
 
-        # TODO what are default resources values?
+        # all amounts start at zero, so that every type is present; starting amounts are not part of this class
         for raw_resource in RawResourceType:
             self._raw_resources[raw_resource] = 0
         for material in Materials:
