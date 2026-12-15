@@ -1,6 +1,9 @@
 # PyCharm
 .idea
 
+# VS Code Counter
+.VSCodeCounter
+
 # Python
 __pycache__
 *.egg-info
