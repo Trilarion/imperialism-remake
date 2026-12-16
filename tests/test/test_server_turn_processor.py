@@ -62,6 +62,14 @@ def processor():
     return processor
 
 
+def _give_province(processor, nation, row, column) -> None:
+    """
+    Give the province of a tile to a nation, so that its workers can go there.
+    """
+    scenario = processor.get_scenario()
+    scenario.transfer_province_to_nation(scenario.province_at(column, row), nation)
+
+
 def test_turn_waits_for_all_players_every_turn(processor) -> None:
     """
     A turn is processed when every player has sent orders, and the next turn waits for every player again.
@@ -104,6 +112,7 @@ def test_new_orders_replace_earlier_ones_of_the_same_turn(processor) -> None:
     processor.get_scenario().get_nation_asset(0).add_or_update_workforce(worker)
 
     for target in ((13, 28), (14, 29)):
+        _give_province(processor, 0, *target)
         order = Workforce(worker.get_id(), 13, 29, 0, WorkforceType.ENGINEER)
         order.plan_action(*target, WorkforceAction.MOVE)
         turn_planned = TurnPlanned(0)
@@ -158,9 +167,10 @@ def test_new_scenario_has_no_players(processor) -> None:
 
 def _prepare_grain_tile(processor, *technologies) -> tuple[int, int]:
     """
-    Make a tile a plain with grain and without structures, and set the available technologies.
+    Make a tile of nation 0 a plain with grain and without structures, and set the available technologies.
     """
     row, column = 13, 29
+    _give_province(processor, 0, row, column)
     scenario = processor.get_scenario()
     scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
     scenario.set_terrain_resource_at(column, row, TerrainResourceType.GRAIN.value)
@@ -202,7 +212,8 @@ def test_farmers_build_and_upgrade_up_to_the_available_technology(processor) -> 
 
 def test_structure_develops_once_per_turn(processor) -> None:
     """
-    Workers of two nations on the same tile develop the structure by one level only.
+    Workers of two nations on the same tile develop the structure by one level only. Both can work there, because the
+    tile changes its owner between their orders.
     """
     tile = _prepare_grain_tile(processor, TechnologyType.FARMER_GRAIN_LEVEL1, TechnologyType.FARMER_GRAIN_LEVEL2)
     alice, bob = _Client('alice'), _Client('bob')
@@ -210,6 +221,7 @@ def test_structure_develops_once_per_turn(processor) -> None:
     processor.set_player(bob, 1)
 
     processor.client_turn_ended(alice, _work_orders(processor, 0, tile, WorkforceType.FARMER))
+    _give_province(processor, 1, *tile)
     processor.client_turn_ended(bob, _work_orders(processor, 1, tile, WorkforceType.FARMER))
 
     structure, = processor.get_scenario().get_structures_at(*tile)

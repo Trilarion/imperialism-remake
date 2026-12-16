@@ -35,6 +35,11 @@ show another part.
 Every nation starts with six workers next to its capital: an engineer, a prospector, a farmer, a forester, a miner and a
 rancher. If the scenario already contains workers for a nation, it starts with those instead.
 
+## Moving workers
+
+Select a worker and right-click a tile. The worker works there if it can, otherwise it only moves there. Workers can
+only enter, and work on, land of your own nation. The cursor shows what is possible on a tile.
+
 ## Building warehouses
 
 Warehouses collect the resources of their own tile and the tiles around it. To deliver them, a warehouse must be

@@ -62,6 +62,11 @@ class WorkforceCommon:
         if not self._server_scenario.is_land_at(new_column, new_row):
             return False
 
+        # other actions do not have a target, they stay possible for a worker that is already on foreign land
+        if workforce_action in (WorkforceAction.MOVE, WorkforceAction.DUTY_ACTION) \
+                and not self._is_own_land(new_row, new_column):
+            return False
+
         # new workers are only in the planned turn, workers without orders only in the nation asset
         nation_asset = self._server_scenario.get_nation_asset(self._turn_planned.get_nation())
         workforces = {**nation_asset.get_workforces(), **self._turn_planned.get_workforces()}
@@ -72,6 +77,19 @@ class WorkforceCommon:
                     return False
 
         return True
+
+    def _is_own_land(self, row: int, column: int) -> bool:
+        """
+        Return whether workers of the nation may enter a tile and work there, that is whether the nation owns it.
+
+        Args:
+            row: Row of the tile.
+            column: Column of the tile.
+
+        Returns:
+            Whether the tile belongs to the nation.
+        """
+        return self._server_scenario.nation_at(row, column) == self._turn_planned.get_nation()
 
     def get_name(self) -> str:
         """

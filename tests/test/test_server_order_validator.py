@@ -34,6 +34,7 @@ from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.models.workforce_type import WorkforceType
 from imperialism_remake.server.server_scenario import ServerScenario
 from imperialism_remake.server.turn_processing.order_validator import validate_orders
+from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
 NATION = 1
 OTHER_NATION = 2
@@ -42,20 +43,32 @@ OTHER_NATION = 2
 @pytest.fixture
 def scenario() -> ServerScenario:
     """
-    Two nations on a 5 x 2 map: plains, but sea at (1, 4), and no technologies.
+    Two nations on a 5 x 2 map: plains, but sea at (1, 4), and no technologies. The first nation owns all tiles.
     """
     scenario_base = ServerScenarioBase()
     scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.rules.starting_technologies.clear()
-    scenario_base.nations[NATION] = {}
-    scenario_base.nations[OTHER_NATION] = {}
+    scenario_base.nations[NATION] = {constants.NationProperty.PROVINCES: []}
+    scenario_base.nations[OTHER_NATION] = {constants.NationProperty.PROVINCES: []}
     scenario = ServerScenario(scenario_base)
     scenario.create_empty_map(5, 2)
     for row in range(2):
         for column in range(5):
             if (row, column) != (1, 4):
                 scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
+    _give_tiles(scenario, NATION, *((row, column) for row in range(2) for column in range(5)))
     return scenario
+
+
+def _give_tiles(scenario, nation, *tiles) -> None:
+    """
+    Move tiles (row, column) to a new province of a nation, or of no nation if it is None.
+    """
+    province = scenario.add_province()
+    if nation is not None:
+        scenario.transfer_province_to_nation(province, nation)
+    for row, column in tiles:
+        scenario.change_province_map_tile(province, [column, row])
 
 
 def _add_worker(scenario, row, column, workforce_type=WorkforceType.FARMER, nation=NATION) -> uuid.UUID:
@@ -124,6 +137,66 @@ def test_targets_must_be_land_on_the_map(scenario, target, action) -> None:
     worker = _add_worker(scenario, 0, 0, WorkforceType.ENGINEER)
 
     assert _validate(scenario, _order(worker, (0, 0), target, action)) == {worker: (WorkforceAction.STAND, (0, 0))}
+
+
+@pytest.mark.parametrize('owner', [OTHER_NATION, None])
+@pytest.mark.parametrize('action', [WorkforceAction.MOVE, WorkforceAction.DUTY_ACTION])
+def test_targets_must_be_own_land(scenario, owner, action) -> None:
+    """
+    Workers cannot move to or work on land of other nations or of nobody.
+    """
+    scenario.rules.starting_technologies.append(TechnologyType.FARMER_GRAIN_LEVEL1)
+    for column in (1, 2):
+        scenario.set_terrain_resource_at(column, 0, TerrainResourceType.GRAIN.value)
+    _give_tiles(scenario, owner, (0, 1))
+    worker = _add_worker(scenario, 0, 0)
+
+    assert _validate(scenario, _order(worker, (0, 0), (0, 1), action)) == {worker: (WorkforceAction.STAND, (0, 0))}
+    assert _validate(scenario, _order(worker, (0, 0), (0, 2), action)) == {worker: (action, (0, 2))}
+
+
+def test_worker_on_foreign_land_can_leave(scenario) -> None:
+    """
+    A worker that is already on foreign land cannot work there, but it can rest, be disbanded and return.
+    """
+    scenario.rules.starting_technologies.append(TechnologyType.FARMER_GRAIN_LEVEL1)
+    scenario.set_terrain_resource_at(0, 0, TerrainResourceType.GRAIN.value)
+    _give_tiles(scenario, OTHER_NATION, (0, 0))
+    worker = _add_worker(scenario, 0, 0)
+
+    assert _validate(scenario, _order(worker, (0, 0), (0, 0), WorkforceAction.DUTY_ACTION)) == {
+        worker: (WorkforceAction.STAND, (0, 0))}
+    for action in (WorkforceAction.SLEEP, WorkforceAction.DONE, WorkforceAction.DISBAND):
+        assert _validate(scenario, _order(worker, (0, 0), (0, 0), action)) == {worker: (action, (0, 0))}
+    assert _validate(scenario, _order(worker, (0, 0), (0, 1), WorkforceAction.MOVE)) == {
+        worker: (WorkforceAction.MOVE, (0, 1))}
+
+
+def test_client_can_wake_a_worker_on_foreign_land(scenario) -> None:
+    """
+    Selecting a sleeping worker wakes it, wherever it is.
+    """
+    _give_tiles(scenario, OTHER_NATION, (0, 0))
+    sleeping = _order(uuid.uuid4(), (0, 0), (0, 0), WorkforceAction.SLEEP)
+    worker = WorkforceFactory.create_new_workforce(scenario, TurnPlanned(NATION), sleeping)
+
+    worker.plan_action(0, 0, WorkforceAction.STAND)
+
+    assert worker.get_action() == WorkforceAction.STAND
+
+
+@pytest.mark.parametrize('foreign_tile', [(0, 0), (0, 1)])
+def test_roads_need_own_land_at_both_ends(scenario, foreign_tile) -> None:
+    """
+    An engineer can only build a road between two tiles of its nation.
+    """
+    scenario.rules.starting_technologies.append(TechnologyType.ROAD_THROUGH_PLAINS)
+    worker = _add_worker(scenario, 0, 0, WorkforceType.ENGINEER)
+    order = _order(worker, (0, 0), (0, 1), WorkforceAction.DUTY_ACTION)
+
+    assert _validate(scenario, order) == {worker: (WorkforceAction.DUTY_ACTION, (0, 1))}
+    _give_tiles(scenario, OTHER_NATION, foreign_tile)
+    assert _validate(scenario, order) == {worker: (WorkforceAction.STAND, (0, 0))}
 
 
 @pytest.mark.parametrize('action, target, accepted', [

@@ -53,7 +53,10 @@ def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resourc
     scenario_base = ServerScenarioBase()
     scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.rules.starting_technologies[:] = [technology]
-    scenario_base.nations[NATION] = {constants.NationProperty.ASSETS: NationAsset(NATION)}
+    scenario_base.nations[NATION] = {constants.NationProperty.ASSETS: NationAsset(NATION),
+                                     constants.NationProperty.PROVINCES: [PROVINCE]}
+    scenario_base.provinces[PROVINCE] = {constants.ProvinceProperty.NATION: NATION,
+                                         constants.ProvinceProperty.TILES: [[0, 0], [1, 0], [2, 0]]}
     server_scenario = ServerScenario(scenario_base)
     server_scenario.create_empty_map(3, 1)
     for column, resource in ((1, allowed_resource), (2, refused_resource)):
@@ -69,7 +72,8 @@ def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resourc
 @pytest.fixture
 def warehouse_scenario() -> ServerScenario:
     """
-    A 3 x 1 map of plains with a road from (0, 0) to (0, 1) and a province with a town at (0, 0), but no capital.
+    A 3 x 1 map of plains with a road from (0, 0) to (0, 1). It is one province of the nation with a town at (0, 0), but
+    not the capital.
     """
     scenario_base = ServerScenarioBase()
     scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
@@ -78,9 +82,12 @@ def warehouse_scenario() -> ServerScenario:
     for column in range(3):
         server_scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
     server_scenario.add_road((0, 0), (0, 1))
-    scenario_base.provinces[PROVINCE] = {constants.ProvinceProperty.TOWN_LOCATION: [0, 0]}
-    for nation in (NATION, OTHER_NATION):
-        scenario_base.nations[nation] = {constants.NationProperty.ASSETS: NationAsset(nation)}
+    scenario_base.provinces[PROVINCE] = {constants.ProvinceProperty.NATION: NATION,
+                                         constants.ProvinceProperty.TILES: [[0, 0], [1, 0], [2, 0]],
+                                         constants.ProvinceProperty.TOWN_LOCATION: [0, 0]}
+    for nation, provinces in ((NATION, [PROVINCE]), (OTHER_NATION, [])):
+        scenario_base.nations[nation] = {constants.NationProperty.ASSETS: NationAsset(nation),
+                                         constants.NationProperty.PROVINCES: provinces}
     return server_scenario
 
 

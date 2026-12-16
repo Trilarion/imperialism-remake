@@ -75,6 +75,10 @@ class WorkforceEngineer(WorkforceCommon):
             if [new_column, new_row] not in self._server_scenario.neighbored_tiles(column, row):
                 return False
 
+            # both ends of a road must be on own land, the target is already checked
+            if not self._is_own_land(row, column):
+                return False
+
             neighbour_terrain_type = self._server_scenario.terrain_at(new_column, new_row)
             neighbour_tile_action_allowed = self._can_build(neighbour_terrain_type)
 
