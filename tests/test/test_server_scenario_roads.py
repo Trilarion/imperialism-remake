@@ -238,6 +238,23 @@ def test_capital_does_not_collect_foreign_tiles(border_scenario) -> None:
     assert _produced(border_scenario, 1) == {RawResourceType.WHEAT: 1}
 
 
+@pytest.mark.parametrize('terrain, resource, expected', [
+    (TerrainType.SEA, RawResourceType.FISH, {RawResourceType.FISH: 1}),
+    (TerrainType.SEA, RawResourceType.WHEAT, {}),
+    (TerrainType.PLAIN, RawResourceType.FISH, {})])
+def test_only_fish_is_collected_from_unowned_sea(border_scenario, terrain, resource, expected) -> None:
+    """
+    Fishing grounds need no owner, but other resources at sea and unowned land deliver nothing. There is no terrain
+    resource with fish yet, so another one stands in for it.
+    """
+    border_scenario.rules.terrain_resource(TerrainResourceType.HORSE).raw_resource_type = resource
+    border_scenario.remove_province_map_tile(2, [5, 0])
+    border_scenario.set_terrain_at(5, 0, terrain.value)
+    border_scenario.set_terrain_resource_at(5, 0, TerrainResourceType.HORSE.value)
+
+    assert _produced(border_scenario, 1) == expected
+
+
 def test_roads_across_a_border_do_not_connect(border_scenario) -> None:
     """
     A road to foreign land gives no access to the network there, nor to own land behind it.

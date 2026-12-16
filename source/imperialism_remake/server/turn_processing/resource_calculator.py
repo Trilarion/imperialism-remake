@@ -18,6 +18,7 @@
 Provide resource calculator functionality.
 """
 
+from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.structure_type import StructureType
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 
@@ -56,9 +57,10 @@ class ResourceCalculator:
         """
         self._calculate_produced_raw_resources()
 
-    def _own_neighbored_tiles(self, column: int, row: int) -> list[list[int]]:
+    def _collectable_neighbored_tiles(self, column: int, row: int) -> list[list[int]]:
         """
-        Return the neighbors of a tile that belong to the nation.
+        Return the neighbors of a tile from which the nation collects: its own tiles and fishing grounds. These are at
+        sea, which belongs to nobody.
 
         Args:
             column: Column of the tile.
@@ -67,7 +69,23 @@ class ResourceCalculator:
         Returns:
             The tiles [column, row].
         """
-        return [tile for tile in self._server_scenario.neighbored_tiles(column, row) if tuple(tile) in self._own_tiles]
+        return [tile for tile in self._server_scenario.neighbored_tiles(column, row)
+                if tuple(tile) in self._own_tiles or self._is_fishing_ground(*tile)]
+
+    def _is_fishing_ground(self, column: int, row: int) -> bool:
+        """
+        Return whether a tile is sea with fish. Other resources at sea, for example left over from former land, do not
+        count.
+
+        Args:
+            column: Column of the tile.
+            row: Row of the tile.
+
+        Returns:
+            Whether the tile is a fishing ground.
+        """
+        return not self._server_scenario.is_land_at(column, row) \
+            and self._server_scenario.get_raw_resource_type(row, column) == RawResourceType.FISH
 
     def _calculate_produced_raw_resources(self) -> None:
         """
@@ -133,7 +151,7 @@ class ResourceCalculator:
                 row: Value used for row.
                 col: Value used for col.
             """
-            for neighbour_tile_col, neighbour_tile_row in self._own_neighbored_tiles(col, row):
+            for neighbour_tile_col, neighbour_tile_row in self._collectable_neighbored_tiles(col, row):
                 __add_not_wh_structure(capital_reachable_structures, neighbour_tile_row, neighbour_tile_col)
 
         def __add_not_wh_structure(capital_reachable_structures, row, col) -> None:
@@ -194,12 +212,13 @@ class ResourceCalculator:
             terrain_resource = self._server_scenario.terrain_resource_at(col, row)
             if terrain_resource in self._collectable_raw_resources:
                 reachable_terrain_resources.add((row, col))
-            for neighbour_tile_col, neighbour_tile_row in self._own_neighbored_tiles(col, row):
+            for neighbour_tile_col, neighbour_tile_row in self._collectable_neighbored_tiles(col, row):
                 terrain_resource = self._server_scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
                 if terrain_resource in self._collectable_raw_resources:
                     reachable_terrain_resources.add((neighbour_tile_row, neighbour_tile_col))
 
-        for neighbour_tile_col, neighbour_tile_row in self._own_neighbored_tiles(self._capital_col, self._capital_row):
+        for neighbour_tile_col, neighbour_tile_row in self._collectable_neighbored_tiles(self._capital_col,
+                                                                                          self._capital_row):
             terrain_resource = self._server_scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
             if terrain_resource in self._collectable_raw_resources:
                 reachable_terrain_resources.add((neighbour_tile_row, neighbour_tile_col))
