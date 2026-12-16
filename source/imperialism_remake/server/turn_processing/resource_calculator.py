@@ -41,6 +41,7 @@ class ResourceCalculator:
         self._old_roads = old_roads
         self._old_structures = old_structures
         self._capital_col, self._capital_row = self._server_scenario.get_capital_position(self._nation_id)
+        self._own_tiles = self._server_scenario.tiles_of_nation(self._nation_id)
 
         self._produced_raw_resources = {}
 
@@ -55,6 +56,19 @@ class ResourceCalculator:
         """
         self._calculate_produced_raw_resources()
 
+    def _own_neighbored_tiles(self, column: int, row: int) -> list[list[int]]:
+        """
+        Return the neighbors of a tile that belong to the nation.
+
+        Args:
+            column: Column of the tile.
+            row: Row of the tile.
+
+        Returns:
+            The tiles [column, row].
+        """
+        return [tile for tile in self._server_scenario.neighbored_tiles(column, row) if tuple(tile) in self._own_tiles]
+
     def _calculate_produced_raw_resources(self) -> None:
         """
         Calculate produced raw resources.
@@ -62,6 +76,10 @@ class ResourceCalculator:
         forward_road_hash_map = {}
         backward_road_hash_map = {}
         for start, stop in self._old_roads:
+            # only roads on own land connect, so warehouses on foreign land are never reached
+            if (start[1], start[0]) not in self._own_tiles or (stop[1], stop[0]) not in self._own_tiles:
+                continue
+
             if start not in forward_road_hash_map:
                 forward_road_hash_map[start] = [stop]
             else:
@@ -115,7 +133,7 @@ class ResourceCalculator:
                 row: Value used for row.
                 col: Value used for col.
             """
-            for neighbour_tile_col, neighbour_tile_row in self._server_scenario.neighbored_tiles(col, row):
+            for neighbour_tile_col, neighbour_tile_row in self._own_neighbored_tiles(col, row):
                 __add_not_wh_structure(capital_reachable_structures, neighbour_tile_row, neighbour_tile_col)
 
         def __add_not_wh_structure(capital_reachable_structures, row, col) -> None:
@@ -176,13 +194,12 @@ class ResourceCalculator:
             terrain_resource = self._server_scenario.terrain_resource_at(col, row)
             if terrain_resource in self._collectable_raw_resources:
                 reachable_terrain_resources.add((row, col))
-            for neighbour_tile_col, neighbour_tile_row in self._server_scenario.neighbored_tiles(col, row):
+            for neighbour_tile_col, neighbour_tile_row in self._own_neighbored_tiles(col, row):
                 terrain_resource = self._server_scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
                 if terrain_resource in self._collectable_raw_resources:
                     reachable_terrain_resources.add((neighbour_tile_row, neighbour_tile_col))
 
-        for neighbour_tile_col, neighbour_tile_row in self._server_scenario.neighbored_tiles(self._capital_col,
-                                                                                             self._capital_row):
+        for neighbour_tile_col, neighbour_tile_row in self._own_neighbored_tiles(self._capital_col, self._capital_row):
             terrain_resource = self._server_scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
             if terrain_resource in self._collectable_raw_resources:
                 reachable_terrain_resources.add((neighbour_tile_row, neighbour_tile_col))

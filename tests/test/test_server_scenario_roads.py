@@ -25,11 +25,13 @@ import uuid
 import pytest
 
 from imperialism_remake.base import constants
+from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.structure_type import StructureType
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
+from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.server_scenario import ServerScenario
 from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
 
@@ -42,6 +44,28 @@ def server_scenario() -> ServerScenario:
     server_scenario = ServerScenario(ServerScenarioBase())
     server_scenario.create_empty_map(10, 10)
     return server_scenario
+
+
+def _own_tiles_east_of_capital(server_scenario, nation) -> None:
+    """
+    Add the tiles of the capital's row up to 8 columns east of it to the capital province.
+    """
+    column, row = server_scenario.get_capital_position(nation)
+    province = server_scenario.nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE)
+    for offset in range(1, 9):
+        server_scenario.change_province_map_tile(province, [column + offset, row])
+
+
+def _produced(server_scenario, nation) -> dict:
+    """
+    Calculate the raw resources a nation gets in a turn.
+    """
+    calculator = ResourceCalculator(server_scenario, nation, server_scenario.get_roads(),
+                                    server_scenario.get_structures())
+    calculator.calculate()
+    amounts = collections.defaultdict(int)
+    calculator.update_raw_resources(amounts)
+    return amounts
 
 
 def test_roads_are_stored_as_tuples(server_scenario) -> None:
@@ -111,22 +135,15 @@ def test_warehouse_and_farm_on_the_same_tile() -> None:
     column, row = server_scenario.get_capital_position(nation)
     server_scenario.get_roads().clear()
     server_scenario.get_structures().clear()
+    _own_tiles_east_of_capital(server_scenario, nation)
     tile = (row, column + 3)
     server_scenario.add_road((row, column), tile)
 
-    def produced() -> dict:
-        calculator = ResourceCalculator(server_scenario, nation, server_scenario.get_roads(),
-                                        server_scenario.get_structures())
-        calculator.calculate()
-        amounts = collections.defaultdict(int)
-        calculator.update_raw_resources(amounts)
-        return amounts
-
     server_scenario.add_structure(*tile, Structure(uuid.uuid4(), *tile, StructureType.WAREHOUSE, None, 1))
-    without_farm = produced()
+    without_farm = _produced(server_scenario, nation)
     server_scenario.add_structure(*tile, Structure(uuid.uuid4(), *tile, StructureType.FARM_ELEVATOR,
                                                    RawResourceType.WHEAT, 3))
-    with_farm = produced()
+    with_farm = _produced(server_scenario, nation)
 
     without_farm[RawResourceType.WHEAT] += 1
     assert with_farm == without_farm
@@ -150,6 +167,7 @@ def test_resource_tile_delivers_once(roads, warehouses, grain) -> None:
     capital_column, row = server_scenario.get_capital_position(nation)
     server_scenario.get_roads().clear()
     server_scenario.get_structures().clear()
+    _own_tiles_east_of_capital(server_scenario, nation)
     for tile_column in range(server_scenario[constants.ScenarioProperty.MAP_COLUMNS]):
         for tile_row in range(server_scenario[constants.ScenarioProperty.MAP_ROWS]):
             server_scenario.set_terrain_resource_at(tile_column, tile_row, 0)
@@ -161,10 +179,75 @@ def test_resource_tile_delivers_once(roads, warehouses, grain) -> None:
         server_scenario.add_structure(row, column,
                                       Structure(uuid.uuid4(), row, column, StructureType.WAREHOUSE, None, 1))
 
-    calculator = ResourceCalculator(server_scenario, nation, server_scenario.get_roads(),
-                                    server_scenario.get_structures())
-    calculator.calculate()
-    amounts = collections.defaultdict(int)
-    calculator.update_raw_resources(amounts)
+    assert _produced(server_scenario, nation) == {RawResourceType.WHEAT: 1}
 
-    assert amounts == {RawResourceType.WHEAT: 1}
+
+@pytest.fixture
+def border_scenario() -> ServerScenario:
+    """
+    Two nations on a 10 x 1 map. Nation 1 owns the columns 0 to 4 with its capital at 0, nation 2 the others with its
+    capital at 9. Both have a warehouse at the border, at 4 and 5, connected to their capitals.
+    """
+    scenario_base = ServerScenarioBase()
+    scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
+    for nation, columns, town in ((1, range(5), 0), (2, range(5, 10), 9)):
+        scenario_base.provinces[nation] = {constants.ProvinceProperty.NATION: nation,
+                                           constants.ProvinceProperty.TILES: [[column, 0] for column in columns],
+                                           constants.ProvinceProperty.TOWN_LOCATION: [town, 0]}
+        scenario_base.nations[nation] = {constants.NationProperty.PROVINCES: [nation],
+                                         constants.NationProperty.CAPITAL_PROVINCE: nation}
+    scenario = ServerScenario(scenario_base)
+    scenario.create_empty_map(10, 1)
+    for column in range(10):
+        scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
+        scenario.set_terrain_resource_at(column, 0, 0)
+    scenario.add_road((0, 0), (0, 4))
+    scenario.add_road((0, 9), (0, 5))
+    for column in (4, 5):
+        _add_structure(scenario, column, StructureType.WAREHOUSE, None)
+    return scenario
+
+
+def _add_structure(scenario, column, structure_type, raw_resource_type) -> None:
+    """
+    Add a structure to the only row of the border scenario.
+    """
+    scenario.add_structure(0, column, Structure(uuid.uuid4(), 0, column, structure_type, raw_resource_type, 3))
+
+
+def test_border_tiles_deliver_to_their_owner_only(border_scenario) -> None:
+    """
+    A warehouse does not collect the resource and the farm of a neighboring foreign tile.
+    """
+    border_scenario.set_terrain_resource_at(5, 0, TerrainResourceType.GRAIN.value)
+    _add_structure(border_scenario, 5, StructureType.FARM_ELEVATOR, RawResourceType.WHEAT)
+
+    assert _produced(border_scenario, 1) == {}
+    assert _produced(border_scenario, 2) == {RawResourceType.WHEAT: 2}
+
+
+def test_capital_does_not_collect_foreign_tiles(border_scenario) -> None:
+    """
+    A capital at the border only collects the tiles of its nation.
+    """
+    border_scenario.get_structures().clear()
+    border_scenario.set_town(1, 4, 0)
+    for column in (3, 5):
+        border_scenario.set_terrain_resource_at(column, 0, TerrainResourceType.GRAIN.value)
+
+    assert _produced(border_scenario, 1) == {RawResourceType.WHEAT: 1}
+
+
+def test_roads_across_a_border_do_not_connect(border_scenario) -> None:
+    """
+    A road to foreign land gives no access to the network there, nor to own land behind it.
+    """
+    border_scenario.change_province_map_tile(1, [7, 0])
+    _add_structure(border_scenario, 7, StructureType.WAREHOUSE, None)
+    for column in (6, 7):
+        border_scenario.set_terrain_resource_at(column, 0, TerrainResourceType.GRAIN.value)
+    border_scenario.add_road((0, 4), (0, 5))
+    border_scenario.add_road((0, 5), (0, 7))
+
+    assert _produced(border_scenario, 1) == {}
+    assert _produced(border_scenario, 2) == {RawResourceType.WHEAT: 1}

@@ -947,6 +947,19 @@ class ServerScenario:
                     return nation
         return None
 
+    def tiles_of_nation(self, nation) -> set[tuple[int, int]]:
+        """
+        Return all tiles of a nation. To check many tiles this is faster than nation_at.
+
+        Args:
+            nation: The nation.
+
+        Returns:
+            Tiles (column, row) of all provinces of the nation.
+        """
+        return {tuple(tile) for province in self.provinces_of_nation(nation)
+                for tile in self.province_property(province, constants.ProvinceProperty.TILES)}
+
     def nations(self):
         """
         Return a list of ids for all nations. A nation is just an id for us.
@@ -1131,8 +1144,7 @@ class ServerScenario:
         Returns:
             Up to count tiles (column, row), the closest first.
         """
-        own_tiles = {tuple(tile) for province in self.provinces_of_nation(nation)
-                     for tile in self.province_property(province, constants.ProvinceProperty.TILES)}
+        own_tiles = self.tiles_of_nation(nation)
         town = tuple(self.town_location(self.nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE)))
 
         found = []

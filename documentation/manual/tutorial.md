@@ -43,8 +43,11 @@ only enter, and work on, land of your own nation. The cursor shows what is possi
 ## Building warehouses
 
 Warehouses collect the resources of their own tile and the tiles around it. To deliver them, a warehouse must be
-connected to your capital by roads. An engineer builds a warehouse on the tile it stands on: select the engineer and
-right-click its tile. This is only possible if
+connected to your capital by roads. Only land of your own nation counts: warehouses and capitals do not collect from
+tiles of other nations, and roads across foreign land do not connect.
+
+An engineer builds a warehouse on the tile it stands on: select the engineer and right-click its tile. This is only
+possible if
 
 - a road leads to the tile; a road ordered in the same turn does not count yet,
 - the tile has no warehouse yet,
