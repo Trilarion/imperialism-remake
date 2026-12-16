@@ -32,6 +32,7 @@ from imperialism_remake.server import server_lobby
 from imperialism_remake.server.models import scenario_archive
 from imperialism_remake.server.models import structure as structure_module
 from imperialism_remake.server.models import structure_type as structure_type_module
+from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.server_scenario import ServerScenario
 
 CORE_SCENARIO = os.path.join(constants.CORE_SCENARIO_FOLDER, 'Europe1814.scenario')
@@ -61,6 +62,25 @@ def test_core_scenario_loads() -> None:
     assert len(list(server_scenario.nations())) == 23
     assert server_scenario.get_roads() == []
     assert server_scenario.get_structures() == {}
+
+
+def test_fish_of_core_scenario_is_collectable_but_not_at_capitals() -> None:
+    """
+    Fish is only on sea tiles next to land, so that it can be collected, and not next to a capital, which would deliver
+    it without any work.
+    """
+    server_scenario = ServerScenario.from_file(CORE_SCENARIO)
+    columns = server_scenario[constants.ScenarioProperty.MAP_COLUMNS]
+    rows = server_scenario[constants.ScenarioProperty.MAP_ROWS]
+    fishing_grounds = [(column, row) for column in range(columns) for row in range(rows) if
+                       server_scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value]
+
+    assert fishing_grounds
+    for column, row in fishing_grounds:
+        neighbors = server_scenario.neighbored_tiles(column, row)
+        assert not server_scenario.is_land_at(column, row)
+        assert any(server_scenario.is_land_at(*neighbor) for neighbor in neighbors)
+        assert not any(server_scenario.is_capital_at(neighbor[1], neighbor[0]) for neighbor in neighbors)
 
 
 def test_archive_members_are_json() -> None:
