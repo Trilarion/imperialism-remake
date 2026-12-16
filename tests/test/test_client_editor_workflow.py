@@ -22,7 +22,7 @@ from unittest import mock
 
 import pytest
 import server_helpers
-from PySide6 import QtWidgets
+from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.base import constants
 from imperialism_remake.base.constants import ScenarioProperty
@@ -32,7 +32,10 @@ from imperialism_remake.client.editor.province_property_widget import ProvincePr
 from imperialism_remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
 from imperialism_remake.client.graphics.game_dialog import GameDialog
+from imperialism_remake.client.utils.scene_utils import scene_position
 from imperialism_remake.server import messages
+from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
+from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.server_game import GameReceiver
 from imperialism_remake.server.server_lobby import LobbyReceiver
 
@@ -177,7 +180,7 @@ def test_context_menu_of_every_tile(screen) -> None:
     scenario = screen.scenario.server_scenario
     for row in range(5):
         for column in range(6):
-            assert set(_menu(screen, column, row)) == {'Set terrain'}
+            assert set(_menu(screen, column, row)) == {'Set terrain', 'Add fish'}
             scenario.set_terrain_at(column, row, 1)
             menu = _menu(screen, column, row)
             assert 'Set nation' in menu
@@ -199,6 +202,45 @@ def test_town_in_sea_is_removed(screen) -> None:
 
     assert scenario.town_location(0) is None
     assert len(screen.main_map._towns) == drawn - 3
+
+
+def _top_pixmap(screen, column: int, row: int) -> int:
+    """
+    The cache key of the picture that is visible on a tile, without grid and borders.
+    """
+    x, y = scene_position(column, row)
+    centre = QtCore.QPointF((x + 0.5) * constants.TILE_SIZE, (y + 0.5) * constants.TILE_SIZE)
+    items = screen.main_map.scene.items(centre)
+    return next(item.pixmap().cacheKey() for item in items if isinstance(item, QtWidgets.QGraphicsPixmapItem))
+
+
+def test_fish_is_added_and_removed(screen) -> None:
+    """
+    Fish can only be set at sea. It stays when sea is chosen again and disappears when the tile becomes land.
+    """
+    _create_scenario(screen)
+    scenario = screen.scenario.server_scenario
+    terrains = screen.scenario.get_terrain_type_to_pixmap_mapper()
+    fish = screen.scenario.get_terrain_resource_to_pixmap_mapper().get_pixmap_of_type(TerrainResourceType.FISH.value)
+
+    _menu(screen, 1, 1)['Add fish'].trigger()
+    assert scenario.terrain_resource_at(1, 1) == TerrainResourceType.FISH.value
+    assert _top_pixmap(screen, 1, 1) == fish.cacheKey()
+    assert screen.scenario.has_unsaved_changes()
+
+    _menu(screen, 1, 1)['Remove fish'].trigger()
+    assert scenario.terrain_resource_at(1, 1) == 0
+    assert _top_pixmap(screen, 1, 1) == terrains.get_pixmap_of_type(TerrainType.SEA.value).cacheKey()
+
+    _menu(screen, 1, 1)['Add fish'].trigger()
+    for terrain, resource, pixmap in ((TerrainType.SEA, TerrainResourceType.FISH.value, fish),
+                                      (TerrainType.PLAIN, 0, terrains.get_pixmap_of_type(TerrainType.PLAIN.value))):
+        scenario.set_terrain_at(1, 1, terrain.value)
+        screen.main_map.fill_texture(1, 1, terrains, terrain.value)
+        screen.main_map.change_texture_tile(1, 1)
+        assert scenario.terrain_resource_at(1, 1) == resource
+        assert _top_pixmap(screen, 1, 1) == pixmap.cacheKey()
+    assert 'Add fish' not in _menu(screen, 1, 1)
 
 
 def test_load_several_scenarios(screen) -> None:

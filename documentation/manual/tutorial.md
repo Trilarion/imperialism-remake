@@ -44,7 +44,8 @@ only enter, and work on, land of your own nation. The cursor shows what is possi
 
 Warehouses collect the resources of their own tile and the tiles around it. To deliver them, a warehouse must be
 connected to your capital by roads. Only land of your own nation counts: warehouses and capitals do not collect from
-tiles of other nations, and roads across foreign land do not connect.
+tiles of other nations, and roads across foreign land do not connect. Fish is the exception: it is found at sea, which
+belongs to nobody, and is collected by every warehouse or capital next to it.
 
 An engineer builds a warehouse on the tile it stands on: select the engineer and right-click its tile. This is only
 possible if
@@ -126,6 +127,11 @@ Right-click a land tile on the map to change its province:
   immediately.
 - "Set town" places the town of the province on this tile. A province has one town, an existing one moves. If the tile
   with the town is assigned to another province or becomes sea, the province loses its town.
+
+### Fish
+
+Right-click a sea tile and choose "Add fish" or "Remove fish". Only fish next to land can be collected in the game. If
+the tile becomes land, the fish disappears.
 
 ### Adding a nation
 

@@ -66,6 +66,13 @@
       "invisible": false
     },
     {
+      "id": 12,
+      "name": "Fish",
+      "texture_filename": "resource.fish.png",
+      "raw_resource_type": 4,
+      "invisible": false
+    },
+    {
       "id": 6,
       "name": "Forest",
       "texture_filename": "resource.forest.outer.png",

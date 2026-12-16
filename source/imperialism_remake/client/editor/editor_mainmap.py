@@ -27,6 +27,7 @@ from PySide6 import QtWidgets, QtCore
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.common.main_map import MainMap
 from imperialism_remake.lib import qt
+from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -112,8 +113,54 @@ class EditorMainMap(MainMap):
             self._add_menu_item_roads(column, menu, row)
 
             self._add_menu_item_workforce(column, menu, row)
+        else:
+            self._add_menu_item_fish(column, menu, row)
 
         return menu
+
+    def _add_menu_item_fish(self, column: int, menu: QtWidgets.QMenu, row: int) -> None:
+        """
+        Add the menu item to add fish to a sea tile or to remove it.
+
+        Args:
+            column: Column of the tile.
+            menu: The menu.
+            row: Row of the tile.
+        """
+        has_fish = self.scenario.server_scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value
+        a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'),
+                             'Remove fish' if has_fish else 'Add fish', self,
+                             partial(self._set_fish_event, column, row, not has_fish))
+        menu.addAction(a)
+
+    def _set_fish_event(self, column: int, row: int, has_fish: bool) -> None:
+        """
+        Add fish to a sea tile or remove it.
+
+        Args:
+            column: Column of the tile.
+            row: Row of the tile.
+            has_fish: Whether the tile has fish afterwards.
+        """
+        scenario = self.scenario.server_scenario
+        scenario.set_terrain_resource_at(column, row, TerrainResourceType.FISH.value if has_fish else 0)
+
+        # the sea covers the fish that was there
+        self.fill_texture(column, row, self.scenario.get_terrain_type_to_pixmap_mapper(),
+                          scenario.terrain_at(column, row))
+        self._draw_fish(column, row)
+
+    def _draw_fish(self, column: int, row: int) -> None:
+        """
+        Draw the fish of a tile, if it has any.
+
+        Args:
+            column: Column of the tile.
+            row: Row of the tile.
+        """
+        if self.scenario.server_scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value:
+            self.fill_texture(column, row, self.scenario.get_terrain_resource_to_pixmap_mapper(),
+                              TerrainResourceType.FISH.value)
 
     def _add_menu_item_workforce(self, column, menu, row) -> None:
         """
@@ -436,6 +483,12 @@ class EditorMainMap(MainMap):
         province = self.scenario.server_scenario.province_at(column, row)
         if province is not None and terrain == TerrainType.SEA.value:
             self.scenario.server_scenario.remove_province_map_tile(province, [column, row])
+
+        # fish cannot stay on land, and at sea the new terrain was drawn over it
+        if terrain == TerrainType.SEA.value:
+            self._draw_fish(column, row)
+        elif self.scenario.server_scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value:
+            self.scenario.server_scenario.set_terrain_resource_at(column, row, 0)
 
         self.redraw_provinces()
 

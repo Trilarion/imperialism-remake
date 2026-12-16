@@ -52,6 +52,23 @@ def test_prospected_resource_is_shown(qtbot, player_nation: int) -> None:
     assert panel.resource_label.text() == 'Resource: Coal'
 
 
+def test_resource_at_sea_is_shown(qtbot) -> None:
+    """
+    Fish is shown, and the resource of the previous tile is not kept when the next one has none.
+    """
+    server_scenario = ServerScenario.from_file(server_helpers.SAVED_GAME)
+    for column, resource in ((0, TerrainResourceType.FISH.value), (1, 0)):
+        server_scenario.set_terrain_at(column, 0, TerrainType.SEA.value)
+        server_scenario.set_terrain_resource_at(column, 0, resource)
+    panel = InfoPanel(types.SimpleNamespace(server_scenario=server_scenario))
+    qtbot.addWidget(panel)
+
+    panel.update_tile_info(0, 0)
+    assert panel.resource_label.text() == 'Resource: Fish'
+    panel.update_tile_info(1, 0)
+    assert panel.resource_label.text() == ''
+
+
 def test_nation_assets_are_shown(qtbot) -> None:
     """
     The player sees the amounts of all raw resources, materials and goods by name, three per line.

@@ -239,18 +239,16 @@ def test_capital_does_not_collect_foreign_tiles(border_scenario) -> None:
 
 
 @pytest.mark.parametrize('terrain, resource, expected', [
-    (TerrainType.SEA, RawResourceType.FISH, {RawResourceType.FISH: 1}),
-    (TerrainType.SEA, RawResourceType.WHEAT, {}),
-    (TerrainType.PLAIN, RawResourceType.FISH, {})])
+    (TerrainType.SEA, TerrainResourceType.FISH, {RawResourceType.FISH: 1}),
+    (TerrainType.SEA, TerrainResourceType.GRAIN, {}),
+    (TerrainType.PLAIN, TerrainResourceType.FISH, {})])
 def test_only_fish_is_collected_from_unowned_sea(border_scenario, terrain, resource, expected) -> None:
     """
-    Fishing grounds need no owner, but other resources at sea and unowned land deliver nothing. There is no terrain
-    resource with fish yet, so another one stands in for it.
+    Fishing grounds need no owner, but other resources at sea and unowned land deliver nothing.
     """
-    border_scenario.rules.terrain_resource(TerrainResourceType.HORSE).raw_resource_type = resource
     border_scenario.remove_province_map_tile(2, [5, 0])
     border_scenario.set_terrain_at(5, 0, terrain.value)
-    border_scenario.set_terrain_resource_at(5, 0, TerrainResourceType.HORSE.value)
+    border_scenario.set_terrain_resource_at(5, 0, resource.value)
 
     assert _produced(border_scenario, 1) == expected
 

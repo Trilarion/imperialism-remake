@@ -6,6 +6,9 @@ License is CC-BY-SA 3.0 if not otherwise indicated
   - resources/resource.*.png
   - terrains/terrain.*.png
 
+- Imperialism Remake team, based on terrains/terrain.sea.png by Veneteaou
+  - resources/resource.fish.png (placeholder)
+
 
 - Trapets
   - units/*.png

@@ -118,7 +118,7 @@ class InfoPanel(QtWidgets.QWidget):
                 name = self.scenario.server_scenario.province_property(province, constants.ProvinceProperty.NAME)
                 text += '<br>Province: {}'.format(name)
 
-            self._update_resource_info(column, row)
+        self._update_resource_info(column, row)
 
         self.tile_label.setText(text)
 

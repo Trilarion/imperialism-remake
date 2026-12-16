@@ -40,7 +40,10 @@ class ChangeTerrainResourceWidget(ChangeTextureWidget):
             column: Value used for column.
             row: Value used for row.
         """
-        super().__init__(screen.main_map, column, row, screen.scenario.server_scenario.rules.terrain_resources_settings,
+        # fish is only found at sea and set with the context menu there
+        settings = [setting for setting in screen.scenario.server_scenario.rules.terrain_resources_settings
+                    if setting.id is not TerrainResourceType.FISH]
+        super().__init__(screen.main_map, column, row, settings,
                          screen.scenario.get_terrain_resource_to_pixmap_mapper(),
                          self._custom_set_terrain_resource_at)
         self._screen = screen

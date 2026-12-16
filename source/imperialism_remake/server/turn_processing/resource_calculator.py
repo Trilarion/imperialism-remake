@@ -49,7 +49,8 @@ class ResourceCalculator:
         self._collectable_raw_resources = [TerrainResourceType.BUFFALO.value, TerrainResourceType.HORSE.value,
                                            TerrainResourceType.SHEEP.value, TerrainResourceType.SCRUBFOREST.value,
                                            TerrainResourceType.GRAIN.value, TerrainResourceType.ORCHARD.value,
-                                           TerrainResourceType.FOREST.value, TerrainResourceType.COTTON.value]
+                                           TerrainResourceType.FOREST.value, TerrainResourceType.COTTON.value,
+                                           TerrainResourceType.FISH.value]
 
     def calculate(self) -> None:
         """

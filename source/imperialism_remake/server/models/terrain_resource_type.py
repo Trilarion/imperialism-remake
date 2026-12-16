@@ -36,3 +36,4 @@ class TerrainResourceType(Enum):
     COAL = 9
     ORE = 10
     HORSE = 11
+    FISH = 12
