@@ -35,6 +35,16 @@ show another part.
 Every nation starts with six workers next to its capital: an engineer, a prospector, a farmer, a forester, a miner and a
 rancher. If the scenario already contains workers for a nation, it starts with those instead.
 
+## Building warehouses
+
+Warehouses collect the resources of their own tile and the tiles around it. To deliver them, a warehouse must be
+connected to your capital by roads. An engineer builds a warehouse on the tile it stands on: select the engineer and
+right-click its tile. This is only possible if
+
+- a road leads to the tile; a road ordered in the same turn does not count yet,
+- the tile has no warehouse yet,
+- the tile is not a capital. Capitals collect the resources around them without a warehouse.
+
 ## Chatting in the server lobby
 
 - In the game lobby choose the server lobby. It shows the connected players and the chat log with the last

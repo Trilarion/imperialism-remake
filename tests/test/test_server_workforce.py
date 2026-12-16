@@ -26,6 +26,8 @@ from imperialism_remake.base import constants
 from imperialism_remake.server.models.nation_asset import NationAsset
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
+from imperialism_remake.server.models.structure import Structure
+from imperialism_remake.server.models.structure_type import StructureType
 from imperialism_remake.server.models.technology_type import TechnologyType
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
@@ -37,6 +39,8 @@ from imperialism_remake.server.server_scenario import ServerScenario
 from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
 NATION = 1
+OTHER_NATION = 2
+PROVINCE = 1
 
 
 @pytest.mark.parametrize('technology, allowed_resource, refused_resource', [
@@ -60,3 +64,63 @@ def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resourc
 
     assert farmer.is_action_allowed(0, 1, WorkforceAction.DUTY_ACTION)
     assert not farmer.is_action_allowed(0, 2, WorkforceAction.DUTY_ACTION)
+
+
+@pytest.fixture
+def warehouse_scenario() -> ServerScenario:
+    """
+    A 3 x 1 map of plains with a road from (0, 0) to (0, 1) and a province with a town at (0, 0), but no capital.
+    """
+    scenario_base = ServerScenarioBase()
+    scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
+    server_scenario = ServerScenario(scenario_base)
+    server_scenario.create_empty_map(3, 1)
+    for column in range(3):
+        server_scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
+    server_scenario.add_road((0, 0), (0, 1))
+    scenario_base.provinces[PROVINCE] = {constants.ProvinceProperty.TOWN_LOCATION: [0, 0]}
+    for nation in (NATION, OTHER_NATION):
+        scenario_base.nations[nation] = {constants.NationProperty.ASSETS: NationAsset(nation)}
+    return server_scenario
+
+
+def _can_build_warehouse(server_scenario, row, column) -> bool:
+    """
+    Return whether an engineer can work on the tile it stands on.
+    """
+    engineer = WorkforceFactory.create_new_workforce(server_scenario, TurnPlanned(NATION),
+                                                     Workforce(uuid.uuid4(), row, column, NATION,
+                                                               WorkforceType.ENGINEER))
+    return engineer.is_action_allowed(row, column, WorkforceAction.DUTY_ACTION)
+
+
+def test_warehouse_needs_a_road(warehouse_scenario) -> None:
+    """
+    An engineer can build a warehouse at both ends of a road, but not without a road.
+    """
+    assert _can_build_warehouse(warehouse_scenario, 0, 0)
+    assert _can_build_warehouse(warehouse_scenario, 0, 1)
+    assert not _can_build_warehouse(warehouse_scenario, 0, 2)
+
+
+@pytest.mark.parametrize('structure_type, allowed', [
+    (StructureType.WAREHOUSE, False),
+    (StructureType.FARM_ELEVATOR, True)])
+def test_only_another_warehouse_prevents_a_warehouse(warehouse_scenario, structure_type, allowed) -> None:
+    """
+    A tile can have only one warehouse, but a warehouse and a resource development.
+    """
+    warehouse_scenario.add_structure(0, 1, Structure(uuid.uuid4(), 0, 1, structure_type, None, 1))
+
+    assert _can_build_warehouse(warehouse_scenario, 0, 1) == allowed
+
+
+@pytest.mark.parametrize('nation', [NATION, OTHER_NATION])
+def test_no_warehouse_on_a_capital(warehouse_scenario, nation) -> None:
+    """
+    The capital of any nation does not get a warehouse, the tile next to it can.
+    """
+    warehouse_scenario.set_nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE, PROVINCE)
+
+    assert not _can_build_warehouse(warehouse_scenario, 0, 0)
+    assert _can_build_warehouse(warehouse_scenario, 0, 1)

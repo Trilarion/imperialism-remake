@@ -1168,6 +1168,23 @@ class ServerScenario:
         logger.debug('get_capital_position column:%s, row:%s', column, row)
         return column, row
 
+    def is_capital_at(self, row: int, column: int) -> bool:
+        """
+        Return whether the town of the capital of any nation is on a tile.
+
+        Args:
+            row: Row of the tile.
+            column: Column of the tile.
+
+        Returns:
+            Whether the tile is a capital.
+        """
+        for nation in self.nations():
+            town = self.town_location(self.nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE))
+            if town is not None and tuple(town) == (column, row):
+                return True
+        return False
+
     def save(self, file_name) -> None:
         """
         Saves/serializes all internal variables into a zipped archive. If that fails, an existing file is not changed.

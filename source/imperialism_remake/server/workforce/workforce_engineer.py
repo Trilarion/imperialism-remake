@@ -18,6 +18,7 @@
 Provide workforce engineer functionality.
 """
 
+from imperialism_remake.server.models.structure_type import StructureType
 from imperialism_remake.server.models.technology_type import TechnologyType
 from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.models.turn_planned import TurnPlanned
@@ -68,9 +69,8 @@ class WorkforceEngineer(WorkforceCommon):
 
         if workforce_action == WorkforceAction.DUTY_ACTION:
             row, column = self.get_current_position()
-            # TODO check if can do duty action where i am standing now (build port or extend city, etc.)
             if new_column == column and new_row == row:
-                return True
+                return self._can_build_warehouse(row, column)
 
             if [new_column, new_row] not in self._server_scenario.neighbored_tiles(column, row):
                 return False
@@ -84,6 +84,23 @@ class WorkforceEngineer(WorkforceCommon):
             return neighbour_tile_action_allowed and current_tile_action_allowed
 
         return True
+
+    def _can_build_warehouse(self, row: int, column: int) -> bool:
+        """
+        Return whether a warehouse can be built on a tile. It needs a road and must be the only warehouse there. Capitals
+        do not need one, they already collect resources.
+
+        Args:
+            row: Row of the tile.
+            column: Column of the tile.
+
+        Returns:
+            Whether a warehouse can be built.
+        """
+        if not self._server_scenario.is_on_road(row, column) or self._server_scenario.is_capital_at(row, column):
+            return False
+        structures = self._server_scenario.get_structures_at(row, column) or []
+        return all(structure.get_type() != StructureType.WAREHOUSE for structure in structures)
 
     def _can_build(self, terrain_type):
         """

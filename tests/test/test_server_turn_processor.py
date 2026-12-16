@@ -221,6 +221,7 @@ def test_only_one_warehouse_per_tile(processor) -> None:
     Building a warehouse where one exists changes nothing.
     """
     tile = _prepare_grain_tile(processor)
+    processor.get_scenario().add_road(tile, (tile[0], tile[1] + 1))
     alice = _Client('alice')
     processor.set_player(alice, 0)
 
