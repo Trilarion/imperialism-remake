@@ -68,10 +68,11 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         self.nations_list.itemSelectionChanged.connect(self.nations_list_selection_changed)
         self.nations_list.addItems(nation_names)
         self.nations_list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        # 10px extra
+        # room for the vertical scroll bar and 10px extra
+        scroll_bar_width = self.nations_list.style().pixelMetric(QtWidgets.QStyle.PixelMetric.PM_ScrollBarExtent,
+                                                                 None, self.nations_list)
         self.nations_list.setFixedWidth(self.nations_list.sizeHintForColumn(0) +
-                                        2 * self.nations_list.frameWidth() + 17 + 10)
-        # TODO use app.style().pixelMetric(QtWidgets.QStyle.PixelMetric.PM_ScrollBarExtent)
+                                        2 * self.nations_list.frameWidth() + scroll_bar_width + 10)
         layout.addWidget(qt.wrap_in_groupbox(self.nations_list, 'Nations'), 0, 0)
 
         # map view (no scroll bars)
@@ -123,6 +124,12 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         item.setPen(qt.TRANSPARENT_PEN)
         item.setZValue(0)
 
+        # collect the tiles of all nations in a single pass over the map (-1 means no nation)
+        paths = {nation.id: QtGui.QPainterPath() for nation in preview.nations}
+        for index, nation_id in enumerate(preview.map):
+            if nation_id in paths:
+                paths[nation_id].addRect(index % columns, index // columns, 1, 1)
+
         # for all nations
         for nation in preview.nations:
             nation_id = nation.id
@@ -135,20 +142,12 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
             nation_name = nation.name
 
             # get nation outline
-            path = QtGui.QPainterPath()
-            # TODO traversing everything is quite slow go only once and add to paths
-            for column in range(0, columns):
-                for row in range(0, rows):
-                    if nation_id == preview.map[column + row * columns]:
-                        path.addRect(column, row, 1, 1)
-            path = path.simplified()
+            path = paths[nation_id].simplified()
 
             item = MiniMapNationItem(path)
             # by id, because names need not be unique
             item.signaller.clicked.connect(
                 partial(self.map_selected_nation, utils.index_of_element(self.nation_ids, nation_id)))
-            #           item.signaller.entered.connect(partial(self.change_map_name, nation_name))
-            #           item.signaller.left.connect(partial(self.change_map_name, ''))
             brush = QtGui.QBrush(color)
             item.setBrush(brush)
 
@@ -161,17 +160,6 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
 
             self.map_scene.addItem(item)
         #           item = self.map_scene.addPath(path, brush=brush) # will use the default pen for outline
-
-    def change_map_name(self, nation_name, event) -> None:
-        """
-        Display of hoovered nation name.
-
-        Args:
-            nation_name: Value used for nation name.
-            event: Event handled by this method.
-        """
-        # TODO not looking nice so far. Improve, display somewhere else (not in the scene).
-        self.map_name_item.setText(nation_name)
 
     def map_selected_nation(self, nation_row, event) -> None:
         """

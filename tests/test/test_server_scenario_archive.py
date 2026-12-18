@@ -83,6 +83,21 @@ def test_fish_of_core_scenario_is_collectable_but_not_at_capitals() -> None:
         assert not any(server_scenario.is_capital_at(neighbor[1], neighbor[0]) for neighbor in neighbors)
 
 
+@pytest.mark.parametrize('name, capital', [('Spain', 'Madrid'), ('Switzerland', 'Bern'), ('BeNeLux', 'Holland'),
+                                           ('Lower Saxony', 'Hamburg'), ('Denmark', 'Copenhagen')])
+def test_nations_of_core_scenario_have_matching_capitals(name, capital) -> None:
+    """
+    The name and the description of a nation belong to the country that its capital province is in.
+    """
+    server_scenario = ServerScenario.from_file(CORE_SCENARIO)
+    nation = next(nation for nation in server_scenario.nations() if
+                  server_scenario.nation_property(nation, constants.NationProperty.NAME) == name)
+    province = server_scenario.nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE)
+
+    assert server_scenario.nation_property(nation, constants.NationProperty.DESCRIPTION) == name
+    assert server_scenario.province_property(province, constants.ProvinceProperty.NAME) == capital
+
+
 def test_archive_members_are_json() -> None:
     """
     All members of a scenario archive are JSON, the properties carry the format version.
