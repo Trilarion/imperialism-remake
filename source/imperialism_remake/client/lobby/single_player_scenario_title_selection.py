@@ -35,8 +35,6 @@ class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
     #: signal, emitted if a title is selected.
     title_selected = QtCore.Signal(str)
 
-    # TODO if the height is higher than the window we may have to enable scroll bars, not now with one scenario though
-
     def __init__(self, scenario_list: messages.ScenarioList) -> None:
         """
         Show the titles in the order of the list.
@@ -57,10 +55,10 @@ class SinglePlayerScenarioTitleSelection(QtWidgets.QGroupBox):
         self.list.itemSelectionChanged.connect(self.selection_changed)
         self.list.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.SingleSelection)
         self.list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.list.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.list.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.list.addItems(scenario_titles)
-        # set height size fixed to content
-        self.list.setFixedHeight(self.list.sizeHintForRow(0) * self.list.count() + 2 * self.list.frameWidth())
+        # as high as the titles need, but scroll if there is not enough room for all of them
+        self.list.setSizeAdjustPolicy(QtWidgets.QAbstractScrollArea.SizeAdjustPolicy.AdjustToContents)
 
         self.layout.addWidget(self.list)
 

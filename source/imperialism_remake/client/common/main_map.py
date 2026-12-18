@@ -301,8 +301,7 @@ class MainMap(QtWidgets.QGraphicsView):
         for nation in self.scenario.server_scenario.nations():
             # get nation color
             color = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.COLOR)
-            nation_color = QtGui.QColor()
-            nation_color.setNamedColor(color)
+            nation_color = QtGui.QColor(color)
             # get all provinces
             provinces = self.scenario.server_scenario.provinces_of_nation(nation)
             nation_path = QtGui.QPainterPath()

@@ -135,8 +135,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
             nation_id = nation.id
 
             # get nation color
-            color = QtGui.QColor()
-            color.setNamedColor(nation.color)
+            color = QtGui.QColor(nation.color)
 
             # get nation name
             nation_name = nation.name

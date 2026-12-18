@@ -249,6 +249,35 @@ def test_title_selection_shows_scenarios(qtbot) -> None:
     assert selected.args == ['Europe1814.scenario']
 
 
+@pytest.mark.parametrize('count', [2, 100])
+def test_title_selection_fits_into_lobby(lobby, qtbot, count) -> None:
+    """
+    The title list is as high as its titles need and scrolls if the lobby has not enough room for all of them.
+    """
+    scenario_list = messages.ScenarioList(scenarios=[
+        messages.ScenarioEntry(title=f'Scenario {index}', scenario=f'{index}.scenario') for index in range(count)])
+    qtbot.addWidget(lobby)
+    lobby.setFixedSize(900, 700)  # like the lobby dialog
+    lobby.show()
+    lobby.toggled_single_player_scenario_selection(True)
+    receive(lobby, constants.M.LOBBY_SCENARIO_CORE_LIST, scenario_list)
+    title_list = lobby.content.list
+    qtbot.waitUntil(title_list.isVisible)
+    qtbot.wait(10)
+
+    corners = title_list.rect().topLeft(), title_list.rect().bottomRight()
+    assert all(lobby.rect().contains(title_list.mapTo(lobby, corner)) for corner in corners)
+    last = title_list.visualItemRect(title_list.item(count - 1))
+    if count == 2:
+        assert title_list.viewport().rect().contains(last)
+        assert not title_list.verticalScrollBar().isVisible()
+    else:
+        assert not title_list.viewport().rect().contains(last)
+        assert title_list.verticalScrollBar().isVisible()
+        title_list.scrollToItem(title_list.item(count - 1))
+        assert title_list.viewport().rect().contains(title_list.visualItemRect(title_list.item(count - 1)))
+
+
 def test_preview_shows_nations(qtbot) -> None:
     """
     The preview lists the nations by name and emits the id of the selected nation on start.

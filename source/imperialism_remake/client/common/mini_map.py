@@ -153,8 +153,7 @@ class MiniMap(QtWidgets.QWidget):
             for nation in self.scenario.server_scenario.nations():
                 # get nation color
                 color_string = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.COLOR)
-                color = QtGui.QColor()
-                color.setNamedColor(color_string)
+                color = QtGui.QColor(color_string)
                 # get all provinces
                 provinces = self.scenario.server_scenario.provinces_of_nation(nation)
                 tiles = []
@@ -250,8 +249,9 @@ class MiniMap(QtWidgets.QWidget):
 
         # get coordinates as scene coordinates and subtract half the tracker width and height
         tracker_rect = self.tracker.rect()
-        x = event.x() - tracker_rect.width() / 2
-        y = event.y() - tracker_rect.height() / 2
+        position = event.position()
+        x = position.x() - tracker_rect.width() / 2
+        y = position.y() - tracker_rect.height() / 2
 
         # apply min/max to keep inside the map area
         x = min(max(x, 0), self.scene.width() - tracker_rect.width())
