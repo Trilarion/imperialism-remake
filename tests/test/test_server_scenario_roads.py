@@ -101,6 +101,17 @@ def test_remove_road_in_both_directions(server_scenario) -> None:
     assert server_scenario.get_roads() == [((1, 3), (2, 3))]
 
 
+def test_has_road_in_both_directions(server_scenario) -> None:
+    """
+    A section connects its tiles in both directions, as list or tuple, and no other tiles.
+    """
+    server_scenario.add_road((1, 2), (1, 3))
+
+    assert server_scenario.has_road((1, 2), (1, 3))
+    assert server_scenario.has_road([1, 3], [1, 2])
+    assert not server_scenario.has_road((1, 2), (2, 2))
+
+
 def test_is_on_road(server_scenario) -> None:
     """
     Both ends of a section are on the road, other tiles are not.

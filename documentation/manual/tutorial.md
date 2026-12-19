@@ -151,6 +151,15 @@ Right-click a land tile on the map to change its province:
 Right-click a sea tile and choose "Add fish" or "Remove fish". Only fish next to land can be collected in the game. If
 the tile becomes land, the fish disappears.
 
+### Roads
+
+Roads connect neighboring land tiles. Right-click a land tile to change the roads to its neighbors; the menu names each
+neighbor by its direction (west, north-west, north-east, east, south-east, south-west):
+
+- "Connect road to ..." adds a road to a neighbor that has a town or is on a road. A road starts next to a town and
+  grows from there. Connecting two roads joins them, also into a loop.
+- "Remove road to ..." removes the road to that neighbor only.
+
 ### Adding a nation
 
 Every nation needs a capital with a town. Until then the scenario cannot be saved; a message names the nations and what

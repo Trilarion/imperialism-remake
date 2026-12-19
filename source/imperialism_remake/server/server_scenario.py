@@ -273,6 +273,21 @@ class ServerScenario:
                 return True
         return False
 
+    def has_road(self, start: typing.Sequence[int], stop: typing.Sequence[int]) -> bool:
+        """
+        Return whether a road section connects two tiles, in whichever direction it is stored.
+
+        Args:
+            start: One tile (row, column) of the section.
+            stop: The other tile (row, column) of the section.
+
+        Returns:
+            Whether the section exists.
+        """
+        start, stop = tuple(start), tuple(stop)
+        roads = self._scenario_base.maps[ServerScenarioBase.ROAD]
+        return (start, stop) in roads or (stop, start) in roads
+
     def is_on_road(self, row: int, column: int) -> bool:
         """
         Return whether a tile is the start or end of any road section.

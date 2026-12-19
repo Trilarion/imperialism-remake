@@ -205,6 +205,67 @@ def test_town_in_sea_is_removed(screen) -> None:
     assert len(screen.main_map._towns) == drawn - 3
 
 
+def _road_entries(screen, column: int, row: int) -> set:
+    """
+    The road actions in the context menu of a tile.
+    """
+    return {text for text in _menu(screen, column, row) if 'road' in text}
+
+
+@pytest.fixture
+def land(screen):
+    """
+    A new scenario whose first row is land.
+    """
+    _create_scenario(screen)
+    scenario = screen.scenario.server_scenario
+    for column in range(6):
+        scenario.set_terrain_at(column, 0, 1)
+    return scenario
+
+
+def test_roads_are_joined(land, screen) -> None:
+    """
+    Two roads whose ends are neighbors are joined into one.
+    """
+    land.add_road((0, 0), (0, 1))
+    land.add_road((0, 2), (0, 3))
+    assert _road_entries(screen, 1, 0) == {'Remove road to west', 'Connect road to east'}
+
+    _menu(screen, 1, 0)['Connect road to east'].trigger()
+
+    assert land.has_road((0, 1), (0, 2))
+    assert _road_entries(screen, 1, 0) == {'Remove road to west', 'Remove road to east'}
+
+
+def test_road_starts_next_to_a_town(land, screen) -> None:
+    """
+    A road can start next to a town, also one of another province, but not far away from towns and roads.
+    """
+    province = land.add_province()
+    land.change_province_map_tile(province, [2, 0])
+    land.set_town(province, 2, 0)
+
+    assert _road_entries(screen, 3, 0) == {'Connect road to west'}
+    assert not _road_entries(screen, 5, 0)
+
+    _menu(screen, 3, 0)['Connect road to west'].trigger()
+
+    assert land.get_roads() == [((0, 3), (0, 2))]
+
+
+def test_only_the_chosen_road_is_removed(land, screen) -> None:
+    """
+    Of two road sections of a tile only the chosen one is removed.
+    """
+    land.add_road((0, 0), (0, 1))
+    land.add_road((0, 1), (0, 2))
+
+    _menu(screen, 1, 0)['Remove road to east'].trigger()
+
+    assert land.get_roads() == [((0, 0), (0, 1))]
+
+
 def _top_pixmap(screen, column: int, row: int) -> int:
     """
     The cache key of the picture that is visible on a tile, without grid and borders.

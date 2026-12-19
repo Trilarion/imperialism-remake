@@ -198,86 +198,55 @@ class EditorMainMap(MainMap):
 
     def _add_menu_item_roads(self, column, menu, row) -> None:
         """
-        Add menu item roads.
+        Add a menu item for every neighbored tile: remove the road section to it if there is one, otherwise connect a
+        road to it if it is on a road or has a town. Roads can thereby be started next to towns, extended, joined and
+        closed into loops.
 
         Args:
-            column: Value used for column.
-            menu: Value used for menu.
-            row: Value used for row.
+            column: Column of the tile.
+            menu: The context menu.
+            row: Row of the tile.
         """
         server_scenario = self.scenario.server_scenario
-        not_on_road = not server_scenario.is_on_road(row, column)
-
-        # neighbored tiles (column, row) that are on a road
-        road_tiles = [[neighbor[0], neighbor[1]]
-                      for neighbor in server_scenario.neighbored_tiles(column, row)
-                      if server_scenario.is_on_road(neighbor[1], neighbor[0])]
-
-        if not_on_road:
-            # None, if the tile has no province or the province has no town
-            city_position = server_scenario.town_location(server_scenario.province_at(column, row))
-            if city_position in server_scenario.neighbored_tiles(column, row):
+        for direction in constants.TileDirections:
+            neighbor = server_scenario.neighbor_position(column, row, direction)
+            if neighbor is None:
+                continue
+            name = direction.name.lower().replace('_', '-')
+            if server_scenario.has_road((row, column), (neighbor[1], neighbor[0])):
                 a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'),
-                                     'Start road from city',
-                                     self,
-                                     partial(self._start_road_event, column, row, city_position))
+                                     'Remove road to ' + name, self,
+                                     partial(self._remove_road_event, column, row, neighbor))
+                menu.addAction(a)
+            elif (server_scenario.is_on_road(neighbor[1], neighbor[0])
+                  or server_scenario.town_location(server_scenario.province_at(*neighbor)) == neighbor):
+                a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'),
+                                     'Connect road to ' + name, self,
+                                     partial(self._connect_road_event, column, row, neighbor))
                 menu.addAction(a)
 
-            if len(road_tiles) > 0:
-                a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'), 'Add road',
-                                     self,
-                                     partial(self._add_road_event, column, row, road_tiles))
-                menu.addAction(a)
-
-        else:
-            if len(road_tiles) > 0:
-                a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'), 'Remove road',
-                                     self,
-                                     partial(self._remove_road_event, column, row, road_tiles))
-                menu.addAction(a)
-
-            # TODO allow road merge
-
-    def _add_road_event(self, column, row, road_tiles) -> None:
+    def _connect_road_event(self, column, row, neighbor) -> None:
         """
-        Handle the add road event.
+        Add the road section from a tile to a neighbored tile.
 
         Args:
-            column: Value used for column.
-            row: Value used for row.
-            road_tiles: Value used for road tiles.
+            column: Column of the tile.
+            row: Row of the tile.
+            neighbor: The neighbored tile [column, row].
         """
-        rand_road_index = random.randint(0, len(road_tiles) - 1)
-        self.scenario.server_scenario.add_road((row, column),
-                                               (road_tiles[rand_road_index][1], road_tiles[rand_road_index][0]))
-
+        self.scenario.server_scenario.add_road((row, column), (neighbor[1], neighbor[0]))
         self._draw_roads()
 
-    def _remove_road_event(self, column, row, road_tiles) -> None:
+    def _remove_road_event(self, column, row, neighbor) -> None:
         """
-        Handle the remove road event.
+        Remove the road section from a tile to a neighbored tile.
 
         Args:
-            column: Value used for column.
-            row: Value used for row.
-            road_tiles: Value used for road tiles.
+            column: Column of the tile.
+            row: Row of the tile.
+            neighbor: The neighbored tile [column, row].
         """
-        for road_tile in road_tiles:
-            if self.scenario.server_scenario.remove_road((row, column), (road_tile[1], road_tile[0])):
-                self._draw_roads()
-                return
-
-    def _start_road_event(self, column, row, city_position) -> None:
-        """
-        Handle the start road event.
-
-        Args:
-            column: Value used for column.
-            row: Value used for row.
-            city_position: Value used for city position.
-        """
-        self.scenario.server_scenario.add_road((row, column), (city_position[1], city_position[0]))
-
+        self.scenario.server_scenario.remove_road((row, column), (neighbor[1], neighbor[0]))
         self._draw_roads()
 
     def _add_menu_item_river(self, column, menu, row) -> None:
