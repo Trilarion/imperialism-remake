@@ -19,6 +19,7 @@ Tests that the player is told whether loading and saving worked.
 """
 
 import collections.abc
+import os
 import types
 from unittest import mock
 
@@ -48,7 +49,8 @@ def client(qtbot, monkeypatch) -> collections.abc.Iterator[types.SimpleNamespace
     main_window = QtWidgets.QWidget()
     qtbot.addWidget(main_window)
     main_window.show()
-    client = types.SimpleNamespace(main_window=main_window, notifications=[], switched=[], game_widget=mock.Mock())
+    client = types.SimpleNamespace(main_window=main_window, notifications=[], switched=[], game_widget=mock.Mock(),
+                                   loading_file_name=None)
     client.widget_switcher = types.SimpleNamespace(switch=client.switched.append)
     client.schedule_notification = client.notifications.append
     client.show_warning = types.MethodType(Client.show_warning, client)
@@ -185,12 +187,15 @@ def test_editor_reports_refused_file(client, qtbot, monkeypatch, tmp_path, write
     edited = screen.scenario.server_scenario
     assert edited is not None
     assert client.main_window.findChild(QtWidgets.QMessageBox) is None
+    loaded = ['Loaded {}'.format(os.path.basename(server_helpers.SAVED_GAME))]
+    assert client.notifications == loaded
 
     choose(file_name)
     box = client.main_window.findChild(QtWidgets.QMessageBox)
     assert box.isVisible()
     assert box.text().startswith('The scenario could not be loaded from refused.scenario.')
     assert screen.scenario.server_scenario is edited
+    assert client.notifications == loaded
 
 
 @pytest.fixture
@@ -262,6 +267,51 @@ def test_stay_in_game_if_not_saved(client, game, monkeypatch) -> None:
     _leave(game, monkeypatch, QtWidgets.QMessageBox.StandardButton.Save)
     assert len(client.requests) == 2
     assert client.left == []
+
+
+def _load_response(client, qtbot) -> None:
+    """
+    The server answers that it has loaded a game. The new game screen is closed at the end of the test.
+    """
+    scenario = ServerScenario.from_file(server_helpers.SAVED_GAME)
+    nation = scenario[constants.ScenarioProperty.PLAYER_NATION]
+    state = messages.ScenarioState.from_scenario_base(scenario.get_scenario_base_for_nation(nation))
+    _receive(client, constants.M.GAME_LOAD_RESPONSE, messages.GameLoadResponse(nation=nation, scenario=state))
+    qtbot.addWidget(client.switched[-1])
+
+
+def test_game_load_is_reported_when_confirmed(client, game, qtbot, monkeypatch) -> None:
+    """
+    Loading a saved game while playing is confirmed when the server has loaded it, not when the request is sent. A
+    refused load or a start from the lobby is not reported as loaded.
+    """
+    requests = []
+    monkeypatch.setattr(game_scenario.network_connection, 'send_game_to_load',
+                        lambda file_name: requests.append(file_name))
+    monkeypatch.setattr(QtWidgets.QFileDialog, 'getOpenFileName', lambda *args: (server_helpers.SAVED_GAME, ''))
+    loaded = 'Loaded {}'.format(os.path.basename(server_helpers.SAVED_GAME))
+
+    game.load_scenario_dialog()
+    assert requests == [server_helpers.SAVED_GAME]
+    assert client.notifications == []
+    _load_response(client, qtbot)
+    assert client.notifications == [loaded]
+
+    # a later answer, for example to a start from the lobby, does not repeat it
+    _load_response(client, qtbot)
+    assert client.notifications == [loaded]
+
+    game.load_scenario_dialog()
+    _receive(client, constants.M.GAME_LOAD_REFUSED, messages.GameLoadRefused(file_name=server_helpers.SAVED_GAME))
+    client.main_window.findChild(QtWidgets.QMessageBox).close()
+    _load_response(client, qtbot)
+    assert client.notifications == [loaded]
+
+    game.load_scenario_dialog()
+    monkeypatch.setattr(game_scenario.network_connection, 'send_game_load_request', lambda request: None)
+    Client.single_player_start(client, messages.GameLoadRequest(scenario='a.scenario'))
+    _load_response(client, qtbot)
+    assert client.notifications == [loaded]
 
 
 def test_game_starts_at_the_capital(client, game, qtbot) -> None:

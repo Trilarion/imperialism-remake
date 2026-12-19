@@ -21,6 +21,8 @@ Provide the main scenario editor screen.
 import logging
 import os
 import uuid
+from collections.abc import Callable
+from functools import partial
 
 from PySide6 import QtCore, QtWidgets
 
@@ -103,7 +105,7 @@ class EditorScreen(GenericScreen):
         self._layout.setRowStretch(2, 1)  # the info box will take all vertical space left
         self._layout.setColumnStretch(1, 1)  # the main map will take all horizontal space left
 
-        self._add_help_and_exit_buttons(client)
+        self._add_help_and_exit_buttons(client, 'using-the-editor')
 
         self._workforce_widgets = {}
 
@@ -173,6 +175,8 @@ class EditorScreen(GenericScreen):
             self._client.show_warning('The scenario could not be loaded from {}.\n'
                                       'The file cannot be read or is not a valid scenario.'
                                       .format(os.path.basename(file_name)))
+            return
+        self._client.schedule_notification('Loaded {}'.format(os.path.basename(file_name)))
 
     def _save_scenario(self, file_name: str) -> None:
         """
@@ -239,6 +243,18 @@ class EditorScreen(GenericScreen):
         self._mini_map.redraw()
         return True
 
+    def _help(self, section: str) -> Callable[[], None]:
+        """
+        The help of an editor dialog.
+
+        Args:
+            section: Id of the section of the tutorial to show.
+
+        Returns:
+            A callback that shows the section in the manual.
+        """
+        return partial(self._client.show_help_browser, path=constants.DOCUMENTATION_TUTORIAL_FILE, section=section)
+
     def new_scenario_dialog(self) -> None:
         """
         Shows the dialog for creation of a new scenario dialog and connect the "create new scenario" signal, unless the
@@ -250,7 +266,7 @@ class EditorScreen(GenericScreen):
         content_widget = NewScenarioWidget()
         content_widget.finished.connect(self.scenario.create)
         dialog = GameDialog(self._client.main_window, content_widget, title='New Scenario',
-                            delete_on_close=True, help_callback=self._client.show_help_browser)
+                            delete_on_close=True, help_callback=self._help('new-scenario'))
         dialog.show()
 
     def map_change_terrain(self, column, row) -> None:
@@ -261,7 +277,7 @@ class EditorScreen(GenericScreen):
         """
         content_widget = ChangeTerrainWidget(self, column, row)
         dialog = GameDialog(self._client.main_window, content_widget, title='Change terrain',
-                            delete_on_close=True, help_callback=self._client.show_help_browser)
+                            delete_on_close=True, help_callback=self._help('using-the-editor'))
         dialog.show()
 
     def map_change_terrain_resource(self, column, row) -> None:
@@ -272,7 +288,7 @@ class EditorScreen(GenericScreen):
         """
         content_widget = ChangeTerrainResourceWidget(self, column, row)
         dialog = GameDialog(self._client.main_window, content_widget, title='Change resource',
-                            delete_on_close=True, help_callback=self._client.show_help_browser)
+                            delete_on_close=True, help_callback=self._help('using-the-editor'))
         dialog.show()
 
     def general_properties_dialog(self) -> None:
@@ -284,7 +300,7 @@ class EditorScreen(GenericScreen):
 
         content_widget = ScenarioPropertiesWidget(self.scenario)
         dialog = GameDialog(self._client.main_window, content_widget, title='General Properties',
-                            delete_on_close=True, help_callback=self._client.show_help_browser,
+                            delete_on_close=True, help_callback=self._help('general-properties'),
                             close_callback=content_widget.close_request)
         dialog.show()
 
@@ -303,7 +319,7 @@ class EditorScreen(GenericScreen):
                                             self.scenario.get_workforce_to_texture_mapper(),
                                             self.create_workforce_widget)
         dialog = GameDialog(self._client.main_window, content_widget, title='Workers', delete_on_close=True,
-                            help_callback=self._client.show_help_browser)
+                            help_callback=self._help('using-the-editor'))
         dialog.show()
 
     def remove_workforce_event_impl(self, workforce) -> None:
@@ -333,7 +349,7 @@ class EditorScreen(GenericScreen):
 
         content_widget = SetNationWidget(self.scenario, self.main_map, row, col, nation, province)
         dialog = GameDialog(self._client.main_window, content_widget, title='Nations', delete_on_close=True,
-                            help_callback=self._client.show_help_browser, close_callback=self._refresh_maps)
+                            help_callback=self._help('provinces'), close_callback=self._refresh_maps)
         dialog.show()
 
     def nations_dialog(self, nation=None) -> None:
@@ -348,7 +364,7 @@ class EditorScreen(GenericScreen):
 
         content_widget = NationPropertiesWidget(self.scenario, self.main_map, nation)
         dialog = GameDialog(self._client.main_window, content_widget, title='Nations', delete_on_close=True,
-                            help_callback=self._client.show_help_browser, close_callback=self._refresh_maps)
+                            help_callback=self._help('nations'), close_callback=self._refresh_maps)
         dialog.show()
 
     def provinces_dialog(self, province=None) -> None:
@@ -363,7 +379,7 @@ class EditorScreen(GenericScreen):
 
         content_widget = ProvincePropertiesWidget(self.scenario, province)
         dialog = GameDialog(self._client.main_window, content_widget, title='Provinces', delete_on_close=True,
-                            help_callback=self._client.show_help_browser, close_callback=self._refresh_maps)
+                            help_callback=self._help('provinces'), close_callback=self._refresh_maps)
         dialog.show()
 
     def create_workforce_widget(self, row, col, workforce_type) -> None:

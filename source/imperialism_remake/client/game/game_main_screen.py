@@ -98,7 +98,7 @@ class GameMainScreen(GenericScreen):
                              self.save_scenario_dialog)
         self._toolbar.addAction(a)
 
-        self._add_help_and_exit_buttons(client)
+        self._add_help_and_exit_buttons(client, 'playing-a-game')
 
         self._add_workforces()
 
@@ -143,6 +143,16 @@ class GameMainScreen(GenericScreen):
             self._leave_after_saving_to = self.save_scenario_dialog()
         elif answer == buttons.Discard:
             super()._exit()
+
+    def _load_scenario(self, file_name: str) -> None:
+        """
+        Ask the server to load a saved game. The client confirms it once the server has loaded it.
+
+        Args:
+            file_name: The file.
+        """
+        self._client.loading_file_name = file_name
+        super()._load_scenario(file_name)
 
     def saving_finished(self, file_name: str, saved: bool) -> None:
         """

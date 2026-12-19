@@ -977,18 +977,21 @@ class FitSceneInViewGraphicsView(QtWidgets.QGraphicsView):
         self.centerOn(scene_rect.center())
 
 
-def local_url(relative_path):
+def local_url(relative_path, fragment: str | None = None):
     """
     Some things have problems with URLs with relative paths, that's why we convert to absolute paths before.
 
     Args:
         relative_path: Value used for relative path.
+        fragment: Optional part after the '#', for example the id of a section in a page.
 
     Returns:
         Result produced by this operation.
     """
     absolute_path = os.path.abspath(relative_path)
     url = QtCore.QUrl.fromLocalFile(absolute_path)
+    if fragment:
+        url.setFragment(fragment)
     return url
 
 

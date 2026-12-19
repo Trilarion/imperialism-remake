@@ -19,6 +19,7 @@ Provide shared behavior for generic client screens.
 """
 
 import logging
+from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
@@ -76,14 +77,15 @@ class GenericScreen(QtWidgets.QWidget):
         # layout of widgets and toolbar
         self._layout = QtWidgets.QGridLayout(self)
 
-    def _add_help_and_exit_buttons(self, client) -> None:
-        # spacer
+    def _add_help_and_exit_buttons(self, client, help_section: str) -> None:
         """
         Add help and exit buttons.
 
         Args:
             client: Value used for client.
+            help_section: Id of the section of the tutorial that the help button shows.
         """
+        # spacer
         spacer = QtWidgets.QWidget()
         spacer.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Expanding)
         self._toolbar.addWidget(spacer)
@@ -95,7 +97,8 @@ class GenericScreen(QtWidgets.QWidget):
 
         # help and exit action
         a = QtGui.QAction(tools.load_ui_icon('icon.help.png'), 'Show help', self)
-        a.triggered.connect(client.show_help_browser)  # TODO with partial make reference to specific page
+        a.triggered.connect(partial(client.show_help_browser, path=constants.DOCUMENTATION_TUTORIAL_FILE,
+                                    section=help_section))
         self._toolbar.addAction(a)
 
         a = QtGui.QAction(tools.load_ui_icon('icon.back_to_startscreen.png'), 'Exit to main menu', self)
@@ -135,9 +138,6 @@ class GenericScreen(QtWidgets.QWidget):
                                                           'Scenario Files (*.scenario)')[0]
         if file_name:
             self._load_scenario(file_name)
-            # TODO: on fast PC notification is shown after loading and leads to black screen
-            # self.client.schedule_notification('Loaded scenario {}'
-            #                                  .format(editor_scenario.scenario[constants.ScenarioProperty.TITLE]))
 
     def _load_scenario(self, file_name: str) -> None:
         """

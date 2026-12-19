@@ -8,6 +8,9 @@ In general:
 - F1: opens the help browser
 - F2: opens the game server monitor window
 
+The help buttons in the toolbars of the game and the editor, and in the dialogs of the editor, open the section of this
+manual that describes them.
+
 ## The Start Screen
 
 Moving the mouse over an item shows its name below the picture.
@@ -35,12 +38,19 @@ show another part.
 Every nation starts with six workers next to its capital: an engineer, a prospector, a farmer, a forester, a miner and a
 rancher. If the scenario already contains workers for a nation, it starts with those instead.
 
-## Moving workers
+## Playing a game
+
+The map of the game fills most of the screen. On the left are the mini map, which shows where you are on the map, the
+info panel with the tile under the cursor, the selected worker and the stock of your nation, and at the bottom the
+button that ends the turn. The toolbar at the top loads and saves games, shows this section of the manual and leaves
+the game for the start screen.
+
+### Moving workers
 
 Select a worker and right-click a tile. The worker works there if it can, otherwise it only moves there. Workers can
 only enter, and work on, land of your own nation. The cursor shows what is possible on a tile.
 
-## Worker orders
+### Worker orders
 
 When a worker is selected, four buttons appear in the info panel:
 
@@ -53,7 +63,7 @@ When a worker is selected, four buttons appear in the info panel:
 After Disband, Done and Sleep the next worker without an order is selected. Selecting a disbanded, finished or sleeping
 worker again cancels its order.
 
-## Building warehouses
+### Building warehouses
 
 Warehouses collect the resources of their own tile and the tiles around it. To deliver them, a warehouse must be
 connected to your capital by roads. Only land of your own nation counts: warehouses and capitals do not collect from
@@ -67,12 +77,26 @@ possible if
 - the tile has no warehouse yet,
 - the tile is not a capital. Capitals collect the resources around them without a warehouse.
 
-## Improving tiles
+### Improving tiles
 
 Farmers, foresters, miners and ranchers improve the tile they work on: the first time they build a farm, logging camp,
 mine or ranch there, and each further time they upgrade it by one level, up to level 3. Each level needs a technology
 that depends on the resource of the tile and delivers one more unit of the resource. A badge in the lower right corner
 of the tile shows the level: bronze for level 1, silver for level 2 and gold for level 3.
+
+### Saving and loading a game
+
+- While playing, choose "Save scenario" in the toolbar and select a file. "Saved to" and the file name are shown once
+  the game is saved. If it cannot be saved, a warning is shown and an existing file with this name is not changed.
+- Choose "Load scenario" in the toolbar to load a saved game; "Loaded" and the file name are shown once it is loaded. You
+  can also continue a saved game from the game lobby.
+- "Exit to main menu" asks whether to save the game first. If you choose "Save", you leave once the game is saved; if it
+  cannot be saved or you choose no file, you stay in the game. "Discard" leaves without saving, "Cancel" returns to the
+  game. Only completed turns are saved, not the orders of the current turn.
+
+Saving and loading a scenario in the editor works the same way. If a file cannot be loaded in the editor, for example
+because it is damaged or its provinces and nations do not fit together, a warning is shown and you keep editing the
+current scenario.
 
 ## Chatting in the server lobby
 
@@ -82,18 +106,6 @@ of the tile shows the level: bronze for level 1, silver for level 2 and gold for
   are cut.
 - Other players see the alias from the network preferences. A changed alias is used after the next start of the
   application.
-
-## Saving and loading a game
-
-- While playing, choose "Save scenario" in the toolbar and select a file. "Saved to" and the file name are shown once
-  the game is saved. If it cannot be saved, a warning is shown and an existing file with this name is not changed.
-- Choose "Load scenario" in the toolbar to load a saved game, or continue it from the game lobby.
-- "Exit to main menu" asks whether to save the game first. If you choose "Save", you leave once the game is saved; if it
-  cannot be saved or you choose no file, you stay in the game. "Discard" leaves without saving, "Cancel" returns to the
-  game. Only completed turns are saved, not the orders of the current turn.
-
-Saving a scenario in the editor works the same way. If a file cannot be loaded in the editor, for example because it is
-damaged or its provinces and nations do not fit together, a warning is shown and you keep editing the current scenario.
 
 ## Network setup
 

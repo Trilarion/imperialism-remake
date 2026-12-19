@@ -186,6 +186,8 @@ class Client:
         self.notification_position_constraint = qt.RelativeLayoutConstraint().center_horizontal() \
             .south(20)
         self.notification = None
+        # saved game the player loads while playing, to confirm it once the server has loaded it
+        self.loading_file_name: str | None = None
 
         # after the player starts, the main window is not active anymore
         # set it active again or it doesn't get keyboard focus
@@ -227,19 +229,20 @@ class Client:
         else:
             self.notification = None
 
-    def show_help_browser(self, path=None) -> None:
+    def show_help_browser(self, path=None, section: str | None = None) -> None:
         """
         Displays the help browser somewhere on screen. Can set a special page if needed.
 
         Args:
             path: Value used for path.
+            section: Optional id of the section of the page to show.
         """
-        logger.debug('show_help_browser path:%s', path)
+        logger.debug('show_help_browser path:%s section:%s', path, section)
 
         # we sometimes wire signals that send parameters for url (mouse events for example) which
         # we do not like
         if isinstance(path, str):
-            url = qt.local_url(path)
+            url = qt.local_url(path, section)
             # self.help_browser_widget.load(url)
             QtGui.QDesktopServices.openUrl(url)
         else:
@@ -302,6 +305,8 @@ class Client:
         logger.debug('single_player_start request:%s', request)
 
         # lobby_widget.close()
+        # the game screen appearing is confirmation enough
+        self.loading_file_name = None
         network_connection.send_game_load_request(request)
 
     def switch_to_editor_screen(self) -> None:
@@ -344,8 +349,12 @@ class Client:
 
             self.game_widget = GameMainScreen(self, server_scenario_base, selected_nation)
             self.widget_switcher.switch(self.game_widget)
+            if self.loading_file_name:
+                self.schedule_notification('Loaded {}'.format(os.path.basename(self.loading_file_name)))
+            self.loading_file_name = None
 
         elif action == constants.M.GAME_LOAD_REFUSED:
+            self.loading_file_name = None
             if content.file_name is not None:
                 self.show_warning('This saved game could not be loaded.')
             else:
