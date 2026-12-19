@@ -260,7 +260,6 @@ class Client:
         dialog = GameDialog(self.main_window, monitor_widget, modal=False,
                             delete_on_close=True, title='Server Monitor',
                             help_callback=self.show_help_browser, close_callback=monitor_widget.cleanup)
-        dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
     def switch_to_start_screen(self) -> None:
@@ -287,7 +286,8 @@ class Client:
         dialog = GameDialog(self.main_window, lobby_widget, delete_on_close=True,
                             title='Game Lobby', help_callback=self.show_help_browser,
                             close_callback=lobby_widget.cleanup)
-        dialog.setFixedSize(QtCore.QSize(900, 700))
+        # the content changes, a fixed size keeps the dialog from jumping
+        dialog.set_relative_size(0.75)
         lobby_widget.single_player_start.connect(self.single_player_start)
         dialog.show()
 
@@ -325,7 +325,6 @@ class Client:
             help_callback=partial(self.show_help_browser,
                                   path=constants.DOCUMENTATION_PREFERENCES_FILE),
             close_callback=preferences_widget.close_request)
-        dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
     def _system_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:

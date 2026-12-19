@@ -25,6 +25,9 @@ from PySide6 import QtCore, QtWidgets
 from imperialism_remake.base import constants, network as base_network
 from imperialism_remake.client.client.client_network_connection import network_connection
 
+#: Text of the status line, with the time of the last update and the number of connected clients.
+STATUS_TEXT = 'Last update: {} - {} connected clients'
+
 
 class ServerMonitorWidget(QtWidgets.QWidget):
     """
@@ -44,6 +47,9 @@ class ServerMonitorWidget(QtWidgets.QWidget):
         self.layout = QtWidgets.QVBoxLayout(self)
 
         self.status = QtWidgets.QLabel('No information yet.')
+        # wide enough for every status line, so that the dialog does not grow with the first update
+        sample = STATUS_TEXT.format('00:00:00', 9999)
+        self.status.setMinimumWidth(self.status.fontMetrics().horizontalAdvance(sample))
         self.layout.addWidget(self.status)
         self.layout.addStretch()
 
@@ -82,7 +88,7 @@ class ServerMonitorWidget(QtWidgets.QWidget):
         # get time and format it
         now = datetime.now().strftime('%H:%M:%S')
 
-        text = 'Last update: {} - {} connected clients'.format(now, content.number_connected_clients)
+        text = STATUS_TEXT.format(now, content.number_connected_clients)
         self.status.setText(text)
 
     def cleanup(self, parent_widget) -> bool:

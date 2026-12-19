@@ -279,6 +279,31 @@ def test_general_properties(qtbot, screen) -> None:
     assert screen.scenario.has_unsaved_changes()
 
 
+def _set_nation(screen) -> None:
+    """
+    Open the dialog to set the nation of a land tile.
+    """
+    scenario = screen.scenario.server_scenario
+    scenario.set_terrain_at(0, 0, 1)
+    scenario.add_nation()
+    _menu(screen, 0, 0)['Set nation'].trigger()
+
+
+@pytest.mark.parametrize('open_dialog', [EditorScreen.new_scenario_dialog, EditorScreen.general_properties_dialog,
+                                         EditorScreen.nations_dialog, EditorScreen.provinces_dialog, _set_nation])
+def test_dialog_fits_its_content(qtbot, screen, open_dialog) -> None:
+    """
+    The dialogs of the editor take the size their content needs.
+    """
+    _create_scenario(screen)
+    open_dialog(screen)
+    [dialog] = screen._client.main_window.findChildren(GameDialog)
+
+    assert dialog.size() == dialog.sizeHint()
+    assert dialog.size().expandedTo(dialog.minimumSizeHint()) == dialog.size()
+    _close(qtbot, screen)
+
+
 @pytest.mark.parametrize('typed, expected', [('0', 100), ('5000', 500), ('1.000', 1000), ('1,000', 1000),
                                              ('abc', 100), ('42', 42)])
 def test_new_scenario_has_a_valid_map_size(qtbot, screen, typed: str, expected: int) -> None:

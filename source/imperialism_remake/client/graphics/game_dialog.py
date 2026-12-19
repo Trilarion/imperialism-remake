@@ -108,6 +108,22 @@ class GameDialog(QtWidgets.QWidget):
         layout.addWidget(title_bar)
         layout.addWidget(content)
 
+    def set_relative_size(self, fraction: float) -> None:
+        """
+        Fixes the size of the dialog to a fraction of the size of its parent window, but never below the minimal size
+        of its content. For dialogs whose content changes and that should therefore not size themselves to it.
+
+        Without a parent window the dialog gets its minimal size.
+
+        Args:
+            fraction: Fraction of the width and height of the parent window, between 0 and 1.
+        """
+        size = self.minimumSizeHint()
+        parent = self.parentWidget()
+        if parent:
+            size = size.expandedTo(parent.window().size() * fraction)
+        self.setFixedSize(size)
+
     def closeEvent(self, event: QtGui.QCloseEvent):  # noqa: N802
         """
         Can be used to prevent Alt+F4 or other automatic closes.

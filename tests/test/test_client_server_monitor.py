@@ -53,3 +53,21 @@ def test_closing_monitor_keeps_game_start_receiver(qapp, monkeypatch) -> None:
 
     assert not monitor.timer.isActive()
     assert network_client.channels[constants.C.SYSTEM].callbacks == [game_start_receiver]
+
+
+def test_status_line_fits_from_the_start(qtbot, monkeypatch) -> None:
+    """
+    The status line is wide enough for every update from the start, so the dialog does not grow with the first one.
+    """
+    connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
+    monkeypatch.setattr(connection, 'request_monitor_update_from_system', lambda: None)
+    monkeypatch.setattr(server_monitor, 'network_connection', connection)
+    monitor = server_monitor.ServerMonitorWidget()
+    qtbot.addWidget(monitor)
+    width = monitor.status.minimumWidth()
+
+    monitor.update_monitor(None, constants.C.SYSTEM, constants.M.SYSTEM_MONITOR_UPDATE,
+                           messages.MonitorUpdate(number_connected_clients=12))
+    monitor.cleanup(None)
+
+    assert monitor.status.sizeHint().width() <= width

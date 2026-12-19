@@ -251,7 +251,6 @@ class EditorScreen(GenericScreen):
         content_widget.finished.connect(self.scenario.create)
         dialog = GameDialog(self._client.main_window, content_widget, title='New Scenario',
                             delete_on_close=True, help_callback=self._client.show_help_browser)
-        dialog.setFixedSize(QtCore.QSize(600, 400))
         dialog.show()
 
     def map_change_terrain(self, column, row) -> None:
@@ -263,7 +262,6 @@ class EditorScreen(GenericScreen):
         content_widget = ChangeTerrainWidget(self, column, row)
         dialog = GameDialog(self._client.main_window, content_widget, title='Change terrain',
                             delete_on_close=True, help_callback=self._client.show_help_browser)
-        # dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
     def map_change_terrain_resource(self, column, row) -> None:
@@ -275,7 +273,6 @@ class EditorScreen(GenericScreen):
         content_widget = ChangeTerrainResourceWidget(self, column, row)
         dialog = GameDialog(self._client.main_window, content_widget, title='Change resource',
                             delete_on_close=True, help_callback=self._client.show_help_browser)
-        # dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
     def general_properties_dialog(self) -> None:
@@ -289,8 +286,6 @@ class EditorScreen(GenericScreen):
         dialog = GameDialog(self._client.main_window, content_widget, title='General Properties',
                             delete_on_close=True, help_callback=self._client.show_help_browser,
                             close_callback=content_widget.close_request)
-        # TODO derive meaningful size depending on screen size
-        dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
     def add_workforce_dialog(self, row, col) -> None:
@@ -339,7 +334,6 @@ class EditorScreen(GenericScreen):
         content_widget = SetNationWidget(self.scenario, self.main_map, row, col, nation, province)
         dialog = GameDialog(self._client.main_window, content_widget, title='Nations', delete_on_close=True,
                             help_callback=self._client.show_help_browser, close_callback=self._refresh_maps)
-        dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
     def nations_dialog(self, nation=None) -> None:
@@ -355,7 +349,6 @@ class EditorScreen(GenericScreen):
         content_widget = NationPropertiesWidget(self.scenario, self.main_map, nation)
         dialog = GameDialog(self._client.main_window, content_widget, title='Nations', delete_on_close=True,
                             help_callback=self._client.show_help_browser, close_callback=self._refresh_maps)
-        dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
     def provinces_dialog(self, province=None) -> None:
@@ -371,7 +364,6 @@ class EditorScreen(GenericScreen):
         content_widget = ProvincePropertiesWidget(self.scenario, province)
         dialog = GameDialog(self._client.main_window, content_widget, title='Provinces', delete_on_close=True,
                             help_callback=self._client.show_help_browser, close_callback=self._refresh_maps)
-        dialog.setFixedSize(QtCore.QSize(900, 700))
         dialog.show()
 
     def create_workforce_widget(self, row, col, workforce_type) -> None:
