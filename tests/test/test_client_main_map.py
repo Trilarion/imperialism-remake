@@ -25,8 +25,10 @@ import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants
-from imperialism_remake.client.common.main_map import MainMap
+from imperialism_remake.client.common.main_map import MainMap, _level_badge
+from imperialism_remake.client.graphics.mappers.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
 from imperialism_remake.client.utils.scene_utils import outline_path, scene_position, tile_edge
+from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.structure_type import StructureType
@@ -57,22 +59,90 @@ def _pixmap_items(main_map: MainMap) -> list[QtWidgets.QGraphicsItem]:
     return [item for item in main_map.scene.items() if isinstance(item, QtWidgets.QGraphicsPixmapItem)]
 
 
+def _badges(main_map: MainMap) -> list[QtWidgets.QGraphicsPathItem]:
+    """
+    Return the level badges of structures in the scene of the main map.
+    """
+    return [item for item in main_map.scene.items() if isinstance(item, QtWidgets.QGraphicsPathItem)]
+
+
+def _badge_text(badge: QtWidgets.QGraphicsPathItem) -> set[str]:
+    """
+    Return the texts on a level badge, the number and its shadow.
+    """
+    return {item.text() for item in badge.childItems()}
+
+
 def test_drawing_structures_again_replaces_their_pixmaps(qapp) -> None:
-    structure = Structure(uuid.uuid4(), 2, 3, list(StructureType)[0], None, 3)
+    structure = Structure(uuid.uuid4(), 2, 3, StructureType.FARM_ELEVATOR, None, 3)
     structures = {2: {3: [structure]}}
     main_map = _main_map(structures)
 
     main_map._draw_structures()
     main_map._draw_structures()
 
-    assert len(main_map._structures) == 1
+    assert len(main_map._structures) == 2
     assert len(_pixmap_items(main_map)) == 1
+    assert len(_badges(main_map)) == 1
 
     structures.clear()
     main_map._draw_structures()
 
     assert main_map._structures == []
-    assert _pixmap_items(main_map) == []
+    assert main_map.scene.items() == []
+
+
+def test_structure_shows_its_level_in_the_tile_corner(qapp) -> None:
+    structure = Structure(uuid.uuid4(), 2, 3, StructureType.MINE, None, 3)
+    structure.set_level(2)
+    main_map = _main_map({2: {3: [structure]}})
+
+    main_map._draw_structures()
+
+    (badge,) = _badges(main_map)
+    assert _badge_text(badge) == {'2'}
+    sx, sy = scene_position(3, 2)
+    tile = QtCore.QRectF(sx * T, sy * T, T, T)
+    corner = QtCore.QRectF(tile.center(), tile.bottomRight())
+    assert corner.contains(badge.sceneBoundingRect())
+    assert badge.zValue() > _pixmap_items(main_map)[0].zValue()
+
+    structure.set_level(3)
+    main_map._draw_structures()
+
+    (badge,) = _badges(main_map)
+    assert _badge_text(badge) == {'3'}
+
+
+def test_badge_color_depends_on_the_level(qapp) -> None:
+    colors = []
+    for level in (1, 2, 3, 4):
+        badge = _level_badge(level)
+        colors.append(tuple(color.name() for _, color in badge.brush().gradient().stops()))
+
+    assert len(set(colors[:3])) == 3
+    assert colors[3] == colors[2]
+
+
+def test_structure_without_upgrades_has_no_badge(qapp) -> None:
+    structure = Structure(uuid.uuid4(), 2, 3, StructureType.WAREHOUSE, None, 1)
+    main_map = _main_map({2: {3: [structure]}})
+
+    main_map._draw_structures()
+
+    assert len(_pixmap_items(main_map)) == 1
+    assert _badges(main_map) == []
+
+
+def test_structure_graphics_keep_their_aspect_ratio(qapp) -> None:
+    rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
+    mapper = StructureTypeToPixmapMapper(types.SimpleNamespace(rules=rules))
+
+    for setting in rules.structure_settings:
+        pixmap = mapper.get_pixmap_of_type(setting.id.value)
+        original = QtGui.QPixmap(constants.extend(constants.GRAPHICS_STRUCTURE_FOLDER, setting.texture_filename))
+        assert max(pixmap.width(), pixmap.height()) == T
+        assert pixmap.width() / pixmap.height() == pytest.approx(original.width() / original.height(), rel=0.05)
 
 
 def test_river_through_its_first_tile_again_stays_connected(qapp) -> None:

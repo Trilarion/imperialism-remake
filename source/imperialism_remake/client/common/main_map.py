@@ -39,6 +39,54 @@ _NATION_BORDER_WIDTH = 4
 _PROVINCE_BORDER_DIRECTIONS = frozenset((constants.TileDirections.EAST, constants.TileDirections.SOUTH_EAST,
                                          constants.TileDirections.SOUTH_WEST))
 
+#: size of the level badge of structures, its distance to the tile edges and the radius of its corners
+_BADGE_SIZE = 22
+_BADGE_MARGIN = 4
+_BADGE_RADIUS = 6
+
+#: colors of the level badge like a coin by level: bronze, silver, gold, as light and dark fill, border and number
+_BADGE_COLORS = {
+    1: ('#f6cc9c', '#b0703a', '#5a3614', '#432509'),
+    2: ('#ffffff', '#a4a8ad', '#50545a', '#3c3f44'),
+    3: ('#fff4a6', '#d09a17', '#76530a', '#5c3f04'),
+}
+
+
+def _level_badge(level: int) -> QtWidgets.QGraphicsPathItem:
+    """
+    Create a badge showing the level of a structure, colored like a coin: bronze, silver and gold, above gold also
+    gold.
+
+    The badge is made of graphics items instead of a pixmap, so that it stays sharp on high resolution screens.
+
+    Args:
+        level: The level, from 1.
+
+    Returns:
+        The badge with its upper, left corner at (0, 0), not yet in a scene.
+    """
+    light, dark, border, number = _BADGE_COLORS[min(level, max(_BADGE_COLORS))]
+    path = QtGui.QPainterPath()
+    path.addRoundedRect(QtCore.QRectF(0, 0, _BADGE_SIZE, _BADGE_SIZE), _BADGE_RADIUS, _BADGE_RADIUS)
+    gradient = QtGui.QLinearGradient(0, 0, _BADGE_SIZE, _BADGE_SIZE)
+    gradient.setColorAt(0, QtGui.QColor(light))
+    gradient.setColorAt(1, QtGui.QColor(dark))
+    badge = QtWidgets.QGraphicsPathItem(path)
+    badge.setBrush(QtGui.QBrush(gradient))
+    badge.setPen(QtGui.QPen(QtGui.QColor(border), 1.5))
+
+    font = QtGui.QFont()
+    font.setBold(True)
+    font.setPixelSize(15)
+    # a light shadow to the lower right makes the number look embossed
+    for color, shift in ((QtGui.QColor(255, 255, 255, 190), 1), (QtGui.QColor(number), 0)):
+        text = QtWidgets.QGraphicsSimpleTextItem(str(level), badge)
+        text.setFont(font)
+        text.setBrush(color)
+        bounds = text.boundingRect()
+        text.setPos((_BADGE_SIZE - bounds.width()) / 2 + shift, (_BADGE_SIZE - bounds.height()) / 2 + shift)
+    return badge
+
 
 class MainMap(QtWidgets.QGraphicsView):
     """
@@ -401,12 +449,13 @@ class MainMap(QtWidgets.QGraphicsView):
 
     def draw_structure(self, row, column, structure) -> None:
         """
-        Draw structure.
+        Draw a structure in the middle of its tile. Structures that can be upgraded show their level in a badge in the
+        lower, right corner of the tile.
 
         Args:
-            row: Value used for row.
-            column: Value used for column.
-            structure: Value used for structure.
+            row: Row of the tile.
+            column: Column of the tile.
+            structure: The structure.
         """
         pixmap = self.scenario.get_structure_type_to_pixmap_mapper().get_pixmap_of_type(structure.get_type().value)
         if pixmap is None:
@@ -415,8 +464,14 @@ class MainMap(QtWidgets.QGraphicsView):
 
         logger.debug("Draw structure:%s, row:%s, col:%s", structure.get_type(), row, column)
         sx, sy = scene_position(column, row)
-        # TODO draw same count of structures as structure level
         self._structures.append(scene_utils.put_pixmap_in_tile_center(self.scene, pixmap, sx, sy, 20))
+        if structure.get_max_level() > 1:
+            badge = _level_badge(structure.get_level())
+            badge.setPos((sx + 1) * constants.TILE_SIZE - _BADGE_SIZE - _BADGE_MARGIN,
+                         (sy + 1) * constants.TILE_SIZE - _BADGE_SIZE - _BADGE_MARGIN)
+            badge.setZValue(21)
+            self.scene.addItem(badge)
+            self._structures.append(badge)
 
     def draw_road(self, start: typing.Sequence[int], stop: typing.Sequence[int]) -> None:
         """

@@ -67,6 +67,13 @@ possible if
 - the tile has no warehouse yet,
 - the tile is not a capital. Capitals collect the resources around them without a warehouse.
 
+## Improving tiles
+
+Farmers, foresters, miners and ranchers improve the tile they work on: the first time they build a farm, logging camp,
+mine or ranch there, and each further time they upgrade it by one level, up to level 3. Each level needs a technology
+that depends on the resource of the tile and delivers one more unit of the resource. A badge in the lower right corner
+of the tile shows the level: bronze for level 1, silver for level 2 and gold for level 3.
+
 ## Chatting in the server lobby
 
 - In the game lobby choose the server lobby. It shows the connected players and the chat log with the last

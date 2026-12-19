@@ -20,6 +20,8 @@ Map structure types to their graphics.
 
 import logging
 
+from PySide6 import QtCore, QtGui
+
 from imperialism_remake.base import constants
 from imperialism_remake.client.graphics.mappers.terrain_to_pixmap_mapper import TerrainToPixmapMapper
 
@@ -38,6 +40,19 @@ class StructureTypeToPixmapMapper(TerrainToPixmapMapper):
             server_scenario: Value used for server scenario.
         """
         super().__init__(server_scenario.rules.structure_settings, constants.GRAPHICS_STRUCTURE_FOLDER)
+
+    def _scaled(self, pixmap: QtGui.QPixmap) -> QtGui.QPixmap:
+        """
+        Scale a structure graphic to fit into a tile, without distorting it.
+
+        Args:
+            pixmap: The graphic as loaded.
+
+        Returns:
+            The graphic, as large as fits into a tile.
+        """
+        return pixmap.scaled(constants.TILE_SIZE, constants.TILE_SIZE, QtCore.Qt.AspectRatioMode.KeepAspectRatio,
+                             QtCore.Qt.TransformationMode.SmoothTransformation)
 
     def get_pixmap_of_type(self, structure_type: int):
         """

@@ -44,7 +44,19 @@ class TerrainToPixmapMapper:
         self.pixmaps = {}
         for setting in settings:
             pixmap = QtGui.QPixmap(constants.extend(folder, setting.texture_filename))
-            self.pixmaps[setting.id.value] = pixmap.scaled(constants.TILE_SIZE, constants.TILE_SIZE)
+            self.pixmaps[setting.id.value] = self._scaled(pixmap)
+
+    def _scaled(self, pixmap: QtGui.QPixmap) -> QtGui.QPixmap:
+        """
+        Scale a texture to the size of a tile.
+
+        Args:
+            pixmap: The texture as loaded.
+
+        Returns:
+            The texture with the size of a tile.
+        """
+        return pixmap.scaled(constants.TILE_SIZE, constants.TILE_SIZE)
 
     def _get_pixmap_of_type(self, texture_type: int):
         """
