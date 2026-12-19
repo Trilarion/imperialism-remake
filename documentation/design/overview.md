@@ -11,6 +11,8 @@ workflows belong in [the user manual](../manual/).
   including headings, wrapping, imports, docstrings, project organization, tests, and type checking.
 - [Artwork and Licenses](artwork.md) explains how to record the source and license of artwork and
   identifies the license metadata stored with UI, map, and soundtrack assets.
+- [Open Questions](open_questions.md) collects things we want in the future but have not planned
+  yet, such as proper road graphics, with their current state and open questions.
 - [PySide6 bugs](pyside6_bugs.md) are bug reports for the PySide6 team about crashes: signals
   connected to lambdas that hold a parent object, and exceptions raised by C code in Python
   overrides of virtual methods, with examples and the workarounds used here.
