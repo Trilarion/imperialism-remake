@@ -28,6 +28,7 @@ from imperialism_remake.base import constants
 from imperialism_remake.base.constants import ScenarioProperty
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.editor.nation_properties_widget import NationPropertiesWidget
+from imperialism_remake.client.editor.new_scenario_widget import NewScenarioWidget
 from imperialism_remake.client.editor.province_property_widget import ProvincePropertiesWidget
 from imperialism_remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
@@ -276,6 +277,27 @@ def test_general_properties(qtbot, screen) -> None:
     assert scenario[ScenarioProperty.TITLE] == 'New'
     assert scenario[ScenarioProperty.GAME_YEAR_RANGE] == (1920, 1920)
     assert screen.scenario.has_unsaved_changes()
+
+
+@pytest.mark.parametrize('typed, expected', [('0', 100), ('5000', 500), ('1.000', 1000), ('1,000', 1000),
+                                             ('abc', 100), ('42', 42)])
+def test_new_scenario_has_a_valid_map_size(qtbot, screen, typed: str, expected: int) -> None:
+    """
+    Whatever is typed as width, the new map is 1 to 1000 tiles wide: keys that would leave the range are ignored and
+    a width that is not complete keeps the previous one. Height and title have defaults.
+    """
+    widget = _open(screen, screen.new_scenario_dialog, NewScenarioWidget)
+    width = widget.parameters[ScenarioProperty.MAP_COLUMNS]
+    width.lineEdit().selectAll()
+    qtbot.keyClicks(width, typed)
+    width.interpretText()
+
+    widget.on_ok()
+    qtbot.waitUntil(lambda: not screen._client.main_window.findChildren(GameDialog))
+
+    scenario = screen.scenario.server_scenario
+    assert scenario[ScenarioProperty.TITLE] == 'Unnamed'
+    assert (scenario[ScenarioProperty.MAP_COLUMNS], scenario[ScenarioProperty.MAP_ROWS]) == (expected, 60)
 
 
 def test_unsaved_changes_are_detected(qtbot, screen, tmp_path) -> None:

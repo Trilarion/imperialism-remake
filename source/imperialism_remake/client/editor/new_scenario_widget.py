@@ -20,12 +20,15 @@ Configure and create a new scenario.
 
 import logging
 
-from PySide6 import QtWidgets, QtCore, QtGui
+from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.lib import qt
 
 logger: logging.Logger = logging.getLogger(__name__)
+
+#: largest number of columns and of rows of a new map
+MAP_SIZE_MAXIMUM = 1000
 
 
 def get_text(edit: QtWidgets.QLineEdit):
@@ -81,21 +84,16 @@ class NewScenarioWidget(QtWidgets.QWidget):
         box = QtWidgets.QGroupBox('Map size')
         layout = QtWidgets.QHBoxLayout(box)
 
-        layout.addWidget(QtWidgets.QLabel('Width'))
-        edit = QtWidgets.QLineEdit()
-        edit.setFixedWidth(50)
-        edit.setValidator(QtGui.QIntValidator(1, 1000))
-        edit.setPlaceholderText('100')
-        self.parameters[constants.ScenarioProperty.MAP_COLUMNS] = edit
-        layout.addWidget(edit)
-
-        layout.addWidget(QtWidgets.QLabel('Height'))
-        edit = QtWidgets.QLineEdit()
-        edit.setFixedWidth(50)
-        edit.setValidator(QtGui.QIntValidator(1, 1000))
-        edit.setPlaceholderText('60')
-        self.parameters[constants.ScenarioProperty.MAP_ROWS] = edit
-        layout.addWidget(edit)
+        # spin boxes only allow sizes within the limits, whatever is typed
+        for label, key, value in (('Width', constants.ScenarioProperty.MAP_COLUMNS, 100),
+                                  ('Height', constants.ScenarioProperty.MAP_ROWS, 60)):
+            layout.addWidget(QtWidgets.QLabel(label))
+            spin_box = QtWidgets.QSpinBox()
+            spin_box.setFixedWidth(80)
+            spin_box.setRange(1, MAP_SIZE_MAXIMUM)
+            spin_box.setValue(value)
+            self.parameters[key] = spin_box
+            layout.addWidget(spin_box)
         layout.addStretch()
 
         widget_layout.addWidget(box)
@@ -124,15 +122,10 @@ class NewScenarioWidget(QtWidgets.QWidget):
         key = constants.ScenarioProperty.TITLE
         p[key] = get_text(self.parameters[key])
 
-        # number of columns
-        key = constants.ScenarioProperty.MAP_COLUMNS
-        p[key] = int(get_text(self.parameters[key]))
+        # map size
+        for key in (constants.ScenarioProperty.MAP_COLUMNS, constants.ScenarioProperty.MAP_ROWS):
+            p[key] = self.parameters[key].value()
 
-        # number of rows
-        key = constants.ScenarioProperty.MAP_ROWS
-        p[key] = int(get_text(self.parameters[key]))
-
-        # TODO conversion can fail, (ValueError) give error message
         # we close the parent window and emit the appropriate signal
         self.parent().close()
         self.finished.emit(p)

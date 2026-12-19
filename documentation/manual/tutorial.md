@@ -99,6 +99,11 @@ the old folder is kept and can be deleted manually.
 
 ## Using the Editor
 
+### New scenario
+
+"Create new scenario" in the toolbar asks for a title and the size of the map. Width and height are 1 to 1000 tiles,
+100 × 60 unless you change them. Without a title the scenario is called "Unnamed". The new map is all sea.
+
 ### General properties
 
 "Edit general properties" in the toolbar opens the title and description of the scenario, which the game lobby shows,
