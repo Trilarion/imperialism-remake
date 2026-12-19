@@ -72,6 +72,7 @@ class MainMap(QtWidgets.QGraphicsView):
         self._borders = []
         self._rivers = []
         self._roads = []
+        self._structures = []
         self._towns = []
 
     def redraw(self) -> None:
@@ -85,6 +86,7 @@ class MainMap(QtWidgets.QGraphicsView):
         self._borders = []
         self._rivers = []
         self._roads = []
+        self._structures = []
         self._towns = []
 
         columns = self.scenario.server_scenario[constants.ScenarioProperty.MAP_COLUMNS]
@@ -291,7 +293,6 @@ class MainMap(QtWidgets.QGraphicsView):
         # TODO the whole border drawing is a crude approximation, implement it the right way
         for border in self._borders:
             self.scene.removeItem(border)
-            del border
         self._borders = []
 
         province_border_pen = QtGui.QPen(QtGui.QColor(QtCore.Qt.GlobalColor.black))
@@ -335,21 +336,18 @@ class MainMap(QtWidgets.QGraphicsView):
 
         for river in self._rivers:
             self.scene.removeItem(river)
-            del river
         self._rivers = []
 
         # draw rivers
         river_pen = QtGui.QPen(QtGui.QColor(64, 64, 255))
         river_pen.setWidth(5)
-        # TODO get rivers via a method (generator)
-        for river in self.scenario.server_scenario[constants.ScenarioProperty.RIVERS]:
-            tiles = river['tiles']
+        for river in self.scenario.server_scenario.get_rivers():
             path = QtGui.QPainterPath()
-            for tile in tiles:
+            for index, tile in enumerate(river['tiles']):
                 sx, sy = scene_position(tile[0], tile[1])
                 x = (sx + 0.5) * constants.TILE_SIZE
                 y = (sy + 0.5) * constants.TILE_SIZE
-                if tile == tiles[0]:
+                if index == 0:
                     path.moveTo(x, y)
                 else:
                     path.lineTo(x, y)
@@ -365,7 +363,6 @@ class MainMap(QtWidgets.QGraphicsView):
         logger.debug("_draw_roads")
         for road in self._roads:
             self.scene.removeItem(road)
-            del road
         self._roads = []
 
         for road_section in self.scenario.server_scenario.get_roads():
@@ -376,6 +373,10 @@ class MainMap(QtWidgets.QGraphicsView):
         Draw structures.
         """
         logger.debug("_draw_structures")
+        for structure_item in self._structures:
+            self.scene.removeItem(structure_item)
+        self._structures = []
+
         for row, structure_in_row in self.scenario.server_scenario.get_structures().items():
             for column, structures in structure_in_row.items():
                 for structure in structures:
@@ -398,7 +399,7 @@ class MainMap(QtWidgets.QGraphicsView):
         logger.debug("Draw structure:%s, row:%s, col:%s", structure.get_type(), row, column)
         sx, sy = scene_position(column, row)
         # TODO draw same count of structures as structure level
-        scene_utils.put_pixmap_in_tile_center(self.scene, pixmap, sx, sy, 20)
+        self._structures.append(scene_utils.put_pixmap_in_tile_center(self.scene, pixmap, sx, sy, 20))
 
     def draw_road(self, start: typing.Sequence[int], stop: typing.Sequence[int]) -> None:
         """
