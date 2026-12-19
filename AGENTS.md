@@ -2,7 +2,7 @@
 
 ## Project context
 
-Use the project-specific conventions and architecture documented below and in `documentation/design`.
+Use the project-specific conventions and architecture documented below and in `docs/design`.
 
 ## Implementation scope
 
@@ -11,7 +11,7 @@ behavior and public API compatibility.
 
 ## General Style & Conventions
 
-See [General Style](documentation/design/style.md) for:
+See [General Style](docs/design/style.md) for:
 - Naming conventions (PascalCase, snake_case, UPPER_SNAKE_CASE)
 - Docstring and comment standards
 - Import organization
@@ -28,10 +28,10 @@ the same operation as the architecture change.
 
 ## User Manual
 
-`documentation/manual` holds the user-facing manual (Sphinx with MyST Markdown, default Sphinx
+`docs/manual` holds the user-facing manual (Sphinx with MyST Markdown, default Sphinx
 settings). It covers every feature of the current application from the user's perspective;
-internal workings are out of scope and belong in `documentation/design`. Update the manual in the
-same operation as any user-visible change. `documentation/manual/build.py` rebuilds it into
+internal workings are out of scope and belong in `docs/design`. Update the manual in the
+same operation as any user-visible change. `docs/manual/build.py` rebuilds it into
 `source/imperialism_remake/data/manual` (generated, not version-controlled).
 
 ## Dependency Policy

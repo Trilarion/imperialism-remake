@@ -32,7 +32,7 @@ Homepage = "http://remake.twelvepm.de/"
 
 [tool.pyright]
 include = ["source", "tests", "tools"]
-exclude = ["documentation", "build", "dist"]
+exclude = ["docs", "build", "dist"]
 pythonVersion = "3.11"
 pythonPlatform = "All"
 typeCheckingMode = "basic"

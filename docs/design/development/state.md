@@ -8,7 +8,7 @@ Short overview of the functionality of the game at current version 0.2.2.
 
 - It displays some html pages (context sensitive) when clicking on the help center or on the little question marks in dialogs
 
-  - The manual has to be built with tools/build_documentation.py before
+  - The manual has to be built with docs/manual/build.py before
 
   - The help is displayed in a browser on the running system, an implementation using QtWebEngine is available but not switched on
 

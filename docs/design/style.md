@@ -10,7 +10,7 @@ This guide collects the code, documentation and development conventions used in 
 - Mermaid diagrams are allowed when nearby prose explains the relationships or flow they show.
 - Use fenced code blocks with a language identifier for commands and code.
 - Use relative links for files and directories within the repository.
-- The user manual in `documentation/manual` is written in Markdown and processed by Sphinx with
+- The user manual in `docs/manual` is written in Markdown and processed by Sphinx with
   MyST, using default Sphinx settings. It is user-facing: it explains how to use the application
   and leaves internal workings (modules, data model, implementation decisions) to the design
   documents. Address the reader directly, name controls exactly as the UI labels them, and link
@@ -136,7 +136,7 @@ This guide collects the code, documentation and development conventions used in 
 
 - Pyright is configured in `[tool.pyright]` in `pyproject.toml`; type checking is currently
   configured in basic mode for `source`, `tests`, and `tools`. The configuration excludes
-  `documentation/`, `build/`, and `dist/`. Enable a stricter mode when working on a typed slice.
+  `docs/`, `build/`, and `dist/`. Enable a stricter mode when working on a typed slice.
 
 ## Example file structure
 
