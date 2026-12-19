@@ -22,11 +22,11 @@ import types
 import uuid
 
 import pytest
-from PySide6 import QtGui, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.common.main_map import MainMap
-from imperialism_remake.client.utils.scene_utils import tile_edge
+from imperialism_remake.client.utils.scene_utils import outline_path, scene_position, tile_edge
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.structure_type import StructureType
@@ -89,13 +89,6 @@ def test_river_through_its_first_tile_again_stays_connected(qapp) -> None:
     assert path.elementCount() == 4
 
 
-def _edge_points(column, row, direction, inset=0) -> set[tuple[float, float]]:
-    """
-    Return the end points of an edge of a tile.
-    """
-    return {(point.x(), point.y()) for point in tile_edge(column, row, direction, inset)}
-
-
 @pytest.mark.parametrize('row', [1, 2])
 def test_tile_edge_is_shared_with_the_neighbor_in_that_direction(row) -> None:
     server_scenario = ServerScenario(ServerScenarioBase())
@@ -103,15 +96,75 @@ def test_tile_edge_is_shared_with_the_neighbor_in_that_direction(row) -> None:
 
     for direction in D:
         column, neighbor_row = server_scenario.neighbor_position(1, row, direction)
-        assert _edge_points(1, row, direction) == _edge_points(column, neighbor_row, _OPPOSITE[direction])
+        start, end = tile_edge(1, row, direction)
+        assert tile_edge(column, neighbor_row, _OPPOSITE[direction]) == (end, start)
 
 
-def test_tile_edges_of_even_and_odd_rows() -> None:
-    assert _edge_points(1, 0, D.WEST) == {(T, 0), (T, T)}
-    assert _edge_points(1, 0, D.NORTH_EAST) == {(1.5 * T, 0), (2 * T, 0)}
-    assert _edge_points(1, 1, D.SOUTH_WEST) == {(1.5 * T, 2 * T), (2 * T, 2 * T)}
-    assert _edge_points(1, 1, D.EAST, 2) == {(2.5 * T - 2, T), (2.5 * T - 2, 2 * T)}
-    assert _edge_points(1, 1, D.NORTH_WEST, 2) == {(1.5 * T, T + 2), (2 * T, T + 2)}
+@pytest.mark.parametrize('row', [0, 1])
+def test_tile_edges_run_clockwise_around_the_tile(row) -> None:
+    edges = [tile_edge(1, row, direction) for direction in D]
+
+    assert all(edge[1] == following[0] for edge, following in zip(edges, edges[1:] + edges[:1]))
+    x = (1 + row / 2) * T
+    assert edges[0] == ((x, (row + 1) * T), (x, row * T))
+    assert edges[2] == ((x + T / 2, row * T), (x + T, row * T))
+
+
+def _subpaths(path: QtGui.QPainterPath) -> list[list[tuple[float, float]]]:
+    """
+    Return the points of each subpath of a path of straight lines.
+    """
+    subpaths = []
+    for index in range(path.elementCount()):
+        element = path.elementAt(index)
+        assert element.isMoveTo() or element.isLineTo()
+        if element.isMoveTo():
+            subpaths.append([])
+        subpaths[-1].append((element.x, element.y))
+    return subpaths
+
+
+def _corners(subpath: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """
+    Return the corners of a closed subpath in tile units, starting with the smallest.
+    """
+    assert subpath[0] == subpath[-1]
+    corners = [(x / T, y / T) for x, y in subpath[:-1]]
+    first = corners.index(min(corners))
+    return corners[first:] + corners[:first]
+
+
+def _region_edges(tiles) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """
+    Return the edges around tiles in the middle of a large map.
+    """
+    server_scenario = ServerScenario(ServerScenarioBase())
+    server_scenario.create_empty_map(10, 10)
+    return [tile_edge(column, row, direction) for column, row in tiles for direction in D
+            if tuple(server_scenario.neighbor_position(column, row, direction)) not in tiles]
+
+
+def test_outline_of_a_tile_has_four_corners() -> None:
+    path = outline_path(_region_edges({(1, 2)}), 2)
+
+    (subpath,) = _subpaths(path)
+    assert [(x * T, y * T) for x, y in _corners(subpath)] == [(T + 2, 2 * T + 2), (2 * T - 2, 2 * T + 2),
+                                                              (2 * T - 2, 3 * T - 2), (T + 2, 3 * T - 2)]
+
+
+def test_outline_follows_the_shifted_rows() -> None:
+    path = outline_path(_region_edges({(2, 2), (3, 2), (2, 3)}), 0)
+
+    (subpath,) = _subpaths(path)
+    assert _corners(subpath) == [(2, 2), (4, 2), (4, 3), (3.5, 3), (3.5, 4), (2.5, 4), (2.5, 3), (2, 3)]
+
+
+def test_outline_is_open_where_edges_are_left_out() -> None:
+    edges = [edge for edge in _region_edges({(1, 2)}) if edge != tile_edge(1, 2, D.WEST)]
+
+    path = outline_path(edges, 2)
+
+    assert _subpaths(path) == [[(T, 2 * T + 2), (2 * T - 2, 2 * T + 2), (2 * T - 2, 3 * T - 2), (T, 3 * T - 2)]]
 
 
 def _border_scenario(columns, rows, provinces) -> ServerScenario:
@@ -133,40 +186,48 @@ def _border_scenario(columns, rows, provinces) -> ServerScenario:
     return server_scenario
 
 
-def _borders(server_scenario) -> dict[str, list[set[tuple[float, float]]]]:
+def _borders(server_scenario) -> dict[str, tuple[QtGui.QPainterPath, QtGui.QPen]]:
     """
-    Draw the borders and return the drawn edges by pen color name.
+    Draw the borders and return path and pen of the drawn items by pen color name.
     """
     main_map = MainMap(types.SimpleNamespace(server_scenario=server_scenario), None)
     main_map._draw_province_and_nation_borders()
     main_map._draw_province_and_nation_borders()
     assert len(main_map.scene.items()) == len(main_map._borders)
+    return {item.pen().color().name(): (QtGui.QPainterPath(item.path()), QtGui.QPen(item.pen()))
+            for item in main_map._borders}
 
-    borders = {}
-    for item in main_map._borders:
-        path = item.path()
-        elements = [path.elementAt(index) for index in range(path.elementCount())]
-        edges = [{(start.x, start.y), (end.x, end.y)} for start, end in zip(elements[::2], elements[1::2])]
-        assert all(element.isMoveTo() for element in elements[::2])
-        borders[item.pen().color().name()] = edges
-    return borders
+
+def _reaches_into(border: tuple[QtGui.QPainterPath, QtGui.QPen], tiles) -> bool:
+    """
+    Whether the stroke of a border reaches into any of the tiles, not only touches them.
+    """
+    path, pen = border
+    region = QtGui.QPainterPath()
+    for column, row in tiles:
+        x, y = scene_position(column, row)
+        region.addRect(QtCore.QRectF(x * T, y * T, T, T).adjusted(0.01, 0.01, -0.01, -0.01))
+    return QtGui.QPainterPathStroker(pen).createStroke(path).intersects(region)
 
 
 def test_borders_run_between_provinces_and_nations_only(qapp) -> None:
-    server_scenario = _border_scenario(4, 3, [
-        (0, [(column, row) for column in (0, 1) for row in range(3)]),
-        (0, [(2, row) for row in range(3)]),
-        (1, [(3, row) for row in range(3)])])
+    red = [(column, row) for column in (0, 1, 2) for row in range(3)]
+    blue = [(3, row) for row in range(3)]
+    server_scenario = _border_scenario(4, 3, [(0, red[:6]), (0, red[6:]), (1, blue)])
 
     borders = _borders(server_scenario)
 
     # three vertical edges and two half edges where the odd row is shifted, no border at the map edge
-    assert len(borders['#000000']) == 5
-    assert all(2 * T <= x <= 2.5 * T for edge in borders['#000000'] for x, _ in edge)
-    assert len(borders['#ff0000']) == len(borders['#0000ff']) == 5
-    # both nations draw their border within their own tiles
-    assert _edge_points(2, 0, D.EAST, 2) in borders['#ff0000']
-    assert _edge_points(3, 0, D.WEST, 2) in borders['#0000ff']
+    provinces = _subpaths(borders['#000000'][0])
+    assert len(provinces) == 5
+    assert all(2 * T <= x <= 2.5 * T for subpath in provinces for x, _ in subpath)
+    # one outline for each nation from the upper to the lower map edge
+    for color in ('#ff0000', '#0000ff'):
+        (subpath,) = _subpaths(borders[color][0])
+        assert {subpath[0][1], subpath[-1][1]} == {0, 3 * T}
+    # both nations draw their border within their own tiles, also at the corners
+    assert not _reaches_into(borders['#ff0000'], blue)
+    assert not _reaches_into(borders['#0000ff'], red)
 
 
 def test_nation_border_runs_along_the_coast(qapp) -> None:
@@ -174,8 +235,8 @@ def test_nation_border_runs_along_the_coast(qapp) -> None:
 
     borders = _borders(server_scenario)
 
-    assert borders['#000000'] == []
-    assert borders['#ff0000'] == [_edge_points(0, 0, D.EAST, 2)]
+    assert _subpaths(borders['#000000'][0]) == []
+    assert _subpaths(borders['#ff0000'][0]) == [[(T - 2, 0), (T - 2, T)]]
 
 
 def test_province_without_nation_is_outlined(qapp) -> None:
@@ -183,6 +244,5 @@ def test_province_without_nation_is_outlined(qapp) -> None:
 
     borders = _borders(server_scenario)
 
-    assert sorted(borders['#000000'], key=sorted) == sorted([_edge_points(1, 0, D.WEST), _edge_points(1, 0, D.EAST)],
-                                                            key=sorted)
-    assert borders['#ff0000'] == [_edge_points(0, 0, D.EAST, 2)]
+    assert sorted(_subpaths(borders['#000000'][0])) == [[(T, T), (T, 0)], [(2 * T, 0), (2 * T, T)]]
+    assert _subpaths(borders['#ff0000'][0]) == [[(T - 2, 0), (T - 2, T)]]

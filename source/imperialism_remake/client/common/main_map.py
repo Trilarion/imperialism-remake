@@ -25,7 +25,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.utils import scene_utils
-from imperialism_remake.client.utils.scene_utils import scene_position, tile_edge
+from imperialism_remake.client.utils.scene_utils import outline_path, scene_position, tile_edge
 from imperialism_remake.lib import qt
 from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
 
@@ -313,7 +313,7 @@ class MainMap(QtWidgets.QGraphicsView):
                 owners[(column, row)] = (province, nation)
 
         province_path = QtGui.QPainterPath()
-        nation_paths = {}
+        nation_edges = {}
         for (column, row), (province, nation) in owners.items():
             for direction in constants.TileDirections:
                 neighbor = server_scenario.neighbor_position(column, row, direction)
@@ -321,17 +321,13 @@ class MainMap(QtWidgets.QGraphicsView):
                     continue
                 neighbor_province, neighbor_nation = owners.get(tuple(neighbor), (None, None))
                 if nation is not None and neighbor_nation != nation:
-                    start, end = tile_edge(column, row, direction, _NATION_BORDER_WIDTH / 2)
-                    path = nation_paths.setdefault(nation, QtGui.QPainterPath())
+                    nation_edges.setdefault(nation, []).append(tile_edge(column, row, direction))
                 elif neighbor_province != province and (neighbor_province is None or neighbor_nation != nation
                                                         or direction in _PROVINCE_BORDER_DIRECTIONS):
                     # a border between two provinces of the same nation, or both without, is drawn from one of them
                     start, end = tile_edge(column, row, direction)
-                    path = province_path
-                else:
-                    continue
-                path.moveTo(start)
-                path.lineTo(end)
+                    province_path.moveTo(*start)
+                    province_path.lineTo(*end)
 
         province_border_pen = QtGui.QPen(QtGui.QColor(QtCore.Qt.GlobalColor.black), _PROVINCE_BORDER_WIDTH,
                                          QtCore.Qt.PenStyle.SolidLine, QtCore.Qt.PenCapStyle.RoundCap,
@@ -340,11 +336,12 @@ class MainMap(QtWidgets.QGraphicsView):
         item.setZValue(4)
         self._borders.append(item)
 
-        for nation, nation_path in nation_paths.items():
+        for nation, edges in nation_edges.items():
             color = QtGui.QColor(server_scenario.nation_property(nation, constants.NationProperty.COLOR))
+            # with joined outlines and miter joins, neighboring nations meet at the corners without gaps or overlaps
             nation_border_pen = QtGui.QPen(color, _NATION_BORDER_WIDTH, QtCore.Qt.PenStyle.SolidLine,
-                                           QtCore.Qt.PenCapStyle.RoundCap, QtCore.Qt.PenJoinStyle.RoundJoin)
-            item = self.scene.addPath(nation_path, pen=nation_border_pen)
+                                           QtCore.Qt.PenCapStyle.FlatCap, QtCore.Qt.PenJoinStyle.MiterJoin)
+            item = self.scene.addPath(outline_path(edges, _NATION_BORDER_WIDTH / 2), pen=nation_border_pen)
             item.setZValue(5)
             self._borders.append(item)
 
