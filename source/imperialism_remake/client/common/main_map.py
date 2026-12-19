@@ -483,7 +483,6 @@ class MainMap(QtWidgets.QGraphicsView):
         """
         logger.debug("Draw road from:%s, to:%s", start, stop)
 
-        # TODO use proper icons/pixmaps
         road_pen = QtGui.QPen(QtGui.QColor(164, 64, 155))
         road_pen.setWidth(15)
 
