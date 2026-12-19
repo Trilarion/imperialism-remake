@@ -15,10 +15,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Starts the client and delivers most of the code responsible for the main client screen and the diverse dialogs.
+Clickable item of the start screen map that fades on hover and announces its description.
 """
-
-# TODO automatic placement of help dialog depending on if another dialog is open
 
 import logging
 
@@ -31,26 +29,23 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 class MapItem(QtCore.QObject):
     """
-    Holds together a clickable QPixmapItem, a description text and a reference to a label that
-    shows the text
+    Holds together a clickable QPixmapItem and a description text.
 
-    TODO use signals to show the text instead
+    Emits description_change with the description when the mouse enters the item and with an
+    empty string when it leaves.
     """
     description_change = QtCore.Signal(str)
 
-    def __init__(self, parent, pixmap, label, description) -> None:
+    def __init__(self, parent, pixmap, description) -> None:
         """
         Initialize the instance.
 
         Args:
-            parent: Value used for parent.
-            pixmap: Value used for pixmap.
-            label: Value used for label.
-            description: Value used for description.
+            parent: Parent QObject that owns this item.
+            pixmap: Pixmap shown by the clickable item.
+            description: Text announced while the mouse hovers over the item.
         """
         super().__init__(parent)
-        # store label and description
-        self.label = label
         self.description = description
 
         # create clickable pixmap item and create fade animation
@@ -68,15 +63,12 @@ class MapItem(QtCore.QObject):
 
     def show_description(self) -> None:
         """
-        Shows the description in the label.
+        Announces the description.
         """
-        self.label.setText('<font color=#ffffff size=6>{}</font>'.format(self.description))
-        # the relative layout does not resize widgets, so the label has to fit itself to the new text
-        self.label.adjustSize()
+        self.description_change.emit(self.description)
 
     def hide_description(self) -> None:
         """
-        Hides the description from the label.
+        Announces that no description is shown anymore.
         """
-        self.label.setText('')
-        self.label.adjustSize()
+        self.description_change.emit('')

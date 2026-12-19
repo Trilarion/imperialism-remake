@@ -13,7 +13,8 @@ manual that describes them.
 
 ## The Start Screen
 
-Moving the mouse over an item shows its name below the picture.
+Moving the mouse over an item shows its name below the picture, or over its lower edge if the screen has no room
+below it.
 
 - The Window: Opens help browser
 - The Throne: Opens game lobby (start, join, continue single/multi player games)

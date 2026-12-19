@@ -18,8 +18,6 @@
 Starts the client and delivers most of the code responsible for the main client screen and the diverse dialogs.
 """
 
-# TODO automatic placement of help dialog depending on if another dialog is open
-
 import logging
 import logging.config
 import os
@@ -86,11 +84,27 @@ def create_start_screen_widget(actions):
     layout.addWidget(view)
 
     subtitle = QtWidgets.QLabel('')
+    # the dark backdrop keeps the text readable where the subtitle overlaps the start image
+    subtitle.setStyleSheet('background-color: rgba(0, 0, 0, 160); padding: 2px 10px;')
     subtitle.resize(0, 0)
-    # TODO this is below the main image but collides with screens only 768 px high
+    subtitle.hide()
+    # below the start image, on screens only 768 px high the layout moves it up over the lower edge of the image
     subtitle.layout_constraint = qt.RelativeLayoutConstraint(
         (0.5, -0.5, 0), (0.5, -0.5, start_image.height() / 2 + 20))
     layout.addWidget(subtitle)
+
+    def show_subtitle(text: str) -> None:
+        """
+        Shows the description of the hovered map item below the start image.
+
+        Args:
+            text: Description to show, empty to clear the subtitle.
+        """
+        subtitle.setText('<font color=#ffffff size=6>{}</font>'.format(text) if text else '')
+        # the relative layout does not resize widgets, so the label has to fit itself to the new text
+        subtitle.adjustSize()
+        # hidden while empty, otherwise the padding would show an empty backdrop
+        subtitle.setVisible(bool(text))
 
     image_map_file = constants.START_SCREEN_MAP_FILE
     image_map = configuration.StartScreenMap.model_validate(
@@ -106,7 +120,8 @@ def create_start_screen_widget(actions):
     for k, v in image_map.items():
         # add action from our predefined action dictionary
         pixmap = QtGui.QPixmap(constants.extend(constants.GRAPHICS_UI_FOLDER, v.overlay))
-        map_item = MapItem(scene, pixmap, label=subtitle, description=v.label)
+        map_item = MapItem(scene, pixmap, description=v.label)
+        map_item.description_change.connect(show_subtitle)
         map_item.item.setZValue(3)
         offset = v.offset
         map_item.item.setOffset(QtCore.QPointF(offset[0], offset[1]))

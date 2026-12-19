@@ -20,7 +20,7 @@ Tests lib/qt
 
 import unittest
 
-from PySide6 import QtCore
+from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.lib import qt
 
@@ -48,6 +48,31 @@ class TestRelativeLayout(unittest.TestCase):
         constraint = qt.RelativeLayoutConstraint().center_horizontal().center_vertical()
         x1, y1 = qt.calculate_relative_position(parent, size, constraint)
         self.assertEqual((x1, y1), (410, 210))
+
+
+def test_relative_layout_keeps_elements_inside_parent(qapp) -> None:
+    """
+    An element whose constraint would place it partly outside the parent is moved back inside, an element that fits
+    keeps its position.
+    """
+    parent = QtWidgets.QWidget()
+    layout = qt.RelativeLayout(parent)
+
+    outside = QtWidgets.QWidget()
+    outside.resize(100, 50)
+    # 30 pixels beyond the right and bottom border
+    outside.layout_constraint = qt.RelativeLayoutConstraint((1, -1, 30), (1, -1, 30))
+    layout.addWidget(outside)
+
+    inside = QtWidgets.QWidget()
+    inside.resize(100, 50)
+    inside.layout_constraint = qt.RelativeLayoutConstraint().east(20).south(20)
+    layout.addWidget(inside)
+
+    layout.setGeometry(QtCore.QRect(0, 0, 400, 300))
+
+    assert outside.geometry() == QtCore.QRect(300, 250, 100, 50)
+    assert inside.geometry() == QtCore.QRect(280, 230, 100, 50)
 
 
 if __name__ == '__main__':

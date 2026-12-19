@@ -167,7 +167,8 @@ class RelativeLayout(QtWidgets.QLayout):
     method calculate_relative_position()
 
     Note: No margins in this layout. The elements must have been set to their target size. The layout never resizes
-    widgets, so widgets whose content changes must resize themselves (e.g. with adjustSize()).
+    widgets, so widgets whose content changes must resize themselves (e.g. with adjustSize()). Elements that would
+    stick out of the parent are moved back inside as far as they fit.
     """
 
     def __init__(self, *args) -> None:
@@ -223,8 +224,13 @@ class RelativeLayout(QtWidgets.QLayout):
 
             x, y = calculate_relative_position(rect, o_size, c)
 
-            x = max(x,
-                    0)  # setGeometry does respect negative upper left coordinates and sets them to zero, effectively cutting the widgets position and affecting the size of the widget
+            # keep the element inside the parent where it fits, an element that would stick out to the right or
+            # bottom is moved back inside
+            x = min(x, rect.x() + rect.width() - o_size.width())
+            y = min(y, rect.y() + rect.height() - o_size.height())
+            # setGeometry does respect negative upper left coordinates and sets them to zero, effectively cutting the
+            # widgets position and affecting the size of the widget
+            x = max(x, 0)
             y = max(y, 0)
 
             item.setGeometry(QtCore.QRect(x, y, o_size.width(), o_size.height()))
