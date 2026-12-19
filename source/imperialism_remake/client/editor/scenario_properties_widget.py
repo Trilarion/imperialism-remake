@@ -33,7 +33,6 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
     Modify general properties of a scenario dialog.
     """
 
-    # TODO same mechanism like for preferences?
     def __init__(self, scenario) -> None:
         """
         Initialize the instance.
@@ -76,14 +75,6 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
 
         # vertical stretch
         widget_layout.addStretch()
-
-    def on_ok(self) -> None:
-        """
-        We may have changes to apply.
-        """
-        logger.debug('on_ok')
-
-        pass
 
     def close_request(self, parent_widget) -> bool:
         """
