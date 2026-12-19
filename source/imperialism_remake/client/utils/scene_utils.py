@@ -18,9 +18,20 @@
 Position graphics items relative to map tiles.
 """
 
-from PySide6 import QtWidgets, QtGui
+from PySide6 import QtCore, QtWidgets, QtGui
 
 from imperialism_remake.base import constants
+
+#: for each direction the edge of a tile towards that neighbor as start and end point and the inward direction, all
+#: relative to the upper, left corner of the tile and normalized by the tile size
+_TILE_EDGES = {
+    constants.TileDirections.WEST: ((0, 0), (0, 1), (1, 0)),
+    constants.TileDirections.NORTH_WEST: ((0, 0), (0.5, 0), (0, 1)),
+    constants.TileDirections.NORTH_EAST: ((0.5, 0), (1, 0), (0, 1)),
+    constants.TileDirections.EAST: ((1, 0), (1, 1), (-1, 0)),
+    constants.TileDirections.SOUTH_EAST: ((0.5, 1), (1, 1), (0, -1)),
+    constants.TileDirections.SOUTH_WEST: ((0, 1), (0.5, 1), (0, -1)),
+}
 
 
 def put_pixmap_in_tile_center(scene: QtWidgets.QGraphicsScene, pixmap: QtGui.QPixmap, row: float, column: float,
@@ -84,3 +95,28 @@ def scene_position(column: int, row: int) -> tuple[float, int]:
         Result produced by this operation.
     """
     return column + (row % 2) / 2, row
+
+
+def tile_edge(column: int, row: int, direction: constants.TileDirections,
+              inset: float = 0) -> tuple[QtCore.QPointF, QtCore.QPointF]:
+    """
+    Return the edge of a map tile that it shares with its neighbor in a direction, in scene coordinates.
+
+    Because each second row is shifted by one half (see scene_position()), the upper and lower sides of a tile are
+    each split in two halves that border two different tiles, while the left and right sides border one tile each.
+
+    Args:
+        column: Column of the tile.
+        row: Row of the tile.
+        direction: Direction of the neighbor, see constants.TileDirections.
+        inset: Distance in scene units by which the edge is moved into the tile.
+
+    Returns:
+        Start and end point of the edge.
+    """
+    start, end, inward = _TILE_EDGES[direction]
+    sx, sy = scene_position(column, row)
+    dx = inward[0] * inset
+    dy = inward[1] * inset
+    return (QtCore.QPointF((sx + start[0]) * constants.TILE_SIZE + dx, (sy + start[1]) * constants.TILE_SIZE + dy),
+            QtCore.QPointF((sx + end[0]) * constants.TILE_SIZE + dx, (sy + end[1]) * constants.TILE_SIZE + dy))

@@ -25,11 +25,19 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.utils import scene_utils
-from imperialism_remake.client.utils.scene_utils import scene_position
+from imperialism_remake.client.utils.scene_utils import scene_position, tile_edge
 from imperialism_remake.lib import qt
 from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
 
 logger: logging.Logger = logging.getLogger(__name__)
+
+#: pen widths of province and nation borders
+_PROVINCE_BORDER_WIDTH = 2
+_NATION_BORDER_WIDTH = 4
+
+#: a border between two provinces is drawn from the tile on its western or northern side only
+_PROVINCE_BORDER_DIRECTIONS = frozenset((constants.TileDirections.EAST, constants.TileDirections.SOUTH_EAST,
+                                         constants.TileDirections.SOUTH_WEST))
 
 
 class MainMap(QtWidgets.QGraphicsView):
@@ -286,46 +294,58 @@ class MainMap(QtWidgets.QGraphicsView):
 
     def _draw_province_and_nation_borders(self) -> None:
         """
-        Draw province and nation borders.
+        Draw province and nation borders along the edges between tiles of different provinces or nations.
+
+        A nation border runs where the neighboring tile belongs to another nation or to none, also along the coast,
+        and lies within the nation, so that two neighboring nations both show their color. A province border runs
+        between provinces of the same nation and around provinces without a nation. The map edge has no border.
         """
         logger.debug("_draw_province_and_nation_borders")
-        # draw province and nation borders
-        # TODO the whole border drawing is a crude approximation, implement it the right way
         for border in self._borders:
             self.scene.removeItem(border)
         self._borders = []
 
-        province_border_pen = QtGui.QPen(QtGui.QColor(QtCore.Qt.GlobalColor.black))
-        province_border_pen.setWidth(2)
-        nation_border_pen = QtGui.QPen()
-        nation_border_pen.setWidth(4)
-        for nation in self.scenario.server_scenario.nations():
-            # get nation color
-            color = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.COLOR)
-            nation_color = QtGui.QColor(color)
-            # get all provinces
-            provinces = self.scenario.server_scenario.provinces_of_nation(nation)
-            nation_path = QtGui.QPainterPath()
-            # get all tiles
-            for province in provinces:
-                province_path = QtGui.QPainterPath()
-                tiles = self.scenario.server_scenario.province_property(province, constants.ProvinceProperty.TILES)
-                for column, row in tiles:
-                    sx, sy = scene_position(column, row)
-                    province_path.addRect(sx * constants.TILE_SIZE, sy * constants.TILE_SIZE, constants.TILE_SIZE,
-                                          constants.TILE_SIZE)
-                province_path = province_path.simplified()
-                item = self.scene.addPath(province_path, pen=province_border_pen)
-                item.setZValue(4)
-                nation_path.addPath(province_path)
+        server_scenario = self.scenario.server_scenario
+        owners = {}
+        for province in server_scenario.provinces():
+            nation = server_scenario.nation_of_province(province)
+            for column, row in server_scenario.province_property(province, constants.ProvinceProperty.TILES):
+                owners[(column, row)] = (province, nation)
 
-                self._borders.append(item)
+        province_path = QtGui.QPainterPath()
+        nation_paths = {}
+        for (column, row), (province, nation) in owners.items():
+            for direction in constants.TileDirections:
+                neighbor = server_scenario.neighbor_position(column, row, direction)
+                if neighbor is None:
+                    continue
+                neighbor_province, neighbor_nation = owners.get(tuple(neighbor), (None, None))
+                if nation is not None and neighbor_nation != nation:
+                    start, end = tile_edge(column, row, direction, _NATION_BORDER_WIDTH / 2)
+                    path = nation_paths.setdefault(nation, QtGui.QPainterPath())
+                elif neighbor_province != province and (neighbor_province is None or neighbor_nation != nation
+                                                        or direction in _PROVINCE_BORDER_DIRECTIONS):
+                    # a border between two provinces of the same nation, or both without, is drawn from one of them
+                    start, end = tile_edge(column, row, direction)
+                    path = province_path
+                else:
+                    continue
+                path.moveTo(start)
+                path.lineTo(end)
 
-            nation_path = nation_path.simplified()
-            nation_border_pen.setColor(nation_color)
+        province_border_pen = QtGui.QPen(QtGui.QColor(QtCore.Qt.GlobalColor.black), _PROVINCE_BORDER_WIDTH,
+                                         QtCore.Qt.PenStyle.SolidLine, QtCore.Qt.PenCapStyle.RoundCap,
+                                         QtCore.Qt.PenJoinStyle.RoundJoin)
+        item = self.scene.addPath(province_path, pen=province_border_pen)
+        item.setZValue(4)
+        self._borders.append(item)
+
+        for nation, nation_path in nation_paths.items():
+            color = QtGui.QColor(server_scenario.nation_property(nation, constants.NationProperty.COLOR))
+            nation_border_pen = QtGui.QPen(color, _NATION_BORDER_WIDTH, QtCore.Qt.PenStyle.SolidLine,
+                                           QtCore.Qt.PenCapStyle.RoundCap, QtCore.Qt.PenJoinStyle.RoundJoin)
             item = self.scene.addPath(nation_path, pen=nation_border_pen)
             item.setZValue(5)
-
             self._borders.append(item)
 
     def _draw_rivers(self) -> None:
