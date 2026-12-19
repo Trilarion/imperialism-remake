@@ -101,6 +101,13 @@ class ServerScenario:
         """
         return self._scenario_base.rules
 
+    def load_rules(self) -> None:
+        """
+        Load the ruleset that the scenario names (ScenarioProperty.RULES) from the folder of rulesets.
+        """
+        rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER, self[constants.ScenarioProperty.RULES])
+        self._scenario_base.rules = ScenarioRules.from_file(rule_file)
+
     def update_scenario_base(self, scenario_base) -> None:
         """
         Update scenario base.
@@ -175,8 +182,7 @@ class ServerScenario:
         # read rule file
         if constants.ScenarioProperty.RULES not in properties:
             raise ValueError('The scenario {!r} names no rules.'.format(file_path))
-        rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER, properties[constants.ScenarioProperty.RULES])
-        server_scenario.get_scenario_base().rules = ScenarioRules.from_file(rule_file)
+        server_scenario.load_rules()
 
         if ServerScenarioBase.ROAD not in server_scenario._scenario_base.maps:
             server_scenario._scenario_base.maps[ServerScenarioBase.ROAD] = []

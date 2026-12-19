@@ -28,6 +28,7 @@ from imperialism_remake.server.models.goods import Goods
 from imperialism_remake.server.models.materials import Materials
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
+from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.models.technology_type import TechnologyType
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
@@ -114,6 +115,18 @@ def test_standard_starting_workers(rules) -> None:
     """
     assert len(rules.starting_workforces) == 6
     assert set(rules.starting_workforces) == {setting.id for setting in rules.workforce_settings}
+
+
+def test_load_rules_named_by_scenario(rules) -> None:
+    """
+    A scenario loads the ruleset it names.
+    """
+    server_scenario = ServerScenario(ServerScenarioBase())
+    server_scenario[constants.ScenarioProperty.RULES] = 'standard.rules'
+
+    server_scenario.load_rules()
+
+    assert server_scenario.rules == rules
 
 
 def test_available_technologies_follow_the_rules() -> None:
