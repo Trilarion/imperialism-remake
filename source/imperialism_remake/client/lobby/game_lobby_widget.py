@@ -42,7 +42,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
 
     Signals of the pages are connected to methods, not to lambdas or partials holding the lobby: PySide crashes if such
     a connection holds the last reference to the lobby when the page is deleted (see
-    documentation/design/pyside6_bug.md).
+    documentation/design/pyside6_bugs.md).
     """
 
     #: signal, emitted with a messages.GameLoadRequest when a single player game shall start

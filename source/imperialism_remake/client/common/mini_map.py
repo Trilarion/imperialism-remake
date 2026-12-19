@@ -29,13 +29,14 @@ from imperialism_remake.lib import qt
 
 logger: logging.Logger = logging.getLogger(__name__)
 
+#: The mini map is at most as high as the panel is wide.
+MAXIMAL_HEIGHT = constants.PANEL_VIEW_WIDTH
+
 
 class MiniMap(QtWidgets.QWidget):
     """
     Small overview map
     """
-
-    # TODO fixed width -> make it selectable from outside
 
     #: signal, emitted if the user clicks somewhere in the mini map and the ROI rectangle changes as a result, sends
     #    the normalized x and y position of the center of the new ROI
@@ -76,8 +77,7 @@ class MiniMap(QtWidgets.QWidget):
         self.view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(self.view)
 
-        # the width and height (fixed width throughout the game)
-        # TODO make this adjustable
+        # the width is the width of the panel, the height follows the map in redraw(), this is only a start value
         self.view.setFixedWidth(constants.PANEL_VIEW_WIDTH)
         view_height = math.floor(0.6 * constants.PANEL_VIEW_WIDTH)
         self.view.setFixedHeight(view_height)
@@ -120,10 +120,11 @@ class MiniMap(QtWidgets.QWidget):
         columns = self.scenario.server_scenario[constants.ScenarioProperty.MAP_COLUMNS]
         rows = self.scenario.server_scenario[constants.ScenarioProperty.MAP_ROWS]
 
-        # compute tile size (we assume square tiles)
-        tile_size = self.view.width() / columns
+        # square tiles, every second row is shifted by half a tile, the map is at most as high as wide (as the panel)
+        width = columns + 0.5
+        tile_size = min(self.view.width() / width, MAXIMAL_HEIGHT / rows)
 
-        # adjust view height for aspect ratio of the scenario map, assuming square tiles
+        # adjust view height for aspect ratio of the scenario map, a narrower map is centered in the view
         view_height = math.floor(tile_size * rows)
         self.view.setFixedHeight(view_height)
 
@@ -133,7 +134,7 @@ class MiniMap(QtWidgets.QWidget):
         self.scene_items = []
 
         # set scene rect
-        self.scene.setSceneRect(0, 0, columns * tile_size, rows * tile_size)
+        self.scene.setSceneRect(0, 0, width * tile_size, rows * tile_size)
         self.view.fitInView(self.scene.sceneRect(), QtCore.Qt.AspectRatioMode.KeepAspectRatio)
         # by design there should be almost no scaling or anything else
 
@@ -141,7 +142,7 @@ class MiniMap(QtWidgets.QWidget):
             # political mode
 
             # fill the ground layer with a neutral color
-            item = self.scene.addRect(0, 0, columns * tile_size, rows * tile_size)
+            item = self.scene.addRect(0, 0, width * tile_size, rows * tile_size)
             item.setBrush(QtCore.Qt.GlobalColor.lightGray)
             item.setPen(qt.TRANSPARENT_PEN)
             item.setZValue(0)
@@ -177,7 +178,7 @@ class MiniMap(QtWidgets.QWidget):
         elif self.mode == constants.OverviewMapMode.GEOGRAPHICAL:
 
             # fill the background with sea (blue)
-            item = self.scene.addRect(0, 0, columns * tile_size, rows * tile_size)
+            item = self.scene.addRect(0, 0, width * tile_size, rows * tile_size)
             item.setBrush(QtCore.Qt.GlobalColor.blue)
             item.setPen(qt.TRANSPARENT_PEN)
             item.setZValue(0)
@@ -249,7 +250,7 @@ class MiniMap(QtWidgets.QWidget):
 
         # get coordinates as scene coordinates and subtract half the tracker width and height
         tracker_rect = self.tracker.rect()
-        position = event.position()
+        position = self.view.mapToScene(self.view.mapFrom(self, event.position().toPoint()))
         x = position.x() - tracker_rect.width() / 2
         y = position.y() - tracker_rect.height() / 2
 
