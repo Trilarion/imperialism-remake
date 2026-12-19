@@ -181,10 +181,9 @@ class GameMainScreen(GenericScreen):
         elif event.button() == QtCore.Qt.MouseButton.RightButton:
             logger.debug("_main_map_mouse_press_event do duty action or nothing")
 
-            # TODO if this row and col is busy with other object -> do nothing
-            # if scenario has object(workforce) in row, col for this x, y
-            # then do nothing
-            self._selected_object.do_action(row, column)
+            # the selected worker refuses tiles that are busy with another worker
+            if self._selected_object.is_selected():
+                self._selected_object.do_action(row, column)
 
     def _main_map_mouse_move_event(self, column: int, row: int) -> None:
         """
@@ -213,8 +212,6 @@ class GameMainScreen(GenericScreen):
                 logger.debug("_update_cursor cursor changed cur_curs:%s, cursor:%s, row:%s, column:%s",
                              hex(id(self.main_map.viewport().cursor())), hex(id(cursor)), row, column)
                 self.main_map.viewport().setCursor(cursor)
-                # TODO should we change cursor when pointing workforce?
-                # self._selected_object._selected_widget_object.setCursor(cursor)
         elif self._default_cursor != self.main_map.viewport().cursor():
             self._set_default_cursor()
 
