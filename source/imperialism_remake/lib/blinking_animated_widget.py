@@ -20,17 +20,60 @@ Provide a label that alternates between pixmaps.
 
 import logging
 
-from PySide6 import QtWidgets, QtCore
+from PySide6 import QtWidgets, QtCore, QtGui
 
 logger: logging.Logger = logging.getLogger(__name__)
+
+
+def _grayscale_pixmap(pixmap: QtGui.QPixmap) -> QtGui.QPixmap:
+    """
+    Return a gray copy of a pixmap that keeps its transparency.
+
+    Args:
+        pixmap: The pixmap to copy.
+
+    Returns:
+        The gray copy.
+    """
+    image = pixmap.toImage().convertToFormat(QtGui.QImage.Format.Format_ARGB32)
+    gray = image.convertToFormat(QtGui.QImage.Format.Format_Grayscale8).convertToFormat(
+        QtGui.QImage.Format.Format_ARGB32)
+    gray.setAlphaChannel(image.convertToFormat(QtGui.QImage.Format.Format_Alpha8))
+    result = QtGui.QPixmap.fromImage(gray)
+    result.setDevicePixelRatio(pixmap.devicePixelRatio())
+    return result
+
+
+def _faded_pixmap(pixmap: QtGui.QPixmap, opacity: float) -> QtGui.QPixmap:
+    """
+    Return a semi-transparent copy of a pixmap.
+
+    Args:
+        pixmap: The pixmap to copy.
+        opacity: Opacity of the copy, from 0 (invisible) to 1 (unchanged).
+
+    Returns:
+        The semi-transparent copy.
+    """
+    result = QtGui.QPixmap(pixmap.size())
+    result.setDevicePixelRatio(pixmap.devicePixelRatio())
+    result.fill(QtCore.Qt.GlobalColor.transparent)
+    painter = QtGui.QPainter(result)
+    painter.setOpacity(opacity)
+    painter.drawPixmap(0, 0, pixmap)
+    painter.end()
+    return result
 
 
 class BlinkingAnimatedWidget(QtWidgets.QLabel):
     """
     Represent blinking animated widget.
+
+    While no animation runs, the widget shows its still pixmap, drawn gray and/or faded if requested.
     """
     BLINK_DURATION = 700
     ANIMATION_PIXMAP_DURATION = 700
+    FADED_OPACITY = 0.4
 
     def __init__(self, pixmap_stand) -> None:
         """
@@ -60,7 +103,10 @@ class BlinkingAnimatedWidget(QtWidgets.QLabel):
         self._animation_pixmaps = []
         self._current_animation_pixmap_index = 0
         self._original_pixmap = pixmap_stand
-        self.setPixmap(self._original_pixmap)
+        self._gray = False
+        self._faded = False
+        self._still_pixmap = self._original_pixmap
+        self.setPixmap(self._still_pixmap)
 
     def _timer_blink_fired(self) -> None:
         """
@@ -88,7 +134,7 @@ class BlinkingAnimatedWidget(QtWidgets.QLabel):
         logger.debug("stop_animation")
         self._timer_animation_pixmap.stop()
 
-        self.setPixmap(self._original_pixmap)
+        self.setPixmap(self._still_pixmap)
 
     def _add_animation_pixmaps(self, pixmaps) -> None:
         """
@@ -114,6 +160,7 @@ class BlinkingAnimatedWidget(QtWidgets.QLabel):
         """
         logger.debug("start_blinking")
         self.stop_gray()
+        self.set_faded(False)
 
         self._timer_blink.start()
 
@@ -128,17 +175,61 @@ class BlinkingAnimatedWidget(QtWidgets.QLabel):
 
     def start_gray(self) -> None:
         """
-        Start gray.
+        Draw the still pixmap in gray.
         """
         logger.debug("start_gray")
-        # TODO
+        self._gray = True
+        self._update_still_pixmap()
 
     def stop_gray(self) -> None:
         """
-        Stop gray.
+        Draw the still pixmap in its colors.
         """
         logger.debug("stop_gray")
-        # TODO
+        self._gray = False
+        self._update_still_pixmap()
+
+    def is_gray(self) -> bool:
+        """
+        Return whether the still pixmap is drawn in gray.
+
+        Returns:
+            True if it is drawn in gray.
+        """
+        return self._gray
+
+    def set_faded(self, faded: bool) -> None:
+        """
+        Draw the still pixmap semi-transparent or opaque.
+
+        Args:
+            faded: True to draw it semi-transparent.
+        """
+        self._faded = faded
+        self._update_still_pixmap()
+
+    def is_faded(self) -> bool:
+        """
+        Return whether the still pixmap is drawn semi-transparent.
+
+        Returns:
+            True if it is drawn semi-transparent.
+        """
+        return self._faded
+
+    def _update_still_pixmap(self) -> None:
+        """
+        Redraw the still pixmap from the original one and show it unless an animation runs.
+        """
+        pixmap = self._original_pixmap
+        if self._gray:
+            pixmap = _grayscale_pixmap(pixmap)
+        if self._faded:
+            pixmap = _faded_pixmap(pixmap, self.FADED_OPACITY)
+        self._still_pixmap = pixmap
+
+        if not self._timer_animation_pixmap.isActive():
+            self.setPixmap(self._still_pixmap)
 
     def _do_blink(self, start: int, stop: int) -> None:
         """

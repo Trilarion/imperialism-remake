@@ -40,6 +40,19 @@ rancher. If the scenario already contains workers for a nation, it starts with t
 Select a worker and right-click a tile. The worker works there if it can, otherwise it only moves there. Workers can
 only enter, and work on, land of your own nation. The cursor shows what is possible on a tile.
 
+## Worker orders
+
+When a worker is selected, four buttons appear in the info panel:
+
+- **Disband** dismisses the worker. It is shown faded until the end of the turn; then it leaves and you get its cost
+  back.
+- **Next** selects the next worker that has no order yet.
+- **Done** leaves the worker where it is for this turn.
+- **Sleep** leaves the worker where it is, also in the following turns. Sleeping workers are shown in gray.
+
+After Disband, Done and Sleep the next worker without an order is selected. Selecting a disbanded, finished or sleeping
+worker again cancels its order.
+
 ## Building warehouses
 
 Warehouses collect the resources of their own tile and the tiles around it. To deliver them, a warehouse must be

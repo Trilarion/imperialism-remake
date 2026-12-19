@@ -98,6 +98,13 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         else:
             self.stop_animation()
 
+        # sleeping workers are gray, disbanded ones fade until the server removes them at the end of the turn
+        if self._workforce_common.get_action() == WorkforceAction.SLEEP:
+            self.start_gray()
+        else:
+            self.stop_gray()
+        self.set_faded(self._workforce_common.get_action() == WorkforceAction.DISBAND)
+
     def plan_action(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> None:
         """
         Perform the plan action operation.

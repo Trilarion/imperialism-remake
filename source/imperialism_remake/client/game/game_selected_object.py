@@ -30,6 +30,9 @@ logger: logging.Logger = logging.getLogger(__name__)
 class GameSelectedObject:
     """
     Represent game selected object.
+
+    Only workforce widgets can be selected so far. Other kinds of units (for example armies or fleets) would need an
+    interface shared with workforce widgets, including the one used by InfoPanel.show_unit_buttons/hide_unit_buttons.
     """
     def __init__(self, info_panel: InfoPanel) -> None:
         """
@@ -49,7 +52,6 @@ class GameSelectedObject:
         self._info_panel.get_unit_buttons_widget().event_unit_done_clicked.connect(self._done_unit_clicked)
         self._info_panel.get_unit_buttons_widget().event_unit_sleep_clicked.connect(self._sleep_unit_clicked)
 
-    # TODO use for selected_widget_object common base class og objects, not only workforce
     def select_widget_object(self, selected_widget_object: WorkforceAnimatedWidget) -> None:
         """
         Select widget object.
@@ -70,9 +72,11 @@ class GameSelectedObject:
                     self._selected_widget_object.get_workforce().get_current_position(),
                     self._selected_widget_object.get_workforce().get_new_position()))
 
+            # selecting a finished, sleeping or disbanded worker makes it stand again, which cancels a disband
             row, column = self._selected_widget_object.get_workforce().get_current_position()
-            if self._selected_widget_object.get_workforce().get_action() == WorkforceAction.DONE or \
-                    self._selected_widget_object.get_workforce().get_action() == WorkforceAction.SLEEP:
+            if self._selected_widget_object.get_workforce().get_action() in (WorkforceAction.DONE,
+                                                                             WorkforceAction.SLEEP,
+                                                                             WorkforceAction.DISBAND):
                 self._selected_widget_object.plan_action(row, column, WorkforceAction.STAND)
 
         self._selected_widget_object.start_blinking()
@@ -126,7 +130,6 @@ class GameSelectedObject:
         if isinstance(self._selected_widget_object, WorkforceAnimatedWidget):
             logger.debug("do_action for workforce")
             self._selected_widget_object.plan_action(row, column, WorkforceAction.DUTY_ACTION)
-        # TODO elif obj is ??? e.g. Naval or army?
 
         self.deselect_widget_object_rather_than(-1, -1)
 
@@ -172,7 +175,6 @@ class GameSelectedObject:
             logger.error("do_action something bad happened. Cannot do action for unknown object")
             return None
 
-        # TODO use for selected_widget_object common base class og objects, not only workforce
         if isinstance(self._selected_widget_object, WorkforceAnimatedWidget):
             return self._selected_widget_object.get_workforce_to_action_cursor(row, column)
 
@@ -198,7 +200,8 @@ class GameSelectedObject:
             row, column = self._selected_widget_object.get_workforce().get_current_position()
             self._selected_widget_object.plan_action(row, column, WorkforceAction.DISBAND)
 
-            # TODO return resources for the worklforce and remove its widget
+            # the server refunds the cost of the worker and removes it when it processes the turn; until then the
+            # widget is shown faded and selecting it again cancels the disband
 
             self.deselect_widget_object_rather_than(-1, -1)
 
@@ -252,8 +255,6 @@ class GameSelectedObject:
 
             row, column = self._selected_widget_object.get_workforce().get_current_position()
             self._selected_widget_object.plan_action(row, column, WorkforceAction.SLEEP)
-
-            self._selected_widget_object.start_gray()
 
             self.deselect_widget_object_rather_than(-1, -1)
 
