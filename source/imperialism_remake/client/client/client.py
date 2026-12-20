@@ -142,6 +142,25 @@ def create_start_screen_widget(actions):
     return screen
 
 
+class MainWindow(QtWidgets.QWidget):
+    """
+    The application window. Closing it, with the exit of the start screen, its close button or Alt+F4, ends the client.
+    """
+
+    #: Emitted when the window closes, after event filters, such as the one of the editor, did not stop the close.
+    closing = QtCore.Signal()
+
+    def closeEvent(self, event: QtGui.QCloseEvent) -> None:  # noqa: N802
+        """
+        The window closes.
+
+        Args:
+            event: The close event.
+        """
+        super().closeEvent(event)
+        self.closing.emit()
+
+
 class Client:
     """
     Main class of the client, holds the help browser, the main window (full screen or not), the
@@ -155,7 +174,8 @@ class Client:
         logging.config.dictConfig(config_log.LOG_CONFIG)
 
         # main window
-        self.main_window = QtWidgets.QWidget()
+        self.main_window = MainWindow()
+        self.main_window.closing.connect(self.shut_down)
         # set geometry
         self.main_window.setGeometry(tools.get_option(constants.Option.MAINWINDOW_BOUNDS))
         # set title
@@ -171,18 +191,6 @@ class Client:
 
         # widget switcher
         self.widget_switcher = qt.WidgetSwitcher(self.main_window)
-
-        # help browser
-        # TODO help browser only if QtWebEngineWidgets available (or preferences)
-        # self.help_browser_widget = qt.BrowserWidget(tools.load_ui_icon)
-        # self.help_browser_widget = qt.BrowserWidget(tools.load_ui_icon)
-        # self.help_browser_widget.home_url = tools.local_url(constants.DOCUMENTATION_INDEX_FILE)
-        # self.help_browser_widget.home()
-        # self.help_dialog = graphics.GameDialog(self.main_window, self.help_browser_widget, title='Help')
-        # self.help_dialog.setFixedSize(QtCore.QSize(800, 600))
-        # move to lower right border, so that overlap with other windows is not that strong
-        # self.help_dialog.move(self.main_window.x() + self.main_window.width() - 800,
-        #                      self.main_window.y() + self.main_window.height() - 600)
 
         # add help browser keyboard shortcut
         action = QtGui.QAction(self.main_window)
@@ -201,6 +209,9 @@ class Client:
         self.notification_position_constraint = qt.RelativeLayoutConstraint().center_horizontal() \
             .south(20)
         self.notification = None
+        # the last server monitor dialog and whether it is open, there is at most one open
+        self.server_monitor_dialog: GameDialog | None = None
+        self.server_monitor_open = False
         # saved game the player loads while playing, to confirm it once the server has loaded it
         self.loading_file_name: str | None = None
 
@@ -262,22 +273,33 @@ class Client:
             QtGui.QDesktopServices.openUrl(url)
         else:
             QtGui.QDesktopServices.openUrl(qt.local_url(constants.DOCUMENTATION_INDEX_FILE))
-            # TODO use QtWebEngine instead
-            # self.help_dialog.show()
 
     def show_server_monitor(self) -> None:
         """
-        Displays the server monitor as a modal window.
+        Displays the server monitor as a non-modal window, or brings it to the front if it is already open.
 
         Is invoked when pressing F2.
         """
         logger.debug('show_server_monitor')
 
-        # TODO Do we want that non-modal?
+        if self.server_monitor_open:
+            self.server_monitor_dialog.raise_()
+            self.server_monitor_dialog.activateWindow()
+            return
+
         monitor_widget = ServerMonitorWidget()
+
+        def close_server_monitor(parent_widget) -> bool:
+            # keep the reference to the dialog: if this closure held the last reference to the main window, deleting
+            # the dialog without it would crash PySide (see docs/design/pyside6_bugs.md)
+            self.server_monitor_open = False
+            return monitor_widget.cleanup(parent_widget)
+
         dialog = GameDialog(self.main_window, monitor_widget, modal=False,
                             delete_on_close=True, title='Server Monitor',
-                            help_callback=self.show_help_browser, close_callback=monitor_widget.cleanup)
+                            help_callback=self.show_help_browser, close_callback=close_server_monitor)
+        self.server_monitor_dialog = dialog
+        self.server_monitor_open = True
         dialog.show()
 
     def switch_to_start_screen(self) -> None:
@@ -400,12 +422,21 @@ class Client:
 
     def quit(self) -> None:
         """
-        Cleans up and closes the main window which causes app.exec() to finish.
+        Closes the main window, which shuts the client down (see shut_down) and causes app.exec() to finish. The editor
+        may stop the close if there are unsaved changes.
+        """
+        logger.debug('quit')
+        self.main_window.close()
+
+    def shut_down(self) -> None:
+        """
+        Cleans up when the main window closes: stores the window state, stops the music, closes the server monitor and
+        stops the local server.
 
         Raises:
             RuntimeError: Raised when the operation cannot complete.
         """
-        logger.debug('quit')
+        logger.debug('shut_down')
 
         # store state in options
         tools.set_option(constants.Option.MAINWINDOW_BOUNDS, self.main_window.normalGeometry())
@@ -416,11 +447,12 @@ class Client:
             raise RuntimeError('Soundtrack player was not initialized.')
         audio.soundtrack_player.stop()
 
+        # before the server stops, so that the monitor sends no more requests
+        if self.server_monitor_open:
+            self.server_monitor_dialog.close()
+
         # stop the local server
         network_connection.stop()
-
-        # close the main window
-        self.main_window.close()
 
 
 def local_network_connect() -> None:

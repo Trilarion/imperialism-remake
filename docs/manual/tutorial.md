@@ -6,7 +6,8 @@ The tutorial section will be filled with content, once the game is in a more sta
 
 In general:
 - F1: opens the help browser
-- F2: opens the game server monitor window
+- F2: opens the game server monitor window, or brings it to the front if it is already open. The game stays usable
+  while the monitor is open.
 
 The help buttons in the toolbars of the game and the editor, and in the dialogs of the editor, open the section of this
 manual that describes them.
@@ -20,6 +21,10 @@ below it.
 - The Throne: Opens game lobby (start, join, continue single/multi player games)
 - The Fireplace: Opens the options window where preferences can be set/reset
 - The Map: Opens the Editor
+- The Door: Exits the application
+
+Closing the application window, with its close button or Alt+F4, exits the application in the same way: the size and
+position of the window are remembered for the next start, and the local server is stopped.
 
 ## Starting a new Scenario
 

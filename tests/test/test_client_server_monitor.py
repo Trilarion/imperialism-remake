@@ -15,14 +15,18 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests that closing the server monitor stops its updates without disturbing other receivers of the system channel.
+Tests that closing the server monitor stops its updates without disturbing other receivers of the system channel, and
+that at most one server monitor is open.
 """
+
+from types import SimpleNamespace
 
 from PySide6 import QtWidgets
 
 from imperialism_remake.base import constants
 from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client import server_monitor
+from imperialism_remake.client.client.client import Client
 from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
 from imperialism_remake.client.graphics.game_dialog import GameDialog
 from imperialism_remake.server import messages
@@ -71,3 +75,33 @@ def test_status_line_fits_from_the_start(qtbot, monkeypatch) -> None:
     monitor.cleanup(None)
 
     assert monitor.status.sizeHint().width() <= width
+
+
+def test_second_show_reuses_open_monitor(qtbot, monkeypatch) -> None:
+    """
+    Showing the server monitor while it is open does not open a second one; after closing it, a new one opens.
+    """
+    connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
+    requests = []
+    monkeypatch.setattr(connection, 'request_monitor_update_from_system', lambda: requests.append(True))
+    monkeypatch.setattr(server_monitor, 'network_connection', connection)
+    main_window = QtWidgets.QWidget()
+    qtbot.addWidget(main_window)
+    fake_client = SimpleNamespace(main_window=main_window, show_help_browser=lambda: None,
+                                  server_monitor_dialog=None, server_monitor_open=False)
+
+    Client.show_server_monitor(fake_client)
+    dialog = fake_client.server_monitor_dialog
+    Client.show_server_monitor(fake_client)
+
+    assert fake_client.server_monitor_dialog is dialog
+    assert requests == [True]
+
+    dialog.close()
+    assert not fake_client.server_monitor_open
+
+    Client.show_server_monitor(fake_client)
+    assert fake_client.server_monitor_open
+    assert fake_client.server_monitor_dialog is not dialog
+    assert requests == [True, True]
+    fake_client.server_monitor_dialog.close()

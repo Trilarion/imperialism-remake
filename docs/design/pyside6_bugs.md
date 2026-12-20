@@ -4,11 +4,12 @@ Bug reports for the PySide6 team about crashes we found while developing this pr
 minimal example, the expected and the actual behavior, and the workaround used here.
 
 - [Deleting a child whose signal is connected to a lambda holding its parent](#deleting-a-child-whose-signal-is-connected-to-a-lambda-holding-its-parent)
+- [Deleting a child whose Python attribute holds its parent](#deleting-a-child-whose-python-attribute-holds-its-parent)
 - [An exception raised by C code in a Python override of a virtual method](#an-exception-raised-by-c-code-in-a-python-override-of-a-virtual-method)
 
 ## Environment
 
-Both bugs were found with:
+All bugs were found with:
 
 - PySide6 6.12.1 and shiboken6 6.12.1 (Qt 6.12.1), installed from the wheels with pip
 - Python 3.11.9, 64 bit (MSC v.1938)
@@ -119,6 +120,136 @@ hold the parent. The game lobby
 ([game_lobby_widget.py](../../source/imperialism_remake/client/lobby/game_lobby_widget.py)) does
 this, and `test_destroying_lobby_with_replaced_page` in
 [test_client_game_lobby.py](../../tests/test/test_client_game_lobby.py) guards it.
+
+## Deleting a child whose Python attribute holds its parent
+
+Deleting a `QObject` crashes the Python process if an attribute of its Python wrapper holds the last
+reference to the parent of the object, and nothing else refers to the wrapper of the object. This is
+probably the same bug as the previous one, reached through an attribute instead of a connection.
+
+### Example
+
+```python
+from PySide6.QtCore import QCoreApplication, QObject, QTimer
+
+app = QCoreApplication([])
+
+
+def scenario():
+    parent = QObject()
+    child = QObject(parent)
+    child.keep = parent
+    child.deleteLater()
+
+
+scenario()
+QTimer.singleShot(0, app.quit)
+app.exec()
+print("OK")
+```
+
+### Example with a dialog that closes
+
+How we found it: a window with a parent and `WA_DeleteOnClose` drops the last other reference to
+itself when it closes, and one of its attributes holds the parent.
+
+```python
+from PySide6.QtCore import QTimer, Qt
+from PySide6.QtWidgets import QApplication, QWidget
+
+app = QApplication([])
+
+
+class Dialog(QWidget):
+    def closeEvent(self, event):
+        holder.clear()
+
+
+holder = {}
+
+
+def scenario():
+    parent = QWidget()
+    dialog = Dialog(parent, Qt.WindowType.Window)
+    dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+    dialog.keep = parent
+    holder['dialog'] = dialog
+    dialog.show()
+    dialog.close()
+
+
+scenario()
+QTimer.singleShot(0, app.quit)
+app.exec()
+print("OK")
+```
+
+### Expected behavior
+
+The child is deleted, its wrapper releases the attribute, the parent may be deleted as well, and the
+script prints `OK`.
+
+### Actual behavior
+
+Both examples crash every time and `OK` is not printed. The first example aborts with exit code
+`0xC0000409`; with `python -X faulthandler` it prints:
+
+```text
+Fatal Python error: Aborted
+
+Current thread 0x000024a8 (most recent call first):
+  File "example.py", line 15 in <module>
+
+Extension modules: shiboken6.Shiboken, PySide6.QtCore (total: 2)
+```
+
+The dialog example ends with exit code `0xC0000005`, offscreen and on the Windows platform alike;
+with `python -X faulthandler` it prints:
+
+```text
+Windows fatal exception: access violation
+
+Current thread 0x00001d68 (most recent call first):
+  File "example.py", line 27 in <module>
+```
+
+### Analysis
+
+Observed with `weakref.finalize` on both wrappers and slots on both `destroyed` signals that do not
+refer to the objects, the first example prints, in this order:
+
+1. The wrapper of the child is finalized, while the child is being deleted.
+2. The wrapper of the parent is finalized, because the attribute of the child held the last reference
+   to it.
+3. The parent emits `destroyed`.
+4. The child emits `destroyed`, after its parent.
+
+Then the process crashes. As in the previous bug, our interpretation is that the parent is destroyed
+while the destructor of the child is still running, and deletes the child a second time.
+
+### Variants that do not crash
+
+Each of these changes to the first example avoids the crash:
+
+- The attribute does not refer to the parent, for example `child.keep = QObject()`.
+- Another reference to the parent is kept, for example in a global list.
+- Another reference to the child is kept, so its wrapper is not finalized while the child is deleted.
+- The parent holds the child in an attribute, instead of the child holding the parent.
+- The child is deleted with `shiboken6.delete(child)` while the caller still holds `child`.
+
+Holding the parent indirectly, for example `child.keep = [parent]` or in a closure stored in an
+attribute, crashes in the same way. Calling `gc.collect()` before the deletion does not help.
+
+### Workaround
+
+Keep another reference to the parent window, or to the child, for as long as the child can be
+deleted. The client holds its main window. It also keeps its reference to the server monitor dialog
+([client.py](../../source/imperialism_remake/client/client/client.py)) after the dialog closes,
+instead of clearing it in the close callback. Without that, the close callback, a closure that held
+the client, crashed `test_second_show_reuses_open_monitor` in
+[test_client_server_monitor.py](../../tests/test/test_client_server_monitor.py), where only that
+closure held the stand-in for the client and pytest-qt holds widgets added with `qtbot.addWidget`
+only weakly.
 
 ## An exception raised by C code in a Python override of a virtual method
 
