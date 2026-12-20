@@ -124,7 +124,6 @@ class LandUnitType:
         return self.name
 
     def __repr__(self):
-        # TODO - blurgh!
         """
         Return an unambiguous string representation of the instance.
 
@@ -145,7 +144,6 @@ class LandUnitType:
         Raises:
             NotImplementedError: Raised when the operation cannot complete.
         """
-        # TODO
         raise NotImplementedError()
 
     def get_pixmap(self, status):
