@@ -19,7 +19,6 @@ classifiers = [
 dependencies = [
     "pydantic>=2",
     "PySide6>=6.8",
-    "ipgetter2>=1.1.0",
 ]
 
 [project.optional-dependencies]

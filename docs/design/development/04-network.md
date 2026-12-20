@@ -90,3 +90,7 @@ To shut down, the server stops listening, ends the game without processing the c
 and then quits.
 
 # Client
+
+- The network preferences show the local IP addresses from `QNetworkInterface`. The public IP address is looked up
+  only when the user asks for it, with one asynchronous request to `PUBLIC_ADDRESS_URL` (`client/preferences.py`,
+  currently api.ipify.org), so opening the preferences contacts no outside service.

@@ -18,22 +18,74 @@
 Tests opening the preferences widget and saving changed preferences.
 """
 
-import ipgetter2
 import pytest
-from ipgetter2.exceptions import AddressNotFoundError
-from PySide6 import QtMultimedia, QtNetwork, QtWidgets
+from PySide6 import QtCore, QtMultimedia, QtNetwork, QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio, preferences
 
 
+class _Reply:
+    """
+    A finished reply of the public IP address service.
+    """
+
+    def __init__(self, data: bytes, error=QtNetwork.QNetworkReply.NetworkError.NoError) -> None:
+        self.data = data
+        self.error_code = error
+        self.deleted = False
+
+    def error(self) -> QtNetwork.QNetworkReply.NetworkError:
+        return self.error_code
+
+    def errorString(self) -> str:
+        return 'offline'
+
+    def readAll(self) -> QtCore.QByteArray:
+        return QtCore.QByteArray(self.data)
+
+    def deleteLater(self) -> None:
+        self.deleted = True
+
+
 @pytest.fixture(autouse=True)
 def default_options(monkeypatch) -> None:
     """
-    Use the default options and do not look up the public IP address on the internet.
+    Use the default options.
     """
     monkeypatch.setattr(tools, 'options', {option: option.default for option in constants.Option})
-    monkeypatch.setattr(ipgetter2.IPGetter, 'get', lambda self: '192.0.2.1')
+
+
+class _Signal:
+    """
+    A signal that is never emitted.
+    """
+
+    def connect(self, slot) -> None:
+        pass
+
+
+class _PendingReply:
+    """
+    A reply of the public IP address service that never finishes.
+    """
+
+    def __init__(self) -> None:
+        self.finished = _Signal()
+
+
+@pytest.fixture(autouse=True)
+def requested_urls(monkeypatch) -> list[str]:
+    """
+    Records the requests for the public IP address instead of sending them to the internet.
+    """
+    urls = []
+
+    def get(self, request) -> _PendingReply:
+        urls.append(request.url().toString())
+        return _PendingReply()
+    monkeypatch.setattr(QtNetwork.QNetworkAccessManager, 'get', get)
+    return urls
 
 
 @pytest.fixture
@@ -67,15 +119,60 @@ def test_opens_while_disconnected(open_preferences) -> None:
     assert 'Disconnected' in open_preferences()
 
 
-def test_opens_without_internet(open_preferences, monkeypatch) -> None:
+def test_local_addresses_are_shown(open_preferences, monkeypatch) -> None:
     """
-    The public IP address is unknown if it cannot be looked up.
+    The local IP addresses are shown, or unknown if there are none.
     """
-    def fail(self):
-        raise AddressNotFoundError('offline')
-    monkeypatch.setattr(ipgetter2.IPGetter, 'get', fail)
+    monkeypatch.setattr(preferences, '_local_addresses', lambda: ['192.168.1.5', '10.0.0.2'])
+    assert 'Local IP addresses: 192.168.1.5, 10.0.0.2' in open_preferences()
 
-    assert 'Local public IP address: unknown' in open_preferences()
+    monkeypatch.setattr(preferences, '_local_addresses', lambda: [])
+    assert 'Local IP addresses: unknown' in open_preferences()
+
+
+def test_local_addresses_are_reachable_from_others() -> None:
+    """
+    Loopback and link-local addresses, which other computers cannot reach, are left out.
+    """
+    for address in preferences._local_addresses():
+        assert not address.startswith(('127.', '169.254.'))
+
+
+def test_public_address_is_not_looked_up_on_opening(open_preferences, requested_urls) -> None:
+    """
+    Opening the preferences does not contact the internet.
+    """
+    assert 'Public IP address: not looked up' in open_preferences()
+    assert requested_urls == []
+
+
+def test_public_address_is_looked_up_on_request(widget, requested_urls) -> None:
+    """
+    The button asks the service once and is disabled until the answer arrives.
+    """
+    widget._public_address_button.click()
+
+    assert requested_urls == [preferences.PUBLIC_ADDRESS_URL]
+    assert not widget._public_address_button.isEnabled()
+    assert widget._public_address_label.text() == 'Public IP address: looking up …'
+
+
+@pytest.mark.parametrize('reply, shown', [
+    (_Reply(b'192.0.2.1\n'), '192.0.2.1'),
+    (_Reply(b'2001:db8::1'), '2001:db8::1'),
+    (_Reply(b'<html>error</html>'), 'unknown'),
+    (_Reply(b'', QtNetwork.QNetworkReply.NetworkError.HostNotFoundError), 'unknown'),
+])
+def test_public_address_is_shown(widget, reply, shown) -> None:
+    """
+    The answer of the service is shown if it is an address, otherwise unknown; the button can be used again.
+    """
+    widget._public_address_button.click()
+    widget._show_public_address(reply)
+
+    assert widget._public_address_label.text() == 'Public IP address: {}'.format(shown)
+    assert widget._public_address_button.isEnabled()
+    assert reply.deleted
 
 
 class _Player:
