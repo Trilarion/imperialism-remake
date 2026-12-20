@@ -18,7 +18,6 @@ classifiers = [
 ]
 dependencies = [
     "pydantic>=2",
-    "ruamel.yaml>=0.16",
     "PySide6>=6.8",
     "ipgetter2>=1.1.0",
 ]

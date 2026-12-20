@@ -21,6 +21,7 @@ Start in project root folder and with '--debug' as parameter if wished.
 
 import argparse
 import logging
+import logging.config
 import multiprocessing
 import os
 import sys
@@ -72,7 +73,8 @@ def main() -> None:
         sys.path.insert(0, source_directory)
 
     # import imperialism remake modules
-    from imperialism_remake.base import constants, tools
+    from imperialism_remake.base import constants, switches, tools
+    from imperialism_remake.client.config import config_log
 
     # user folder
     user_folder = constants.get_user_directory()
@@ -81,12 +83,10 @@ def main() -> None:
     migrated_from = constants.migrate_legacy_user_directory(user_folder)
     os.makedirs(user_folder, exist_ok=True)
 
-    # determine DEBUG_MODE from runtime arguments
-    from imperialism_remake.base import switches
-    args = get_arguments()
-    switches.DEBUG_MODE = args.debug
+    # determine DEBUG_MODE from runtime arguments and configure logging before the first message
+    switches.DEBUG_MODE = get_arguments().debug
+    logging.config.dictConfig(config_log.log_config(switches.DEBUG_MODE))
     logger = logging.getLogger()
-    logger.setLevel(logging.DEBUG if switches.DEBUG_MODE else logging.INFO)
 
     logger.info('user data stored in: {}'.format(user_folder))
     if migrated_from is not None:
@@ -101,27 +101,12 @@ def main() -> None:
     tools.load_options(options_file)
     logger.info('options loaded from user folder (%s)', user_folder)
 
-    # fix options: special case of some desktop environments under Linux where full screen mode does not work well
-
-    # full screen support
-    if tools.get_option(constants.Option.MAINWINDOW_FULLSCREEN_SUPPORTED):
-        session = os.environ.get("DESKTOP_SESSION")
-        # TODO: what exactly is the problem and how can we detect it (without guessing)?
-        if (session and (session.startswith('ubuntu')
-                         or ('xfce' in session)
-                         or session.startswith('xubuntu')
-                         or ('gnome' in session))):
-            tools.set_option(constants.Option.MAINWINDOW_FULLSCREEN_SUPPORTED, False)
-            logger.warning('Desktop environment %s has problems with full screen mode. Will turn if off.', session)
-
-    # options constraint: we cannot have full screen without support
-    if not tools.get_option(constants.Option.MAINWINDOW_FULLSCREEN_SUPPORTED):
-        tools.set_option(constants.Option.MAINWINDOW_FULLSCREEN, False)
+    # full screen once failed on Linux desktops (Ubuntu, Xfce, GNOME), likely dialogs behind the window: see git history
 
     # start server
     from imperialism_remake.server.server_process import ServerProcess
 
-    server_process = ServerProcess()
+    server_process = ServerProcess(debug=switches.DEBUG_MODE)
     server_process.start()
 
     logger.info('server process started (%s)', server_process.pid)

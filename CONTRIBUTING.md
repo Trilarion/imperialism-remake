@@ -24,7 +24,8 @@ feedback.
 
 - Follow the [code and documentation style](docs/design/style.md).
 - Use Python 3.11 or newer. Dependencies are declared in `pyproject.toml`.
-- Start the game with `source/imperialism_remake/start.py`. Add `--debug` for more console output.
+- Start the game with `source/imperialism_remake/start.py`. Without options only errors are printed
+  on the console; add `--debug` to log debug messages too and to print the whole log on the console.
   Logs and settings are stored in an "Imperialism Remake" folder in your user configuration
   location (`%LOCALAPPDATA%` on Windows, `~/.config` on Linux). Data from the former
   "Imperialism Remake User Data" folder is copied there at the first start.

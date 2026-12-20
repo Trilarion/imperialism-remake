@@ -35,19 +35,24 @@ class ServerProcess(multiprocessing.Process):
     A Process that inside its run method executes a QCoreApplication which runs the server.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, debug: bool = False) -> None:
         """
         Initialize the instance.
+
+        Args:
+            debug: Whether the server logs in debug mode (see switches.DEBUG_MODE, which the process does not share
+                because it is started with spawn).
         """
         # daemon: terminated with the client process, so a crashing client does not leave an orphaned server
         # process holding the network port
         super().__init__(daemon=True)
+        self.debug = debug
 
     def run(self) -> None:
         """
         Runs the server process by starting its own QCoreApplication.
         """
-        logging.config.dictConfig(server_config_log.LOG_CONFIG)
+        logging.config.dictConfig(server_config_log.log_config(self.debug))
 
         app = QtCore.QCoreApplication([])
 

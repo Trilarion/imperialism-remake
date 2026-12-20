@@ -25,31 +25,6 @@ import unittest
 from imperialism_remake.lib import utils
 
 
-class TestYAML(unittest.TestCase):
-
-    """
-    Represent test yaml.
-    """
-    def test_write_read(self) -> None:
-        """
-        Test write read.
-
-        Raises:
-            RuntimeError: Raised when the operation cannot complete.
-        """
-        value = {
-            "One": [2, 3, 'Four', None],
-            2: ["Cat", "Dog"]  # YAML has no tuple type, sequences are always read back as lists
-        }
-        temp_file = 'temporary_file'
-        if os.path.exists(temp_file):
-            raise RuntimeError('temporary file already existing')
-        utils.write_as_yaml(temp_file, value)
-        copy = utils.read_as_yaml(temp_file)
-        os.remove(temp_file)
-        self.assertEqual(value, copy)
-
-
 class TestJSON(unittest.TestCase):
 
     """

@@ -23,10 +23,6 @@ import zipfile
 from enum import Enum
 import typing
 
-from ruamel.yaml import YAML
-
-yaml = YAML()
-
 
 def read_as_json(file_name: str) -> typing.Any:
     """
@@ -71,33 +67,6 @@ class AutoNumberedEnum(Enum):
         obj = object.__new__(cls)
         obj._value_ = value
         return obj
-
-
-def read_as_yaml(file_name):
-    """
-    Read YAML serialized Python value from file.
-
-    Args:
-        file_name: File name
-
-    Returns:
-        Python value
-    """
-    with open(file_name) as file:  # open is 'r' by default
-        return yaml.load(file)
-
-
-def write_as_yaml(file_name, value) -> None:
-    """
-    Writes Python value as YAML serialization to a file.
-
-    Args:
-        file_name: File name.
-        value: Python value
-    """
-    with open(file_name, 'w') as file:
-        yaml.dump(value, file)
-        # TODO are keys of dictionaries in YAML sorted automatically? If not we might want to do that here.
 
 
 class ZipArchiveReader:

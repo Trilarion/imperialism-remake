@@ -72,8 +72,8 @@ if __name__ == '__main__':
     from imperialism_remake.server import messages
     from imperialism_remake.server import server_process
 
-    # create server process and start it
-    server_process = server_process.ServerProcess()
+    # create server process and start it, in debug mode so that its log is printed on the console
+    server_process = server_process.ServerProcess(debug=True)
     server_process.start()
 
     # create app in this process

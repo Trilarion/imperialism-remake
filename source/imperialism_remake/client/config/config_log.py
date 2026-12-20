@@ -18,42 +18,56 @@
 Configure logging for the client configuration system.
 """
 
+import logging
 import os
-from logging import DEBUG
 
 from imperialism_remake.base import constants
 
-LOG_LEVEL = DEBUG
 LOG_FILE_SIZE = 100 * 1024 ** 2  # 100 MB
 LOG_BACKUP_COUNT = 5
 
-LOG_CONFIG = {
-    'disable_existing_loggers': False,
-    'version': 1,
-    'formatters': {
-        'detailed': {
-            'class': 'logging.Formatter',
-            'format': '%(asctime)s [%(levelname)-8s] [%(name)-10s] %(message)s'
-        }
-    },
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'level': LOG_LEVEL,
-            'formatter': 'detailed',
+
+def log_config(debug: bool) -> dict:
+    """
+    The logging configuration of the client, for logging.config.dictConfig.
+
+    Without debug mode, information messages and above go to the log file and only errors to the console. In debug
+    mode, debug messages and above go to both.
+
+    Args:
+        debug: Whether debug mode is on.
+
+    Returns:
+        The configuration dictionary.
+    """
+    level = logging.DEBUG if debug else logging.INFO
+    return {
+        'disable_existing_loggers': False,
+        'version': 1,
+        'formatters': {
+            'detailed': {
+                'class': 'logging.Formatter',
+                'format': '%(asctime)s [%(levelname)-8s] [%(name)-10s] %(message)s'
+            }
         },
-        'file': {
-            'class': 'logging.handlers.RotatingFileHandler',
-            'level': LOG_LEVEL,
-            'formatter': 'detailed',
-            'filename': os.path.join(constants.get_user_directory(), 'remake_client.log'),
-            'mode': 'a',
-            'maxBytes': LOG_FILE_SIZE,
-            'backupCount': LOG_BACKUP_COUNT,
+        'handlers': {
+            'console': {
+                'class': 'logging.StreamHandler',
+                'level': logging.DEBUG if debug else logging.ERROR,
+                'formatter': 'detailed',
+            },
+            'file': {
+                'class': 'logging.handlers.RotatingFileHandler',
+                'level': level,
+                'formatter': 'detailed',
+                'filename': os.path.join(constants.get_user_directory(), 'remake_client.log'),
+                'mode': 'a',
+                'maxBytes': LOG_FILE_SIZE,
+                'backupCount': LOG_BACKUP_COUNT,
+            }
+        },
+        'root': {
+            'level': level,
+            'handlers': ['console', 'file']
         }
-    },
-    'root': {
-        'level': LOG_LEVEL,
-        'handlers': ['console', 'file']
     }
-}

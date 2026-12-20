@@ -18,11 +18,13 @@
 Global switches (and default values).
 """
 
-#: global switch for DEBUG MODE
-# DEBUG ON (True): Logs also debug messages, prints log messages also on the console
-# DEBUG OFF (False): Does not log debug messages, does not print log messages on the console
-# TODO check if this holds
-DEBUG_MODE = True
+#: global switch for DEBUG MODE, set from the command-line option --debug in start.py
+# DEBUG ON (True): logs also debug messages, prints all log messages also on the console, reports unused resources at
+# the end
+# DEBUG OFF (False): logs information messages and above, prints only errors on the console
+# The server process is started with spawn and imports its own copy of this module, so it gets the value as an
+# argument of ServerProcess instead.
+DEBUG_MODE = False
 
 #: global switch for checking existence if files in constants (not needed if we are creating these files)
 FILE_EXISTENCE_CHECK = False

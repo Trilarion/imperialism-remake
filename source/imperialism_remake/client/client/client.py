@@ -19,7 +19,6 @@ Starts the client and delivers most of the code responsible for the main client 
 """
 
 import logging
-import logging.config
 import os
 import sys
 from functools import partial
@@ -31,7 +30,7 @@ from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio
 from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.client.client.map_item import MapItem
-from imperialism_remake.client.config import config_log, configuration
+from imperialism_remake.client.config import configuration
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
 from imperialism_remake.client.graphics.game_dialog import GameDialog
@@ -169,10 +168,9 @@ class Client:
 
     def __init__(self) -> None:
         """
-        Create the main window, the help browser dialog, the audio player, ...
+        Create the main window, the help browser dialog, the audio player, ... Logging is configured before, in
+        start.py.
         """
-        logging.config.dictConfig(config_log.LOG_CONFIG)
-
         # main window
         self.main_window = MainWindow()
         self.main_window.closing.connect(self.shut_down)

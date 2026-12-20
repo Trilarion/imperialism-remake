@@ -119,6 +119,8 @@ current scenario.
 
 Preferences and log files are stored in an "Imperialism Remake" folder in your user configuration
 location: `%LOCALAPPDATA%\Imperialism Remake` on Windows and `~/.config/Imperialism Remake` on Linux.
+The log files record what the game does; only errors are also printed on the console. Started with the
+command-line option `--debug`, the game also logs debug messages and prints the whole log on the console.
 Settings from the former "Imperialism Remake User Data" folder are copied there at the first start;
 the old folder is kept and can be deleted manually.
 

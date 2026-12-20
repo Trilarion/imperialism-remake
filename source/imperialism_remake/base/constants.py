@@ -67,8 +67,6 @@ SCENARIO_FOLDER = extend(DATA_FOLDER, 'scenarios')
 CORE_SCENARIO_FOLDER = extend(SCENARIO_FOLDER, 'core')
 SCENARIO_RULESET_FOLDER = extend(SCENARIO_FOLDER, 'rules')
 SCENARIO_RULESET_STANDARD_FILE = extend(SCENARIO_RULESET_FOLDER, 'standard.rules')
-SCENARIO_CLIENT_FOLDER = extend(SCENARIO_FOLDER, 'client')
-SCENARIO_CLIENT_STANDARD_FILE = extend(SCENARIO_CLIENT_FOLDER, 'standard.config')
 # Saved_Scenario_Folder = extend(SCENARIO_FOLDER, 'saved')
 
 #: music related folders
@@ -265,13 +263,6 @@ SCENARIO_FILE_MAPS = 'maps'
 SCENARIO_FILE_PROVINCES = 'provinces'
 #: name of nations file in a zipped scenario file
 SCENARIO_FILE_NATIONS = 'nations'
-
-
-class ClientConfiguration:
-    """
-    Key names for scenario client configuration properties.
-    """
-    OVERVIEW_WIDTH = 'overview.width'
 
 
 @unique
