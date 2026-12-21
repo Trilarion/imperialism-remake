@@ -25,6 +25,33 @@ Open questions:
 - How roads look where they cross rivers, and whether railroads, which come later, use the same
   approach.
 
+## River graphics
+
+Rivers on the main map should be drawn with proper graphics instead of plain lines.
+
+Current state:
+
+- A river is stored in the scenario as a name and an ordered list of tiles, from its upper end to
+  its mouth on a sea tile. The editor starts a river on a land tile next to the sea and extends it
+  upstream tile by tile; only its upper end can be removed.
+- `MainMap._draw_rivers` in `client/common/main_map.py` draws every river as one 5 pixel wide
+  blue line through the centers of its tiles. Towns, structures and resource symbols in the
+  middle of a tile cover it.
+- There is no river artwork (see the road graphics above for the removed unused overlays).
+- Rivers matter for the game: river ports and the port of the capital at a river mouth (see
+  [Infrastructure](definition/04-infrastructure.md)) and a defense bonus across rivers (see
+  [Combat](definition/09-combat.md)).
+
+Open questions:
+
+- Whether rivers run through the tile centers, as now, or along the tile edges. Edges would keep
+  the middle of tiles free and fit a bonus for attacking across a river, but change the stored
+  data and the editor.
+- How river pieces are composed: one piece per direction from the tile center to the edge, or
+  whole-tile graphics for each combination of connections, the same choice as for roads.
+- How rivers look at their mouth, where two rivers join, and where roads or railroads cross them.
+- Whether rivers get wider towards their mouth.
+
 ## Denser terrain inside areas
 
 Tiles inside a larger area of the same terrain or resource, such as a mountain range or a forest,
