@@ -47,10 +47,9 @@ Current state:
   mountains, grain and cotton strong ones (46 to 70). The outer images measure about 2.
 - Switching itself would be contained: `MainMap` picks the texture per tile, and the rules would
   need a second file name per terrain and resource.
-- The plains texture, which forms the edges of all outer images, matches itself when rows of
-  tiles are aligned (mean difference between the top and bottom edges about 2) but not with the
-  half tile shift of every second row (about 16, against about 7 between neighboring rows inside
-  the tile). This shows as faint lines between rows of land tiles.
+- The top and bottom edges of the outer images were blended for the half tile shift of every
+  second row with `tools/blend_terrain_row_seams.py`, so rows of land tiles join without seams.
+  Inner images would need the same treatment.
 
 Open questions:
 
@@ -60,8 +59,6 @@ Open questions:
   drawing, or transition images between inner and outer tiles.
 - Whether the half tile shift of every second row needs images made for it, since a tile meets
   its neighbors above and below at two different offsets.
-- Whether the plains texture, and with it the edges of all outer images, should be reworked to
-  fit the half tile shift, for example by blending a narrow band at the top and bottom edges.
 
 ## Wiggly borders
 

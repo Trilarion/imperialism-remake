@@ -7,6 +7,9 @@ License is CC-BY-SA 3.0 if not otherwise indicated
   - terrains/terrain.*.png (except terrain.sea.png)
   - the bottom pixel row of resources/resource.cotton.outer.png was replaced by that of
     terrains/terrain.plains.png by the Imperialism Remake team, to remove a light line at the tile edge
+  - the top and bottom 8 pixel rows of terrains/terrain.plains.png, terrains/terrain.*.outer.png,
+    resources/resource.*.outer.png and resources/resource.horse.png were blended by the Imperialism Remake team
+    with tools/blend_terrain_row_seams.py, so that rows of tiles join without seams
 
 - Imperialism Remake team, placeholders drawn by tools/create_placeholder_map_graphics.py
   - structures/*.png
