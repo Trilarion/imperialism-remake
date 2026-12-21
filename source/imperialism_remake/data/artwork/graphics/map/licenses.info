@@ -20,9 +20,11 @@ License is CC-BY-SA 3.0 if not otherwise indicated
 - Mark James (famfamfam Silk icons, http://www.famfamfam.com/lab/icons/silk/), CC BY 2.5, unchanged 16x16 originals
   - cursors/*.png
 
-- added by Andrey Tyurin (2020), source and license unknown, placeholders
+- Imperialism Remake team, placeholders drawn by tools/create_placeholder_map_graphics.py
   - structures/*.png
   - workforce/*.png
+
+- added by Andrey Tyurin (2020), source and license unknown, placeholder
   - road.overlays.png (unused, pieces look like recoloured river overlays)
 
 

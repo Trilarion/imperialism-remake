@@ -1,0 +1,408 @@
+# Imperialism remake
+# Copyright (c) 2026 The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+Draws the placeholder graphics of the workers and structures on the main map until real artwork exists.
+Every worker type gets its own clothing color, hat and tool, every structure its own simple building, so they can be
+told apart on the map. Workers are frames of constants.WORKFORCE_SIZE, the working animation has two of them side by
+side. Structures are drawn in the size the map shows them, so they are not scaled.
+"""
+
+import math
+import os
+import sys
+
+from PySide6 import QtCore, QtGui
+
+# file names, clothing color, hat color, hat brim width and tool of every worker type, as in the standard rules
+WORKERS = {
+    'engineer': ('#607d8b', '#455a64', 0, 'shovel'),
+    'prospector': ('#c58b3a', '#6d4c41', 8, 'pan'),
+    'farmer': ('#3f7fbf', '#e6c84f', 10, 'pitchfork'),
+    'forester': ('#2e7d32', '#1b5e20', 0, 'axe'),
+    'miner': ('#8d6e63', '#f2c12e', 0, 'pickaxe'),
+    'rancher': ('#c62828', '#795548', 9, 'lasso'),
+}
+
+# tool angles in degrees (0 is upright, positive leans forward) for standing and the two working frames, the swing is
+# mostly vertical (raised, then struck down to the ground) because a frame is too narrow for a tool held sideways
+STAND_ANGLE = 15
+DUTY_ANGLES = (5, 165)
+
+# tools are drawn smaller than the figure would suggest, so that the struck down tool still fits into the frame
+TOOL_SCALE = 0.7
+
+# size of structure graphics, as large as fits into a tile without scaling (the frames of workers are 48x60)
+STRUCTURE_SIZE = (64, 80)
+
+# structures are moved up by this many pixels to end above the level badge in the lower, right corner of the tile
+STRUCTURE_LIFT = 5
+
+OUTLINE = QtGui.QColor('#202020')
+SKIN = QtGui.QColor('#f0c8a0')
+TROUSERS = QtGui.QColor('#4a3a2a')
+METAL = QtGui.QColor('#9e9e9e')
+WOOD = QtGui.QColor('#8d6e63')
+
+
+def _painter(image: QtGui.QImage) -> QtGui.QPainter:
+    """
+    Start painting on an image with antialiasing and the common outline.
+
+    Args:
+        image: The image to paint on.
+
+    Returns:
+        The active painter, the caller ends it.
+    """
+    painter = QtGui.QPainter(image)
+    painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+    painter.setPen(QtGui.QPen(OUTLINE, 1.5))
+    return painter
+
+
+def _empty_image(width: int, height: int) -> QtGui.QImage:
+    """
+    Create a transparent image.
+
+    Args:
+        width: Width in pixels.
+        height: Height in pixels.
+
+    Returns:
+        The image.
+    """
+    image = QtGui.QImage(width, height, QtGui.QImage.Format.Format_ARGB32)
+    image.fill(QtCore.Qt.GlobalColor.transparent)
+    return image
+
+
+def _draw_tool(painter: QtGui.QPainter, tool: str) -> None:
+    """
+    Draw a tool held at the origin, with the handle pointing up (negative y) and its head at y=-20.
+
+    Args:
+        painter: Painter with the origin in the hand of the worker.
+        tool: Name of the tool.
+    """
+    painter.setBrush(WOOD)
+    if tool == 'lasso':
+        # a rope with a loop instead of a handle
+        painter.setPen(QtGui.QPen(WOOD.darker(130), 2))
+        painter.drawLine(QtCore.QPointF(0, 4), QtCore.QPointF(0, -14))
+        painter.setBrush(QtCore.Qt.BrushStyle.NoBrush)
+        painter.drawEllipse(QtCore.QRectF(-6, -26, 12, 12))
+        painter.setPen(QtGui.QPen(OUTLINE, 1.5))
+        return
+    painter.drawRect(QtCore.QRectF(-1.5, -20, 3, 26))
+    painter.setBrush(METAL)
+    if tool == 'pickaxe':
+        path = QtGui.QPainterPath(QtCore.QPointF(-10, -16))
+        path.quadTo(QtCore.QPointF(0, -26), QtCore.QPointF(10, -16))
+        path.quadTo(QtCore.QPointF(0, -22), QtCore.QPointF(-10, -16))
+        painter.drawPath(path)
+    elif tool == 'pitchfork':
+        painter.drawRect(QtCore.QRectF(-6, -22, 12, 2.5))
+        for x in (-6, -1.25, 3.5):
+            painter.drawRect(QtCore.QRectF(x, -30, 2.5, 8))
+    elif tool == 'axe':
+        painter.drawPolygon(QtGui.QPolygonF([QtCore.QPointF(1, -21), QtCore.QPointF(9, -25),
+                                             QtCore.QPointF(10, -13), QtCore.QPointF(1, -15)]))
+    elif tool == 'shovel':
+        painter.drawRoundedRect(QtCore.QRectF(-4.5, -31, 9, 12), 2, 2)
+    elif tool == 'pan':
+        painter.setBrush(QtGui.QColor('#b08d57'))
+        painter.drawEllipse(QtCore.QRectF(-8, -25, 16, 7))
+
+
+def _draw_worker(painter: QtGui.QPainter, x: float, clothing: str, hat: str, brim: int, tool: str,
+                 angle: float) -> None:
+    """
+    Draw one frame of a worker, a simple figure holding its tool in the right hand.
+
+    Args:
+        painter: The painter.
+        x: Left edge of the frame.
+        clothing: Color of the shirt.
+        hat: Color of the hat.
+        brim: Half width of the hat brim, 0 for a cap.
+        tool: Name of the tool.
+        angle: Angle of the tool in degrees, 0 is upright.
+    """
+    painter.save()
+    painter.translate(x, 0)
+
+    # shadow on the ground
+    painter.setPen(QtCore.Qt.PenStyle.NoPen)
+    painter.setBrush(QtGui.QColor(0, 0, 0, 70))
+    painter.drawEllipse(QtCore.QRectF(12, 53, 24, 6))
+    painter.setPen(QtGui.QPen(OUTLINE, 1.5))
+
+    # legs and body
+    painter.setBrush(TROUSERS)
+    painter.drawRect(QtCore.QRectF(17.5, 37, 6, 18))
+    painter.drawRect(QtCore.QRectF(24.5, 37, 6, 18))
+    painter.setBrush(QtGui.QColor(clothing))
+    painter.drawRoundedRect(QtCore.QRectF(16, 19, 16, 20), 4, 4)
+
+    # the hand moves up when the tool is raised, so the arm follows the swing
+    radians = math.radians(angle)
+    hand = QtCore.QPointF(33 + 5 * math.sin(radians), 30 - 6 * math.cos(radians))
+
+    # left arm hangs down, right arm reaches to the hand
+    painter.setPen(QtGui.QPen(OUTLINE, 5.5, QtCore.Qt.PenStyle.SolidLine, QtCore.Qt.PenCapStyle.RoundCap))
+    painter.drawLine(QtCore.QPointF(17, 23), QtCore.QPointF(14, 35))
+    painter.drawLine(QtCore.QPointF(30, 23), hand)
+    painter.setPen(QtGui.QPen(QtGui.QColor(clothing), 3, QtCore.Qt.PenStyle.SolidLine,
+                              QtCore.Qt.PenCapStyle.RoundCap))
+    painter.drawLine(QtCore.QPointF(17, 23), QtCore.QPointF(14, 35))
+    painter.drawLine(QtCore.QPointF(30, 23), hand)
+    painter.setPen(QtGui.QPen(OUTLINE, 1.5))
+
+    # head and hat
+    painter.setBrush(SKIN)
+    painter.drawEllipse(QtCore.QPointF(24, 12), 6.5, 6.5)
+    painter.setBrush(QtGui.QColor(hat))
+    if brim:
+        painter.drawRoundedRect(QtCore.QRectF(24 - brim, 7, 2 * brim, 3), 1.5, 1.5)
+        painter.drawRoundedRect(QtCore.QRectF(19.5, 2.5, 9, 5.5), 2, 2)
+    else:
+        painter.drawChord(QtCore.QRectF(17, 3, 14, 12), 0, 180 * 16)
+
+    # tool in the right hand
+    painter.translate(hand)
+    painter.rotate(angle)
+    painter.scale(TOOL_SCALE, TOOL_SCALE)
+    _draw_tool(painter, tool)
+
+    painter.restore()
+
+
+def create_worker_images(clothing: str, hat: str, brim: int, tool: str) -> tuple[QtGui.QImage, QtGui.QImage]:
+    """
+    Create the standing image and the two frames of the working animation of a worker type.
+
+    Args:
+        clothing: Color of the shirt.
+        hat: Color of the hat.
+        brim: Half width of the hat brim, 0 for a cap.
+        tool: Name of the tool.
+
+    Returns:
+        The standing image and the working animation with the frames side by side.
+    """
+    from imperialism_remake.base import constants
+
+    width, height = constants.WORKFORCE_SIZE
+    stand = _empty_image(width, height)
+    painter = _painter(stand)
+    _draw_worker(painter, 0, clothing, hat, brim, tool, STAND_ANGLE)
+    painter.end()
+
+    on_duty = _empty_image(width * len(DUTY_ANGLES), height)
+    painter = _painter(on_duty)
+    for index, angle in enumerate(DUTY_ANGLES):
+        _draw_worker(painter, index * width, clothing, hat, brim, tool, angle)
+    painter.end()
+    return stand, on_duty
+
+
+def _roof(painter: QtGui.QPainter, left: float, right: float, eaves: float, top: float, color: str) -> None:
+    """
+    Draw a gable roof.
+
+    Args:
+        painter: The painter.
+        left: Left end of the eaves.
+        right: Right end of the eaves.
+        eaves: Height of the eaves.
+        top: Height of the ridge.
+        color: Color of the roof.
+    """
+    painter.setBrush(QtGui.QColor(color))
+    painter.drawPolygon(QtGui.QPolygonF([QtCore.QPointF(left, eaves), QtCore.QPointF((left + right) / 2, top),
+                                         QtCore.QPointF(right, eaves)]))
+
+
+def _draw_warehouse(painter: QtGui.QPainter) -> None:
+    """
+    Draw a warehouse, a wide shed with a large door.
+
+    Args:
+        painter: The painter.
+    """
+    painter.setBrush(QtGui.QColor('#a1887f'))
+    painter.drawRect(QtCore.QRectF(6, 30, 52, 28))
+    _roof(painter, 2, 62, 30, 12, '#8d3b2f')
+    painter.setBrush(QtGui.QColor('#5d4037'))
+    painter.drawRect(QtCore.QRectF(24, 40, 16, 18))
+    painter.drawLine(QtCore.QPointF(24, 40), QtCore.QPointF(40, 58))
+    painter.drawLine(QtCore.QPointF(40, 40), QtCore.QPointF(24, 58))
+
+
+def _draw_elevator(painter: QtGui.QPainter) -> None:
+    """
+    Draw a grain elevator, a tall silo next to a small building.
+
+    Args:
+        painter: The painter.
+    """
+    painter.setBrush(QtGui.QColor('#b0bec5'))
+    painter.drawRect(QtCore.QRectF(36, 16, 20, 42))
+    painter.drawChord(QtCore.QRectF(36, 8, 20, 16), 0, 180 * 16)
+    for y in (26, 38, 50):
+        painter.drawLine(QtCore.QPointF(36, y), QtCore.QPointF(56, y))
+    painter.setBrush(QtGui.QColor('#d4a84b'))
+    painter.drawRect(QtCore.QRectF(8, 36, 28, 22))
+    _roof(painter, 5, 39, 36, 24, '#8d3b2f')
+    painter.setBrush(QtGui.QColor('#5d4037'))
+    painter.drawRect(QtCore.QRectF(17, 46, 9, 12))
+
+
+def _draw_logging(painter: QtGui.QPainter) -> None:
+    """
+    Draw a logging camp, a hut next to a pile of logs.
+
+    Args:
+        painter: The painter.
+    """
+    painter.setBrush(QtGui.QColor('#8d6e63'))
+    painter.drawRect(QtCore.QRectF(4, 34, 26, 24))
+    _roof(painter, 2, 32, 34, 20, '#4e342e')
+    painter.setBrush(QtGui.QColor('#3e2723'))
+    painter.drawRect(QtCore.QRectF(13, 46, 8, 12))
+    for cx, cy in ((36, 53), (46, 53), (56, 53), (41, 44), (51, 44), (46, 35)):
+        painter.setBrush(QtGui.QColor('#d7b98e'))
+        painter.drawEllipse(QtCore.QPointF(cx, cy), 4.8, 4.8)
+        painter.setBrush(QtCore.Qt.BrushStyle.NoBrush)
+        painter.drawEllipse(QtCore.QPointF(cx, cy), 2, 2)
+
+
+def _draw_mine(painter: QtGui.QPainter) -> None:
+    """
+    Draw a mine, a timbered entrance in a hillside.
+
+    Args:
+        painter: The painter.
+    """
+    painter.setBrush(QtGui.QColor('#8d7b68'))
+    hill = QtGui.QPainterPath(QtCore.QPointF(2, 58))
+    hill.cubicTo(QtCore.QPointF(8, 20), QtCore.QPointF(52, 8), QtCore.QPointF(62, 58))
+    hill.closeSubpath()
+    painter.drawPath(hill)
+    painter.setBrush(QtGui.QColor('#1e1e1e'))
+    painter.drawRect(QtCore.QRectF(22, 36, 20, 22))
+    painter.setPen(QtGui.QPen(QtGui.QColor('#6d4c41'), 4))
+    painter.drawLine(QtCore.QPointF(22, 37), QtCore.QPointF(22, 58))
+    painter.drawLine(QtCore.QPointF(42, 37), QtCore.QPointF(42, 58))
+    painter.drawLine(QtCore.QPointF(18, 36), QtCore.QPointF(46, 36))
+    painter.setPen(QtGui.QPen(OUTLINE, 1.5))
+
+
+def _draw_ranch(painter: QtGui.QPainter) -> None:
+    """
+    Draw a ranch, a barn behind a fence.
+
+    Args:
+        painter: The painter.
+    """
+    painter.setBrush(QtGui.QColor('#b23a2e'))
+    painter.drawRect(QtCore.QRectF(6, 28, 34, 30))
+    _roof(painter, 3, 43, 28, 12, '#4e342e')
+    painter.setBrush(QtGui.QColor('#f5f5f5'))
+    painter.drawRect(QtCore.QRectF(16, 40, 14, 18))
+    painter.drawLine(QtCore.QPointF(16, 40), QtCore.QPointF(30, 58))
+    painter.drawLine(QtCore.QPointF(30, 40), QtCore.QPointF(16, 58))
+    painter.setBrush(WOOD)
+    for y in (44, 51):
+        painter.drawRect(QtCore.QRectF(38, y, 24, 3))
+    for x in (42, 50, 58):
+        painter.drawRect(QtCore.QRectF(x, 40, 3.5, 18))
+
+
+# file names of the structures, as in the standard rules, and how to draw them
+STRUCTURES = {
+    'engineer.warehouse': _draw_warehouse,
+    'farmer.elevator': _draw_elevator,
+    'forester.logging': _draw_logging,
+    'miner.mine': _draw_mine,
+    'rancher.ranch': _draw_ranch,
+}
+
+
+def create_structure_image(draw) -> QtGui.QImage:
+    """
+    Create the image of a structure. The buildings are drawn standing on the ground at y=58 and are moved up by
+    STRUCTURE_LIFT, so the lower part stays free for the level badge that the map shows for upgradable structures.
+
+    Args:
+        draw: Function drawing the building with a painter.
+
+    Returns:
+        The image.
+    """
+    image = _empty_image(*STRUCTURE_SIZE)
+    painter = _painter(image)
+    painter.translate(0, -STRUCTURE_LIFT)
+    draw(painter)
+    painter.end()
+    return image
+
+
+def run() -> None:
+    """
+    Draw all placeholder graphics and write them into the workforce and structure folders of the map graphics.
+
+    Raises:
+        RuntimeError: Raised when an image cannot be written.
+    """
+    from imperialism_remake.base import constants
+
+    def save(image: QtGui.QImage, folder: str, name: str) -> None:
+        """
+        Write an image as PNG file.
+
+        Args:
+            image: The image.
+            folder: Folder of the file.
+            name: Name of the file.
+
+        Raises:
+            RuntimeError: Raised when the file cannot be written.
+        """
+        file_name = constants.extend(folder, name)
+        if not image.save(file_name, 'PNG'):
+            raise RuntimeError('Cannot write {}'.format(file_name))
+        print('write to {}'.format(file_name))
+
+    for name, (clothing, hat, brim, tool) in WORKERS.items():
+        stand, on_duty = create_worker_images(clothing, hat, brim, tool)
+        save(stand, constants.GRAPHICS_WORKFORCE_FOLDER, '{}.stand.png'.format(name))
+        save(on_duty, constants.GRAPHICS_WORKFORCE_FOLDER, '{}.on_duty.png'.format(name))
+    for name, draw in STRUCTURES.items():
+        save(create_structure_image(draw), constants.GRAPHICS_STRUCTURE_FOLDER, '{}.png'.format(name))
+
+
+if __name__ == '__main__':
+
+    # add source directory to path if needed
+    source_directory = os.path.realpath(
+        os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir, 'source'))
+    if source_directory not in sys.path:
+        sys.path.insert(0, source_directory)
+
+    app = QtGui.QGuiApplication([])
+    run()
