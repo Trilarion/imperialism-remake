@@ -67,7 +67,6 @@ SCENARIO_FOLDER = extend(DATA_FOLDER, 'scenarios')
 CORE_SCENARIO_FOLDER = extend(SCENARIO_FOLDER, 'core')
 SCENARIO_RULESET_FOLDER = extend(SCENARIO_FOLDER, 'rules')
 SCENARIO_RULESET_STANDARD_FILE = extend(SCENARIO_RULESET_FOLDER, 'standard.rules')
-# Saved_Scenario_Folder = extend(SCENARIO_FOLDER, 'saved')
 
 #: music related folders
 MUSIC_FOLDER = extend(ARTWORK_FOLDER, 'music')

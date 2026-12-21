@@ -63,7 +63,6 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
 
         # selection list for nations
         self.nations_list = QtWidgets.QListWidget()
-        # self.nations_list.setFixedWidth(200)
         self.nations_list.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.SingleSelection)
         self.nations_list.itemSelectionChanged.connect(self.nations_list_selection_changed)
         self.nations_list.addItems(nation_names)
@@ -80,8 +79,6 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         self.map_view = qt.FitSceneInViewGraphicsView(self.map_scene)
         self.map_view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.map_view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        #       self.map_view.setSizePolicy(QtWidgets.QSizePolicy.Policy.MinimumExpanding, QtWidgets.QSizePolicy.Policy.MinimumExpanding)
-        #       self.map_view.setFixedSize(100, 100)
         layout.addWidget(qt.wrap_in_groupbox(self.map_view, 'Map'), 0, 1)
 
         # scenario description
@@ -158,7 +155,6 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
             item.setPen(pen)
 
             self.map_scene.addItem(item)
-        #           item = self.map_scene.addPath(path, brush=brush) # will use the default pen for outline
 
     def map_selected_nation(self, nation_row, event) -> None:
         """
@@ -176,7 +172,6 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         """
         row = self.nations_list.currentRow()
         nation_id = self.nation_ids[row]
-        #       self.selected_nation = self.preview['nations'][nation_id][constants.NationProperty.NAME]
         self.selected_nation = nation_id
         nation_description = next(nation.description for nation in self.preview.nations if nation.id == nation_id)
         self.nation_info.setPlainText(nation_description)

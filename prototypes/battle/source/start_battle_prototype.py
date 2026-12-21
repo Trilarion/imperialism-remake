@@ -28,31 +28,32 @@ from prototypes.battle.source.config.config import Config
 
 CONFIG_FILE = 'config.ini'
 
-app = QtWidgets.QApplication([])
+if __name__ == "__main__":
+    app = QtWidgets.QApplication([])
 
-# load config files
-window_config = Config(CONFIG_FILE)
+    # load config files
+    window_config = Config(CONFIG_FILE)
 
-# set up a land battle
-nation_uk = window_config.get_nation("uk")
-nation_uk.computer = True
-nation_fr = window_config.get_nation("france")
+    # set up a land battle
+    nation_uk = window_config.get_nation("uk")
+    nation_uk.computer = True
+    nation_fr = window_config.get_nation("france")
 
-unit_militia_default = window_config.get_unit_type('Militia I')
-current_unit = LandUnitInBattle(False, 'Charge', False, 50, 25, 1, unit_militia_default, nation_fr)
-targeted_unit = LandUnitInBattle(False, 'Shoot', False, 75, 50, 1, unit_militia_default, nation_uk)
+    unit_militia_default = window_config.get_unit_type('Militia I')
+    current_unit = LandUnitInBattle(False, 'Charge', False, 50, 25, 1, unit_militia_default, nation_fr)
+    targeted_unit = LandUnitInBattle(False, 'Shoot', False, 75, 50, 1, unit_militia_default, nation_uk)
 
-defender = LandArmy(False, None, nation_uk)
-attacker = LandArmy(False, None, nation_fr)
+    defender = LandArmy(False, None, nation_uk)
+    attacker = LandArmy(False, None, nation_fr)
 
-initial_battle_state = dict(auto_combat=False, turn=0,
-                            current_unit=current_unit, targetted_unit=targeted_unit,
-                            defender=defender, attacker=attacker)
+    initial_battle_state = dict(auto_combat=False, turn=0,
+                                current_unit=current_unit, targetted_unit=targeted_unit,
+                                defender=defender, attacker=attacker)
 
-# start the battle view
-main_window = MainBattleWindow(window_config)
-main_window.ui = LandBattleView(main_window, initial_battle_state, None)
-main_window.ui.setup_ui()
-main_window.show()
+    # start the battle view
+    main_window = MainBattleWindow(window_config)
+    main_window.ui = LandBattleView(main_window, initial_battle_state, None)
+    main_window.ui.setup_ui()
+    main_window.show()
 
-app.exec()
+    app.exec()

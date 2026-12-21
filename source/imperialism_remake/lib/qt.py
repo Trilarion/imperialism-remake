@@ -716,7 +716,6 @@ def make_graphics_item_clickable(parent):
         Result produced by this operation.
     """
 
-    # class ClickableGraphicsItem(parent, QtCore.QObject):
     # noinspection PyPep8Naming
     class ClickableGraphicsItem(parent):
         """
@@ -733,7 +732,6 @@ def make_graphics_item_clickable(parent):
                 **kwargs: Value used for kwargs.
             """
             parent.__init__(self, *args, **kwargs)
-            #           QtCore.QObject.__init__(self)
             self.parent = parent
             self.setAcceptHoverEvents(True)
             self.setAcceptedMouseButtons(QtCore.Qt.MouseButton.LeftButton)

@@ -99,8 +99,6 @@ class InfoPanel(QtWidgets.QWidget):
             column: The tile column.
             row: The tile row.
         """
-        # logger.debug('update_tile_info column:%s, row:%s', column, row)
-
         text = 'Position ({}, {})'.format(column, row)
 
         terrain = self.scenario.server_scenario.terrain_at(column, row)

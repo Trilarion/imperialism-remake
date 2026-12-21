@@ -47,8 +47,6 @@ class ServerLobby(QtWidgets.QWidget):
         layout = QtWidgets.QHBoxLayout(self)
 
         self.client_list_widget = QtWidgets.QListWidget()
-        #       list.itemSelectionChanged.connect(self.selection_changed)
-        #       list.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
         self.client_list_widget.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.client_list_widget.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.client_list_widget.setFixedWidth(200)

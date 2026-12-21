@@ -224,7 +224,6 @@ class MainMap(QtWidgets.QGraphicsView):
         """
         pixmap = mapper.get_pixmap_of_type(obj_type)
         if pixmap is None:
-            # logger.warning("No pixmap defined for type:%s, col:%s, row:%s", obj_type, column, row)
             return
 
         sx, sy = scene_position(column, row)
@@ -273,19 +272,17 @@ class MainMap(QtWidgets.QGraphicsView):
 
     def _draw_grid_and_coords(self, columns, rows) -> None:
         """
-        Draw grid and coords.
+        Draw the coordinates of every tile. Grid lines are not drawn.
 
         Args:
             columns: Value used for columns.
             rows: Value used for rows.
         """
         logger.debug("_draw_grid_and_coords")
-        # draw the grid and the coordinates
+        # draw the coordinates
         for column in range(0, columns):
             for row in range(0, rows):
                 sx, sy = scene_position(column, row)
-                # item = self.scene.addRect(sx * constants.TILE_SIZE, sy * constants.TILE_SIZE,  constants.TILE_SIZE,  constants.TILE_SIZE)
-                # item.setZValue(1000)
                 text = '({},{})'.format(column, row)
                 item = QtWidgets.QGraphicsSimpleTextItem(text)
                 item.setBrush(QtGui.QBrush(QtCore.Qt.GlobalColor.black))

@@ -768,8 +768,6 @@ class ServerScenario:
         Raises:
             RuntimeError: Raised when the operation cannot complete.
         """
-        # logger.debug('set_province_property province:%s, key:%s, value:%s', province, key, value)
-
         if province not in self._scenario_base.provinces:
             raise RuntimeError('Unknown province {}.'.format(province))
         if key not in constants.ProvinceProperty.__members__.values():
@@ -791,8 +789,6 @@ class ServerScenario:
         Raises:
             RuntimeError: Raised when the operation cannot complete.
         """
-        # logger.debug('province_property province:%s, key:%s', province, key)
-
         if province in self._scenario_base.provinces and key in self._scenario_base.provinces[province]:
             return self._scenario_base.provinces[province][key]
         else:
@@ -916,8 +912,6 @@ class ServerScenario:
         Returns:
             Province
         """
-        # logger.debug('province_at column:%s, row:%s', column, row)
-
         # linear search over all provinces, a tile to province index would be faster but must follow every tile change
         position = [column, row]
         for province in self._scenario_base.provinces:

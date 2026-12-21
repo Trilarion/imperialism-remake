@@ -267,7 +267,6 @@ class Client:
         # we do not like
         if isinstance(path, str):
             url = qt.local_url(path, section)
-            # self.help_browser_widget.load(url)
             QtGui.QDesktopServices.openUrl(url)
         else:
             QtGui.QDesktopServices.openUrl(qt.local_url(constants.DOCUMENTATION_INDEX_FILE))
@@ -339,7 +338,6 @@ class Client:
         """
         logger.debug('single_player_start request:%s', request)
 
-        # lobby_widget.close()
         # the game screen appearing is confirmation enough
         self.loading_file_name = None
         network_connection.send_game_load_request(request)

@@ -108,3 +108,28 @@ Open questions:
 - How the wiggles meet at corners where three regions meet, without the gaps or overlaps that the
   straight outlines avoid today.
 - Whether province borders, which are thinner and centered, get the same wiggles as nation borders.
+
+## Tile grid on the main map
+
+The main map may need visible lines around the tiles, so that the tiles of the staggered map can be
+told apart, for example in the editor.
+
+Current state:
+
+- `MainMap._draw_grid_and_coords` in `client/common/main_map.py` draws only the coordinates
+  `(column,row)` of every tile, always, in the editor and in the game. Despite its name it draws no
+  grid lines.
+- An earlier version drew a rectangle around every tile (`scene.addRect` at the tile's scene
+  position with the tile size, z value 1000). It was commented out and has been removed.
+- Every second row is shifted right by half a tile (`scene_utils.scene_position`), so rectangles
+  around the tiles form a brick pattern, not a square grid.
+
+Open questions:
+
+- Whether the grid is wanted at all, and whether only in the editor, in the game, or switchable by
+  the user (for example in the preferences or by a key).
+- Whether the coordinates should stay visible all the time or only together with the grid, for
+  example in the editor or with `--debug`.
+- How the grid looks (color, width, transparency) so that it does not hide the terrain, and how it
+  is layered with borders, rivers, roads and towns.
+- Whether `_draw_grid_and_coords` is renamed once it is decided.
