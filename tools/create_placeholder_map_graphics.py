@@ -15,10 +15,11 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Draws the placeholder graphics of the workers and structures on the main map until real artwork exists.
-Every worker type gets its own clothing color, hat and tool, every structure its own simple building, so they can be
-told apart on the map. Workers are frames of constants.WORKFORCE_SIZE, the working animation has two of them side by
-side. Structures are drawn in the size the map shows them, so they are not scaled.
+Draws the placeholder graphics of the workers, structures and some terrain resources on the main map until real
+artwork exists. Every worker type gets its own clothing color, hat and tool, every structure its own simple building,
+so they can be told apart on the map. Workers are frames of constants.WORKFORCE_SIZE, the working animation has two of
+them side by side. Structures are drawn in the size the map shows them, so they are not scaled. Coal, ore and oil are
+drawn as symbols on the texture of the terrain they lie on.
 """
 
 import math
@@ -362,9 +363,114 @@ def create_structure_image(draw) -> QtGui.QImage:
     return image
 
 
+# centers of the groups of symbols on a resource tile, spread out like the animals on the painted resource tiles
+RESOURCE_GROUPS = ((22, 24), (57, 33), (31, 59))
+
+
+def _draw_coal(painter: QtGui.QPainter, cx: float, cy: float) -> None:
+    """
+    Draw a small heap of coal lumps.
+
+    Args:
+        painter: The painter.
+        cx: Horizontal center of the heap.
+        cy: Vertical center of the heap.
+    """
+    lumps = ((-6, 3, '#262626'), (0, 4, '#1a1a1a'), (6, 3, '#303030'), (-3, -2, '#3a3a3a'), (3, -2, '#1f1f1f'),
+             (0, -6, '#2c2c2c'))
+    for dx, dy, color in lumps:
+        painter.setBrush(QtGui.QColor(color))
+        painter.drawEllipse(QtCore.QPointF(cx + dx, cy + dy), 4, 3.2)
+    # a glint on the top lumps, so the heap reads as shiny coal and not as holes
+    painter.setPen(QtCore.Qt.PenStyle.NoPen)
+    painter.setBrush(QtGui.QColor(255, 255, 255, 110))
+    for dx, dy in ((-4, -3), (1, -7), (2, 2)):
+        painter.drawEllipse(QtCore.QPointF(cx + dx, cy + dy), 1.2, 0.8)
+    painter.setPen(QtGui.QPen(OUTLINE, 1))
+
+
+def _draw_ore(painter: QtGui.QPainter, cx: float, cy: float) -> None:
+    """
+    Draw a group of gray rocks with rust colored veins, gray to stand out from the brown hills.
+
+    Args:
+        painter: The painter.
+        cx: Horizontal center of the group.
+        cy: Vertical center of the group.
+    """
+    rocks = (((-9, 4), (-6, -3), (0, -1), (1, 5)), ((-1, 5), (1, -5), (7, -6), (10, 0), (8, 5)),
+             ((-4, 6), (-3, 1), (2, 2), (3, 7)))
+    painter.setBrush(QtGui.QColor('#9a9a9a'))
+    for points in rocks:
+        painter.drawPolygon(QtGui.QPolygonF([QtCore.QPointF(cx + x, cy + y) for x, y in points]))
+    painter.setPen(QtGui.QPen(QtGui.QColor('#c0602a'), 1.6, QtCore.Qt.PenStyle.SolidLine,
+                              QtCore.Qt.PenCapStyle.RoundCap))
+    for (x1, y1), (x2, y2) in (((-6, 1), (-2, 0)), ((3, -3), (7, -1)), ((5, 2), (7, 3)), ((-1, 4), (1, 4))):
+        painter.drawLine(QtCore.QPointF(cx + x1, cy + y1), QtCore.QPointF(cx + x2, cy + y2))
+    painter.setPen(QtGui.QPen(OUTLINE, 1))
+
+
+def _draw_oil(painter: QtGui.QPainter, cx: float, cy: float) -> None:
+    """
+    Draw a pool of oil seeping out of the ground.
+
+    Args:
+        painter: The painter.
+        cx: Horizontal center of the pool.
+        cy: Vertical center of the pool.
+    """
+    painter.setBrush(QtGui.QColor('#121212'))
+    painter.drawEllipse(QtCore.QPointF(cx, cy), 9, 5)
+    painter.drawEllipse(QtCore.QPointF(cx + 7, cy + 3), 4, 2.5)
+    painter.setPen(QtCore.Qt.PenStyle.NoPen)
+    painter.setBrush(QtGui.QColor(255, 255, 255, 120))
+    painter.drawEllipse(QtCore.QPointF(cx - 3, cy - 2), 3, 1.2)
+    painter.setPen(QtGui.QPen(OUTLINE, 1))
+
+
+# file names of the resources, as in the standard rules, the terrain they lie on (the editor sets it with the
+# resource) and how to draw one group of their symbols
+RESOURCES = {
+    'resource.coal': ('terrain.hills.outer.png', _draw_coal),
+    'resource.ore': ('terrain.hills.outer.png', _draw_ore),
+    'resource.oil.outer': ('terrain.swamp.outer.png', _draw_oil),
+}
+
+
+def create_resource_image(terrain_file_name: str, draw) -> QtGui.QImage:
+    """
+    Create the image of a terrain resource. Resource images cover the whole tile, so the symbols are drawn on the
+    texture of the terrain the resource lies on.
+
+    Args:
+        terrain_file_name: File name of the terrain texture in the terrain folder.
+        draw: Function drawing one group of symbols with a painter at a center.
+
+    Returns:
+        The image, in the size of a tile.
+
+    Raises:
+        RuntimeError: Raised when the terrain texture cannot be loaded.
+    """
+    from imperialism_remake.base import constants
+
+    file_name = constants.extend(constants.GRAPHICS_TERRAINS_FOLDER, terrain_file_name)
+    image = QtGui.QImage(file_name)
+    if image.isNull():
+        raise RuntimeError('Cannot load {}'.format(file_name))
+    image = image.convertToFormat(QtGui.QImage.Format.Format_ARGB32)
+    painter = _painter(image)
+    painter.setPen(QtGui.QPen(OUTLINE, 1))
+    for cx, cy in RESOURCE_GROUPS:
+        draw(painter, cx, cy)
+    painter.end()
+    return image
+
+
 def run() -> None:
     """
-    Draw all placeholder graphics and write them into the workforce and structure folders of the map graphics.
+    Draw all placeholder graphics and write them into the workforce, structure and resource folders of the map
+    graphics.
 
     Raises:
         RuntimeError: Raised when an image cannot be written.
@@ -394,6 +500,9 @@ def run() -> None:
         save(on_duty, constants.GRAPHICS_WORKFORCE_FOLDER, '{}.on_duty.png'.format(name))
     for name, draw in STRUCTURES.items():
         save(create_structure_image(draw), constants.GRAPHICS_STRUCTURE_FOLDER, '{}.png'.format(name))
+    for name, (terrain_file_name, draw) in RESOURCES.items():
+        save(create_resource_image(terrain_file_name, draw), constants.GRAPHICS_TERRAIN_RESOURCES_FOLDER,
+             '{}.png'.format(name))
 
 
 if __name__ == '__main__':
