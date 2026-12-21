@@ -20,7 +20,7 @@ artwork exists. Every worker type gets its own clothing color, hat and tool, eve
 so they can be told apart on the map. Workers are frames of constants.WORKFORCE_SIZE, the working animation has two of
 them side by side. Structures are drawn in the size the map shows them, so they are not scaled. Coal, ore and oil are
 drawn as symbols on the texture of the terrain they lie on. The cursors for a selected worker show its tool where it
-can work and boot prints where it can only move to.
+can work, boot prints where it can only move to and a red cross where it can do neither.
 """
 
 import math
@@ -484,6 +484,9 @@ CURSORS = {
 # file name of the cursor shown where a worker can only move to
 MOVE_CURSOR = 'cursor.action.move'
 
+# file name of the cursor shown where a worker can neither work nor move to
+NOT_ALLOWED_CURSOR = 'cursor.action.not.allowed'
+
 
 def _cursor_image() -> tuple[QtGui.QImage, QtGui.QPainter]:
     """
@@ -540,6 +543,24 @@ def create_move_cursor() -> QtGui.QImage:
     return image
 
 
+def create_not_allowed_cursor() -> QtGui.QImage:
+    """
+    Create the cursor showing a red cross, shown where a worker can neither work nor move to.
+
+    Returns:
+        The cursor image.
+    """
+    image, painter = _cursor_image()
+    lines = (QtCore.QLineF(9, 9, 23, 23), QtCore.QLineF(23, 9, 9, 23))
+    # the red strokes over wider dark strokes give the cross the same outline as the other symbols
+    for color, width in ((OUTLINE, 6.5), (QtGui.QColor('#d32f2f'), 4)):
+        painter.setPen(QtGui.QPen(color, width, QtCore.Qt.PenStyle.SolidLine, QtCore.Qt.PenCapStyle.RoundCap))
+        for line in lines:
+            painter.drawLine(line)
+    painter.end()
+    return image
+
+
 def run() -> None:
     """
     Draw all placeholder graphics and write them into the workforce, structure, resource and cursor folders of the
@@ -579,6 +600,7 @@ def run() -> None:
     for name, tool in CURSORS.items():
         save(create_tool_cursor(tool), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(name))
     save(create_move_cursor(), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(MOVE_CURSOR))
+    save(create_not_allowed_cursor(), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(NOT_ALLOWED_CURSOR))
 
 
 if __name__ == '__main__':
