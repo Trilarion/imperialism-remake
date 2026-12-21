@@ -13,8 +13,9 @@ Current state:
   15 pixel wide magenta line from the center of one tile to the center of the neighboring tile.
 - The editor and the game use the same drawing. Road sections connect neighboring tiles, so on the
   staggered map a road leaves a tile in one of six directions.
-- There is no road artwork. The former `data/artwork/graphics/map/road.overlays.png` was an unused
-  copy of the river overlays and has been removed.
+- There is no road artwork. Earlier unused river overlays, a copy of them as road overlays and their
+  layout template (a grid of 80-pixel tiles with the connection points on the tile edges) have been
+  removed; git history still has them.
 
 Open questions:
 
