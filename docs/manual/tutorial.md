@@ -54,7 +54,8 @@ the game for the start screen.
 ### Moving workers
 
 Select a worker and right-click a tile. The worker works there if it can, otherwise it only moves there. Workers can
-only enter, and work on, land of your own nation. The cursor shows what is possible on a tile.
+only enter, and work on, land of your own nation. The cursor shows what is possible on a tile: the tool of the worker
+where it can work, boot prints where it can only move to, and a red cross where it can do neither.
 
 ### Worker orders
 

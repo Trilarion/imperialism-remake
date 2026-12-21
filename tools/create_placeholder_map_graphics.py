@@ -19,7 +19,8 @@ Draws the placeholder graphics of the workers, structures and some terrain resou
 artwork exists. Every worker type gets its own clothing color, hat and tool, every structure its own simple building,
 so they can be told apart on the map. Workers are frames of constants.WORKFORCE_SIZE, the working animation has two of
 them side by side. Structures are drawn in the size the map shows them, so they are not scaled. Coal, ore and oil are
-drawn as symbols on the texture of the terrain they lie on.
+drawn as symbols on the texture of the terrain they lie on. The cursors for a selected worker show its tool where it
+can work and boot prints where it can only move to.
 """
 
 import math
@@ -467,10 +468,82 @@ def create_resource_image(terrain_file_name: str, draw) -> QtGui.QImage:
     return image
 
 
+# size of the cursors, the usual cursor size on desktops, the hot spot is in the center
+CURSOR_SIZE = 32
+
+# file names of the cursors shown where a worker can do its work, as in the standard rules, and the tool of the worker
+CURSORS = {
+    'cursor.engineer.build.construction': WORKERS['engineer'][3],
+    'cursor.prospector.explore': WORKERS['prospector'][3],
+    'cursor.farmer.build': WORKERS['farmer'][3],
+    'cursor.forester.build': WORKERS['forester'][3],
+    'cursor.miner.mine': WORKERS['miner'][3],
+    'cursor.rancher.build': WORKERS['rancher'][3],
+}
+
+# file name of the cursor shown where a worker can only move to
+MOVE_CURSOR = 'cursor.action.move'
+
+
+def _cursor_image() -> tuple[QtGui.QImage, QtGui.QPainter]:
+    """
+    Create a cursor image with a light disc as background, so the symbol on it can be seen on any terrain.
+
+    Returns:
+        The image and an active painter on it, the caller ends the painter.
+    """
+    image = _empty_image(CURSOR_SIZE, CURSOR_SIZE)
+    painter = _painter(image)
+    painter.setPen(QtCore.Qt.PenStyle.NoPen)
+    painter.setBrush(QtGui.QColor(255, 255, 255, 150))
+    center = CURSOR_SIZE / 2
+    painter.drawEllipse(QtCore.QPointF(center, center), center - 0.5, center - 0.5)
+    painter.setPen(QtGui.QPen(OUTLINE, 1.5))
+    return image, painter
+
+
+def create_tool_cursor(tool: str) -> QtGui.QImage:
+    """
+    Create the cursor showing the tool of a worker, shown where the worker can do its work.
+
+    Args:
+        tool: Name of the tool.
+
+    Returns:
+        The cursor image.
+    """
+    image, painter = _cursor_image()
+    center = CURSOR_SIZE / 2
+    # tools reach from y=6 below the hand to about y=-31 above it, the middle of that comes into the center
+    painter.translate(center, center)
+    painter.rotate(35)
+    painter.scale(0.72, 0.72)
+    painter.translate(0, 12)
+    _draw_tool(painter, tool)
+    painter.end()
+    return image
+
+
+def create_move_cursor() -> QtGui.QImage:
+    """
+    Create the cursor showing two boot prints, shown where a worker can only move to.
+
+    Returns:
+        The cursor image.
+    """
+    image, painter = _cursor_image()
+    painter.setBrush(QtGui.QColor('#5d4037'))
+    for x, y in ((10, 13), (19, 7)):
+        painter.drawEllipse(QtCore.QRectF(x, y, 6, 9))
+        painter.drawEllipse(QtCore.QRectF(x + 0.5, y + 10.5, 5, 5))
+    painter.end()
+    return image
+
+
 def run() -> None:
     """
-    Draw all placeholder graphics and write them into the workforce, structure and resource folders of the map
-    graphics.
+    Draw all placeholder graphics and write them into the workforce, structure, resource and cursor folders of the
+    map graphics.
 
     Raises:
         RuntimeError: Raised when an image cannot be written.
@@ -503,6 +576,9 @@ def run() -> None:
     for name, (terrain_file_name, draw) in RESOURCES.items():
         save(create_resource_image(terrain_file_name, draw), constants.GRAPHICS_TERRAIN_RESOURCES_FOLDER,
              '{}.png'.format(name))
+    for name, tool in CURSORS.items():
+        save(create_tool_cursor(tool), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(name))
+    save(create_move_cursor(), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(MOVE_CURSOR))
 
 
 if __name__ == '__main__':
