@@ -28,6 +28,10 @@ license: CC BY 2.5
 comment: icon.editor.(change_terrain|change_terrain_resource|nation_info|province_info).png and icon.mini.*.png
   are the unchanged 16x16 originals, all others are the originals doubled to 32x32 (nearest neighbour)
 
-files: icon.(back.startscreen|confirm).png
-source: Oxygen icon set
-license: GPL or something equivalent, need to investigate (TODO)
+files: icon.(back_to_startscreen|confirm).png
+source: https://invent.kde.org/frameworks/oxygen-icons (32x32/actions/application-exit.png and
+  32x32/actions/dialog-ok-apply.png, sources in scalable/actions/*.svgz)
+creator: Nuno Pinheiro, David Vignoni, David Miller, Johann Ollivier Lapeyre, Kenneth Wimer, Riccardo Iaconelli
+  and others (Oxygen Icon Theme)
+license: LGPL-3.0-or-later, text in LGPL-3.0.txt
+comment: unchanged originals
