@@ -4,15 +4,14 @@ License is CC-BY-SA 3.0 if not otherwise indicated
 
 - Veneteaou
   - resources/resource.*.png (except those listed below)
-  - terrains/terrain.*.png
-
-- Imperialism Remake team, based on terrains/terrain.sea.png by Veneteaou
-  - resources/resource.fish.png (placeholder)
+  - terrains/terrain.*.png (except terrain.sea.png)
 
 - Imperialism Remake team, placeholders drawn by tools/create_placeholder_map_graphics.py
   - structures/*.png
   - workforce/*.png
   - cursors/*.png
+  - terrains/terrain.sea.png
+  - resources/resource.fish.png
   - resources/resource.(coal|ore|oil.outer).png, drawn on terrains/terrain.(hills|swamp).outer.png by Veneteaou
 
 

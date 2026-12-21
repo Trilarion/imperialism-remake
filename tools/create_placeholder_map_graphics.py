@@ -15,16 +15,18 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Draws the placeholder graphics of the workers, structures and some terrain resources on the main map until real
+Draws the placeholder graphics of the workers, structures, sea and some terrain resources on the main map until real
 artwork exists. Every worker type gets its own clothing color, hat and tool, every structure its own simple building,
 so they can be told apart on the map. Workers are frames of constants.WORKFORCE_SIZE, the working animation has two of
 them side by side. Structures are drawn in the size the map shows them, so they are not scaled. Coal, ore and oil are
-drawn as symbols on the texture of the terrain they lie on. The cursors for a selected worker show its tool where it
+drawn as symbols on the texture of the terrain they lie on. The sea gets faint waves that continue across tiles, and
+the fish resource is drawn on that same sea texture. The cursors for a selected worker show its tool where it
 can work, boot prints where it can only move to and a red cross where it can do neither.
 """
 
 import math
 import os
+import random
 import sys
 
 from PySide6 import QtCore, QtGui
@@ -468,6 +470,90 @@ def create_resource_image(terrain_file_name: str, draw) -> QtGui.QImage:
     return image
 
 
+# base color of the sea and the colors of the lighter and darker wave strokes on it
+SEA_COLOR = '#abc6d9'
+WAVE_COLORS = (QtGui.QColor(201, 218, 230, 170), QtGui.QColor(151, 178, 198, 150))
+
+# number of wave strokes on a sea tile and the seed of their positions, so every run draws the same texture
+WAVE_COUNT = 12
+WAVE_SEED = 7
+
+# fish on a fish tile: center of the body, color and whether it swims to the left
+FISH = (((25, 21), '#5f7f99', False), ((56, 41), '#8fa9bb', True), ((23, 59), '#6f8fa8', False))
+
+
+def create_sea_texture() -> QtGui.QImage:
+    """
+    Create the texture of the sea, faint wave strokes on the base color. Every second row of the map is shifted by half
+    a tile, so the strokes are also drawn shifted by the offsets of the neighboring tiles: a stroke cut off at one
+    edge continues on the neighbor and the sea has no seams between tiles.
+
+    Returns:
+        The texture, in the size of a tile.
+    """
+    from imperialism_remake.base import constants
+
+    size = constants.TILE_SIZE
+    image = _empty_image(size, size)
+    image.fill(QtGui.QColor(SEA_COLOR))
+    painter = QtGui.QPainter(image)
+    painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+    # the neighbors to the left and right are a tile apart, those above and below half a tile shifted
+    offsets = [(a * size + b * size / 2, b * size) for a in range(-2, 3) for b in range(-1, 2)]
+    generator = random.Random(WAVE_SEED)
+    for index in range(WAVE_COUNT):
+        x, y = generator.uniform(0, size), generator.uniform(0, size)
+        length, height = generator.uniform(8, 14), generator.uniform(1.5, 3)
+        wave = QtGui.QPainterPath(QtCore.QPointF(x, y))
+        wave.quadTo(QtCore.QPointF(x + length / 2, y - height), QtCore.QPointF(x + length, y))
+        painter.setPen(QtGui.QPen(WAVE_COLORS[index % len(WAVE_COLORS)], 1.2, QtCore.Qt.PenStyle.SolidLine,
+                                  QtCore.Qt.PenCapStyle.RoundCap))
+        for dx, dy in offsets:
+            painter.drawPath(wave.translated(dx, dy))
+    painter.end()
+    return image
+
+
+def _draw_fish(painter: QtGui.QPainter, cx: float, cy: float, color: str, to_left: bool) -> None:
+    """
+    Draw a fish, seen from the side.
+
+    Args:
+        painter: The painter.
+        cx: Horizontal center of the body.
+        cy: Vertical center of the body.
+        color: Color of the fish.
+        to_left: Whether the fish swims to the left, otherwise it swims to the right.
+    """
+    painter.save()
+    painter.translate(cx, cy)
+    if to_left:
+        painter.scale(-1, 1)
+    painter.setPen(QtGui.QPen(QtGui.QColor('#425c75'), 1))
+    painter.setBrush(QtGui.QColor(color))
+    painter.drawPolygon(QtGui.QPolygonF([QtCore.QPointF(-9, 0), QtCore.QPointF(-15, -6), QtCore.QPointF(-15, 6)]))
+    painter.drawEllipse(QtCore.QPointF(1, 0), 11, 5.5)
+    painter.setBrush(QtGui.QColor('#203040'))
+    painter.drawEllipse(QtCore.QPointF(7, -1.5), 1, 1)
+    painter.restore()
+
+
+def create_fish_image() -> QtGui.QImage:
+    """
+    Create the image of the fish resource. Resource images cover the whole tile, so the fish are drawn on the texture
+    of the sea and stay inside the tile.
+
+    Returns:
+        The image, in the size of a tile.
+    """
+    image = create_sea_texture()
+    painter = _painter(image)
+    for (cx, cy), color, to_left in FISH:
+        _draw_fish(painter, cx, cy, color, to_left)
+    painter.end()
+    return image
+
+
 # size of the cursors, the usual cursor size on desktops, the hot spot is in the center
 CURSOR_SIZE = 32
 
@@ -563,8 +649,8 @@ def create_not_allowed_cursor() -> QtGui.QImage:
 
 def run() -> None:
     """
-    Draw all placeholder graphics and write them into the workforce, structure, resource and cursor folders of the
-    map graphics.
+    Draw all placeholder graphics and write them into the workforce, structure, resource, terrain and cursor folders
+    of the map graphics.
 
     Raises:
         RuntimeError: Raised when an image cannot be written.
@@ -601,6 +687,8 @@ def run() -> None:
         save(create_tool_cursor(tool), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(name))
     save(create_move_cursor(), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(MOVE_CURSOR))
     save(create_not_allowed_cursor(), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(NOT_ALLOWED_CURSOR))
+    save(create_sea_texture(), constants.GRAPHICS_TERRAINS_FOLDER, 'terrain.sea.png')
+    save(create_fish_image(), constants.GRAPHICS_TERRAIN_RESOURCES_FOLDER, 'resource.fish.png')
 
 
 if __name__ == '__main__':
