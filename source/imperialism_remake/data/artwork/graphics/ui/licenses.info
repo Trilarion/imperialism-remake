@@ -5,7 +5,7 @@ creator: Creator
 license: CC BY-SA 3.0
 comment: start.background.jpg based on photograph (PD), start.overlay.*.png are based on start.background.jpg
 
-file: icon.ico
+file: window.icon.ico
 source: http://openclipart.org/detail/171267/flag-of-ducal-prussia-by-hofnaar-171267
 creator: Trilarion
 license: CC BY-SA 3.0
@@ -15,13 +15,13 @@ file: loading.gif
 source: http://ajaxload.info/
 license: WTFPL (http://www.wtfpl.net/)
 
-files: icon.(add|backward|close|delete|edit|forward|help|home).png
+files: icon.(add|backward|close|delete|edit|forward|home).png
 source: http://www.famfamfam.com/lab/icons/silk/
 creator: Mark James
 license: CC BY 2.5
 
 files: icon.(diplomacy|industry|market|transport).button.png, icon.order_screen.*.png, icon.preferences.*.png,
-  icon.scenario.*.png, icon.lobby.*.png, icon.unit.*.png, icon.editor.*.png, icon.mini.*.png
+  icon.scenario.*.png, icon.lobby.*.png, icon.unit.*.png, icon.editor.*.png, icon.mini.*.png, icon.help.png
 source: http://www.famfamfam.com/lab/icons/silk/ (taken from the mirror https://github.com/legacy-icons/famfamfam-silk)
 creator: Mark James
 license: CC BY 2.5
