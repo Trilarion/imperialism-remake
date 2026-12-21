@@ -5,6 +5,8 @@ License is CC-BY-SA 3.0 if not otherwise indicated
 - Veneteaou
   - resources/resource.*.png (except those listed below)
   - terrains/terrain.*.png (except terrain.sea.png)
+  - the bottom pixel row of resources/resource.cotton.outer.png was replaced by that of
+    terrains/terrain.plains.png by the Imperialism Remake team, to remove a light line at the tile edge
 
 - Imperialism Remake team, placeholders drawn by tools/create_placeholder_map_graphics.py
   - structures/*.png
