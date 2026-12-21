@@ -25,6 +25,40 @@ Open questions:
 - How roads look where they cross rivers, and whether railroads, which come later, use the same
   approach.
 
+## Denser terrain inside areas
+
+Tiles inside a larger area of the same terrain or resource, such as a mountain range or a forest,
+should look denser and connect with their neighbors, so the area reads as one region instead of a
+group of single tiles.
+
+Current state:
+
+- Every land tile uses an "outer" image whose features sit in the middle and fade into the plains
+  texture at the edges, so it fits next to any land tile. Large areas therefore look like separate
+  islands of features on plains.
+- For desert, hills, mountains, swamp, tundra and the resources buffalo, cotton, forest, grain,
+  orchard, scrub forest and sheep there are unused "inner" images by the same artist
+  (`data/artwork/graphics/map/terrains/terrain.*.inner.png` and
+  `data/artwork/graphics/map/resources/resource.*.inner.png`), with denser features up to the edges.
+  No code or rule has ever referred to them.
+- The inner images do not join seamlessly with themselves. Measured as the mean color difference
+  between opposite edges, hills are nearly seamless (about 3), orchard, scrub forest, swamp and
+  buffalo show slight seams (11 to 16), desert, tundra, forest and sheep clear ones (22 to 32), and
+  mountains, grain and cotton strong ones (46 to 70). The outer images measure about 2.
+- Switching itself would be contained: `MainMap` picks the texture per tile, and the rules would
+  need a second file name per terrain and resource.
+
+Open questions:
+
+- When a tile counts as inside an area: all six neighbors of the same type, or fewer, and how
+  resources count that lie on a terrain of another type.
+- How to avoid the seams: reworking the inner images so they tile, blending at the edges when
+  drawing, or transition images between inner and outer tiles.
+- Whether the half tile shift of every second row needs images made for it, since a tile meets
+  its neighbors above and below at two different offsets.
+- Whether the outer images should also join up better with each other, for example cotton, whose
+  fields are cut off at the tile edges.
+
 ## Wiggly borders
 
 Province and nation borders should look less like the tile grid: still following the tile edges,
