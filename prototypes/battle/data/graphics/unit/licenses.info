@@ -1,2 +1,6 @@
-from the java version of imperialism remake (see http://remake.twelvepm.de/forum/)
+files: infantry.(charge|shoot|stand).png
+source: the Java version of Imperialism Remake (see http://remake.twelvepm.de/forum/)
 creator: Trapets (as credited for scaled copies of these images in the game's map artwork until 2026)
+license: CC BY-SA 3.0
+comment: the license is the default of the game's map artwork license file, where the scaled copies were credited
+  without naming another license

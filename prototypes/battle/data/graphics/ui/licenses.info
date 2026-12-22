@@ -1,0 +1,11 @@
+files: icon.(backward|forward|home).png
+source: http://www.famfamfam.com/lab/icons/silk/
+creator: Mark James
+license: CC BY 2.5
+comment: unchanged 16x16 originals, identical to the Silk icons the game used until 2026
+
+files: background2.png, defeat.png, general.png, retreat.png, target.png, victory.png
+source: placeholders drawn by tools/create_placeholder_battle_graphics.py
+creator: Imperialism Remake team
+license: CC BY-SA 3.0
+comment: replace images of unknown origin and license from 2015-2016

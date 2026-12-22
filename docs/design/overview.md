@@ -9,8 +9,8 @@ workflows belong in [the user manual](../manual/).
 
 - [Code and Documentation Style](style.md) defines repository documentation and Python conventions,
   including headings, wrapping, imports, docstrings, project organization, tests, and type checking.
-- [Artwork and Licenses](artwork.md) explains how to record the source and license of artwork and
-  identifies the license metadata stored with UI, map, and soundtrack assets.
+- [Artwork and Licenses](artwork.md) states which licenses new artwork must have, how to record
+  its source and license, and lists the license files of the game and the prototypes.
 - [Open Questions](open_questions.md) collects things we want in the future but have not planned
   yet, such as proper road graphics, with their current state and open questions.
 - [PySide6 bugs](pyside6_bugs.md) are bug reports for the PySide6 team about crashes: signals

@@ -40,3 +40,9 @@ The project is licensed under the GNU General Public License, version 3 or later
 
 Every Python file starts with the license header described in the
 [Python style guide](docs/design/style.md#license-header).
+
+New artwork (images, icons, sounds, music, fonts) is only accepted together with its source,
+creator and license in the matching `licenses.info`. The license must allow anyone to redistribute
+and modify the artwork and to distribute it with the game for any purpose, including commercially,
+so non-commercial, no-derivatives and personal-use-only licenses do not work. See
+[Artwork and Licenses](docs/design/artwork.md) for details.

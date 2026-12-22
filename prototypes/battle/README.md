@@ -23,4 +23,5 @@ as a reference when writing the missing modules.
 ## Artwork
 
 Each folder of artwork has a `licenses.info` describing the origin of its images. The unit images come from the
-Java version of Imperialism Remake. The origin of the images in `data/graphics/ui` is not recorded yet.
+Java version of Imperialism Remake. In `data/graphics/ui`, the arrow and home icons are Silk icons; the other images
+are placeholders drawn by `tools/create_placeholder_battle_graphics.py`.

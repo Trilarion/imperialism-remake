@@ -41,6 +41,15 @@ limited set of popular, well-known libraries. Propose every new dependency for e
 approval before adding it, explaining why it is needed, the alternatives considered, and what it
 replaces. Declare dependencies only in `pyproject.toml`.
 
+## Artwork Licenses
+
+Never add artwork (images, icons, sounds, music, fonts) without its license information in the
+matching `licenses.info`, in the same change. The license must allow redistribution, modification
+and distribution with the GPL-licensed game for any purpose, including commercial use; artwork of
+unknown origin, or under non-commercial, no-derivatives or personal-use-only terms, must not be
+added. Draw a placeholder instead. Details and the list of license files are in
+[Artwork and Licenses](docs/design/artwork.md).
+
 ## Text Encoding
 
 Generated text and documentation must preserve intended Unicode characters as UTF-8. Avoid mojibake
