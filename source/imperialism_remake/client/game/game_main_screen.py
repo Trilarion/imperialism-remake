@@ -91,10 +91,10 @@ class GameMainScreen(GenericScreen):
 
         self._workforce_widgets = {}
 
-        a = qt.create_action(tools.load_ui_icon('icon.scenario.load.png'), 'Load scenario', self,
+        a = qt.create_action(tools.load_ui_icon('icon.scenario.load.svg'), 'Load scenario', self,
                              self.load_scenario_dialog)
         self._toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.scenario.save.png'), 'Save scenario', self,
+        a = qt.create_action(tools.load_ui_icon('icon.scenario.save.svg'), 'Save scenario', self,
                              self.save_scenario_dialog)
         self._toolbar.addAction(a)
 

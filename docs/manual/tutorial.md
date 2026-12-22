@@ -48,8 +48,8 @@ rancher. If the scenario already contains workers for a nation, it starts with t
 
 The map of the game fills most of the screen. On the left are the mini map, which shows where you are on the map, the
 info panel with the tile under the cursor, the selected worker and the stock of your nation, and at the bottom the
-button that ends the turn. The toolbar at the top loads and saves games, shows this section of the manual and leaves
-the game for the start screen.
+button with the hourglass that ends the turn. The toolbar at the top loads and saves games, shows this section of the
+manual and leaves the game for the start screen.
 
 ### Moving workers
 

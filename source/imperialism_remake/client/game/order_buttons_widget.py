@@ -54,28 +54,28 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         buttons.setFixedHeight(BUTTON_WIDTH)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.transport.button.png'))
+        button.setIcon(tools.load_ui_icon('icon.transport.button.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._transport_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.industry.button.png'))
+        button.setIcon(tools.load_ui_icon('icon.industry.button.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._industry_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.market.button.png'))
+        button.setIcon(tools.load_ui_icon('icon.market.button.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._market_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.diplomacy.button.png'))
+        button.setIcon(tools.load_ui_icon('icon.diplomacy.button.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._diplomacy_clicked)
 

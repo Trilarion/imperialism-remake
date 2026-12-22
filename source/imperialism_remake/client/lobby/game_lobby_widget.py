@@ -66,11 +66,11 @@ class GameLobbyWidget(QtWidgets.QWidget):
         action_group = QtGui.QActionGroup(toolbar)
 
         # actions single player new/load
-        a = qt.create_action(tools.load_ui_icon('icon.lobby.single.new.png'),
+        a = qt.create_action(tools.load_ui_icon('icon.lobby.single.new.svg'),
                              'Start new single player scenario', action_group,
                              toggle_connection=self.toggled_single_player_scenario_selection, checkable=True)
         toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.lobby.single.load.png'),
+        a = qt.create_action(tools.load_ui_icon('icon.lobby.single.load.svg'),
                              'Continue saved single player scenario', action_group,
                              toggle_connection=self.toggled_single_player_load_scenario, checkable=True)
         toolbar.addAction(a)
@@ -78,11 +78,11 @@ class GameLobbyWidget(QtWidgets.QWidget):
         toolbar.addSeparator()
 
         # actions multi player
-        a = qt.create_action(tools.load_ui_icon('icon.lobby.network.png'),
+        a = qt.create_action(tools.load_ui_icon('icon.lobby.network.svg'),
                              'Show server lobby', action_group,
                              toggle_connection=self.toggled_server_lobby, checkable=True)
         toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.lobby.multiplayer-game.png'),
+        a = qt.create_action(tools.load_ui_icon('icon.lobby.multiplayer-game.svg'),
                              'Start or continue multiplayer scenario', action_group,
                              toggle_connection=self.toggled_multiplayer_scenario_selection, checkable=True)
         toolbar.addAction(a)

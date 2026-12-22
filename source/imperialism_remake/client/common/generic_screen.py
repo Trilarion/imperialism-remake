@@ -96,12 +96,12 @@ class GenericScreen(QtWidgets.QWidget):
         self._toolbar.addWidget(clock)
 
         # help and exit action
-        a = QtGui.QAction(tools.load_ui_icon('icon.help.png'), 'Show help', self)
+        a = QtGui.QAction(tools.load_ui_icon('icon.help.svg'), 'Show help', self)
         a.triggered.connect(partial(client.show_help_browser, path=constants.DOCUMENTATION_TUTORIAL_FILE,
                                     section=help_section))
         self._toolbar.addAction(a)
 
-        a = QtGui.QAction(tools.load_ui_icon('icon.back_to_startscreen.png'), 'Exit to main menu', self)
+        a = QtGui.QAction(tools.load_ui_icon('icon.back_to_startscreen.svg'), 'Exit to main menu', self)
         a.triggered.connect(self._exit)
         self._toolbar.addAction(a)
 

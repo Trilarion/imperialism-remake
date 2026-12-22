@@ -79,25 +79,25 @@ class PreferencesWidget(QtWidgets.QWidget):
         action_group = QtGui.QActionGroup(toolbar)
 
         # general preferences
-        action_general = qt.create_action(tools.load_ui_icon('icon.preferences.general.png'),
+        action_general = qt.create_action(tools.load_ui_icon('icon.preferences.general.svg'),
                                           'Show general preferences', action_group,
                                           toggle_connection=self._toggled_action_preferences_general, checkable=True)
         toolbar.addAction(action_general)
 
         # network preferences
-        a = qt.create_action(tools.load_ui_icon('icon.preferences.network.png'),
+        a = qt.create_action(tools.load_ui_icon('icon.preferences.network.svg'),
                              'Show network preferences', action_group,
                              toggle_connection=self._toggled_action_preferences_network, checkable=True)
         toolbar.addAction(a)
 
         # graphics preferences
-        a = qt.create_action(tools.load_ui_icon('icon.preferences.graphics.png'),
+        a = qt.create_action(tools.load_ui_icon('icon.preferences.graphics.svg'),
                              'Show graphics preferences', action_group,
                              toggle_connection=self._toggled_action_preferences_graphics, checkable=True)
         toolbar.addAction(a)
 
         # music preferences
-        a = qt.create_action(tools.load_ui_icon('icon.preferences.music.png'),
+        a = qt.create_action(tools.load_ui_icon('icon.preferences.music.svg'),
                              'Show music preferences', action_group,
                              toggle_connection=self._toggled_action_preferences_music, checkable=True)
         toolbar.addAction(a)
@@ -108,7 +108,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         toolbar.addWidget(spacer)
 
         # reset preferences
-        a = QtGui.QAction(tools.load_ui_icon('icon.preferences.reset.png'), 'Reset preferences', self)
+        a = QtGui.QAction(tools.load_ui_icon('icon.preferences.reset.svg'), 'Reset preferences', self)
         a.triggered.connect(self.reset_preferences)
         toolbar.addAction(a)
 
@@ -266,7 +266,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         toolbar.setIconSize(QtCore.QSize(24, 24))
         # show local server monitor
         toolbar.addAction(
-            qt.create_action(tools.load_ui_icon('icon.preferences.network.png'), 'Show local server monitor', toolbar))
+            qt.create_action(tools.load_ui_icon('icon.preferences.network.svg'), 'Show local server monitor', toolbar))
         layout.addLayout(qt.wrap_in_boxlayout(toolbar))
         tab_layout.addWidget(qt.wrap_in_groupbox(layout, 'Local Server'))
 
@@ -281,7 +281,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         toolbar = QtWidgets.QToolBar()
         toolbar.setIconSize(QtCore.QSize(24, 24))
         # connect to remote server
-        a = qt.create_action(tools.load_ui_icon('icon.preferences.network.png'), 'Connect/Disconnect to remote server',
+        a = qt.create_action(tools.load_ui_icon('icon.preferences.network.svg'), 'Connect/Disconnect to remote server',
                              toolbar, checkable=True)
         toolbar.addAction(a)
         layout.addLayout(qt.wrap_in_boxlayout(toolbar))

@@ -57,28 +57,28 @@ class UnitButtonsWidget(QtWidgets.QWidget):
         buttons.setFixedHeight(BUTTON_WIDTH)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.unit.disband.png'))
+        button.setIcon(tools.load_ui_icon('icon.unit.disband.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._disband_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.unit.next.png'))
+        button.setIcon(tools.load_ui_icon('icon.unit.next.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._next_unit_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.unit.done.png'))
+        button.setIcon(tools.load_ui_icon('icon.unit.done.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._done_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.unit.sleep.png'))
+        button.setIcon(tools.load_ui_icon('icon.unit.sleep.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._sleep_clicked)
 

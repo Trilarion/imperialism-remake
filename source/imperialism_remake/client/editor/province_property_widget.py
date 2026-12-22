@@ -50,9 +50,9 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
 
         # toolbar
         toolbar = QtWidgets.QToolBar()
-        a = qt.create_action(tools.load_ui_icon('icon.add.png'), 'Add province', toolbar, self.add_province)
+        a = qt.create_action(tools.load_ui_icon('icon.add.svg'), 'Add province', toolbar, self.add_province)
         toolbar.addAction(a)
-        self.remove_action = qt.create_action(tools.load_ui_icon('icon.delete.png'), 'Remove province', toolbar,
+        self.remove_action = qt.create_action(tools.load_ui_icon('icon.delete.svg'), 'Remove province', toolbar,
                                               self.remove_province)
         toolbar.addAction(self.remove_action)
         widget_layout.addLayout(qt.wrap_in_boxlayout(toolbar))

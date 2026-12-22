@@ -12,16 +12,16 @@ Short overview of the functionality of the game at current version 0.2.2.
 
   - The help is displayed in a browser on the running system, an implementation using QtWebEngine is available but not switched on
 
-- The preferences dialog has a toolbar with placeholder icons (not made yet, see the tooltips for meaning) switching the
+- The preferences dialog has a toolbar with generic Lucide icons (see the tooltips for meaning) switching the
   widget below and some basic stuff to configure
 
 - The editor screen allows to load the one scenario that is included (core/Europe1814.scenario), also a new scenario cac
   be created and an overview
-  about the nations and provinces can be seen (as a list in the dialogs shown when clicking on the placeholder icons in
+  about the nations and provinces can be seen (as a list in the dialogs shown when clicking on the icons in
   the toolbar), set terrain (context menu on the map) might not work yet, graphics like borders, rivers, terrain is very crude, navigating
   the mini map with updates of the map should work
 
-- The game lobby offers four tabs controlled by placeholder icons (start single player scenario inbuilt, load single player
+- The game lobby offers four tabs controlled by icons (start single player scenario inbuilt, load single player
   scenario, server game lobby, start multiplayer scenario)
 
   - Clicking on Europe1814 in the first tab shows a scenario preview which allows to select a nation and clicking on

@@ -106,7 +106,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
 
         # add the start button
         toolbar = QtWidgets.QToolBar()
-        toolbar.addAction(qt.create_action(tools.load_ui_icon('icon.confirm.png'), 'Start selected scenario', toolbar,
+        toolbar.addAction(qt.create_action(tools.load_ui_icon('icon.confirm.svg'), 'Start selected scenario', toolbar,
                                            trigger_connection=self.start_scenario_clicked))
         layout.addWidget(toolbar, 3, 0, 1, 2, alignment=QtCore.Qt.AlignmentFlag.AlignRight)
 

@@ -15,23 +15,9 @@ file: loading.gif
 source: http://ajaxload.info/
 license: WTFPL (http://www.wtfpl.net/)
 
-files: icon.(add|backward|close|delete|edit|forward|home).png
-source: http://www.famfamfam.com/lab/icons/silk/
-creator: Mark James
-license: CC BY 2.5
-
-files: icon.(diplomacy|industry|market|transport).button.png, icon.order_screen.*.png, icon.preferences.*.png,
-  icon.scenario.*.png, icon.lobby.*.png, icon.unit.*.png, icon.editor.*.png, icon.mini.*.png, icon.help.png
-source: http://www.famfamfam.com/lab/icons/silk/ (taken from the mirror https://github.com/legacy-icons/famfamfam-silk)
-creator: Mark James
-license: CC BY 2.5
-comment: icon.editor.(change_terrain|change_terrain_resource|nation_info|province_info).png and icon.mini.*.png
-  are the unchanged 16x16 originals, all others are the originals doubled to 32x32 (nearest neighbour)
-
-files: icon.(back_to_startscreen|confirm).png
-source: https://invent.kde.org/frameworks/oxygen-icons (32x32/actions/application-exit.png and
-  32x32/actions/dialog-ok-apply.png, sources in scalable/actions/*.svgz)
-creator: Nuno Pinheiro, David Vignoni, David Miller, Johann Ollivier Lapeyre, Kenneth Wimer, Riccardo Iaconelli
-  and others (Oxygen Icon Theme)
-license: LGPL-3.0-or-later, text in LGPL-3.0.txt
-comment: unchanged originals
+files: icon.*.svg
+source: https://lucide.dev (Lucide release 1.95.0, https://github.com/lucide-icons/lucide/releases/tag/1.95.0)
+creator: Lucide Icons and Contributors, icons derived from Feather by Cole Bemis
+license: ISC, the icons derived from Feather MIT, text in Lucide-LICENSE.txt
+comment: imported with tools/import_lucide_icons.py, which lists the original Lucide icon of each file; the outline
+  color currentColor is replaced by #1a1a1a

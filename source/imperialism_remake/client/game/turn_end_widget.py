@@ -44,7 +44,7 @@ class TurnEndWidget(QtWidgets.QWidget):
         logger.debug('__init__')
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.end_turn.png'))
+        button.setIcon(tools.load_ui_icon('icon.end_turn.svg'))
         button.setIconSize(QtCore.QSize(24, 24))
         button.clicked.connect(self._turn_end_clicked)
 

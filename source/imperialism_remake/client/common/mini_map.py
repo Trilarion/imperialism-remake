@@ -89,11 +89,11 @@ class MiniMap(QtWidgets.QWidget):
         # action group (only one of them can be checked at each time)
         action_group = QtGui.QActionGroup(self.toolbar)
         # political view in the beginning
-        a = qt.create_action(tools.load_ui_icon('icon.mini.political.png'), 'Show political view', action_group,
+        a = qt.create_action(tools.load_ui_icon('icon.mini.political.svg'), 'Show political view', action_group,
                              toggle_connection=self.switch_to_political_view, checkable=True)
         self.toolbar.addAction(a)
         # geographical view
-        a = qt.create_action(tools.load_ui_icon('icon.mini.geographical.png'), 'Show geographical view', action_group,
+        a = qt.create_action(tools.load_ui_icon('icon.mini.geographical.svg'), 'Show geographical view', action_group,
                              toggle_connection=self.switch_to_geographical_view, checkable=True)
         self.toolbar.addAction(a)
         self.mode = constants.OverviewMapMode.POLITICAL
@@ -162,13 +162,13 @@ class MiniMap(QtWidgets.QWidget):
                 for province in provinces:
                     tiles.extend(self.scenario.server_scenario.province_property(province,
                                                                                  constants.ProvinceProperty.TILES))
-                # get rectangular path for each tile
+                # get rectangular path for each tile, in tile units where shared edges of neighbours are exactly equal
                 path = QtGui.QPainterPath()
                 for tile in tiles:
                     sx, sy = scene_position(*tile)
-                    path.addRect(sx * tile_size, sy * tile_size, tile_size, tile_size)
-                # simply (creates outline)
-                path = path.simplified()
+                    path.addRect(sx, sy, 1, 1)
+                # simplify (creates outline), then scale; scaling first leaves rounding slits that the pen draws as lines
+                path = QtGui.QTransform.fromScale(tile_size, tile_size).map(path.simplified())
                 # create a brush from the color
                 brush = QtGui.QBrush(color)
                 item = self.scene.addPath(path, brush=brush)  # will use the default pen for outline
@@ -194,14 +194,14 @@ class MiniMap(QtWidgets.QWidget):
                 for row in range(0, rows):
                     t = self.scenario.server_scenario.terrain_at(column, row)
                     if t != 0:
-                        # not for sea
+                        # not for sea, in tile units where shared edges of neighbours are exactly equal
                         sx, sy = scene_position(column, row)
-                        paths[t].addRect(sx * tile_size, sy * tile_size, tile_size, tile_size)
+                        paths[t].addRect(sx, sy, 1, 1)
             colors = {1: QtCore.Qt.GlobalColor.green, 2: QtCore.Qt.GlobalColor.darkGreen, 3: QtCore.Qt.GlobalColor.darkGray, 4: QtCore.Qt.GlobalColor.white,
                       5: QtCore.Qt.GlobalColor.darkYellow, 6: QtCore.Qt.GlobalColor.yellow}
             for t in paths:
-                path = paths[t]
-                path = path.simplified()
+                # simplify, then scale; scaling first leaves rounding slits
+                path = QtGui.QTransform.fromScale(tile_size, tile_size).map(paths[t].simplified())
                 brush = QtGui.QBrush(colors[t])
                 item = self.scene.addPath(path, brush=brush, pen=qt.TRANSPARENT_PEN)
                 item.setZValue(1)

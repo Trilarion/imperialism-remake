@@ -53,20 +53,20 @@ class BrowserWidget(QtWidgets.QWidget):
 
         # create actions, connect to methods, add to tool bar
         action_home = QtGui.QAction(self)
-        action_home.setIcon(icon_provider('icon.home.png'))
+        action_home.setIcon(icon_provider('icon.home.svg'))
         action_home.setToolTip('Home')
         action_home.triggered.connect(self.home)
         tool_bar.addAction(action_home)
 
         action_backward = QtGui.QAction(self)
         action_backward.setEnabled(False)  # initially not enabled
-        action_backward.setIcon(icon_provider('icon.backward.png'))
+        action_backward.setIcon(icon_provider('icon.backward.svg'))
         tool_bar.addAction(action_backward)
         self.action_backward = action_backward
 
         action_forward = QtGui.QAction(self)
         action_forward.setEnabled(False)  # initially not enabled
-        action_forward.setIcon(icon_provider('icon.forward.png'))
+        action_forward.setIcon(icon_provider('icon.forward.svg'))
         tool_bar.addAction(action_forward)
         self.action_forward = action_forward
 

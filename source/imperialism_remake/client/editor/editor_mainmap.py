@@ -92,7 +92,7 @@ class EditorMainMap(MainMap):
         menu = QtWidgets.QMenu(self)
 
         # change terrain
-        a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain.png'), 'Set terrain', self,
+        a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain.svg'), 'Set terrain', self,
                              partial(self.change_terrain.emit, column, row))
         menu.addAction(a)
 
@@ -128,7 +128,7 @@ class EditorMainMap(MainMap):
             row: Row of the tile.
         """
         has_fish = self.scenario.server_scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value
-        a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'),
+        a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                              'Remove fish' if has_fish else 'Add fish', self,
                              partial(self._set_fish_event, column, row, not has_fish))
         menu.addAction(a)
@@ -184,13 +184,13 @@ class EditorMainMap(MainMap):
                 break
 
         if on_workforce:
-            a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'),
+            a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                                  'Delete ' + str(on_workforce.get_type()),
                                  self,
                                  partial(self.remove_workforce_event.emit, on_workforce))
             menu.addAction(a)
         else:
-            a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'),
+            a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                                  'Add worker',
                                  self,
                                  partial(self.add_workforce_event.emit, row, column))
@@ -214,13 +214,13 @@ class EditorMainMap(MainMap):
                 continue
             name = direction.name.lower().replace('_', '-')
             if server_scenario.has_road((row, column), (neighbor[1], neighbor[0])):
-                a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'),
+                a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                                      'Remove road to ' + name, self,
                                      partial(self._remove_road_event, column, row, neighbor))
                 menu.addAction(a)
             elif (server_scenario.is_on_road(neighbor[1], neighbor[0])
                   or server_scenario.town_location(server_scenario.province_at(*neighbor)) == neighbor):
-                a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'),
+                a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                                      'Connect road to ' + name, self,
                                      partial(self._connect_road_event, column, row, neighbor))
                 menu.addAction(a)
@@ -263,7 +263,7 @@ class EditorMainMap(MainMap):
         for river in rivers:
             if len(river['tiles']) > 0:
                 if river['tiles'][0][0] == column and river['tiles'][0][1] == row:
-                    a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'), 'Remove river',
+                    a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.svg'), 'Remove river',
                                          self,
                                          partial(self._remove_river_event, column, row, river['tiles']))
                     menu.addAction(a)
@@ -279,7 +279,7 @@ class EditorMainMap(MainMap):
                 if len(river['tiles']) > 0:
                     neighbors = self.scenario.server_scenario.neighbored_tiles(column, row)
                     if river['tiles'][0] in neighbors:
-                        a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'), 'Add river',
+                        a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.svg'), 'Add river',
                                              self,
                                              partial(self._add_river_event, column, row, river['tiles']))
                         menu.addAction(a)
@@ -293,7 +293,7 @@ class EditorMainMap(MainMap):
                     sea_tiles.append([neighbor[0], neighbor[1]])
 
             if len(sea_tiles) > 0:
-                a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'),
+                a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                                      'Start river from Sea (random tail)',
                                      self,
                                      partial(self._start_river_event, column, row, sea_tiles))
@@ -354,7 +354,7 @@ class EditorMainMap(MainMap):
             province: Value used for province.
             row: Value used for row.
         """
-        a = qt.create_action(tools.load_ui_icon('icon.editor.nation_info.png'), 'Set nation', self,
+        a = qt.create_action(tools.load_ui_icon('icon.editor.nation_info.svg'), 'Set nation', self,
                              partial(self.set_nation_event.emit, row, column, nation, province))
         menu.addAction(a)
 
@@ -372,7 +372,7 @@ class EditorMainMap(MainMap):
         """
         nation = self.scenario.server_scenario.nation_at(row, column)
         if nation is not None:
-            a = qt.create_action(tools.load_ui_icon('icon.editor.nation_info.png'), 'Nation info', self,
+            a = qt.create_action(tools.load_ui_icon('icon.editor.nation_info.svg'), 'Nation info', self,
                                  partial(self.nation_info.emit, nation))
             menu.addAction(a)
         return nation
@@ -391,7 +391,7 @@ class EditorMainMap(MainMap):
         """
         province = self.scenario.server_scenario.province_at(column, row)
         if province is not None:
-            a = qt.create_action(tools.load_ui_icon('icon.editor.province_info.png'), 'Province info', self,
+            a = qt.create_action(tools.load_ui_icon('icon.editor.province_info.svg'), 'Province info', self,
                                  partial(self.province_info.emit, province))
             menu.addAction(a)
         return province
@@ -408,7 +408,7 @@ class EditorMainMap(MainMap):
         """
         if province is None or self.scenario.server_scenario.town_location(province) == [column, row]:
             return
-        a = qt.create_action(tools.load_ui_icon('icon.editor.province_info.png'), 'Set town', self,
+        a = qt.create_action(tools.load_ui_icon('icon.editor.province_info.svg'), 'Set town', self,
                              partial(self._set_town_event, column, row, province))
         menu.addAction(a)
 
@@ -434,7 +434,7 @@ class EditorMainMap(MainMap):
             menu: Value used for menu.
             row: Value used for row.
         """
-        a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.png'), 'Set resource', self,
+        a = qt.create_action(tools.load_ui_icon('icon.editor.change_terrain_resource.svg'), 'Set resource', self,
                              partial(self.change_terrain_resource.emit, column, row))
         menu.addAction(a)
 

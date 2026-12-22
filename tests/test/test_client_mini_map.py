@@ -21,7 +21,7 @@ Tests the size of the mini map and how clicks in it move the visible part of the
 import types
 
 import pytest
-from PySide6 import QtCore
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.common.mini_map import MAXIMAL_HEIGHT, MiniMap
@@ -99,3 +99,40 @@ def test_click_moves_tracker(qtbot, columns: int, rows: int) -> None:
     _click(qtbot, mini_map, -10, 0.5 * rect.height())
 
     assert sent[-1] == pytest.approx((0, 0.4), abs=tolerance)
+
+
+@pytest.mark.parametrize('geographical', [False, True])
+def test_outlines_only_run_along_borders(qtbot, geographical: bool) -> None:
+    """
+    Every horizontal outline edge of a nation (political view) or terrain (geographical view) has it on one side only.
+
+    Merging tile rectangles in scaled coordinates left rounding slits inside the shapes, which the pen drew as lines.
+    """
+    server_scenario = ServerScenario.from_file(constants.extend(constants.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'))
+    mini_map = MiniMap(types.SimpleNamespace(server_scenario=server_scenario))
+    qtbot.addWidget(mini_map)
+    mini_map.show()
+    qtbot.waitExposed(mini_map)
+    if geographical:
+        mini_map.switch_to_geographical_view(True)
+    else:
+        mini_map.redraw()
+    tile_size = mini_map.scene.sceneRect().height() / server_scenario[constants.ScenarioProperty.MAP_ROWS]
+    to_tiles = QtGui.QTransform.fromScale(1 / tile_size, 1 / tile_size)
+
+    outlines = [item for item in mini_map.scene_items
+                if isinstance(item, QtWidgets.QGraphicsPathItem) and item.zValue() == 1]
+    shapes = len(server_scenario.rules.terrain_settings) - 1 if geographical else len(list(server_scenario.nations()))
+    assert len(outlines) == shapes
+    for item in outlines:
+        outline = to_tiles.map(item.path())
+        filled = QtGui.QPainterPath(outline)
+        filled.setFillRule(QtCore.Qt.FillRule.WindingFill)
+        for polygon in outline.toSubpathPolygons():
+            points = list(polygon)
+            for start, end in zip(points, points[1:]):
+                if abs(start.y() - end.y()) < 1e-6 and abs(start.x() - end.x()) > 1e-6:
+                    middle = (start.x() + end.x()) / 2
+                    above = filled.contains(QtCore.QPointF(middle, start.y() - 0.25))
+                    below = filled.contains(QtCore.QPointF(middle, start.y() + 0.25))
+                    assert above != below, f'outline edge inside a shape at row {start.y():.3f}'

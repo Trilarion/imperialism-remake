@@ -55,9 +55,9 @@ class NationPropertiesWidget(QtWidgets.QWidget):
 
         # toolbar
         toolbar = QtWidgets.QToolBar()
-        a = qt.create_action(tools.load_ui_icon('icon.add.png'), 'Add nation', toolbar, self.add_nation)
+        a = qt.create_action(tools.load_ui_icon('icon.add.svg'), 'Add nation', toolbar, self.add_nation)
         toolbar.addAction(a)
-        self.remove_action = qt.create_action(tools.load_ui_icon('icon.delete.png'), 'Remove nation', toolbar,
+        self.remove_action = qt.create_action(tools.load_ui_icon('icon.delete.svg'), 'Remove nation', toolbar,
                                               self.remove_nation)
         toolbar.addAction(self.remove_action)
         widget_layout.addLayout(qt.wrap_in_boxlayout(toolbar))

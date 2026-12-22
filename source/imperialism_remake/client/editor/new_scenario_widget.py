@@ -104,7 +104,7 @@ class NewScenarioWidget(QtWidgets.QWidget):
         # add confirmation button
         layout = QtWidgets.QHBoxLayout()
         toolbar = QtWidgets.QToolBar()
-        a = qt.create_action(tools.load_ui_icon('icon.confirm.png'), 'Create new scenario', toolbar, self.on_ok)
+        a = qt.create_action(tools.load_ui_icon('icon.confirm.svg'), 'Create new scenario', toolbar, self.on_ok)
         toolbar.addAction(a)
         layout.addStretch()
         layout.addWidget(toolbar)

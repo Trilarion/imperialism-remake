@@ -48,7 +48,7 @@ class GameLeftInfoPanel(QtWidgets.QWidget):
         self._client = client
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.back_to_startscreen.png'))
+        button.setIcon(tools.load_ui_icon('icon.back_to_startscreen.svg'))
         button.clicked.connect(self._exit_clicked)
         button.setFixedSize(32, 32)
 

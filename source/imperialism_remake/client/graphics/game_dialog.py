@@ -86,13 +86,13 @@ class GameDialog(QtWidgets.QWidget):
 
         # if help call back is given, add help icon
         if help_callback:
-            help_action = QtGui.QAction(tools.load_ui_icon('icon.help.png'), 'Help', title_bar)
+            help_action = QtGui.QAction(tools.load_ui_icon('icon.help.svg'), 'Help', title_bar)
             help_action.triggered.connect(help_callback)
             title_bar.addAction(help_action)
 
         self.close_callback = close_callback
         # the close button always calls self.close (but in closeEvent we call the close callback if existing)
-        close_action = QtGui.QAction(tools.load_ui_icon('icon.close.png'), 'Close', title_bar)
+        close_action = QtGui.QAction(tools.load_ui_icon('icon.close.svg'), 'Close', title_bar)
         close_action.triggered.connect(self.close)
         title_bar.addAction(close_action)
 
