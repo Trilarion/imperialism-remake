@@ -15,58 +15,12 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-General utility functions (not graphics related) only based on Python or common libraries (not Qt) and not specific
-to the project.
+Reading and writing files, also with JSON content, in zip archives.
 """
+
 import json
 import zipfile
-from enum import Enum
 import typing
-
-
-def read_as_json(file_name: str) -> typing.Any:
-    """
-    Read a JSON value from a UTF-8 encoded file.
-
-    Args:
-        file_name: File to read.
-
-    Returns:
-        The decoded JSON value.
-    """
-    with open(file_name, encoding='utf-8') as file:
-        return json.load(file)
-
-
-def write_as_json(file_name: str, value: typing.Any) -> None:
-    """
-    Write a value as indented, UTF-8 encoded JSON.
-
-    Args:
-        file_name: File to write.
-        value: JSON-serializable value.
-    """
-    with open(file_name, 'w', encoding='utf-8') as file:
-        json.dump(value, file, ensure_ascii=False, indent=2)
-        file.write('\n')
-
-
-class AutoNumberedEnum(Enum):
-    """
-    Enum that is automatically numbered with increasing integers. Automatically ensures uniqueness of values.
-    """
-
-    def __new__(cls):
-        """
-        Create an instance.
-
-        Returns:
-            Result produced by this operation.
-        """
-        value = len(cls.__members__) + 1
-        obj = object.__new__(cls)
-        obj._value_ = value
-        return obj
 
 
 class ZipArchiveReader:
@@ -171,72 +125,3 @@ class ZipArchiveWriter:
         """
         if hasattr(self, 'zip'):
             self.zip.close()
-
-
-class List2D:
-    """
-    Implements an 2D array with getter and setter for two indices (x,y). Based on a list but with a mapping of the
-    two-dimensional indices into a one-dimensional index.
-    """
-
-    def __init__(self, dimension) -> None:
-        """
-        Creates an empty array with a given 2D dimension (tuple - width/height).
-
-        Args:
-            dimension: Dimension
-        """
-        # create empty list
-        size = dimension[0] * dimension[1]
-        self._array = [0] * size
-        # store dimension
-        self.dimension = dimension
-
-    def get(self, x, y):
-        """
-        Returns the element at position (x,y).
-
-        Args:
-            x: x position
-            y: y position
-
-        Returns:
-            value
-        """
-        index = x + self.dimension[0] * y
-        return self._array[index]
-
-    def set(self, x, y, v) -> None:
-        """
-        Sets the element at position (x,y).
-
-        Args:
-            x: x position
-            y: y position
-            v: value
-        """
-        index = x + self.dimension[0] * y
-        self._array[index] = v
-
-
-def index_of_element(sequence, element):
-    """
-    Finds the index of a certain element in a list. Returns the index of the first occurrence or ValueError if the
-    element is not contained in the list. Raises a ValueError if the element is not contained in the sequence.
-
-    Note: This is a slow operation (O(n)).
-
-    Args:
-        sequence: iterable
-        element: single element
-
-    Returns:
-        the index of the element
-
-    Raises:
-        ValueError: Raised when the operation cannot complete.
-    """
-    for index, e in enumerate(sequence):
-        if e == element:
-            return index
-    raise ValueError('element not contained in sequence')

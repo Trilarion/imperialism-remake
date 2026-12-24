@@ -23,7 +23,8 @@ import logging
 from PySide6 import QtWidgets
 
 from imperialism_remake.base import constants
-from imperialism_remake.lib import qt, utils
+from imperialism_remake.lib import qt
+from imperialism_remake.lib.common import sequences
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -92,9 +93,9 @@ class SetNationWidget(QtWidgets.QWidget):
         # show the current nation and province of the tile, nothing is selected without them
         self._shown_nation_index = -1
         if nation is not None:
-            self._show_nation(utils.index_of_element(self.nations, nation))
+            self._show_nation(sequences.index_of_element(self.nations, nation))
             provinces = self.scenario.server_scenario.provinces_of_nation(nation)
-            self.provinces_combobox.setCurrentIndex(utils.index_of_element(provinces, province))
+            self.provinces_combobox.setCurrentIndex(sequences.index_of_element(provinces, province))
 
     def reset_content(self) -> None:
         """

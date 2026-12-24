@@ -26,7 +26,7 @@ from imperialism_remake.client.config.configuration import (
     SoundtrackConfiguration,
     StartScreenMap,
 )
-from imperialism_remake.lib import utils
+from imperialism_remake.lib.common import json_files
 
 
 def test_builtin_client_metadata_is_valid() -> None:
@@ -34,10 +34,10 @@ def test_builtin_client_metadata_is_valid() -> None:
     Validate the soundtrack and start-screen JSON resources.
     """
     soundtrack = SoundtrackConfiguration.model_validate(
-        utils.read_as_json(constants.SOUNDTRACK_JSON_FILE)
+        json_files.read_as_json(constants.SOUNDTRACK_JSON_FILE)
     )
     start_screen = StartScreenMap.model_validate(
-        utils.read_as_json(constants.START_SCREEN_MAP_FILE)
+        json_files.read_as_json(constants.START_SCREEN_MAP_FILE)
     )
 
     assert soundtrack.tracks[0].filename == '01 Imperialism Theme.ogg'

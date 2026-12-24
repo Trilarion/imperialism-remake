@@ -31,17 +31,19 @@ import uuid
 import pydantic
 
 from imperialism_remake.base import constants
-from imperialism_remake.lib import utils
-from imperialism_remake.server.models import goods as goods_module
-from imperialism_remake.server.models import materials as materials_module
-from imperialism_remake.server.models import nation_asset as nation_asset_module
-from imperialism_remake.server.models import prospector_resource_state as prospector_resource_state_module
-from imperialism_remake.server.models import raw_resource_type as raw_resource_type_module
-from imperialism_remake.server.models import structure as structure_module
-from imperialism_remake.server.models import structure_type as structure_type_module
-from imperialism_remake.server.models import workforce as workforce_module
-from imperialism_remake.server.models import workforce_action as workforce_action_module
-from imperialism_remake.server.models import workforce_type as workforce_type_module
+from imperialism_remake.lib.common import zip_archives
+from imperialism_remake.server.models import (
+    goods as goods_module,
+    materials as materials_module,
+    nation_asset as nation_asset_module,
+    prospector_resource_state as prospector_resource_state_module,
+    raw_resource_type as raw_resource_type_module,
+    structure as structure_module,
+    structure_type as structure_type_module,
+    workforce as workforce_module,
+    workforce_action as workforce_action_module,
+    workforce_type as workforce_type_module,
+)
 
 #: version of the archive format, increase it when the format changes incompatibly
 FORMAT_VERSION = 1
@@ -577,7 +579,7 @@ class ScenarioArchive(_Record):
         Returns:
             The archive content.
         """
-        reader = utils.ZipArchiveReader(file_name)
+        reader = zip_archives.ZipArchiveReader(file_name)
         return cls(properties=PropertiesRecord.model_validate(reader.read_as_json(constants.SCENARIO_FILE_PROPERTIES)),
                    maps=MapsRecord.model_validate(reader.read_as_json(constants.SCENARIO_FILE_MAPS)),
                    provinces=reader.read_as_json(constants.SCENARIO_FILE_PROVINCES),
@@ -596,7 +598,7 @@ class ScenarioArchive(_Record):
         """
         temporary_file = file_name + '.tmp'
         try:
-            writer = utils.ZipArchiveWriter(temporary_file)
+            writer = zip_archives.ZipArchiveWriter(temporary_file)
             try:
                 writer.write_as_json(constants.SCENARIO_FILE_PROPERTIES, self.properties.model_dump(mode='json'))
                 writer.write_as_json(constants.SCENARIO_FILE_MAPS, self.maps.model_dump(mode='json'))
@@ -623,7 +625,7 @@ def read_properties(file_name: str) -> dict:
     Returns:
         Properties keyed by constants.ScenarioProperty.
     """
-    reader = utils.ZipArchiveReader(file_name)
+    reader = zip_archives.ZipArchiveReader(file_name)
     return PropertiesRecord.model_validate(reader.read_as_json(constants.SCENARIO_FILE_PROPERTIES)).to_runtime()
 
 

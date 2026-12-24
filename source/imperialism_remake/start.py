@@ -74,7 +74,7 @@ def main() -> None:
 
     # import imperialism remake modules
     from imperialism_remake.base import constants, switches, tools
-    from imperialism_remake.client.config import config_log
+    from imperialism_remake.lib.common import logging_setup
 
     # user folder
     user_folder = constants.get_user_directory()
@@ -85,7 +85,8 @@ def main() -> None:
 
     # determine DEBUG_MODE from runtime arguments and configure logging before the first message
     switches.DEBUG_MODE = get_arguments().debug
-    logging.config.dictConfig(config_log.log_config(switches.DEBUG_MODE))
+    log_file = os.path.join(user_folder, 'remake_client.log')
+    logging.config.dictConfig(logging_setup.log_config(switches.DEBUG_MODE, log_file))
     logger = logging.getLogger()
 
     logger.info('user data stored in: {}'.format(user_folder))

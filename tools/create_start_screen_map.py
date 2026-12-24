@@ -33,8 +33,8 @@ if __name__ == '__main__':
         StartScreenAction,
         StartScreenMap,
     )
-    from imperialism_remake.lib import utils
     from imperialism_remake.base import constants
+    from imperialism_remake.lib.common import json_files
 
     hot_areas = StartScreenMap.model_validate({
         'exit': StartScreenAction(
@@ -77,4 +77,4 @@ if __name__ == '__main__':
     # write
     file_name = constants.START_SCREEN_MAP_FILE
     print('write to {}'.format(file_name))
-    utils.write_as_json(file_name, hot_areas.model_dump(mode='json'))
+    json_files.write_as_json(file_name, hot_areas.model_dump(mode='json'))

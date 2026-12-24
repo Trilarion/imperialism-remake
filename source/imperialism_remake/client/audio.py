@@ -25,7 +25,8 @@ from PySide6 import QtCore, QtMultimedia
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.config.configuration import SoundtrackConfiguration
-from imperialism_remake.lib import utils, qt
+from imperialism_remake.lib import qt
+from imperialism_remake.lib.common import json_files
 
 
 class SoundtrackPlaylist(QtCore.QObject):
@@ -121,7 +122,7 @@ def load_soundtrack_playlist() -> None:
 
     soundtrack_playlist = SoundtrackPlaylist()
     data = SoundtrackConfiguration.model_validate(
-        utils.read_as_json(constants.SOUNDTRACK_JSON_FILE)
+        json_files.read_as_json(constants.SOUNDTRACK_JSON_FILE)
     )
 
     for entry in data.tracks:

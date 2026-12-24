@@ -23,7 +23,7 @@ import typing
 
 import pydantic
 
-from imperialism_remake.lib import utils
+from imperialism_remake.lib.common import json_files
 from imperialism_remake.server.models.goods import Goods
 from imperialism_remake.server.models.materials import Materials
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
@@ -188,7 +188,7 @@ class ScenarioRules(pydantic.BaseModel):
         Returns:
             Validated scenario rules.
         """
-        return cls.model_validate(utils.read_as_json(file_name))
+        return cls.model_validate(json_files.read_as_json(file_name))
 
     def terrain(self, terrain_id: TerrainType) -> TerrainSetting:
         """

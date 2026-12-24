@@ -25,7 +25,7 @@ from PySide6 import QtCore
 import pydantic
 
 from imperialism_remake.base import constants, tools
-from imperialism_remake.lib import utils
+from imperialism_remake.lib.common import json_files
 
 
 def test_load_and_save_application_preferences(tmp_path) -> None:
@@ -36,7 +36,7 @@ def test_load_and_save_application_preferences(tmp_path) -> None:
         tmp_path: Value used for tmp path.
     """
     file_name = tmp_path / 'preferences.json'
-    utils.write_as_json(
+    json_files.write_as_json(
         str(file_name),
         {
             'LOCALSERVER_NAME': 'Test server',
@@ -69,7 +69,7 @@ def test_invalid_preference_is_reported(tmp_path) -> None:
         tmp_path: Value used for tmp path.
     """
     file_name = tmp_path / 'preferences.json'
-    utils.write_as_json(str(file_name), {'SOUNDTRACK_VOLUME': 101})
+    json_files.write_as_json(str(file_name), {'SOUNDTRACK_VOLUME': 101})
 
     with pytest.raises(pydantic.ValidationError):
         tools.load_options(str(file_name))

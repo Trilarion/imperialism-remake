@@ -24,10 +24,26 @@ import os
 
 from PySide6 import QtCore
 
-from imperialism_remake.server import server_config_log
+from imperialism_remake.base import constants
+from imperialism_remake.lib.common import logging_setup
 from imperialism_remake.server.server_manager import ServerManager
 
 logger: logging.Logger = logging.getLogger(__name__)
+
+
+def log_config(debug: bool) -> dict:
+    """
+    The logging configuration of the server process. The log files are in the user folder.
+
+    Args:
+        debug: Whether debug mode is on.
+
+    Returns:
+        The configuration dictionary for logging.config.dictConfig.
+    """
+    user_folder = constants.get_user_directory()
+    return logging_setup.log_config(debug, os.path.join(user_folder, 'remake_server.log'),
+                                    os.path.join(user_folder, 'remake_server_error.log'))
 
 
 class ServerProcess(multiprocessing.Process):
@@ -52,7 +68,7 @@ class ServerProcess(multiprocessing.Process):
         """
         Runs the server process by starting its own QCoreApplication.
         """
-        logging.config.dictConfig(server_config_log.log_config(self.debug))
+        logging.config.dictConfig(log_config(self.debug))
 
         app = QtCore.QCoreApplication([])
 

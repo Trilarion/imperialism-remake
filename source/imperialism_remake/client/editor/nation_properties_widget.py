@@ -22,9 +22,10 @@ import logging
 
 from PySide6 import QtWidgets, QtGui
 
-from imperialism_remake.base import tools, constants
+from imperialism_remake.base import constants, tools
 from imperialism_remake.client.editor import name_input
-from imperialism_remake.lib import qt, utils
+from imperialism_remake.lib import qt
+from imperialism_remake.lib.common import sequences
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -110,7 +111,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
 
         # select initial nation if given
         if initial_nation is not None:
-            index = utils.index_of_element(self.nations, initial_nation)
+            index = sequences.index_of_element(self.nations, initial_nation)
             self.nation_combobox.setCurrentIndex(index)
 
     def show_color_picker(self) -> None:
@@ -247,7 +248,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
 
             # reset content
             self.reset_content()
-            self.nation_combobox.setCurrentIndex(utils.index_of_element(self.nations, nation))
+            self.nation_combobox.setCurrentIndex(sequences.index_of_element(self.nations, nation))
 
     def remove_nation(self) -> None:
         """

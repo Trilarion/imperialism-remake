@@ -27,19 +27,21 @@ SOURCE_FOLDER = pathlib.Path(__file__).resolve().parents[2] / 'source'
 ROOT_PACKAGE = 'imperialism_remake'
 PACKAGE_FOLDER = SOURCE_FOLDER / ROOT_PACKAGE
 
-#: every package with the packages it may import, a module belongs to the longest matching entry;
-#: imports inside an entry are always allowed
+#: every package with the packages it may import, including their subpackages; a module belongs to the longest
+#: matching entry, imports inside an entry are always allowed
 ALLOWED_IMPORTS: dict[str, set[str]] = {
     'lib': set(),
+    'lib.common': set(),
     'version': set(),
     'base': {'lib', 'version'},
     'server': {'base', 'lib'},
     'client': {'base', 'lib', 'version'},
-    'start': {'base', 'client', 'server', 'version'},
+    'start': {'base', 'client', 'lib', 'server', 'version'},
 }
 
 #: every package that may use only some of the PySide6 modules, the others may use all of them
 ALLOWED_QT_MODULES: dict[str, set[str]] = {
+    'lib.common': set(),
     'version': set(),
     'server': {'QtCore', 'QtNetwork'},
 }
@@ -179,8 +181,8 @@ def test_packages_import_only_what_they_may() -> None:
     for module, path in modules.items():
         package = _entry(module, ALLOWED_IMPORTS)
         for imported in _imported_modules(path, modules):
-            imported_package = _entry(imported, ALLOWED_IMPORTS)
-            if imported_package != package and imported_package not in ALLOWED_IMPORTS[package]:
+            if (_entry(imported, ALLOWED_IMPORTS) != package
+                    and _entry(imported, ALLOWED_IMPORTS[package]) is None):
                 violations.add((module, imported))
 
     new = sorted(violations - KNOWN_VIOLATIONS)

@@ -7,6 +7,7 @@ page is the contract for them: what each package contains and what it may import
 ## Packages
 
 - `lib` is general code that knows nothing about the game. It could be used by another project.
+  - `lib.common` needs neither Qt nor any other package: files, enums, sequences and logging.
 - `base` contains paths, options, scenario keys and the message envelope shared by client and server.
 - `server` contains the server process, the scenario and its rules, and the processing of turns.
 - `client` contains everything the player sees, the scenario editor and the connection to the server.
@@ -15,7 +16,7 @@ page is the contract for them: what each package contains and what it may import
 
 ## Allowed imports
 
-- `lib` and `version` import no other package.
+- `lib` and `version` import no other package. `lib.common` does not use Qt.
 - `base` may import `lib` and `version`.
 - `server` may import `base` and `lib`. It uses only the Qt modules `QtCore` and `QtNetwork`, also
   indirectly.

@@ -24,7 +24,7 @@ from imperialism_remake.base import constants
 from imperialism_remake.client.client.client import create_start_screen_widget
 from imperialism_remake.client.client.map_item import MapItem
 from imperialism_remake.client.config import configuration
-from imperialism_remake.lib import utils
+from imperialism_remake.lib.common import json_files
 
 
 def test_description_change_announces_and_clears_description(qapp) -> None:
@@ -55,7 +55,7 @@ def _start_screen(qtbot, width: int, height: int):
         The screen, its first map item and its subtitle label.
     """
     image_map = configuration.StartScreenMap.model_validate(
-        utils.read_as_json(constants.START_SCREEN_MAP_FILE)
+        json_files.read_as_json(constants.START_SCREEN_MAP_FILE)
     ).root
     screen = create_start_screen_widget({key: lambda: None for key in image_map})
     qtbot.addWidget(screen)

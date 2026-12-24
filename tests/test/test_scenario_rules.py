@@ -23,7 +23,7 @@ import pydantic
 import server_helpers
 
 from imperialism_remake.base import constants
-from imperialism_remake.lib import utils
+from imperialism_remake.lib.common import json_files
 from imperialism_remake.server.models.goods import Goods
 from imperialism_remake.server.models.materials import Materials
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
@@ -144,7 +144,7 @@ def test_unknown_starting_technology_is_rejected() -> None:
     """
     Reject starting technologies that are not members of the enum.
     """
-    rules_data = utils.read_as_json(constants.SCENARIO_RULESET_STANDARD_FILE)
+    rules_data = json_files.read_as_json(constants.SCENARIO_RULESET_STANDARD_FILE)
     rules_data['starting_technologies'].append(999)
 
     with pytest.raises(pydantic.ValidationError):
@@ -155,7 +155,7 @@ def test_invalid_rule_enum_id_is_rejected() -> None:
     """
     Reject rule records whose IDs are not members of the declared enums.
     """
-    rules_data = utils.read_as_json(constants.SCENARIO_RULESET_STANDARD_FILE)
+    rules_data = json_files.read_as_json(constants.SCENARIO_RULESET_STANDARD_FILE)
     rules_data['goods_settings'][0]['id'] = 999
 
     with pytest.raises(pydantic.ValidationError):

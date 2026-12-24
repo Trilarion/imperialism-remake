@@ -29,7 +29,7 @@ from PySide6 import QtCore
 
 from imperialism_remake import version
 from imperialism_remake.base import switches
-from imperialism_remake.lib import utils
+from imperialism_remake.lib.common import auto_enum
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -109,7 +109,7 @@ PANEL_VIEW_WIDTH = 300
 # options
 
 @unique
-class Option(utils.AutoNumberedEnum):
+class Option(auto_enum.AutoNumberedEnum):
     """
     Options as automatically numbered enum. The members of it are then the Options.
     """
@@ -148,7 +148,7 @@ Option.SOUNDTRACK_VOLUME.default = 50
 
 
 @unique
-class C(utils.AutoNumberedEnum):
+class C(auto_enum.AutoNumberedEnum):
     """
     Predefined channels for network communication.
     """
@@ -161,7 +161,7 @@ class C(utils.AutoNumberedEnum):
 
 
 @unique
-class M(utils.AutoNumberedEnum):
+class M(auto_enum.AutoNumberedEnum):
     """
     Predefined network message types.
     """
@@ -192,7 +192,7 @@ class M(utils.AutoNumberedEnum):
 
 
 @unique
-class TileDirections(utils.AutoNumberedEnum):
+class TileDirections(auto_enum.AutoNumberedEnum):
     """
     Six directions for six neighbored tiles in clockwise order.
     """
@@ -212,7 +212,7 @@ class TileDirections(utils.AutoNumberedEnum):
 
 # TODO are all these properties in use (how to find out)
 @unique
-class ScenarioProperty(utils.AutoNumberedEnum):
+class ScenarioProperty(auto_enum.AutoNumberedEnum):
     """
     Keys for general properties of a scenario.
     """
@@ -230,7 +230,7 @@ class ScenarioProperty(utils.AutoNumberedEnum):
 
 
 @unique
-class NationProperty(utils.AutoNumberedEnum):
+class NationProperty(auto_enum.AutoNumberedEnum):
     """
     Keys for nation properties of a scenario.
     """
@@ -244,7 +244,7 @@ class NationProperty(utils.AutoNumberedEnum):
 
 
 @unique
-class ProvinceProperty(utils.AutoNumberedEnum):
+class ProvinceProperty(auto_enum.AutoNumberedEnum):
     """
     Keys for properties of provinces.
     """
@@ -265,7 +265,7 @@ SCENARIO_FILE_NATIONS = 'nations'
 
 
 @unique
-class OverviewMapMode(utils.AutoNumberedEnum):
+class OverviewMapMode(auto_enum.AutoNumberedEnum):
     """
     Overview map modes.
     """

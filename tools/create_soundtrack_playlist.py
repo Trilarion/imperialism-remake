@@ -37,8 +37,8 @@ if __name__ == '__main__':
         SoundtrackConfiguration,
         SoundtrackTrack,
     )
-    from imperialism_remake.lib import utils
     from imperialism_remake.base import constants
+    from imperialism_remake.lib.common import json_files
 
     playlist = SoundtrackConfiguration(
         tracks=[
@@ -49,7 +49,7 @@ if __name__ == '__main__':
 
     # write
     print('write to {}'.format(constants.SOUNDTRACK_JSON_FILE))
-    utils.write_as_json(
+    json_files.write_as_json(
         constants.SOUNDTRACK_JSON_FILE,
         playlist.model_dump(mode='json'),
     )

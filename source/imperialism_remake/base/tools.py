@@ -23,7 +23,7 @@ from PySide6 import QtGui, QtCore
 
 from imperialism_remake.base import constants
 from imperialism_remake.base.preferences import ApplicationPreferences
-from imperialism_remake.lib import utils
+from imperialism_remake.lib.common import json_files
 
 
 def load_ui_icon(name) -> QtGui.QIcon:
@@ -60,7 +60,7 @@ def load_options(file_name) -> None:
         file_name: Value used for file name.
     """
     global options
-    preferences = ApplicationPreferences.model_validate(utils.read_as_json(file_name))
+    preferences = ApplicationPreferences.model_validate(json_files.read_as_json(file_name))
     bounds = preferences.mainwindow_bounds
     options = {
         constants.Option.LOCALSERVER_OPEN: preferences.localserver_open,
@@ -120,5 +120,5 @@ def save_options(file_name) -> None:
         )
 
     preferences = ApplicationPreferences.model_validate(serialized_options)
-    utils.write_as_json(file_name, preferences.model_dump(mode='json', by_alias=True))
+    json_files.write_as_json(file_name, preferences.model_dump(mode='json', by_alias=True))
 

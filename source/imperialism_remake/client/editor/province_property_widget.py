@@ -22,9 +22,10 @@ import logging
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.base import tools, constants
+from imperialism_remake.base import constants, tools
 from imperialism_remake.client.editor import name_input
-from imperialism_remake.lib import qt, utils
+from imperialism_remake.lib import qt
+from imperialism_remake.lib.common import sequences
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -92,7 +93,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
 
         # if province is given, select it
         if initial_province is not None:
-            index = utils.index_of_element(self.provinces, initial_province)
+            index = sequences.index_of_element(self.provinces, initial_province)
             self.provinces_combobox.setCurrentIndex(index)
 
     def reset_content(self) -> None:
@@ -158,7 +159,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
 
             # reset content
             self.reset_content()
-            self.provinces_combobox.setCurrentIndex(utils.index_of_element(self.provinces, province))
+            self.provinces_combobox.setCurrentIndex(sequences.index_of_element(self.provinces, province))
 
     def remove_province(self) -> None:
         """

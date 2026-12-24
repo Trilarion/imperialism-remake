@@ -15,31 +15,25 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests lib/utils
+An enum that numbers its members automatically.
 """
 
-import os
-import tempfile
-import unittest
-
-from imperialism_remake.lib import utils
+from enum import Enum
 
 
-class TestJSON(unittest.TestCase):
-
+class AutoNumberedEnum(Enum):
     """
-    Represent test json.
+    Enum that is automatically numbered with increasing integers. Automatically ensures uniqueness of values.
     """
-    def test_write_read(self) -> None:
-        """
-        Test write read.
-        """
-        value = {'title': 'Imperialism — résumé', 'tracks': ['one.ogg', 'two.ogg']}
-        with tempfile.TemporaryDirectory() as directory:
-            file_name = os.path.join(directory, 'metadata.json')
-            utils.write_as_json(file_name, value)
-            self.assertEqual(value, utils.read_as_json(file_name))
 
+    def __new__(cls):
+        """
+        Create an instance.
 
-if __name__ == '__main__':
-    unittest.main()
+        Returns:
+            Result produced by this operation.
+        """
+        value = len(cls.__members__) + 1
+        obj = object.__new__(cls)
+        obj._value_ = value
+        return obj

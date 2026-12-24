@@ -25,7 +25,8 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import tools
 from imperialism_remake.client.graphics.minimap_nation_item import MiniMapNationItem
-from imperialism_remake.lib import qt, utils
+from imperialism_remake.lib import qt
+from imperialism_remake.lib.common import sequences
 from imperialism_remake.server import messages
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -143,7 +144,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
             item = MiniMapNationItem(path)
             # by id, because names need not be unique
             item.signaller.clicked.connect(
-                partial(self.map_selected_nation, utils.index_of_element(self.nation_ids, nation_id)))
+                partial(self.map_selected_nation, sequences.index_of_element(self.nation_ids, nation_id)))
             brush = QtGui.QBrush(color)
             item.setBrush(brush)
 

@@ -37,7 +37,8 @@ from imperialism_remake.client.graphics.game_dialog import GameDialog
 from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.preferences import PreferencesWidget
 from imperialism_remake.client.server_monitor import ServerMonitorWidget
-from imperialism_remake.lib import qt, utils
+from imperialism_remake.lib import qt
+from imperialism_remake.lib.common import json_files
 from imperialism_remake.server import messages
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
@@ -107,7 +108,7 @@ def create_start_screen_widget(actions):
 
     image_map_file = constants.START_SCREEN_MAP_FILE
     image_map = configuration.StartScreenMap.model_validate(
-        utils.read_as_json(image_map_file)
+        json_files.read_as_json(image_map_file)
     ).root
 
     # security check, they have to be the same

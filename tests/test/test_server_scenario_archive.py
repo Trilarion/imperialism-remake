@@ -27,11 +27,13 @@ import pydantic
 import pytest
 
 from imperialism_remake.base import constants
-from imperialism_remake.lib import utils
+from imperialism_remake.lib.common import zip_archives
 from imperialism_remake.server import server_lobby
-from imperialism_remake.server.models import scenario_archive
-from imperialism_remake.server.models import structure as structure_module
-from imperialism_remake.server.models import structure_type as structure_type_module
+from imperialism_remake.server.models import (
+    scenario_archive,
+    structure as structure_module,
+    structure_type as structure_type_module,
+)
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.server_scenario import ServerScenario
 
@@ -156,7 +158,7 @@ def test_scenario_without_capital_is_not_saved(tmp_path) -> None:
     assert not ServerScenario.from_file(str(saved_file)).nations()
 
 
-@pytest.mark.parametrize('owner, name', [(utils.ZipArchiveWriter, 'write'), (os, 'replace')])
+@pytest.mark.parametrize('owner, name', [(zip_archives.ZipArchiveWriter, 'write'), (os, 'replace')])
 def test_failed_save_keeps_existing_file(tmp_path, monkeypatch, owner, name) -> None:
     """
     If writing or replacing the file fails, for example on a full disk, the existing file stays and no temporary file
