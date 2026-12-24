@@ -19,8 +19,10 @@ Edit terrain types in the scenario editor.
 """
 
 import logging
+from functools import partial
 
 from imperialism_remake.client.editor.change_texture_widget import ChangeTextureWidget
+from imperialism_remake.domain import editing
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -40,7 +42,7 @@ class ChangeTerrainWidget(ChangeTextureWidget):
         """
         super().__init__(screen.main_map, column, row, screen.scenario.server_scenario.rules.terrain_settings,
                          screen.scenario.get_terrain_type_to_pixmap_mapper(),
-                         screen.scenario.server_scenario.set_terrain_at)
+                         partial(editing.set_terrain, screen.scenario.server_scenario))
 
     def mousePressEvent(self, event) -> None:
         """

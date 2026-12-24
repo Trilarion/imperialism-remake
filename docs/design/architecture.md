@@ -14,8 +14,9 @@ page is the contract for them: what each package contains and what it may import
     items and views.
 - `config` contains what the client and the server know about the installation: the name and version
   of the application, the paths of its files and the user directory.
-- `domain` contains the game itself: scenarios and their files, rules, orders and what the workers may
-  do. It does not know the network, the user interface or where files are installed.
+- `domain` contains the game itself: scenarios and their files, the rules for editing them, the rules
+  of the game, orders and what the workers may do. It does not know the network, the user interface
+  or where files are installed.
 - `protocol` contains what client and server say to each other: the identifiers of channels and
   actions, the contents of the messages and the network client that checks them.
 - `server` contains the server process, the running game with its players and the lobby.

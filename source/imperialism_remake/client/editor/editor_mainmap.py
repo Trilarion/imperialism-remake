@@ -19,13 +19,13 @@ Render and edit the map in the scenario editor.
 """
 
 import logging
-import random
 from functools import partial
 
 from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.client.map.main_map import MainMap
 from imperialism_remake.client.shell import display, icons
+from imperialism_remake.domain import editing
 from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.gui import widgets
@@ -127,7 +127,7 @@ class EditorMainMap(MainMap):
             menu: The menu.
             row: Row of the tile.
         """
-        has_fish = self.scenario.server_scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value
+        has_fish = editing.has_fish(self.scenario.server_scenario, column, row)
         a = widgets.create_action(icons.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                                   'Remove fish' if has_fish else 'Add fish', self,
                                   partial(self._set_fish_event, column, row, not has_fish))
@@ -143,7 +143,7 @@ class EditorMainMap(MainMap):
             has_fish: Whether the tile has fish afterwards.
         """
         scenario = self.scenario.server_scenario
-        scenario.set_terrain_resource_at(column, row, TerrainResourceType.FISH.value if has_fish else 0)
+        editing.set_fish(scenario, column, row, has_fish)
 
         # the sea covers the fish that was there
         self.fill_texture(column, row, self.scenario.get_terrain_type_to_pixmap_mapper(),
@@ -158,7 +158,7 @@ class EditorMainMap(MainMap):
             column: Column of the tile.
             row: Row of the tile.
         """
-        if self.scenario.server_scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value:
+        if editing.has_fish(self.scenario.server_scenario, column, row):
             self.fill_texture(column, row, self.scenario.get_terrain_resource_to_pixmap_mapper(),
                               TerrainResourceType.FISH.value)
 
@@ -199,8 +199,7 @@ class EditorMainMap(MainMap):
     def _add_menu_item_roads(self, column, menu, row) -> None:
         """
         Add a menu item for every neighbored tile: remove the road section to it if there is one, otherwise connect a
-        road to it if it is on a road or has a town. Roads can thereby be started next to towns, extended, joined and
-        closed into loops.
+        road to it if that is possible.
 
         Args:
             column: Column of the tile.
@@ -218,8 +217,7 @@ class EditorMainMap(MainMap):
                                           'Remove road to ' + name, self,
                                           partial(self._remove_road_event, column, row, neighbor))
                 menu.addAction(a)
-            elif (server_scenario.is_on_road(neighbor[1], neighbor[0])
-                  or server_scenario.town_location(server_scenario.province_at(*neighbor)) == neighbor):
+            elif editing.can_connect_road(server_scenario, *neighbor):
                 a = widgets.create_action(icons.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                                           'Connect road to ' + name, self,
                                           partial(self._connect_road_event, column, row, neighbor))
@@ -251,95 +249,33 @@ class EditorMainMap(MainMap):
 
     def _add_menu_item_river(self, column, menu, row) -> None:
         """
-        Add menu item river.
+        Add the menu item to shorten, extend or start a river, if one of these is possible on the tile.
 
         Args:
-            column: Value used for column.
-            menu: Value used for menu.
-            row: Value used for row.
+            column: Column of the tile.
+            menu: The context menu.
+            row: Row of the tile.
         """
-        rivers = self.scenario.server_scenario.get_rivers()
-
-        for river in rivers:
-            if len(river['tiles']) > 0:
-                if river['tiles'][0][0] == column and river['tiles'][0][1] == row:
-                    a = widgets.create_action(icons.load_ui_icon('icon.editor.change_terrain_resource.svg'), 'Remove river',
-                                              self,
-                                              partial(self._remove_river_event, column, row, river['tiles']))
-                    menu.addAction(a)
-                    return
-
-        not_on_river = True
-        for river in rivers:
-            if [column, row] in river['tiles']:
-                not_on_river = False
-
-        if not_on_river:
-            for river in rivers:
-                if len(river['tiles']) > 0:
-                    neighbors = self.scenario.server_scenario.neighbored_tiles(column, row)
-                    if river['tiles'][0] in neighbors:
-                        a = widgets.create_action(icons.load_ui_icon('icon.editor.change_terrain_resource.svg'), 'Add river',
-                                                  self,
-                                                  partial(self._add_river_event, column, row, river['tiles']))
-                        menu.addAction(a)
-                        return
-
-            neighbors = self.scenario.server_scenario.neighbored_tiles(column, row)
-            sea_tiles = []
-            for neighbor in neighbors:
-                terrain_type = self.scenario.server_scenario.terrain_at(neighbor[0], neighbor[1])
-                if terrain_type == TerrainType.SEA.value:
-                    sea_tiles.append([neighbor[0], neighbor[1]])
-
-            if len(sea_tiles) > 0:
-                a = widgets.create_action(icons.load_ui_icon('icon.editor.change_terrain_resource.svg'),
-                                          'Start river from Sea (random tail)',
-                                          self,
-                                          partial(self._start_river_event, column, row, sea_tiles))
-                menu.addAction(a)
-                return
-
-    def _start_river_event(self, column, row, sea_tiles) -> None:
-        """
-        Handle the start river event.
-
-        Args:
-            column: Value used for column.
-            row: Value used for row.
-            sea_tiles: Value used for sea tiles.
-        """
-        self.scenario.server_scenario.add_river('Unknown',
-                                                [[column, row], sea_tiles[random.randint(0, len(sea_tiles) - 1)]])
-
-        self._draw_rivers()
-
-    def _add_river_event(self, column, row, river_tiles) -> None:
-        """
-        Handle the add river event.
-
-        Args:
-            column: Value used for column.
-            row: Value used for row.
-            river_tiles: Value used for river tiles.
-        """
-        river_tiles.insert(0, [column, row])
-
-        self._draw_rivers()
-
-    def _remove_river_event(self, column, row, river_tiles) -> None:
-        """
-        Handle the remove river event.
-
-        Args:
-            column: Value used for column.
-            row: Value used for row.
-            river_tiles: Value used for river tiles.
-        """
-        if len(river_tiles) > 2:
-            river_tiles.remove([column, row])
+        scenario = self.scenario.server_scenario
+        if (river := editing.river_starting_at(scenario, column, row)) is not None:
+            text, change = 'Remove river', partial(editing.shorten_river, river)
+        elif (river := editing.river_to_extend(scenario, column, row)) is not None:
+            text, change = 'Add river', partial(editing.extend_river, river, column, row)
+        elif editing.can_start_river(scenario, column, row):
+            text, change = 'Start river from Sea (random tail)', partial(editing.start_river, scenario, column, row)
         else:
-            river_tiles.clear()
+            return
+        menu.addAction(widgets.create_action(icons.load_ui_icon('icon.editor.change_terrain_resource.svg'), text, self,
+                                             partial(self._change_river_event, change)))
+
+    def _change_river_event(self, change) -> None:
+        """
+        Change a river and draw the rivers again.
+
+        Args:
+            change: Function without arguments that changes the river.
+        """
+        change()
 
         self._draw_rivers()
 
@@ -440,24 +376,16 @@ class EditorMainMap(MainMap):
 
     def change_texture_tile(self, row, column) -> None:
         """
-        Perform the change texture tile operation.
+        Draw what may have changed besides the picture of a tile, after its terrain or resource was changed.
 
         Args:
-            row: Value used for row.
-            column: Value used for column.
+            row: Row of the tile.
+            column: Column of the tile.
         """
         logger.debug(f"change_texture {row}, {column}")
 
-        terrain = self.scenario.server_scenario.terrain_at(column, row)
-        province = self.scenario.server_scenario.province_at(column, row)
-        if province is not None and terrain == TerrainType.SEA.value:
-            self.scenario.server_scenario.remove_province_map_tile(province, [column, row])
-
-        # fish cannot stay on land, and at sea the new terrain was drawn over it
-        if terrain == TerrainType.SEA.value:
-            self._draw_fish(column, row)
-        elif self.scenario.server_scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value:
-            self.scenario.server_scenario.set_terrain_resource_at(column, row, 0)
+        # at sea the new terrain was drawn over the fish
+        self._draw_fish(column, row)
 
         self.redraw_provinces()
 

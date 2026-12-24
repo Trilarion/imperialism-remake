@@ -62,6 +62,8 @@ and changes the data, does not know the file format.
   but not played.
 - The town of a province is on one of its land tiles (`Scenario.set_town`). If that tile moves to another
   province or becomes sea, the province has no town anymore.
+- The rules for changing the map by hand are in `domain/editing.py`: the terrain a resource needs, fish only at sea, no
+  provinces at sea, how rivers grow and shrink, and where roads connect. The editor calls them and draws the result.
 - The lobby reads only the `scenario-properties` member to list scenarios.
 - An archive is written to `<file name>.tmp` in the same folder, which replaces the scenario file only when it is
   complete. If writing fails, an existing file stays as it was.
@@ -73,8 +75,8 @@ saved games, to the JSON format.
 The standard ruleset is stored separately as JSON records in `data/scenarios/rules/standard.rules` and validated
 with Pydantic models. The validated object (`ScenarioRules`) is used unchanged while the game runs and is sent to the
 clients. The folder with the rulesets is an argument of `scenario_files.load_scenario` and `Scenario.load_rules`,
-because the package `domain` does not know where files are installed. `Scenario.rules` gives access to it, its methods look up records by enum member, for example
-`rules.terrain(TerrainType.SEA).name`.
+because the package `domain` does not know where files are installed. `Scenario.rules` gives access to it, its methods
+look up records by enum member, for example `rules.terrain(TerrainType.SEA).name`.
 
 `starting_technologies` in the ruleset lists the technologies (`TechnologyType`, stored as numbers) that all nations
 have from the start. They limit what workers can do (`Scenario.is_technology_available`). The table in

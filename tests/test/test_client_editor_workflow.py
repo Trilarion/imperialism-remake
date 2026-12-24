@@ -34,7 +34,7 @@ from imperialism_remake.client.editor.scenario_properties_widget import Scenario
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
 from imperialism_remake.client.shell import display
 from imperialism_remake.client.shell.dialogs import GameDialog
-from imperialism_remake.domain import enums
+from imperialism_remake.domain import editing, enums
 from imperialism_remake.domain.enums import ScenarioProperty, TerrainResourceType, TerrainType
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.protocol import identifiers, messages
@@ -199,11 +199,34 @@ def test_town_in_sea_is_removed(screen) -> None:
     drawn = len(screen.main_map._towns)
     column, row = scenario.town_location(0)
 
-    scenario.set_terrain_at(column, row, 0)
+    editing.set_terrain(scenario, column, row, 0)
     screen.main_map.change_texture_tile(row, column)
 
     assert scenario.town_location(0) is None
     assert len(screen.main_map._towns) == drawn - 3
+
+
+def test_river_is_started_extended_and_removed(screen) -> None:
+    """
+    The context menu starts a river next to the sea, extends it at its first tile and removes it tile by tile.
+    """
+    _create_scenario(screen)
+    scenario = screen.scenario.server_scenario
+    for column in range(3):
+        for row in range(3):
+            scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
+    assert not [text for text in _menu(screen, 0, 1) if 'river' in text]
+
+    _menu(screen, 2, 1)['Start river from Sea (random tail)'].trigger()
+    _menu(screen, 1, 1)['Add river'].trigger()
+    river, = scenario.get_rivers()
+    assert river['tiles'][:2] == [[1, 1], [2, 1]]
+    assert not [text for text in _menu(screen, 2, 1) if 'river' in text]
+    assert screen.main_map._rivers
+
+    _menu(screen, 1, 1)['Remove river'].trigger()
+    _menu(screen, 2, 1)['Remove river'].trigger()
+    assert river['tiles'] == []
 
 
 def _road_entries(screen, column: int, row: int) -> set:
@@ -298,7 +321,7 @@ def test_fish_is_added_and_removed(screen) -> None:
     _menu(screen, 1, 1)['Add fish'].trigger()
     for terrain, resource, pixmap in ((TerrainType.SEA, TerrainResourceType.FISH.value, fish),
                                       (TerrainType.PLAIN, 0, terrains.get_pixmap_of_type(TerrainType.PLAIN.value))):
-        scenario.set_terrain_at(1, 1, terrain.value)
+        editing.set_terrain(scenario, 1, 1, terrain.value)
         screen.main_map.fill_texture(1, 1, terrains, terrain.value)
         screen.main_map.change_texture_tile(1, 1)
         assert scenario.terrain_resource_at(1, 1) == resource

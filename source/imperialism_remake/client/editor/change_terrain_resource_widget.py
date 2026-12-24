@@ -19,9 +19,11 @@ Edit terrain resources in the scenario editor.
 """
 
 import logging
+from functools import partial
 
 from imperialism_remake.client.editor.change_texture_widget import ChangeTextureWidget
-from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
+from imperialism_remake.domain import editing
+from imperialism_remake.domain.enums import TerrainResourceType
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -44,8 +46,7 @@ class ChangeTerrainResourceWidget(ChangeTextureWidget):
                     if setting.id is not TerrainResourceType.FISH]
         super().__init__(screen.main_map, column, row, settings,
                          screen.scenario.get_terrain_resource_to_pixmap_mapper(),
-                         self._custom_set_terrain_resource_at)
-        self._screen = screen
+                         partial(editing.set_resource, screen.scenario.server_scenario))
 
     def mousePressEvent(self, event) -> None:
         """
@@ -57,42 +58,3 @@ class ChangeTerrainResourceWidget(ChangeTextureWidget):
         logger.debug("mousePressEvent x:%s, y:%s", event.x(), event.y())
 
         self.change_texture_tile(event.x(), event.y())
-
-    def _custom_set_terrain_resource_at(self, column, row, resource) -> None:
-        """
-        Perform the custom set terrain resource at operation.
-
-        Args:
-            column: Value used for column.
-            row: Value used for row.
-            resource: Value used for resource.
-
-        Raises:
-            Exception: Raised when the operation cannot complete.
-        """
-        self._screen.scenario.server_scenario.set_terrain_resource_at(column, row, resource)
-
-        if resource == TerrainResourceType.ORE.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.HILLS.value)
-        elif resource == TerrainResourceType.COAL.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.HILLS.value)
-        elif resource == TerrainResourceType.COTTON.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
-        elif resource == TerrainResourceType.FOREST.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
-        elif resource == TerrainResourceType.ORCHARD.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
-        elif resource == TerrainResourceType.GRAIN.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
-        elif resource == TerrainResourceType.SCRUBFOREST.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
-        elif resource == TerrainResourceType.SHEEP.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.HILLS.value)
-        elif resource == TerrainResourceType.OIL.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.SWAMP.value)
-        elif resource == TerrainResourceType.HORSE.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
-        elif resource == TerrainResourceType.BUFFALO.value:
-            self._screen.scenario.server_scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
-        else:
-            raise Exception('Unknown resource:%s', resource)
