@@ -46,13 +46,19 @@ class ZoomableGraphicsView(QtWidgets.QGraphicsView):
 
     def wheelEvent(self, event):  # noqa: N802
         """
-        Upon a wheel event, change the zoom.
+        Upon a wheel event, change the zoom. Purely horizontal wheel movements scroll the view as usual.
 
         Args:
             event: Event handled by this method.
         """
+        delta = event.angleDelta().y()
+        if delta == 0:
+            super().wheelEvent(event)
+            return
+        # the default handling would scroll the view in addition to the zoom
+        event.accept()
         current_scale = self.transform().m11()  # horizontal scaling factor = vertical scaling factor
-        if event.delta() > 0:
+        if delta > 0:
             # we are zooming in
             f = ZoomableGraphicsView.SCALE_DELTA_FACTOR
             if current_scale * f > ZoomableGraphicsView.MAXIMAL_SCALE_FACTOR:
@@ -64,8 +70,6 @@ class ZoomableGraphicsView(QtWidgets.QGraphicsView):
                 return
         # scale
         self.scale(f, f)
-
-        super().wheelEvent(event)
 
 
 class FitSceneInViewGraphicsView(QtWidgets.QGraphicsView):
