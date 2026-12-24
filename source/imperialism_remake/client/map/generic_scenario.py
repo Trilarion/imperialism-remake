@@ -23,10 +23,10 @@ import logging
 
 from PySide6 import QtCore
 
-from imperialism_remake.client.graphics.mappers.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
-from imperialism_remake.client.graphics.mappers.terrain_resource_to_pixmap_mapper import TerrainResourceToPixmapMapper
-from imperialism_remake.client.graphics.mappers.terrain_type_to_pixmap_mapper import TerrainTypeToPixmapMapper
-from imperialism_remake.client.graphics.mappers.workforce_to_pixmap_mapper import WorkforceToTextureMapper
+from imperialism_remake.client.map.pixmaps.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
+from imperialism_remake.client.map.pixmaps.terrain_resource_to_pixmap_mapper import TerrainResourceToPixmapMapper
+from imperialism_remake.client.map.pixmaps.terrain_type_to_pixmap_mapper import TerrainTypeToPixmapMapper
+from imperialism_remake.client.map.pixmaps.workforce_to_pixmap_mapper import WorkforceToTextureMapper
 
 logger: logging.Logger = logging.getLogger(__name__)
 

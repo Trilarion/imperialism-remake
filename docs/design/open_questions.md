@@ -9,7 +9,7 @@ Roads on the main map should be drawn with proper graphics instead of plain line
 
 Current state:
 
-- `MainMap.draw_road` in `client/common/main_map.py` draws every road section as a straight,
+- `MainMap.draw_road` in `client/map/main_map.py` draws every road section as a straight,
   15 pixel wide magenta line from the center of one tile to the center of the neighboring tile.
 - The editor and the game use the same drawing. Road sections connect neighboring tiles, so on the
   staggered map a road leaves a tile in one of six directions.
@@ -34,7 +34,7 @@ Current state:
 - A river is stored in the scenario as a name and an ordered list of tiles, from its upper end to
   its mouth on a sea tile. The editor starts a river on a land tile next to the sea and extends it
   upstream tile by tile; only its upper end can be removed.
-- `MainMap._draw_rivers` in `client/common/main_map.py` draws every river as one 5 pixel wide
+- `MainMap._draw_rivers` in `client/map/main_map.py` draws every river as one 5 pixel wide
   blue line through the centers of its tiles. Towns, structures and resource symbols in the
   middle of a tile cover it.
 - There is no river artwork (see the road graphics above for the removed unused overlays).
@@ -94,7 +94,7 @@ but a bit wiggly along them, closer to borders on a hand-drawn map.
 
 Current state:
 
-- `MainMap._draw_province_and_nation_borders` in `client/common/main_map.py` draws borders as
+- `MainMap._draw_province_and_nation_borders` in `client/map/main_map.py` draws borders as
   straight lines exactly along the edges between tiles of different provinces or nations.
 - Nation borders are joined into continuous outlines by `scene_utils.outline_path`, moved 2 pixels
   into their nation and drawn with miter joins, so that neighboring nations show both colors side by
@@ -116,7 +116,7 @@ told apart, for example in the editor.
 
 Current state:
 
-- `MainMap._draw_grid_and_coords` in `client/common/main_map.py` draws only the coordinates
+- `MainMap._draw_grid_and_coords` in `client/map/main_map.py` draws only the coordinates
   `(column,row)` of every tile, always, in the editor and in the game. Despite its name it draws no
   grid lines.
 - An earlier version drew a rectangle around every tile (`scene.addRect` at the tile's scene

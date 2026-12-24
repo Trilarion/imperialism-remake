@@ -23,9 +23,9 @@ import typing
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
+from imperialism_remake.client.map import scene_utils
+from imperialism_remake.client.map.scene_utils import outline_path, tile_edge
 from imperialism_remake.client.shell import display
-from imperialism_remake.client.utils import scene_utils
-from imperialism_remake.client.utils.scene_utils import outline_path, tile_edge
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import ProspectorResourceState

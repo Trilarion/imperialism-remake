@@ -24,7 +24,7 @@ from functools import partial
 
 from PySide6 import QtWidgets, QtCore
 
-from imperialism_remake.client.common.main_map import MainMap
+from imperialism_remake.client.map.main_map import MainMap
 from imperialism_remake.client.shell import display, icons
 from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
 from imperialism_remake.lib.common import staggered_grid

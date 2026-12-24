@@ -251,6 +251,14 @@ the client, crashed `test_second_show_reuses_open_monitor` in
 closure held the stand-in for the client and pytest-qt holds widgets added with `qtbot.addWidget`
 only weakly.
 
+An object owned by a graphics scene must not hold the scene either. The workers on the map
+([workforce_animated_widget.py](../../source/imperialism_remake/client/map/workforce_animated_widget.py))
+store only their graphics item and ask it for its scene. When they also stored the scene, the garbage
+collector could crash after a map was given up, depending on the order in which it cleared the
+objects. `test_workers_can_be_collected_with_their_scene` in
+[test_client_game_selected_object.py](../../tests/test/test_client_game_selected_object.py) guards
+this.
+
 ## An exception raised by C code in a Python override of a virtual method
 
 If a Python override of a virtual method is called from C++ and code written in C raises an exception
@@ -342,6 +350,6 @@ be unrelated.
 Avoid wrong argument types in overrides of virtual methods, such as event handlers, and test the
 overrides, because a mistake there crashes the application without a traceback. Run tests with
 `python -X faulthandler` to see at least the line of the crash. The mini map
-([mini_map.py](../../source/imperialism_remake/client/common/mini_map.py)) converts the click
+([mini_map.py](../../source/imperialism_remake/client/map/mini_map.py)) converts the click
 position with `toPoint()` in `mousePressEvent`, because `QGraphicsView.mapToScene` accepts no
 `QPointF`. Without that conversion, a click crashed the tests in this way.

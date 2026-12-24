@@ -22,8 +22,7 @@ import logging
 
 from PySide6 import QtWidgets, QtCore
 
-from imperialism_remake.client.common.generic_scenario import GenericScenario
-from imperialism_remake.client.game.unit_buttons_widget import UnitButtonsWidget
+from imperialism_remake.client.map.generic_scenario import GenericScenario
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import ProspectorResourceState, TerrainResourceType, TerrainType
 
@@ -32,7 +31,7 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 class InfoPanel(QtWidgets.QWidget):
     """
-    Info box on the right side of the editor.
+    Shows information about the tile and the worker under the mouse.
     """
 
     def __init__(self, scenario: GenericScenario) -> None:
@@ -49,45 +48,26 @@ class InfoPanel(QtWidgets.QWidget):
         self.scenario = scenario
 
         self.setObjectName('info-box-widget')
-        layout = QtWidgets.QVBoxLayout(self)
-
-        self._unit_buttons_widget = UnitButtonsWidget(self.scenario)
-        layout.addWidget(self._unit_buttons_widget)
-        self._unit_buttons_widget.hide()
+        self._layout = QtWidgets.QVBoxLayout(self)
 
         self.tile_label = QtWidgets.QLabel()
         self.tile_label.setTextFormat(QtCore.Qt.TextFormat.RichText)
-        layout.addWidget(self.tile_label)
+        self._layout.addWidget(self.tile_label)
 
         self.resource_label = QtWidgets.QLabel()
         self.resource_label.setTextFormat(QtCore.Qt.TextFormat.RichText)
-        layout.addWidget(self.resource_label)
+        self._layout.addWidget(self.resource_label)
 
         self.province_label = QtWidgets.QLabel()
-        layout.addWidget(self.province_label)
+        self._layout.addWidget(self.province_label)
 
         self.nation_label = QtWidgets.QLabel()
-        layout.addWidget(self.nation_label)
+        self._layout.addWidget(self.nation_label)
 
         self.workforce_label = QtWidgets.QLabel()
-        layout.addWidget(self.workforce_label)
+        self._layout.addWidget(self.workforce_label)
 
-        self.selected_object_label = QtWidgets.QLabel()
-        layout.addWidget(self.selected_object_label)
-
-        layout.addStretch()
-
-        self.nation_asset_label = QtWidgets.QLabel()
-        layout.addWidget(self.nation_asset_label)
-
-    def get_unit_buttons_widget(self):
-        """
-        Return unit buttons widget.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._unit_buttons_widget
+        self._layout.addStretch()
 
     def update_tile_info(self, column, row) -> None:
         """
@@ -160,67 +140,3 @@ class InfoPanel(QtWidgets.QWidget):
             self.workforce_label.setText('')
         else:
             self.workforce_label.setText('<br>Worker: {}'.format(name))
-
-    def update_selected_object_info(self, name) -> None:
-        """
-        Update selected object info.
-
-        Args:
-            name: Value used for name.
-        """
-        if name is None:
-            self.selected_object_label.setText('')
-        else:
-            self.selected_object_label.setText('<br>Selected: {}'.format(name))
-
-    def refresh_nation_asset_info(self) -> None:
-        """
-        Perform the refresh nation asset info operation.
-        """
-        server_scenario = self.scenario.server_scenario
-        rules = server_scenario.rules
-        asset = server_scenario.get_nation_asset(server_scenario.get_player_nation())
-
-        asset_text = self._print_data(asset.get_raw_resources(), rules.raw_resource)
-        asset_text += self._print_data(asset.get_materials(), rules.material)
-        asset_text += self._print_data(asset.get_goods(), rules.good)
-        self.nation_asset_label.setText(asset_text)
-
-    @staticmethod
-    def _print_data(amounts, get_setting) -> str:
-        """
-        Format amounts with the names of their kinds, three per line.
-
-        Args:
-            amounts: Amounts by kind (a raw resource, material or good).
-            get_setting: Function returning the rules of a kind.
-
-        Returns:
-            The text.
-        """
-        asset_text = '<br>==='
-        for i, (kind, amount) in enumerate(amounts.items()):
-            if i % 3 == 0:
-                asset_text += '<br>'
-            asset_text += '{}: {} '.format(get_setting(kind).name, amount)
-        return asset_text
-
-    def show_unit_buttons(self, workforce) -> None:
-        """
-        Show unit buttons.
-
-        Args:
-            workforce: Value used for workforce.
-        """
-        logger.debug('show_unit_buttons, workforce type: %s', workforce.get_type())
-        self._unit_buttons_widget.show()
-
-    def hide_unit_buttons(self, workforce) -> None:
-        """
-        Hide unit buttons.
-
-        Args:
-            workforce: Value used for workforce.
-        """
-        logger.debug('hide_unit_buttons, workforce type: %s', workforce.get_type())
-        self._unit_buttons_widget.hide()

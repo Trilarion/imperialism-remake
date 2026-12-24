@@ -21,7 +21,7 @@ know anything about the scenario, we put it in the server module.
 
 import logging
 
-from imperialism_remake.client.common.generic_scenario import GenericScenario
+from imperialism_remake.client.map.generic_scenario import GenericScenario
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.scenario import ServerScenario

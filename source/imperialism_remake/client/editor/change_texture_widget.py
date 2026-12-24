@@ -23,7 +23,7 @@ import math
 
 from PySide6 import QtWidgets, QtCore
 
-from imperialism_remake.client.utils import scene_utils
+from imperialism_remake.client.map import scene_utils
 
 logger: logging.Logger = logging.getLogger(__name__)
 

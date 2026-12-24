@@ -23,7 +23,8 @@ import types
 import pytest
 import server_helpers
 
-from imperialism_remake.client.common.info_panel import InfoPanel
+from imperialism_remake.client.game.game_info_panel import GameInfoPanel
+from imperialism_remake.client.map.info_panel import InfoPanel
 from imperialism_remake.config import paths
 from imperialism_remake.domain.enums import ProspectorResourceState, RawResourceType, TerrainResourceType, TerrainType
 from imperialism_remake.domain.scenario import ServerScenario
@@ -76,7 +77,7 @@ def test_nation_assets_are_shown(qtbot) -> None:
     for amounts in (asset.get_raw_resources(), asset.get_materials(), asset.get_goods()):
         amounts.update({kind: 0 for kind in amounts})
     asset.get_raw_resources()[RawResourceType.COAL] = 7
-    panel = InfoPanel(types.SimpleNamespace(server_scenario=server_scenario))
+    panel = GameInfoPanel(types.SimpleNamespace(server_scenario=server_scenario))
     qtbot.addWidget(panel)
 
     panel.refresh_nation_asset_info()

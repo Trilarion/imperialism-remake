@@ -15,5 +15,5 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Dialog frame and graphics items.
+The map and what is on it, shared by the game and the editor.
 """

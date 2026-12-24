@@ -22,15 +22,16 @@ import logging
 
 from PySide6 import QtGui, QtCore, QtWidgets
 
-from imperialism_remake.client.common.generic_screen import GenericScreen
-from imperialism_remake.client.common.main_map import MainMap
+from imperialism_remake.client.game.game_info_panel import GameInfoPanel
 from imperialism_remake.client.game.game_scenario import GameScenario
 from imperialism_remake.client.game.game_selected_object import GameSelectedObject
 from imperialism_remake.client.game.order_buttons_widget import OrderButtonsWidget
 from imperialism_remake.client.game.turn_end_widget import TurnEndWidget
 from imperialism_remake.client.game.turn_manager import TurnManager
+from imperialism_remake.client.map.generic_screen import GenericScreen
+from imperialism_remake.client.map.main_map import MainMap
+from imperialism_remake.client.map.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.client.shell import display, icons
-from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.domain.orders import TurnResult
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.lib.gui import widgets
@@ -63,7 +64,7 @@ class GameMainScreen(GenericScreen):
 
         self._main_map = MainMap(self.scenario, selected_nation)
 
-        super().__init__(client, self.scenario, self._main_map)
+        super().__init__(client, self.scenario, self._main_map, GameInfoPanel(self.scenario))
         self._layout.addWidget(self._toolbar, 0, 0, 1, 2)
         self._layout.addWidget(self._mini_map, 1, 0)
 
@@ -289,9 +290,10 @@ class GameMainScreen(GenericScreen):
                                                                       self._turn_manager.get_turn_planned(),
                                                                       workforce)
                 r, c = new_workforce.get_current_position()
-                new_workforce_widget = WorkforceAnimatedWidget(self._main_map, self._info_panel, new_workforce)
+                new_workforce_widget = WorkforceAnimatedWidget(self._main_map, new_workforce)
                 new_workforce_widget.plan_action(r, c, new_workforce.get_action())
 
+                new_workforce_widget.hovered.connect(self._info_panel.update_workforce_info)
                 new_workforce_widget.event_widget_selected.connect(self._selected_widget_object_event)
                 new_workforce_widget.event_widget_deselected.connect(self._deselected_widget_object_event)
 

@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtCore, QtGui
 
-from imperialism_remake.client.graphics.mappers.terrain_to_pixmap_mapper import TerrainToPixmapMapper
+from imperialism_remake.client.map.pixmaps.terrain_to_pixmap_mapper import TerrainToPixmapMapper
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
 

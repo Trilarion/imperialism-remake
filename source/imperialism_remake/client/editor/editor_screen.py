@@ -26,7 +26,6 @@ from functools import partial
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.client.common.generic_screen import GenericScreen
 from imperialism_remake.client.editor.add_workforce_widget import AddWorkforceWidget
 from imperialism_remake.client.editor.change_terrain_resource_widget import ChangeTerrainResourceWidget
 from imperialism_remake.client.editor.change_terrain_widget import ChangeTerrainWidget
@@ -37,9 +36,11 @@ from imperialism_remake.client.editor.new_scenario_widget import NewScenarioWidg
 from imperialism_remake.client.editor.province_property_widget import ProvincePropertiesWidget
 from imperialism_remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
+from imperialism_remake.client.map.generic_screen import GenericScreen
+from imperialism_remake.client.map.info_panel import InfoPanel
+from imperialism_remake.client.map.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.client.shell import icons
 from imperialism_remake.client.shell.dialogs import GameDialog
-from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import WorkforceAction, WorkforceType
@@ -66,7 +67,7 @@ class EditorScreen(GenericScreen):
         """
         self.scenario = EditorScenario()
 
-        super().__init__(client, self.scenario, EditorMainMap(self.scenario, None))
+        super().__init__(client, self.scenario, EditorMainMap(self.scenario, None), InfoPanel(self.scenario))
 
         # new, load, save scenario actions
         a = widgets.create_action(icons.load_ui_icon('icon.scenario.new.svg'), 'Create new scenario', self,
@@ -406,7 +407,8 @@ class EditorScreen(GenericScreen):
             logger.warning(f"Was not able to create workforce type: {workforce_type}")
             return
 
-        workforce_widget = WorkforceAnimatedWidget(self.main_map, self._info_panel, workforce)
+        workforce_widget = WorkforceAnimatedWidget(self.main_map, workforce)
+        workforce_widget.hovered.connect(self._info_panel.update_workforce_info)
         workforce_widget.plan_action(row, col, WorkforceAction.EDITOR)
 
         self._workforce_widgets[workforce_widget.get_workforce().get_id()] = workforce_widget

@@ -23,9 +23,9 @@ from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.common.info_panel import InfoPanel
-from imperialism_remake.client.common.main_map import MainMap
-from imperialism_remake.client.common.mini_map import MiniMap
+from imperialism_remake.client.map.info_panel import InfoPanel
+from imperialism_remake.client.map.main_map import MainMap
+from imperialism_remake.client.map.mini_map import MiniMap
 from imperialism_remake.client.shell import icons
 from imperialism_remake.config import paths
 from imperialism_remake.lib.gui import widgets
@@ -39,7 +39,7 @@ class GenericScreen(QtWidgets.QWidget):
     clicks on the editor pixmap in the client main screen.
     """
 
-    def __init__(self, client, scenario, main_map: MainMap) -> None:
+    def __init__(self, client, scenario, main_map: MainMap, info_panel: InfoPanel) -> None:
         """
         Create and setup all the elements.
 
@@ -47,6 +47,7 @@ class GenericScreen(QtWidgets.QWidget):
             client: Value used for client.
             scenario: Value used for scenario.
             main_map: Value used for main map.
+            info_panel: Shows information about the tile under the mouse.
         """
         super().__init__()
 
@@ -62,7 +63,7 @@ class GenericScreen(QtWidgets.QWidget):
         self._toolbar.setIconSize(QtCore.QSize(32, 32))
 
         # info box widget
-        self._info_panel = InfoPanel(self.scenario)
+        self._info_panel = info_panel
 
         # main map
         self.main_map = main_map

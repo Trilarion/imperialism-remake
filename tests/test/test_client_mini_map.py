@@ -23,7 +23,7 @@ import types
 import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.common.mini_map import MAXIMAL_HEIGHT, MiniMap
+from imperialism_remake.client.map.mini_map import MAXIMAL_HEIGHT, MiniMap
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums

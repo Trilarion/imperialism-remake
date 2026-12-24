@@ -15,20 +15,20 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Map terrain resource types to their graphics.
+Map terrain types to their graphics.
 """
 
 import logging
 
-from imperialism_remake.client.graphics.mappers.terrain_to_pixmap_mapper import TerrainToPixmapMapper
+from imperialism_remake.client.map.pixmaps.terrain_to_pixmap_mapper import TerrainToPixmapMapper
 from imperialism_remake.config import paths
 
 logger: logging.Logger = logging.getLogger(__name__)
 
 
-class TerrainResourceToPixmapMapper(TerrainToPixmapMapper):
+class TerrainTypeToPixmapMapper(TerrainToPixmapMapper):
     """
-    Represent terrain resource to pixmap mapper.
+    Represent terrain type to pixmap mapper.
     """
     def __init__(self, server_scenario) -> None:
         """
@@ -37,7 +37,7 @@ class TerrainResourceToPixmapMapper(TerrainToPixmapMapper):
         Args:
             server_scenario: Value used for server scenario.
         """
-        super().__init__(server_scenario.rules.terrain_resources_settings, paths.GRAPHICS_TERRAIN_RESOURCES_FOLDER)
+        super().__init__(server_scenario.rules.terrain_settings, paths.GRAPHICS_TERRAINS_FOLDER)
 
     def get_pixmap_of_type(self, resource_type: int):
         """
@@ -49,7 +49,8 @@ class TerrainResourceToPixmapMapper(TerrainToPixmapMapper):
         Returns:
             Result produced by this operation.
         """
-        if resource_type < 1 or resource_type > len(self.pixmaps):
+        if resource_type < 0 or resource_type >= len(self.pixmaps):
+            logger.warning('Tile type undefined: %s', resource_type)
             return None
 
         return self._get_pixmap_of_type(resource_type)

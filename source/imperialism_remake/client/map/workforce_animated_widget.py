@@ -22,10 +22,9 @@ import logging
 
 from PySide6 import QtGui, QtCore
 
-from imperialism_remake.client.common.info_panel import InfoPanel
-from imperialism_remake.client.common.main_map import MainMap
-from imperialism_remake.client.graphics.mappers.workforce_to_action_cursor_mapper import WorkforceToActionCursorMapper
-from imperialism_remake.client.utils import scene_utils
+from imperialism_remake.client.map import scene_utils
+from imperialism_remake.client.map.main_map import MainMap
+from imperialism_remake.client.map.pixmaps.workforce_to_action_cursor_mapper import WorkforceToActionCursorMapper
 from imperialism_remake.domain.enums import WorkforceAction
 from imperialism_remake.domain.workers.workforce_common import WorkforceCommon
 from imperialism_remake.lib.gui.blinking_animated_widget import BlinkingAnimatedWidget
@@ -35,17 +34,19 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
     """
+    A worker on the map.
     """
     event_widget_selected = QtCore.Signal(object)
     event_widget_deselected = QtCore.Signal(object)
+    #: emitted with the name of the worker when the mouse enters the widget and with None when it leaves it
+    hovered = QtCore.Signal(object)
 
-    def __init__(self, main_map: MainMap, info_panel: InfoPanel, workforce_common: WorkforceCommon) -> None:
+    def __init__(self, main_map: MainMap, workforce_common: WorkforceCommon) -> None:
         """
         Initialize the instance.
 
         Args:
             main_map: Value used for main map.
-            info_panel: Value used for info panel.
             workforce_common: Value used for workforce common.
         """
         super().__init__(main_map.scenario.get_workforce_to_texture_mapper().get_pixmap_of_type(
@@ -58,12 +59,12 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
 
         self.setWindowFlags(QtCore.Qt.WindowType.Popup | QtCore.Qt.WindowType.FramelessWindowHint)
 
-        self._info_panel = info_panel
         self._workforce_common = workforce_common
         self._scenario = main_map.scenario
-        self._scene = main_map.scene
 
-        self._item = self._scene.addWidget(self)
+        # do not store the scene: a worker holding the scene that owns it can crash when both are garbage-collected,
+        # see docs/design/pyside6_bugs.md
+        self._item = main_map.scene.addWidget(self)
         self._item.setZValue(10)
 
         pixmaps_duty_action = self._scenario.get_workforce_to_texture_mapper().get_pixmap_of_type(
@@ -78,7 +79,7 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         Perform the destroy operation.
         """
         logger.debug("destroy:%s", self._workforce_common.get_id())
-        self._scene.removeItem(self._item)
+        self._item.scene().removeItem(self._item)
 
     def _display(self) -> None:
         """
@@ -214,7 +215,7 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         super().enterEvent(event)
         logger.debug("enterEvent id:%s, type:%s", self._workforce_common.get_id(), self._workforce_common.get_type())
 
-        self._info_panel.update_workforce_info(self._workforce_common.get_name())
+        self.hovered.emit(self._workforce_common.get_name())
 
     def leaveEvent(self, event: QtCore.QEvent) -> None:
         """
@@ -226,4 +227,4 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         super().leaveEvent(event)
         logger.debug("leaveEvent id:%s, type:%s", self._workforce_common.get_id(), self._workforce_common.get_type())
 
-        self._info_panel.update_workforce_info(None)
+        self.hovered.emit(None)

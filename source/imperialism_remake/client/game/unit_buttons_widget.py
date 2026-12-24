@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtWidgets, QtCore
 
-from imperialism_remake.client.common.generic_scenario import GenericScenario
+from imperialism_remake.client.map.generic_scenario import GenericScenario
 from imperialism_remake.client.shell import display, icons
 
 BUTTON_WIDTH = (display.PANEL_VIEW_WIDTH - 32) // 5

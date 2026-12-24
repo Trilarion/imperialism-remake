@@ -28,10 +28,10 @@ import server_helpers
 from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.client.client.client import Client
-from imperialism_remake.client.common.generic_screen import GenericScreen
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game import game_scenario
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
+from imperialism_remake.client.map.generic_screen import GenericScreen
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums

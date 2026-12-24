@@ -15,5 +15,5 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Pixmaps and cursors for the types of the rules.
+The pictures of terrains, resources, structures and workers.
 """

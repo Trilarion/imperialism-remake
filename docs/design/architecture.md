@@ -21,6 +21,7 @@ page is the contract for them: what each package contains and what it may import
 - `server` contains the server process, the running game and the lobby.
   - `server.turn_processing` checks the orders of the players and calculates the turns.
 - `client` contains everything the player sees, the scenario editor and the connection to the server.
+  - `client.map` contains the map and what is on it, shared by the game and the editor.
   - `client.shell` contains what the whole client uses: options, icons, sizes and
     display modes, the connection to the server, dialogs and the soundtrack.
 - `start` is the entry point. It starts the server process and the client.

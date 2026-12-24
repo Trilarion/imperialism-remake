@@ -24,10 +24,10 @@ import uuid
 import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.common.main_map import MainMap, _level_badge
-from imperialism_remake.client.graphics.mappers.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
+from imperialism_remake.client.map.main_map import MainMap, _level_badge
+from imperialism_remake.client.map.pixmaps.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
+from imperialism_remake.client.map.scene_utils import outline_path, tile_edge
 from imperialism_remake.client.shell import display
-from imperialism_remake.client.utils.scene_utils import outline_path, tile_edge
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import StructureType

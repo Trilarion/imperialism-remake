@@ -18,16 +18,17 @@
 Tests the orders for a selected worker and how workers with an order are shown.
 """
 
+import gc
 import types
 import uuid
 
 import pytest
-from PySide6 import QtGui, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.common.info_panel import InfoPanel
 from imperialism_remake.client.game.game_selected_object import GameSelectedObject
-from imperialism_remake.client.graphics.mappers.workforce_to_pixmap_mapper import WorkforceToTextureMapper
-from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
+from imperialism_remake.client.game.game_info_panel import GameInfoPanel
+from imperialism_remake.client.map.pixmaps.workforce_to_pixmap_mapper import WorkforceToTextureMapper
+from imperialism_remake.client.map.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import TerrainResourceType, TerrainType, WorkforceAction, WorkforceType
@@ -59,7 +60,7 @@ def game(qtbot) -> types.SimpleNamespace:
     scenario = types.SimpleNamespace(server_scenario=server_scenario,
                                      get_workforce_to_texture_mapper=lambda: texture_mapper)
     main_map = types.SimpleNamespace(scenario=scenario, scene=QtWidgets.QGraphicsScene())
-    info_panel = InfoPanel(scenario)
+    info_panel = GameInfoPanel(scenario)
     qtbot.addWidget(info_panel)
     selection = GameSelectedObject(info_panel)
 
@@ -68,14 +69,44 @@ def game(qtbot) -> types.SimpleNamespace:
     for column, workforce_type in enumerate((WorkforceType.FARMER, WorkforceType.MINER)):
         workforce = WorkforceFactory.create_new_workforce(
             server_scenario, turn_planned, Workforce(uuid.uuid4(), 0, column, NATION, workforce_type))
-        widget = WorkforceAnimatedWidget(main_map, info_panel, workforce)
+        widget = WorkforceAnimatedWidget(main_map, workforce)
+        widget.hovered.connect(info_panel.update_workforce_info)
         widget.plan_action(0, column, WorkforceAction.STAND)
         widget.event_widget_selected.connect(selection.select_widget_object)
         widgets[workforce.get_id()] = widget
     selection.set_workforce_widgets_getter(lambda: widgets)
 
     return types.SimpleNamespace(main_map=main_map, buttons=info_panel.get_unit_buttons_widget(),
+                                 info_panel=info_panel,
                                  selection=selection, workers=list(widgets.values()))
+
+
+def test_workers_can_be_collected_with_their_scene(game) -> None:
+    """
+    Workers must not hold the scene that owns them. The process crashes here if they do.
+    """
+    workforces = [worker.get_workforce() for worker in game.workers]
+    for _ in range(20):
+        scene = QtWidgets.QGraphicsScene()
+        main_map = types.SimpleNamespace(scenario=game.main_map.scenario, scene=scene)
+        workers = [WorkforceAnimatedWidget(main_map, workforce) for workforce in workforces]
+        assert len(scene.items()) == len(workers)
+        del main_map, workers
+        gc.collect()
+        del scene
+        gc.collect()
+
+
+def test_name_of_hovered_worker_is_shown(game) -> None:
+    """
+    The panel names the worker under the mouse until the mouse leaves it.
+    """
+    farmer = game.workers[0]
+
+    QtWidgets.QApplication.sendEvent(farmer, QtGui.QEnterEvent(QtCore.QPointF(), QtCore.QPointF(), QtCore.QPointF()))
+    assert game.info_panel.workforce_label.text() == '<br>Worker: Farmer'
+    QtWidgets.QApplication.sendEvent(farmer, QtCore.QEvent(QtCore.QEvent.Type.Leave))
+    assert game.info_panel.workforce_label.text() == ''
 
 
 def test_still_pixmap_can_be_drawn_gray_and_faded(qapp) -> None:

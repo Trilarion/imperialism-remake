@@ -20,8 +20,8 @@ Display details and controls for the selected game object.
 
 import logging
 
-from imperialism_remake.client.common.info_panel import InfoPanel
-from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
+from imperialism_remake.client.game.game_info_panel import GameInfoPanel
+from imperialism_remake.client.map.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.domain.enums import WorkforceAction
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -32,9 +32,9 @@ class GameSelectedObject:
     Represent game selected object.
 
     Only workforce widgets can be selected so far. Other kinds of units (for example armies or fleets) would need an
-    interface shared with workforce widgets, including the one used by InfoPanel.show_unit_buttons/hide_unit_buttons.
+    interface shared with workforce widgets, including the one used by GameInfoPanel.show_unit_buttons/hide_unit_buttons.
     """
-    def __init__(self, info_panel: InfoPanel) -> None:
+    def __init__(self, info_panel: GameInfoPanel) -> None:
         """
         Initialize the instance.
 
