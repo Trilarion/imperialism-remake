@@ -27,7 +27,7 @@ from imperialism_remake.client.map import scene_utils
 from imperialism_remake.client.map.scene_utils import outline_path, tile_edge
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
-from imperialism_remake.domain.enums import ProspectorResourceState
+from imperialism_remake.domain.enums import ProspectorResourceState, TerrainResourceType
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.lib.gui import graphics_items
@@ -159,7 +159,7 @@ class MainMap(QtWidgets.QGraphicsView):
                             self.generic_scenario.scenario.terrain_at)
 
         self._fill_textures(columns, rows, self.generic_scenario.get_terrain_resource_to_pixmap_mapper(),
-                            self.generic_scenario.scenario.terrain_resource_at)
+                            self._terrain_resource_at)
 
         self._fill_half_tiles(columns, rows)
 
@@ -232,6 +232,20 @@ class MainMap(QtWidgets.QGraphicsView):
         sx, sy = scene_position(column, row)
         scene_utils.put_pixmap_in_tile_center(self.scene, pixmap, sx, sy, z_value)
 
+    def _terrain_resource_at(self, column: int, row: int) -> TerrainResourceType | None:
+        """
+        Return the resource of a tile.
+
+        Args:
+            column: Column of the tile.
+            row: Row of the tile.
+
+        Returns:
+            The resource, None if there is none.
+        """
+        resource = self.generic_scenario.scenario.terrain_resource_at(column, row)
+        return TerrainResourceType(resource) if resource else None
+
     def _draw_prospector_terrain_resources(self) -> None:
         """
         Draw prospector terrain resources.
@@ -249,7 +263,7 @@ class MainMap(QtWidgets.QGraphicsView):
                         if ProspectorResourceState.REVEALED == resource_state:
                             self.fill_texture(column, row,
                                               self.generic_scenario.get_terrain_resource_to_pixmap_mapper(),
-                                              resource_type)
+                                              TerrainResourceType(resource_type))
 
     def _fill_half_tiles(self, columns, rows) -> None:
         """
@@ -457,7 +471,7 @@ class MainMap(QtWidgets.QGraphicsView):
             structure: The structure.
         """
         mapper = self.generic_scenario.get_structure_type_to_pixmap_mapper()
-        pixmap = mapper.get_pixmap_of_type(structure.get_type().value)
+        pixmap = mapper.get_pixmap_of_type(structure.get_type())
         if pixmap is None:
             logger.warning("No pixmap defined for type:%s, col:%s, row:%s", structure.get_type(), column, row)
             return

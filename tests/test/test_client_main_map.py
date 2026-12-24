@@ -141,7 +141,7 @@ def test_structure_graphics_keep_their_aspect_ratio(qapp) -> None:
     mapper = StructureTypeToPixmapMapper()
 
     for structure_type, file_name in textures.STRUCTURES.items():
-        pixmap = mapper.get_pixmap_of_type(structure_type.value)
+        pixmap = mapper.get_pixmap_of_type(structure_type)
         original = QtGui.QPixmap(paths.extend(paths.GRAPHICS_STRUCTURE_FOLDER, file_name))
         assert max(pixmap.width(), pixmap.height()) == T
         assert pixmap.width() / pixmap.height() == pytest.approx(original.width() / original.height(), rel=0.05)

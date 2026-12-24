@@ -23,6 +23,7 @@ import server_helpers
 
 from imperialism_remake.config import paths
 from imperialism_remake.domain import scenario_archive, scenario_files
+from imperialism_remake.domain.enums import TerrainType
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_archive import NationRecord, PropertiesRecord, ProvinceRecord
 from imperialism_remake.domain.scenario_data import DEFAULT_NATION_COLOR, ScenarioData
@@ -315,8 +316,8 @@ def map_scenario(scenario) -> Scenario:
     scenario.create_empty_map(3, 4)
     for row in range(4):
         for column in range(3):
-            scenario.set_terrain_at(column, row, 1)
-    scenario.set_terrain_at(2, 0, 0)
+            scenario.set_terrain_at(column, row, TerrainType.PLAIN)
+    scenario.set_terrain_at(2, 0, TerrainType.SEA)
     for province, tile in ((0, [0, 0]), (0, [1, 0]), (0, [2, 0]), (1, [0, 1])):
         scenario.change_province_map_tile(province, tile)
     scenario.set_town(0, 0, 0)

@@ -115,7 +115,7 @@ def test_create_complete_scenario(qtbot, screen, monkeypatch, tmp_path) -> None:
     _close(qtbot, screen)
     tiles = [(0, 0), (1, 0), (5, 4)]
     for column, row in tiles:
-        scenario.set_terrain_at(column, row, 1)
+        scenario.set_terrain_at(column, row, TerrainType.PLAIN)
         screen.main_map.change_texture_tile(row, column)
 
     monkeypatch.setattr(QtWidgets.QInputDialog, 'getText', lambda *args: ('Prussia', True))
@@ -182,11 +182,11 @@ def test_context_menu_of_every_tile(screen) -> None:
     for row in range(5):
         for column in range(6):
             assert set(_menu(screen, column, row)) == {'Set terrain', 'Add fish'}
-            scenario.set_terrain_at(column, row, 1)
+            scenario.set_terrain_at(column, row, TerrainType.PLAIN)
             menu = _menu(screen, column, row)
             assert 'Set nation' in menu
             assert not {'Set town', 'Add worker', 'Province info', 'Nation info'} & set(menu)
-            scenario.set_terrain_at(column, row, 0)
+            scenario.set_terrain_at(column, row, TerrainType.SEA)
 
 
 def test_town_in_sea_is_removed(screen) -> None:
@@ -198,7 +198,7 @@ def test_town_in_sea_is_removed(screen) -> None:
     drawn = len(screen.main_map._towns)
     column, row = scenario.town_location(0)
 
-    editing.set_terrain(scenario, column, row, 0)
+    editing.set_terrain(scenario, column, row, TerrainType.SEA)
     screen.main_map.change_texture_tile(row, column)
 
     assert scenario.town_location(0) is None
@@ -213,7 +213,7 @@ def test_river_is_started_extended_and_removed(screen) -> None:
     scenario = screen.editor_scenario.scenario
     for column in range(3):
         for row in range(3):
-            scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
+            scenario.set_terrain_at(column, row, TerrainType.PLAIN)
     assert not [text for text in _menu(screen, 0, 1) if 'river' in text]
 
     _menu(screen, 2, 1)['Start river from Sea (random tail)'].trigger()
@@ -243,7 +243,7 @@ def land(screen):
     _create_scenario(screen)
     scenario = screen.editor_scenario.scenario
     for column in range(6):
-        scenario.set_terrain_at(column, 0, 1)
+        scenario.set_terrain_at(column, 0, TerrainType.PLAIN)
     return scenario
 
 
@@ -307,7 +307,7 @@ def test_fish_is_added_and_removed(screen) -> None:
     scenario = screen.editor_scenario.scenario
     terrains = screen.editor_scenario.get_terrain_type_to_pixmap_mapper()
     resources = screen.editor_scenario.get_terrain_resource_to_pixmap_mapper()
-    fish = resources.get_pixmap_of_type(TerrainResourceType.FISH.value)
+    fish = resources.get_pixmap_of_type(TerrainResourceType.FISH)
 
     _menu(screen, 1, 1)['Add fish'].trigger()
     assert scenario.terrain_resource_at(1, 1) == TerrainResourceType.FISH.value
@@ -316,13 +316,13 @@ def test_fish_is_added_and_removed(screen) -> None:
 
     _menu(screen, 1, 1)['Remove fish'].trigger()
     assert scenario.terrain_resource_at(1, 1) == 0
-    assert _top_pixmap(screen, 1, 1) == terrains.get_pixmap_of_type(TerrainType.SEA.value).cacheKey()
+    assert _top_pixmap(screen, 1, 1) == terrains.get_pixmap_of_type(TerrainType.SEA).cacheKey()
 
     _menu(screen, 1, 1)['Add fish'].trigger()
     for terrain, resource, pixmap in ((TerrainType.SEA, TerrainResourceType.FISH.value, fish),
-                                      (TerrainType.PLAIN, 0, terrains.get_pixmap_of_type(TerrainType.PLAIN.value))):
-        editing.set_terrain(scenario, 1, 1, terrain.value)
-        screen.main_map.fill_texture(1, 1, terrains, terrain.value)
+                                      (TerrainType.PLAIN, 0, terrains.get_pixmap_of_type(TerrainType.PLAIN))):
+        editing.set_terrain(scenario, 1, 1, terrain)
+        screen.main_map.fill_texture(1, 1, terrains, terrain)
         screen.main_map.change_texture_tile(1, 1)
         assert scenario.terrain_resource_at(1, 1) == resource
         assert _top_pixmap(screen, 1, 1) == pixmap.cacheKey()
@@ -340,7 +340,7 @@ def test_every_kind_can_be_chosen(qtbot, screen, widget_class, types, value_at) 
     """
     _create_scenario(screen)
     scenario = screen.editor_scenario.scenario
-    scenario.set_terrain_at(1, 1, TerrainType.PLAIN.value)
+    scenario.set_terrain_at(1, 1, TerrainType.PLAIN)
     widget = widget_class(screen, 1, 1)
     qtbot.addWidget(widget)
     widget.resize(400, 300)
@@ -351,7 +351,8 @@ def test_every_kind_can_be_chosen(qtbot, screen, widget_class, types, value_at) 
     for index in range(len(types)):
         widget.change_texture_tile(index % 4 * 100 + 50, (index // 4 + 0.5) * 300 / rows)
         chosen.append(getattr(scenario, value_at)(1, 1))
-    assert chosen == sorted(kind.value for kind in types)
+    # resources are still numbers in the scenario
+    assert [getattr(value, 'value', value) for value in chosen] == sorted(kind.value for kind in types)
 
     widget.change_texture_tile(350, 299)
     assert getattr(scenario, value_at)(1, 1) == chosen[-1]
@@ -412,7 +413,7 @@ def _set_nation(screen) -> None:
     Open the dialog to set the nation of a land tile.
     """
     scenario = screen.editor_scenario.scenario
-    scenario.set_terrain_at(0, 0, 1)
+    scenario.set_terrain_at(0, 0, TerrainType.PLAIN)
     scenario.add_nation()
     _menu(screen, 0, 0)['Set nation'].trigger()
 
@@ -531,7 +532,7 @@ def test_question_about_unsaved_changes(screen, question, monkeypatch, tmp_path,
     """
     _create_scenario(screen)
     scenario = screen.editor_scenario.scenario
-    scenario.set_terrain_at(0, 0, 1)
+    scenario.set_terrain_at(0, 0, TerrainType.PLAIN)
     if not complete:
         scenario.add_nation()
     saved_file = tmp_path / 'saved.scenario'

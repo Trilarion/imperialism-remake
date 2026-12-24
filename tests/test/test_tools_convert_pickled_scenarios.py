@@ -89,10 +89,13 @@ def test_maps_are_converted(converter) -> None:
     """
     road = ((0, 0), (0, 1))
 
-    assert converter._convert_maps({'terrain': [1, 2], 'resource': [0, 3]}) == ScenarioMaps([1, 2], [0, 3])
+    assert converter._convert_maps({'terrain': [1, 2], 'resource': [0, 3]}) == \
+        ScenarioMaps([enums.TerrainType.PLAIN, enums.TerrainType.HILLS], [0, 3])
     assert converter._convert_maps({'terrain': [], 'resource': [], 'road': [road]}) == ScenarioMaps(roads=[road])
     with pytest.raises(ValueError, match='Unknown maps'):
         converter._convert_maps({'terrain': [], 'resource': [], 'height': []})
+    with pytest.raises(ValueError, match='not a valid TerrainType'):
+        converter._convert_maps({'terrain': [7], 'resource': [0]})
 
 
 def test_province_is_converted(converter) -> None:

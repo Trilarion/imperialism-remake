@@ -132,8 +132,8 @@ class ScenarioMaps:
     The maps of a scenario, empty before they are created. Their size is in ScenarioProperties.
     """
 
-    #: enums.TerrainType values, one per tile, row by row
-    terrain: list[int] = dataclasses.field(default_factory=list)
+    #: one per tile, row by row
+    terrain: list[enums.TerrainType] = dataclasses.field(default_factory=list)
     #: enums.TerrainResourceType values, one per tile, row by row, 0 for tiles without a resource
     resource: list[int] = dataclasses.field(default_factory=list)
     #: road sections, each a pair of tiles (row, column)

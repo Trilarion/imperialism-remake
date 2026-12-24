@@ -60,7 +60,7 @@ def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resourc
     scenario = Scenario(scenario_base)
     scenario.create_empty_map(3, 1)
     for column, resource in ((1, allowed_resource), (2, refused_resource)):
-        scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
+        scenario.set_terrain_at(column, 0, TerrainType.PLAIN)
         scenario.set_terrain_resource_at(column, 0, resource.value)
     farmer = WorkforceFactory.create_new_workforce(scenario, TurnPlanned(NATION),
                                                    Workforce(uuid.uuid4(), 0, 0, NATION, WorkforceType.FARMER))
@@ -80,7 +80,7 @@ def warehouse_scenario() -> Scenario:
     scenario = Scenario(scenario_base)
     scenario.create_empty_map(3, 1)
     for column in range(3):
-        scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
+        scenario.set_terrain_at(column, 0, TerrainType.PLAIN)
     scenario.add_road((0, 0), (0, 1))
     scenario_base.provinces[PROVINCE] = Province('Home', [[0, 0], [1, 0], [2, 0]], NATION, [0, 0])
     for nation, provinces in ((NATION, [PROVINCE]), (OTHER_NATION, [])):

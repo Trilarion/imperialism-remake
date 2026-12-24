@@ -24,6 +24,7 @@ import math
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.client.shell import display, icons
+from imperialism_remake.domain.enums import TerrainType
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.lib.gui import graphics_items, graphics_views, widgets
 
@@ -31,6 +32,16 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 #: The mini map is at most as high as the panel is wide.
 MAXIMAL_HEIGHT = display.PANEL_VIEW_WIDTH
+
+#: colors of the terrains in the geographical mode, the sea is the background
+_TERRAIN_COLORS = {
+    TerrainType.PLAIN: QtCore.Qt.GlobalColor.green,
+    TerrainType.HILLS: QtCore.Qt.GlobalColor.darkGreen,
+    TerrainType.MOUNTAINS: QtCore.Qt.GlobalColor.darkGray,
+    TerrainType.TUNDRA: QtCore.Qt.GlobalColor.white,
+    TerrainType.SWAMP: QtCore.Qt.GlobalColor.darkYellow,
+    TerrainType.DESERT: QtCore.Qt.GlobalColor.yellow
+}
 
 
 class MiniMap(QtWidgets.QWidget):
@@ -183,25 +194,19 @@ class MiniMap(QtWidgets.QWidget):
             item.setZValue(0)
             self.scene_items.extend([item])
 
-            # six terrains left, plains, hills, mountains, tundra, swamp, desert
-
             # go through each position
-            paths = {}
-            for t in range(1, len(self.generic_scenario.scenario.rules.terrain_settings)):
-                paths[t] = QtGui.QPainterPath()
+            paths = {terrain: QtGui.QPainterPath() for terrain in _TERRAIN_COLORS}
             for column in range(0, columns):
                 for row in range(0, rows):
                     t = self.generic_scenario.scenario.terrain_at(column, row)
-                    if t != 0:
+                    if t != TerrainType.SEA:
                         # not for sea, in tile units where shared edges of neighbours are exactly equal
                         sx, sy = scene_position(column, row)
                         paths[t].addRect(sx, sy, 1, 1)
-            colors = {1: QtCore.Qt.GlobalColor.green, 2: QtCore.Qt.GlobalColor.darkGreen, 3: QtCore.Qt.GlobalColor.darkGray, 4: QtCore.Qt.GlobalColor.white,
-                      5: QtCore.Qt.GlobalColor.darkYellow, 6: QtCore.Qt.GlobalColor.yellow}
             for t in paths:
                 # simplify, then scale; scaling first leaves rounding slits
                 path = QtGui.QTransform.fromScale(tile_size, tile_size).map(paths[t].simplified())
-                brush = QtGui.QBrush(colors[t])
+                brush = QtGui.QBrush(_TERRAIN_COLORS[t])
                 item = self.scene.addPath(path, brush=brush, pen=graphics_items.TRANSPARENT_PEN)
                 item.setZValue(1)
                 self.scene_items.extend([item])

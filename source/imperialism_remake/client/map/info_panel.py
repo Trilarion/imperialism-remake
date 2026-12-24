@@ -79,10 +79,10 @@ class InfoPanel(QtWidgets.QWidget):
         text = 'Position ({}, {})'.format(column, row)
 
         terrain = self.generic_scenario.scenario.terrain_at(column, row)
-        terrain_name = self.generic_scenario.scenario.rules.terrain(TerrainType(terrain)).name
+        terrain_name = self.generic_scenario.scenario.rules.terrain(terrain).name
         text += '<br>Terrain: {}'.format(terrain_name)
 
-        if terrain != TerrainType.SEA.value:
+        if terrain != TerrainType.SEA:
             nation = self.generic_scenario.scenario.nation_at(row, column)
             if nation is not None:
                 name = self.generic_scenario.scenario.nation(nation).name

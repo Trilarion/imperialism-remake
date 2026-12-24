@@ -171,7 +171,7 @@ class MapsRecord(_Record):
     The maps of a scenario. Terrain and resource are linear lists with one entry per tile.
     """
 
-    terrain: list[int]
+    terrain: list[enums.TerrainType]
     resource: list[int]
     roads: list[tuple[Position, Position]] = []
     structures: list[StructureRecord] = []

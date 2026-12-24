@@ -40,11 +40,11 @@ data of `ScenarioData`: a `ScenarioProperties` object, which contains the `River
 `ScenarioMaps` object with terrain, resources, roads and structures, and `Province` and `Nation` objects by id.
 The rules are not part of the archive.
 `source/imperialism_remake/domain/scenario_files.py` loads and saves scenarios and loads their rules.
-`Scenario` itself, which reads
-and changes the data, does not know the file format.
+`Scenario` itself, which reads and changes the data, does not know the file format.
 
 - Properties are named fields such as `title` and `map_columns`, without numbers standing for them. Enum values (resources, structure and workforce types, workforce actions) are stored as
-  numbers, as in the rules file.
+  numbers, as in the rules file. `ScenarioMaps.terrain` contains `TerrainType` members; a file with an unknown number is
+  rejected when it is loaded.
 - Provinces and nations are lists of records with their id. Structures, workforces, resource amounts and prospector
   results are lists of records with their position or type inside, not nested dictionaries.
 - Workforce locations of a nation are not stored; they are rebuilt from the workforces on load.

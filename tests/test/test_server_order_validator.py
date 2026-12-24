@@ -57,7 +57,7 @@ def scenario() -> Scenario:
     for row in range(2):
         for column in range(5):
             if (row, column) != (1, 4):
-                scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
+                scenario.set_terrain_at(column, row, TerrainType.PLAIN)
     _give_tiles(scenario, NATION, *((row, column) for row in range(2) for column in range(5)))
     return scenario
 
@@ -256,7 +256,7 @@ def test_prospecting_does_not_reveal_hidden_oil(scenario) -> None:
     The client cannot see hidden oil and allows prospecting there, so the server has to do so as well.
     """
     scenario.rules.starting_technologies.append(TechnologyType.PROSPECTOR_WORK_HILLS)
-    scenario.set_terrain_at(1, 0, TerrainType.HILLS.value)
+    scenario.set_terrain_at(1, 0, TerrainType.HILLS)
     scenario.set_terrain_resource_at(1, 0, TerrainResourceType.OIL.value)
     worker = _add_worker(scenario, 0, 0, WorkforceType.PROSPECTOR)
 

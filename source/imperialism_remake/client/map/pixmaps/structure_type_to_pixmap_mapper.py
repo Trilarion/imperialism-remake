@@ -52,19 +52,3 @@ class StructureTypeToPixmapMapper(TerrainToPixmapMapper):
         """
         return pixmap.scaled(display.TILE_SIZE, display.TILE_SIZE, QtCore.Qt.AspectRatioMode.KeepAspectRatio,
                              QtCore.Qt.TransformationMode.SmoothTransformation)
-
-    def get_pixmap_of_type(self, structure_type: int):
-        """
-        Return pixmap of type.
-
-        Args:
-            structure_type: Value used for structure type.
-
-        Returns:
-            Result produced by this operation.
-        """
-        if structure_type < 1 or structure_type > len(self.pixmaps):
-            logger.warning('Tile type undefined: %s', structure_type)
-            return None
-
-        return self._get_pixmap_of_type(structure_type)

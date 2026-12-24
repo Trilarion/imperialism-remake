@@ -40,12 +40,12 @@ class WorkforceEngineer(WorkforceCommon):
         super().__init__(scenario, turn_planned, workforce)
 
         self._tech_to_terrain_type = {
-            TerrainType.SWAMP.value: TechnologyType.ROAD_THROUGH_SWAMP,
-            TerrainType.HILLS.value: TechnologyType.ROAD_THROUGH_HILLS,
-            TerrainType.MOUNTAINS.value: TechnologyType.ROAD_THROUGH_MOUNTAINS,
-            TerrainType.DESERT.value: TechnologyType.ROAD_THROUGH_DESERT,
-            TerrainType.TUNDRA.value: TechnologyType.ROAD_THROUGH_TUNDRA,
-            TerrainType.PLAIN.value: TechnologyType.ROAD_THROUGH_PLAINS
+            TerrainType.SWAMP: TechnologyType.ROAD_THROUGH_SWAMP,
+            TerrainType.HILLS: TechnologyType.ROAD_THROUGH_HILLS,
+            TerrainType.MOUNTAINS: TechnologyType.ROAD_THROUGH_MOUNTAINS,
+            TerrainType.DESERT: TechnologyType.ROAD_THROUGH_DESERT,
+            TerrainType.TUNDRA: TechnologyType.ROAD_THROUGH_TUNDRA,
+            TerrainType.PLAIN: TechnologyType.ROAD_THROUGH_PLAINS
         }
 
     def is_action_allowed(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> bool:

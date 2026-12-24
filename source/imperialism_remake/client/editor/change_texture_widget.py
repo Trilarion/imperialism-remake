@@ -64,15 +64,15 @@ class ChangeTextureWidget(QtWidgets.QGraphicsView):
         self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
-        # the numbers of the kinds in the order in which they are shown, they do not need to start at zero
-        self._type_ids = sorted(setting.id.value for setting in settings)
-        self._rows_count = math.ceil(len(self._type_ids) / self.COLUMNS_IN_A_ROW)
+        # the kinds in the order in which they are shown
+        self._kinds = sorted((setting.id for setting in settings), key=lambda kind: kind.value)
+        self._rows_count = math.ceil(len(self._kinds) / self.COLUMNS_IN_A_ROW)
 
-        for i, type_id in enumerate(self._type_ids):
+        for i, kind in enumerate(self._kinds):
             y = i // self.COLUMNS_IN_A_ROW
             x = i % self.COLUMNS_IN_A_ROW
 
-            scene_utils.put_pixmap_in_tile_center(scene, self._mapper.get_pixmap_of_type(type_id), x, y, 1)
+            scene_utils.put_pixmap_in_tile_center(scene, self._mapper.get_pixmap_of_type(kind), x, y, 1)
 
     def change_texture_tile(self, x, y) -> None:
         """
@@ -91,11 +91,11 @@ class ChangeTextureWidget(QtWidgets.QGraphicsView):
 
         logger.debug("fill_texture tile_x:%s, tile_y:%s, tile_number:%s", tile_x, tile_y, tile_number)
 
-        if tile_number >= len(self._type_ids):
+        if tile_number >= len(self._kinds):
             return
-        type_id = self._type_ids[tile_number]
+        kind = self._kinds[tile_number]
 
-        self._texture_setter(self._column, self._row, type_id)
-        self._main_map.fill_texture(self._column, self._row, self._mapper, type_id)
+        self._texture_setter(self._column, self._row, kind)
+        self._main_map.fill_texture(self._column, self._row, self._mapper, kind)
 
         self._main_map.change_texture_tile(self._row, self._column)

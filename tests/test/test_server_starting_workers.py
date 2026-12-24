@@ -101,7 +101,7 @@ def test_nation_with_little_land(scenario) -> None:
     island = next(tile for tile in _own_tiles(scenario, NATION) if tile != town and tile not in neighbors)
     for tile in _own_tiles(scenario, NATION):
         if tile not in (town, island):
-            scenario.set_terrain_at(*tile, TerrainType.SEA.value)
+            scenario.set_terrain_at(*tile, TerrainType.SEA)
 
     starting_workers.place_starting_workforces(scenario)
 

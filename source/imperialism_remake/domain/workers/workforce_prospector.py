@@ -40,11 +40,11 @@ class WorkforceProspector(WorkforceCommon):
         super().__init__(scenario, turn_planned, workforce)
 
         self._tech_to_terrain_type = {
-            TerrainType.SWAMP.value: TechnologyType.PROSPECTOR_WORK_SWAMP,
-            TerrainType.HILLS.value: TechnologyType.PROSPECTOR_WORK_HILLS,
-            TerrainType.MOUNTAINS.value: TechnologyType.PROSPECTOR_WORK_MOUNTAIN,
-            TerrainType.DESERT.value: TechnologyType.PROSPECTOR_WORK_DESERT,
-            TerrainType.TUNDRA.value: TechnologyType.PROSPECTOR_WORK_TUNDRA
+            TerrainType.SWAMP: TechnologyType.PROSPECTOR_WORK_SWAMP,
+            TerrainType.HILLS: TechnologyType.PROSPECTOR_WORK_HILLS,
+            TerrainType.MOUNTAINS: TechnologyType.PROSPECTOR_WORK_MOUNTAIN,
+            TerrainType.DESERT: TechnologyType.PROSPECTOR_WORK_DESERT,
+            TerrainType.TUNDRA: TechnologyType.PROSPECTOR_WORK_TUNDRA
         }
 
     def is_action_allowed(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> bool:

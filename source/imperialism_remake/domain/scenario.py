@@ -144,7 +144,7 @@ class Scenario:
 
     def create_empty_map(self, columns, rows) -> None:
         """
-        Given a size, constructs a map (list of two sub lists with each the number of tiles entries) which is 0.
+        Create the map with a given size. All tiles are sea without resources.
 
         Args:
             columns: Number of columns.
@@ -156,7 +156,7 @@ class Scenario:
         self.properties.map_columns = columns
         self.properties.map_rows = rows
         number_tiles = columns * rows
-        self._scenario_base.maps = ScenarioMaps(terrain=[0] * number_tiles, resource=[0] * number_tiles)
+        self._scenario_base.maps = ScenarioMaps(terrain=[TerrainType.SEA] * number_tiles, resource=[0] * number_tiles)
 
     def add_river(self, name: str, tiles: list[list[int]]) -> None:
         """
@@ -315,20 +315,20 @@ class Scenario:
         """
         self.nation(nation).assets = asset
 
-    def set_terrain_at(self, column, row, terrain) -> None:
+    def set_terrain_at(self, column, row, terrain: TerrainType) -> None:
         """
-        Sets the terrain at a given position. Here, no check is performed for valid terrain.
+        Sets the terrain at a given position.
 
         Args:
             column: Column position
             row: Row position
-            terrain: Terrain value
+            terrain: The terrain
         """
         logger.debug('set_terrain_at column:%s, row:%s, terrain:%s', column, row, terrain)
 
         self._scenario_base.maps.terrain[self._map_index(column, row)] = terrain
 
-    def terrain_at(self, column, row):
+    def terrain_at(self, column, row) -> TerrainType:
         """
         Returns the terrain at a given position of the map.
 
@@ -337,7 +337,7 @@ class Scenario:
             row: Row position
 
         Returns:
-            Terrain value
+            The terrain
         """
         return self._scenario_base.maps.terrain[self._map_index(column, row)]
 
@@ -354,7 +354,7 @@ class Scenario:
         """
         if not self._grid().contains(column, row):
             return False
-        return self.terrain_at(column, row) != TerrainType.SEA.value
+        return self.terrain_at(column, row) != TerrainType.SEA
 
     def set_terrain_resource_at(self, column, row, resource) -> None:
         """
@@ -645,7 +645,7 @@ class Scenario:
         position = [column, row]
         if position not in self.province(province).tiles:
             raise ValueError('Tile {} does not belong to province {}.'.format(position, province))
-        if self.terrain_at(column, row) == TerrainType.SEA.value:
+        if self.terrain_at(column, row) == TerrainType.SEA:
             raise ValueError('Tile {} is sea.'.format(position))
         self.province(province).town_location = position
 

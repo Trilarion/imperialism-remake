@@ -188,12 +188,14 @@ def _convert_maps(legacy: dict) -> scenario_data.ScenarioMaps:
         The maps.
 
     Raises:
-        ValueError: If there is an unknown map.
+        ValueError: If there is an unknown map or terrain.
     """
     unknown = set(legacy) - set(_MAPS)
     if unknown:
         raise ValueError('Unknown maps {}.'.format(sorted(unknown)))
-    return scenario_data.ScenarioMaps(**{_MAPS[key]: value for key, value in legacy.items()})
+    maps = scenario_data.ScenarioMaps(**{_MAPS[key]: value for key, value in legacy.items()})
+    maps.terrain = [enums.TerrainType(value) for value in maps.terrain]
+    return maps
 
 
 def _convert_province(province_id: int, legacy: dict) -> scenario_data.Province:

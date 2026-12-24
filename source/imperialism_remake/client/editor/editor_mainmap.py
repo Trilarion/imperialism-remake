@@ -97,7 +97,7 @@ class EditorMainMap(MainMap):
         menu.addAction(a)
 
         terrain_type = self.generic_scenario.scenario.terrain_at(column, row)
-        if terrain_type != TerrainType.SEA.value:
+        if terrain_type != TerrainType.SEA:
             self._add_menu_item_set_resource(column, menu, row)
 
             province = self._add_menu_item_province_info(column, menu, row)
@@ -160,7 +160,7 @@ class EditorMainMap(MainMap):
         """
         if editing.has_fish(self.generic_scenario.scenario, column, row):
             self.fill_texture(column, row, self.generic_scenario.get_terrain_resource_to_pixmap_mapper(),
-                              TerrainResourceType.FISH.value)
+                              TerrainResourceType.FISH)
 
     def _add_menu_item_workforce(self, column, menu, row) -> None:
         """

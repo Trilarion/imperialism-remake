@@ -36,18 +36,3 @@ class TerrainResourceToPixmapMapper(TerrainToPixmapMapper):
         Initialize the instance.
         """
         super().__init__(textures.TERRAIN_RESOURCES, paths.GRAPHICS_TERRAIN_RESOURCES_FOLDER)
-
-    def get_pixmap_of_type(self, resource_type: int):
-        """
-        Return pixmap of type.
-
-        Args:
-            resource_type: Value used for resource type.
-
-        Returns:
-            Result produced by this operation.
-        """
-        if resource_type < 1 or resource_type > len(self.pixmaps):
-            return None
-
-        return self._get_pixmap_of_type(resource_type)

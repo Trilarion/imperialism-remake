@@ -208,7 +208,7 @@ def border_scenario() -> Scenario:
     scenario = Scenario(scenario_base)
     scenario.create_empty_map(10, 1)
     for column in range(10):
-        scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
+        scenario.set_terrain_at(column, 0, TerrainType.PLAIN)
         scenario.set_terrain_resource_at(column, 0, 0)
     scenario.add_road((0, 0), (0, 4))
     scenario.add_road((0, 9), (0, 5))
@@ -256,7 +256,7 @@ def test_only_fish_is_collected_from_unowned_sea(border_scenario, terrain, resou
     Fishing grounds need no owner, but other resources at sea and unowned land deliver nothing.
     """
     border_scenario.remove_province_map_tile(2, [5, 0])
-    border_scenario.set_terrain_at(5, 0, terrain.value)
+    border_scenario.set_terrain_at(5, 0, terrain)
     border_scenario.set_terrain_resource_at(5, 0, resource.value)
 
     assert _produced(border_scenario, 1) == expected

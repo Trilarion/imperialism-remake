@@ -41,7 +41,7 @@ TERRAIN_OF_RESOURCE: dict[TerrainResourceType, TerrainType] = {
 }
 
 
-def set_terrain(scenario: Scenario, column: int, row: int, terrain: int) -> None:
+def set_terrain(scenario: Scenario, column: int, row: int, terrain: TerrainType) -> None:
     """
     Change the terrain of a tile. Sea does not belong to a province, and fish does not stay on land.
 
@@ -49,10 +49,10 @@ def set_terrain(scenario: Scenario, column: int, row: int, terrain: int) -> None
         scenario: The scenario.
         column: Column of the tile.
         row: Row of the tile.
-        terrain: The new terrain (value of a TerrainType).
+        terrain: The new terrain.
     """
     scenario.set_terrain_at(column, row, terrain)
-    if terrain == TerrainType.SEA.value:
+    if terrain == TerrainType.SEA:
         province = scenario.province_at(column, row)
         if province is not None:
             scenario.remove_province_map_tile(province, [column, row])
@@ -60,7 +60,7 @@ def set_terrain(scenario: Scenario, column: int, row: int, terrain: int) -> None
         scenario.set_terrain_resource_at(column, row, 0)
 
 
-def set_resource(scenario: Scenario, column: int, row: int, resource: int) -> None:
+def set_resource(scenario: Scenario, column: int, row: int, resource: TerrainResourceType) -> None:
     """
     Change the resource of a land tile. The tile gets the terrain on which the resource is found.
 
@@ -68,16 +68,16 @@ def set_resource(scenario: Scenario, column: int, row: int, resource: int) -> No
         scenario: The scenario.
         column: Column of the tile.
         row: Row of the tile.
-        resource: The new resource (value of a TerrainResourceType), but not fish.
+        resource: The new resource, but not fish.
 
     Raises:
-        ValueError: If the resource is unknown or not found on land.
+        ValueError: If the resource is not found on land.
     """
-    terrain = TERRAIN_OF_RESOURCE.get(TerrainResourceType(resource))
+    terrain = TERRAIN_OF_RESOURCE.get(resource)
     if terrain is None:
         raise ValueError('The resource {} is not found on land.'.format(resource))
-    scenario.set_terrain_resource_at(column, row, resource)
-    scenario.set_terrain_at(column, row, terrain.value)
+    scenario.set_terrain_resource_at(column, row, resource.value)
+    scenario.set_terrain_at(column, row, terrain)
 
 
 def has_fish(scenario: Scenario, column: int, row: int) -> bool:

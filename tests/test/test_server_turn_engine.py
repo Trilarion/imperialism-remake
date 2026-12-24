@@ -82,7 +82,7 @@ def test_complete_turn_of_two_nations(scenario) -> None:
     capital_column, capital_row = scenario.get_capital_position(second)
     for (row, column), resource in ((farm, TerrainResourceType.GRAIN), (forest, TerrainResourceType.FOREST)):
         scenario.set_terrain_resource_at(column, row, resource.value)
-    scenario.set_terrain_at(mountain[1], mountain[0], TerrainType.MOUNTAINS.value)
+    scenario.set_terrain_at(mountain[1], mountain[0], TerrainType.MOUNTAINS)
     scenario.set_terrain_resource_at(mountain[1], mountain[0], TerrainResourceType.COAL.value)
 
     orders = {nation: TurnPlanned(nation) for nation in (first, second)}

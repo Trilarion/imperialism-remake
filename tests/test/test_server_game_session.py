@@ -176,7 +176,7 @@ def _prepare_grain_tile(session, *technologies) -> tuple[int, int]:
     row, column = 13, 29
     _give_province(session, 0, row, column)
     scenario = session.get_scenario()
-    scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
+    scenario.set_terrain_at(column, row, TerrainType.PLAIN)
     scenario.set_terrain_resource_at(column, row, TerrainResourceType.GRAIN.value)
     scenario.get_structures().clear()
     scenario.rules.starting_technologies[:] = technologies

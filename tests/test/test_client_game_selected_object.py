@@ -53,7 +53,7 @@ def game(qtbot) -> types.SimpleNamespace:
     scenario = Scenario(scenario_base)
     scenario.create_empty_map(3, 1)
     for column in range(3):
-        scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
+        scenario.set_terrain_at(column, 0, TerrainType.PLAIN)
 
     texture_mapper = WorkforceToTextureMapper()
     game_scenario = types.SimpleNamespace(scenario=scenario,

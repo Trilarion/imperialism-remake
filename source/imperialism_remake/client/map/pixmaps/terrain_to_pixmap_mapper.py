@@ -18,6 +18,7 @@
 Map terrain values to their graphics.
 """
 
+import enum
 import logging
 
 from PySide6 import QtGui
@@ -45,7 +46,7 @@ class TerrainToPixmapMapper:
         self.pixmaps = {}
         for key, file_name in file_names.items():
             pixmap = QtGui.QPixmap(paths.extend(folder, file_name))
-            self.pixmaps[key.value] = self._scaled(pixmap)
+            self.pixmaps[key] = self._scaled(pixmap)
 
     def _scaled(self, pixmap: QtGui.QPixmap) -> QtGui.QPixmap:
         """
@@ -59,14 +60,14 @@ class TerrainToPixmapMapper:
         """
         return pixmap.scaled(display.TILE_SIZE, display.TILE_SIZE)
 
-    def _get_pixmap_of_type(self, texture_type: int):
+    def get_pixmap_of_type(self, kind: enum.Enum | None) -> QtGui.QPixmap | None:
         """
-        Return pixmap of type.
+        Return the texture of a type.
 
         Args:
-            texture_type: Value used for texture type.
+            kind: The type (enum member), None for none.
 
         Returns:
-            Result produced by this operation.
+            The texture, None if there is none.
         """
-        return self.pixmaps[texture_type]
+        return self.pixmaps.get(kind)

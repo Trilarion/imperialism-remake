@@ -25,7 +25,7 @@ from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_data import ScenarioData
 
-SEA, PLAIN = TerrainType.SEA.value, TerrainType.PLAIN.value
+SEA, PLAIN = TerrainType.SEA, TerrainType.PLAIN
 FISH = TerrainResourceType.FISH.value
 
 
@@ -51,7 +51,7 @@ def test_sea_does_not_belong_to_a_province(scenario) -> None:
         scenario.change_province_map_tile(province, [column, 0])
     scenario.set_town(province, 1, 0)
 
-    editing.set_terrain(scenario, 1, 0, TerrainType.HILLS.value)
+    editing.set_terrain(scenario, 1, 0, TerrainType.HILLS)
     assert scenario.province_at(1, 0) == province
     assert scenario.town_location(province) == [1, 0]
 
@@ -79,8 +79,8 @@ def test_fish_is_only_at_sea(scenario) -> None:
 
     with pytest.raises(ValueError):
         editing.set_fish(scenario, 0, 0, True)
-    editing.set_resource(scenario, 0, 0, TerrainResourceType.GRAIN.value)
-    editing.set_terrain(scenario, 0, 0, TerrainType.HILLS.value)
+    editing.set_resource(scenario, 0, 0, TerrainResourceType.GRAIN)
+    editing.set_terrain(scenario, 0, 0, TerrainType.HILLS)
     assert scenario.terrain_resource_at(0, 0) == TerrainResourceType.GRAIN.value
 
 
@@ -89,16 +89,16 @@ def test_resource_brings_its_terrain(scenario, resource) -> None:
     """
     Every resource except fish can be set on land, and the tile gets a terrain other than sea.
     """
-    editing.set_resource(scenario, 1, 1, resource.value)
+    editing.set_resource(scenario, 1, 1, resource)
 
     assert scenario.terrain_resource_at(1, 1) == resource.value
-    assert scenario.terrain_at(1, 1) == editing.TERRAIN_OF_RESOURCE[resource].value != SEA
+    assert scenario.terrain_at(1, 1) == editing.TERRAIN_OF_RESOURCE[resource] != SEA
 
 
-@pytest.mark.parametrize('resource', [FISH, 0, 999])
+@pytest.mark.parametrize('resource', [TerrainResourceType.FISH, None])
 def test_refused_resource_changes_nothing(scenario, resource) -> None:
     """
-    Fish and unknown resources are refused.
+    Fish and no resource are refused.
     """
     with pytest.raises(ValueError):
         editing.set_resource(scenario, 1, 1, resource)

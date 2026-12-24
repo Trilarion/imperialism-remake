@@ -28,7 +28,7 @@ import pytest
 
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums, scenario_archive, scenario_files, structure as structure_module
-from imperialism_remake.domain.enums import TerrainResourceType
+from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.lib.common import zip_archives
 from imperialism_remake.server import server_lobby
@@ -262,6 +262,18 @@ def test_inconsistent_scenario_is_not_loaded(tmp_path, change, message) -> None:
 
     with pytest.raises(ValueError, match=message):
         scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER)
+
+
+def test_unknown_terrain_is_an_error() -> None:
+    """
+    Terrains are numbers in the file, members of TerrainType in the record, and other numbers are refused.
+    """
+    record = scenario_archive.MapsRecord.model_validate({'terrain': [0, 6], 'resource': [0, 0]})
+    assert record.terrain == [TerrainType.SEA, TerrainType.DESERT]
+    assert record.model_dump(mode='json')['terrain'] == [0, 6]
+
+    with pytest.raises(ValueError, match='terrain.1'):
+        scenario_archive.MapsRecord.model_validate({'terrain': [0, 7], 'resource': [0, 0]})
 
 
 def test_unfinished_scenario_is_loaded(tmp_path) -> None:
