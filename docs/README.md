@@ -2,7 +2,8 @@
 
 The documents are sorted by the question they answer:
 
-- [specification](specification/): what the game should be.
+- [specification](specification/): what the game should be. A status line on each page about features
+  says what is implemented.
 - [development](development/): how the game is built today, and the rules for contributors.
 - [proposals](proposals/): ideas and open questions, nothing in there is decided.
 - [manual](manual/): how to use the application, for players.

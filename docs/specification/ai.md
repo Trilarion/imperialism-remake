@@ -1,5 +1,7 @@
 # Artificial Intelligence
 
+> **Status:** not yet implemented.
+
 General requirements
 
 * Three difficulty level: easy, normal, challenging

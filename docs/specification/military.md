@@ -1,5 +1,7 @@
 # Military
 
+> **Status:** not yet implemented.
+
 Philosophy: The role of the military in this game is quite large, but not dominant. We should not forget that the
 game is also about industrial development and diplomacy, not only about war. Therefore battles must be complex and
 offer diversification, but on a simplified level. The battle and army model of Imperialism 1 needs to be extended

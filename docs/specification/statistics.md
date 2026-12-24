@@ -1,5 +1,7 @@
 # Statistics
 
+> **Status:** not yet implemented.
+
 We want that clever players can find out about their opponents plans and status to some extent if they are willing to
 read the stats. Also people love stats about their own empire and so on. So here is the place to think about what to
 give and when.

@@ -1,5 +1,6 @@
-
 # Diplomacy
+
+> **Status:** not yet implemented.
 
 # States between two nations
 

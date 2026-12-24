@@ -1,5 +1,8 @@
 # Setting
 
+> **Status:** partly implemented. The staggered map and turns exist. Missing: seasons and years,
+> great powers and minor nations, jungle and ocean, victory conditions.
+
 * 4 *turns* per year (seasons), earliest start 1814, usual end 1914 (400 turns) but the game continues running if
   players want to
 * *Great powers* (GP) and *Minor nations* (MN); defines their behavior as AI; players can however choose to play any

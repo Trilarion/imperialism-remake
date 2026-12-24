@@ -36,6 +36,11 @@ internal workings are out of scope and belong in `docs/development`. Update the 
 same operation as any user-visible change. `docs/manual/build.py` rebuilds it into
 `source/remake/data/manual` (generated, not version-controlled).
 
+## Specification
+
+The pages in `docs/specification` have a status line below their title that says what is
+implemented. Update it in the same change that implements or removes specified behavior.
+
 ## Dependency Policy
 
 Prefer suitable Python standard-library features. When a third-party library is needed, prefer a

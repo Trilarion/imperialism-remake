@@ -1,5 +1,9 @@
 # Infrastructure
 
+> **Status:** partly implemented. Warehouses connected to the capital by roads collect resources,
+> and tiles can be developed up to level three. Missing: railroads, ports, lighthouses, maintenance
+> costs.
+
 # Resources
 
 * **Food Resources** orchard (on a plain) delivers apples, farm (on a plain) delivers wheat, cattle farm (on a plain)

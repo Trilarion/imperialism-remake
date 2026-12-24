@@ -1,5 +1,7 @@
 # Economy
 
+> **Status:** not yet implemented.
+
 The player needs income to pay for military, research, infrastructure and diplomatic actions. In this chapter it is
 detailed how to gain money by selling/trading goods. International trade is a key element of the game.
 

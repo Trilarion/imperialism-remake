@@ -1,5 +1,7 @@
 # Research
 
+> **Status:** not yet implemented. All nations have a fixed set of technologies from the start.
+
 # General aspects
 
 * Research is only a minor aspect of the game

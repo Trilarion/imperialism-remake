@@ -1,5 +1,8 @@
 # Industry
 
+> **Status:** partly implemented. Workers improve tiles and build roads and warehouses. Missing:
+> production, factories, the worker pool, destruction, the construction queue.
+
 # Development and Construction
 
 * Every resource can be developed up to third level

@@ -1,5 +1,8 @@
 # User interface
 
+> **Status:** partly implemented. The start screen, the main map, the mini map and the clock exist.
+> The screens for industry, market, transport and diplomacy are empty.
+
 We start full screen and expect at least 1024 x 768 (see `client/shell/display.py`)
 
 # Conventions

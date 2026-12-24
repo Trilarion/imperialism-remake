@@ -1,5 +1,8 @@
 # Scenarios
 
+> **Status:** partly implemented. Europe 1814 is included, but its nations differ from the list
+> below, for example Italy as well as Sardinia, and Libya instead of North Africa.
+
 # Europe 1814
 
 * Great Powers France, Great Britain, Prussia, Austria, Sardinia, Ottoman Empire, Russia

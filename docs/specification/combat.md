@@ -1,5 +1,7 @@
 # Combat
 
+> **Status:** not yet implemented. There is only a separate prototype in `prototypes/battle`.
+
 # Land combat
 
 **Battlefield**

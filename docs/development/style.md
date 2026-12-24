@@ -6,7 +6,10 @@ This guide collects the code, documentation and development conventions used in 
 
 - Put every document into the folder for its purpose and list it in [the index](../README.md):
   - `docs/specification` describes what the game should be. It contains only decided behavior and no
-    names of files or classes. Missing details are marked as TODO.
+    names of files or classes. Missing details are marked as TODO. Below its title, every page about
+    features has a status line: implemented, partly implemented or not yet implemented, and what is
+    missing. It is the only place that mentions the current state. Update it in the same change that
+    implements or removes specified behavior.
   - `docs/development` describes how the game is built today and the rules for contributors. It links
     to the specification for the rules of the game.
   - `docs/proposals` collects ideas and open questions. An entry moves out once it is decided.
