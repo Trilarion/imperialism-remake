@@ -36,18 +36,18 @@ class GameLeftInfoPanel(QtWidgets.QWidget):
     #: emitted when the player leaves the orders
     closed = QtCore.Signal()
 
-    def __init__(self, scenario: GenericScenario) -> None:
+    def __init__(self, game_scenario: GenericScenario) -> None:
         """
         Layout.
 
         Args:
-            scenario: Value used for scenario.
+            game_scenario: Value used for game scenario.
         """
         super().__init__()
 
         logger.debug('__init__')
 
-        self._scenario = scenario
+        self._game_scenario = game_scenario
 
         button = QtWidgets.QPushButton("", self)
         button.setIcon(icons.load_ui_icon('icon.back_to_startscreen.svg'))

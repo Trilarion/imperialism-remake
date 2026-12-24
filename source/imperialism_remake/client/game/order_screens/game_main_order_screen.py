@@ -31,15 +31,15 @@ class GameMainOrderScreen(QtWidgets.QWidget):
     """
     Represent game main order screen.
     """
-    def __init__(self, scenario: GenericScenario) -> None:
+    def __init__(self, game_scenario: GenericScenario) -> None:
         """
         Initialize the instance.
 
         Args:
-            scenario: Value used for scenario.
+            game_scenario: Value used for game scenario.
         """
         super().__init__()
 
-        self._scenario = scenario
+        self._game_scenario = game_scenario
 
         logger.debug('__init__')

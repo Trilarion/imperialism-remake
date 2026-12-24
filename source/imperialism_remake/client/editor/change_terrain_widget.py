@@ -40,9 +40,9 @@ class ChangeTerrainWidget(ChangeTextureWidget):
             column: Value used for column.
             row: Value used for row.
         """
-        super().__init__(screen.main_map, column, row, screen.scenario.scenario.rules.terrain_settings,
-                         screen.scenario.get_terrain_type_to_pixmap_mapper(),
-                         partial(editing.set_terrain, screen.scenario.scenario))
+        super().__init__(screen.main_map, column, row, screen.editor_scenario.scenario.rules.terrain_settings,
+                         screen.editor_scenario.get_terrain_type_to_pixmap_mapper(),
+                         partial(editing.set_terrain, screen.editor_scenario.scenario))
 
     def mousePressEvent(self, event) -> None:
         """

@@ -34,18 +34,18 @@ class InfoPanel(QtWidgets.QWidget):
     Shows information about the tile and the worker under the mouse.
     """
 
-    def __init__(self, scenario: GenericScenario) -> None:
+    def __init__(self, generic_scenario: GenericScenario) -> None:
         """
         Layout.
 
         Args:
-            scenario: Value used for scenario.
+            generic_scenario: Value used for generic scenario.
         """
         super().__init__()
 
         logger.debug('__init__')
 
-        self.scenario = scenario
+        self.generic_scenario = generic_scenario
 
         self.setObjectName('info-box-widget')
         self._layout = QtWidgets.QVBoxLayout(self)
@@ -79,19 +79,19 @@ class InfoPanel(QtWidgets.QWidget):
         """
         text = 'Position ({}, {})'.format(column, row)
 
-        terrain = self.scenario.scenario.terrain_at(column, row)
-        terrain_name = self.scenario.scenario.rules.terrain(TerrainType(terrain)).name
+        terrain = self.generic_scenario.scenario.terrain_at(column, row)
+        terrain_name = self.generic_scenario.scenario.rules.terrain(TerrainType(terrain)).name
         text += '<br>Terrain: {}'.format(terrain_name)
 
         if terrain != TerrainType.SEA.value:
-            nation = self.scenario.scenario.nation_at(row, column)
+            nation = self.generic_scenario.scenario.nation_at(row, column)
             if nation is not None:
-                name = self.scenario.scenario.nation_property(nation, enums.NationProperty.NAME)
+                name = self.generic_scenario.scenario.nation_property(nation, enums.NationProperty.NAME)
                 text += '<br>Nation: {}'.format(name)
 
-            province = self.scenario.scenario.province_at(column, row)
+            province = self.generic_scenario.scenario.province_at(column, row)
             if province is not None:
-                name = self.scenario.scenario.province_property(province, enums.ProvinceProperty.NAME)
+                name = self.generic_scenario.scenario.province_property(province, enums.ProvinceProperty.NAME)
                 text += '<br>Province: {}'.format(name)
 
         self._update_resource_info(column, row)
@@ -106,21 +106,21 @@ class InfoPanel(QtWidgets.QWidget):
             column: Value used for column.
             row: Value used for row.
         """
-        resource = self.scenario.scenario.terrain_resource_at(column, row)
+        resource = self.generic_scenario.scenario.terrain_resource_at(column, row)
         if resource > 0:
-            resource_name = self.scenario.scenario.rules.terrain_resource(
+            resource_name = self.generic_scenario.scenario.rules.terrain_resource(
                 TerrainResourceType(resource)).name
             resource_text = 'Resource: {}'.format(resource_name)
             self.resource_label.setText(resource_text)
         else:
             resource_text = ''
-            player_nation = self.scenario.scenario.get_player_nation()
+            player_nation = self.generic_scenario.scenario.get_player_nation()
             # 0 is a valid nation id
             if player_nation is not None:
-                for prospector_resource_id, prospector_resource_state in self.scenario.scenario.get_nation_prospector_resource_state(
+                for prospector_resource_id, prospector_resource_state in self.generic_scenario.scenario.get_nation_prospector_resource_state(
                         player_nation, row, column).items():
                     if prospector_resource_state == ProspectorResourceState.REVEALED or prospector_resource_state == ProspectorResourceState.PROCESSED:
-                        resource_name = self.scenario.scenario.rules.terrain_resource(
+                        resource_name = self.generic_scenario.scenario.rules.terrain_resource(
                             TerrainResourceType(prospector_resource_id)).name
                         if resource_text == '':
                             resource_text = 'Resource: {}'.format(resource_name)

@@ -42,18 +42,18 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
     #: emitted when the player leaves the orders
     closed = QtCore.Signal()
 
-    def __init__(self, scenario: GenericScenario) -> None:
+    def __init__(self, game_scenario: GenericScenario) -> None:
         """
         Create and setup all the elements.
 
         Args:
-            scenario: Value used for scenario.
+            game_scenario: Value used for game scenario.
         """
         super().__init__()
 
         logger.debug('__init__')
 
-        self.scenario = scenario
+        self.game_scenario = game_scenario
 
         # toolbar on top of the window
         self._toolbar = QtWidgets.QToolBar()
@@ -65,7 +65,7 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         self._layout.setContentsMargins(0, 0, 0, 0)
 
         self._layout.addWidget(self._toolbar, 0, 0, 1, 2)
-        left_info_panel = GameLeftInfoPanel(self.scenario)
+        left_info_panel = GameLeftInfoPanel(self.game_scenario)
         left_info_panel.closed.connect(self.closed)
         self._layout.addWidget(left_info_panel, 1, 0)
 
@@ -164,7 +164,7 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         if self._screen:
             self._layout.removeWidget(self._screen)
 
-        self._screen = type_screen(self.scenario)
+        self._screen = type_screen(self.game_scenario)
         self._layout.addWidget(self._screen, 1, 1)
 
     def _transport_clicked(self) -> None:

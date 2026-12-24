@@ -72,8 +72,8 @@ def _create_scenario(screen) -> None:
     """
     Create a new scenario, which is all sea.
     """
-    screen.scenario.create({ScenarioProperty.TITLE: 'New', ScenarioProperty.MAP_COLUMNS: 6,
-                            ScenarioProperty.MAP_ROWS: 5})
+    screen.editor_scenario.create({ScenarioProperty.TITLE: 'New', ScenarioProperty.MAP_COLUMNS: 6,
+                                   ScenarioProperty.MAP_ROWS: 5})
 
 
 def _menu(screen, column: int, row: int) -> dict:
@@ -109,7 +109,7 @@ def test_create_complete_scenario(qtbot, screen, monkeypatch, tmp_path) -> None:
     file_name = str(tmp_path / 'new.scenario')
     monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName', lambda *args: (file_name, ''))
     _create_scenario(screen)
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     widget = _open(screen, toolbar['Edit general properties'].trigger, ScenarioPropertiesWidget)
     qtbot.keyClicks(widget.description_edit, 'A small world')
     widget.game_year_to.setValue(1850)
@@ -156,9 +156,9 @@ def test_create_complete_scenario(qtbot, screen, monkeypatch, tmp_path) -> None:
 
     # the editor can load it again and the server offers and starts it
     screen._load_scenario(file_name)
-    assert screen.scenario.scenario is not scenario
-    assert screen.scenario.scenario[ScenarioProperty.DESCRIPTION] == 'A small world'
-    assert screen.scenario.scenario[ScenarioProperty.GAME_YEAR_RANGE] == (1814, 1850)
+    assert screen.editor_scenario.scenario is not scenario
+    assert screen.editor_scenario.scenario[ScenarioProperty.DESCRIPTION] == 'A small world'
+    assert screen.editor_scenario.scenario[ScenarioProperty.GAME_YEAR_RANGE] == (1814, 1850)
     client = server_helpers.RecordingClient(is_local=True)
     receivers = [LobbyReceiver([]), GameReceiver()]
     for receiver in receivers:
@@ -179,7 +179,7 @@ def test_context_menu_of_every_tile(screen) -> None:
     The menu works on all land and sea tiles without a province, also at the edges.
     """
     _create_scenario(screen)
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     for row in range(5):
         for column in range(6):
             assert set(_menu(screen, column, row)) == {'Set terrain', 'Add fish'}
@@ -195,7 +195,7 @@ def test_town_in_sea_is_removed(screen) -> None:
     If the tile of a town becomes sea, the province has no town and it is not drawn anymore.
     """
     screen._load_scenario(server_helpers.SAVED_GAME)
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     drawn = len(screen.main_map._towns)
     column, row = scenario.town_location(0)
 
@@ -211,7 +211,7 @@ def test_river_is_started_extended_and_removed(screen) -> None:
     The context menu starts a river next to the sea, extends it at its first tile and removes it tile by tile.
     """
     _create_scenario(screen)
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     for column in range(3):
         for row in range(3):
             scenario.set_terrain_at(column, row, TerrainType.PLAIN.value)
@@ -242,7 +242,7 @@ def land(screen):
     A new scenario whose first row is land.
     """
     _create_scenario(screen)
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     for column in range(6):
         scenario.set_terrain_at(column, 0, 1)
     return scenario
@@ -305,14 +305,15 @@ def test_fish_is_added_and_removed(screen) -> None:
     Fish can only be set at sea. It stays when sea is chosen again and disappears when the tile becomes land.
     """
     _create_scenario(screen)
-    scenario = screen.scenario.scenario
-    terrains = screen.scenario.get_terrain_type_to_pixmap_mapper()
-    fish = screen.scenario.get_terrain_resource_to_pixmap_mapper().get_pixmap_of_type(TerrainResourceType.FISH.value)
+    scenario = screen.editor_scenario.scenario
+    terrains = screen.editor_scenario.get_terrain_type_to_pixmap_mapper()
+    resources = screen.editor_scenario.get_terrain_resource_to_pixmap_mapper()
+    fish = resources.get_pixmap_of_type(TerrainResourceType.FISH.value)
 
     _menu(screen, 1, 1)['Add fish'].trigger()
     assert scenario.terrain_resource_at(1, 1) == TerrainResourceType.FISH.value
     assert _top_pixmap(screen, 1, 1) == fish.cacheKey()
-    assert screen.scenario.has_unsaved_changes()
+    assert screen.editor_scenario.has_unsaved_changes()
 
     _menu(screen, 1, 1)['Remove fish'].trigger()
     assert scenario.terrain_resource_at(1, 1) == 0
@@ -339,7 +340,7 @@ def test_every_kind_can_be_chosen(qtbot, screen, widget_class, types, value_at) 
     The dialogs for terrains and resources show a picture of each kind, a click sets it. Next to them nothing happens.
     """
     _create_scenario(screen)
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     scenario.set_terrain_at(1, 1, TerrainType.PLAIN.value)
     widget = widget_class(screen, 1, 1)
     qtbot.addWidget(widget)
@@ -374,11 +375,11 @@ def test_general_properties(qtbot, screen) -> None:
     The years are in order and an empty title is not stored. Only looking at the defaults changes nothing.
     """
     _create_scenario(screen)
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     widget = _open(screen, screen.general_properties_dialog, ScenarioPropertiesWidget)
     assert (widget.game_year_from.value(), widget.game_year_to.value()) == (1814, 1914)
     _close(qtbot, screen)
-    assert not screen.scenario.has_unsaved_changes()
+    assert not screen.editor_scenario.has_unsaved_changes()
 
     widget = _open(screen, screen.general_properties_dialog, ScenarioPropertiesWidget)
     widget.title_edit.setText(' ')
@@ -389,14 +390,14 @@ def test_general_properties(qtbot, screen) -> None:
 
     assert scenario[ScenarioProperty.TITLE] == 'New'
     assert scenario[ScenarioProperty.GAME_YEAR_RANGE] == (1920, 1920)
-    assert screen.scenario.has_unsaved_changes()
+    assert screen.editor_scenario.has_unsaved_changes()
 
 
 def _set_nation(screen) -> None:
     """
     Open the dialog to set the nation of a land tile.
     """
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     scenario.set_terrain_at(0, 0, 1)
     scenario.add_nation()
     _menu(screen, 0, 0)['Set nation'].trigger()
@@ -433,7 +434,7 @@ def test_new_scenario_has_a_valid_map_size(qtbot, screen, typed: str, expected: 
     widget.on_ok()
     qtbot.waitUntil(lambda: not screen._client.main_window.findChildren(GameDialog))
 
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     assert scenario[ScenarioProperty.TITLE] == 'Unnamed'
     assert (scenario[ScenarioProperty.MAP_COLUMNS], scenario[ScenarioProperty.MAP_ROWS]) == (expected, 60)
 
@@ -442,25 +443,25 @@ def test_unsaved_changes_are_detected(qtbot, screen, tmp_path) -> None:
     """
     Only changes of the content count, not looking at it, and not after they were taken back or saved.
     """
-    assert not screen.scenario.has_unsaved_changes()
+    assert not screen.editor_scenario.has_unsaved_changes()
     screen._load_scenario(server_helpers.SAVED_GAME)
     for open_dialog, widget_class in ((screen.general_properties_dialog, ScenarioPropertiesWidget),
                                       (screen.nations_dialog, NationPropertiesWidget),
                                       (screen.provinces_dialog, ProvincePropertiesWidget)):
         _open(screen, open_dialog, widget_class)
         _close(qtbot, screen)
-    assert not screen.scenario.has_unsaved_changes()
+    assert not screen.editor_scenario.has_unsaved_changes()
 
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     nation = scenario.add_nation()
-    assert screen.scenario.has_unsaved_changes()
+    assert screen.editor_scenario.has_unsaved_changes()
     scenario.remove_nation(nation)
-    assert not screen.scenario.has_unsaved_changes()
+    assert not screen.editor_scenario.has_unsaved_changes()
 
     scenario.add_road((1, 1), (1, 2))
-    assert screen.scenario.has_unsaved_changes()
+    assert screen.editor_scenario.has_unsaved_changes()
     screen._save_scenario(str(tmp_path / 'saved.scenario'))
-    assert not screen.scenario.has_unsaved_changes()
+    assert not screen.editor_scenario.has_unsaved_changes()
 
 
 def _exit_to_menu(screen) -> bool:
@@ -475,10 +476,10 @@ def _load(screen) -> bool:
     """
     Load a scenario and return whether that happened.
     """
-    before = screen.scenario.scenario
+    before = screen.editor_scenario.scenario
     with mock.patch.object(QtWidgets.QFileDialog, 'getOpenFileName', lambda *args: (server_helpers.SAVED_GAME, '')):
         screen.load_scenario_dialog()
-    return screen.scenario.scenario is not before
+    return screen.editor_scenario.scenario is not before
 
 
 def _new(screen) -> bool:
@@ -515,7 +516,7 @@ def test_question_about_unsaved_changes(screen, question, monkeypatch, tmp_path,
     The scenario is only closed or replaced if the changes are saved or may be discarded.
     """
     _create_scenario(screen)
-    scenario = screen.scenario.scenario
+    scenario = screen.editor_scenario.scenario
     scenario.set_terrain_at(0, 0, 1)
     if not complete:
         scenario.add_nation()

@@ -39,15 +39,15 @@ class OrderButtonsWidget(QtWidgets.QWidget):
     #: emitted with the new screen (GameGenericOrderScreen) when a button is clicked
     order_screen_opened = QtCore.Signal(object)
 
-    def __init__(self, scenario: GameScenario) -> None:
+    def __init__(self, game_scenario: GameScenario) -> None:
         """
         Initialize the instance.
 
         Args:
-            scenario: Value used for scenario.
+            game_scenario: Value used for game scenario.
         """
         super().__init__()
-        self.scenario = scenario
+        self.game_scenario = game_scenario
 
         logger.debug('__init__')
 
@@ -94,7 +94,7 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         """
         logger.debug("_transport_clicked")
 
-        widget = GameGenericOrderScreen(self.scenario)
+        widget = GameGenericOrderScreen(self.game_scenario)
         widget.set_transport_screen()
         self.order_screen_opened.emit(widget)
 
@@ -104,7 +104,7 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         """
         logger.debug("_industry_clicked")
 
-        widget = GameGenericOrderScreen(self.scenario)
+        widget = GameGenericOrderScreen(self.game_scenario)
         widget.set_industry_screen()
         self.order_screen_opened.emit(widget)
 
@@ -114,7 +114,7 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         """
         logger.debug("_market_clicked")
 
-        widget = GameGenericOrderScreen(self.scenario)
+        widget = GameGenericOrderScreen(self.game_scenario)
         widget.set_market_screen()
         self.order_screen_opened.emit(widget)
 
@@ -124,6 +124,6 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         """
         logger.debug("_diplomacy_clicked")
 
-        widget = GameGenericOrderScreen(self.scenario)
+        widget = GameGenericOrderScreen(self.game_scenario)
         widget.set_diplomacy_screen()
         self.order_screen_opened.emit(widget)

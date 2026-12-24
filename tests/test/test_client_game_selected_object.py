@@ -59,7 +59,7 @@ def game(qtbot) -> types.SimpleNamespace:
     texture_mapper = WorkforceToTextureMapper(scenario)
     game_scenario = types.SimpleNamespace(scenario=scenario,
                                      get_workforce_to_texture_mapper=lambda: texture_mapper)
-    main_map = types.SimpleNamespace(scenario=game_scenario, scene=QtWidgets.QGraphicsScene())
+    main_map = types.SimpleNamespace(generic_scenario=game_scenario, scene=QtWidgets.QGraphicsScene())
     info_panel = GameInfoPanel(game_scenario)
     qtbot.addWidget(info_panel)
     selection = GameSelectedObject(info_panel)
@@ -88,7 +88,7 @@ def test_workers_can_be_collected_with_their_scene(game) -> None:
     workforces = [worker.get_workforce() for worker in game.workers]
     for _ in range(20):
         scene = QtWidgets.QGraphicsScene()
-        main_map = types.SimpleNamespace(scenario=game.main_map.scenario, scene=scene)
+        main_map = types.SimpleNamespace(generic_scenario=game.main_map.generic_scenario, scene=scene)
         workers = [WorkforceAnimatedWidget(main_map, workforce) for workforce in workforces]
         assert len(scene.items()) == len(workers)
         del main_map, workers
@@ -208,7 +208,7 @@ def test_cursor_shows_what_the_selected_worker_can_do(game) -> None:
     The cursor for a tile depends on whether the selected worker can work there, only move there or do neither.
     """
     worker = game.workers[0]
-    scenario = game.main_map.scenario.scenario
+    scenario = game.main_map.generic_scenario.scenario
     province = scenario.add_province()
     scenario.set_province_property(province, enums.ProvinceProperty.TILES, [[0, 0], [1, 0], [2, 0]])
     scenario.transfer_province_to_nation(province, NATION)

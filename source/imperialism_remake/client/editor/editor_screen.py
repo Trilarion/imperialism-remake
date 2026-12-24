@@ -66,9 +66,10 @@ class EditorScreen(GenericScreen):
         Args:
             client: The running application.
         """
-        self.scenario = EditorScenario()
+        self.editor_scenario = EditorScenario()
 
-        super().__init__(client, self.scenario, EditorMainMap(self.scenario, None), InfoPanel(self.scenario))
+        super().__init__(client, self.editor_scenario, EditorMainMap(self.editor_scenario, None),
+                         InfoPanel(self.editor_scenario))
 
         # new, load, save scenario actions
         a = widgets.create_action(icons.load_ui_icon('icon.scenario.new.svg'), 'Create new scenario', self,
@@ -139,7 +140,7 @@ class EditorScreen(GenericScreen):
             Whether to go on. False if the user cancels or chooses to save and the scenario is not saved, because it is
             incomplete, no file was chosen or the file cannot be written.
         """
-        if not self.scenario.has_unsaved_changes():
+        if not self.editor_scenario.has_unsaved_changes():
             return True
         buttons = QtWidgets.QMessageBox.StandardButton
         answer = QtWidgets.QMessageBox.question(self, 'Unsaved changes',
@@ -147,7 +148,7 @@ class EditorScreen(GenericScreen):
                                                 buttons.Save | buttons.Discard | buttons.Cancel, buttons.Save)
         if answer == buttons.Save:
             self.save_scenario_dialog()
-            return not self.scenario.has_unsaved_changes()
+            return not self.editor_scenario.has_unsaved_changes()
         return answer == buttons.Discard
 
     def _exit(self) -> None:
@@ -206,7 +207,7 @@ class EditorScreen(GenericScreen):
         Returns:
             The chosen file, empty if the scenario is incomplete or the user chose none.
         """
-        missing = self._missing_capitals() if self.scenario.scenario else []
+        missing = self._missing_capitals() if self.editor_scenario.scenario else []
         if missing:
             self._client.show_warning('The scenario cannot be saved yet.\n'
                                       'Every nation needs a capital with a town:\n{}'.format('\n'.join(missing)))
@@ -220,7 +221,7 @@ class EditorScreen(GenericScreen):
         Returns:
             One line for each incomplete nation, sorted by name.
         """
-        scenario = self.scenario.scenario
+        scenario = self.editor_scenario.scenario
         lines = []
         for nation in scenario.nations_without_capital():
             name = scenario.nation_property(nation, enums.NationProperty.NAME)
@@ -267,7 +268,7 @@ class EditorScreen(GenericScreen):
             return
 
         content_widget = NewScenarioWidget()
-        content_widget.finished.connect(self.scenario.create)
+        content_widget.finished.connect(self.editor_scenario.create)
         dialog = GameDialog(self._client.main_window, content_widget, title='New Scenario',
                             delete_on_close=True, help_callback=self._help('new-scenario'))
         dialog.show()
@@ -298,10 +299,10 @@ class EditorScreen(GenericScreen):
         """
         Display the modify general properties dialog.
         """
-        if not self.scenario.scenario:
+        if not self.editor_scenario.scenario:
             return
 
-        content_widget = ScenarioPropertiesWidget(self.scenario)
+        content_widget = ScenarioPropertiesWidget(self.editor_scenario)
         dialog = GameDialog(self._client.main_window, content_widget, title='General Properties',
                             delete_on_close=True, help_callback=self._help('general-properties'),
                             close_callback=content_widget.close_request)
@@ -315,11 +316,11 @@ class EditorScreen(GenericScreen):
             row: Value used for row.
             col: Value used for col.
         """
-        if not self.scenario.scenario:
+        if not self.editor_scenario.scenario:
             return
 
-        content_widget = AddWorkforceWidget(row, col, self.scenario.scenario.rules.workforce_settings,
-                                            self.scenario.get_workforce_to_texture_mapper(),
+        content_widget = AddWorkforceWidget(row, col, self.editor_scenario.scenario.rules.workforce_settings,
+                                            self.editor_scenario.get_workforce_to_texture_mapper(),
                                             self.create_workforce_widget)
         dialog = GameDialog(self._client.main_window, content_widget, title='Workers', delete_on_close=True,
                             help_callback=self._help('using-the-editor'))
@@ -332,7 +333,7 @@ class EditorScreen(GenericScreen):
         Args:
             workforce: Value used for workforce.
         """
-        self.scenario.scenario.get_nation_asset(workforce.get_nation()).delete_workforce(workforce)
+        self.editor_scenario.scenario.get_nation_asset(workforce.get_nation()).delete_workforce(workforce)
 
         self._workforce_widgets[workforce.get_id()].destroy()
         del self._workforce_widgets[workforce.get_id()]
@@ -347,10 +348,10 @@ class EditorScreen(GenericScreen):
             nation: Value used for nation.
             province: Value used for province.
         """
-        if not self.scenario.scenario:
+        if not self.editor_scenario.scenario:
             return
 
-        content_widget = SetNationWidget(self.scenario, self.main_map, row, col, nation, province)
+        content_widget = SetNationWidget(self.editor_scenario, self.main_map, row, col, nation, province)
         dialog = GameDialog(self._client.main_window, content_widget, title='Nations', delete_on_close=True,
                             help_callback=self._help('provinces'), close_callback=self._refresh_maps)
         dialog.show()
@@ -362,10 +363,10 @@ class EditorScreen(GenericScreen):
         Args:
             nation: Value used for nation.
         """
-        if not self.scenario.scenario:
+        if not self.editor_scenario.scenario:
             return
 
-        content_widget = NationPropertiesWidget(self.scenario, self.main_map, nation)
+        content_widget = NationPropertiesWidget(self.editor_scenario, self.main_map, nation)
         dialog = GameDialog(self._client.main_window, content_widget, title='Nations', delete_on_close=True,
                             help_callback=self._help('nations'), close_callback=self._refresh_maps)
         dialog.show()
@@ -377,10 +378,10 @@ class EditorScreen(GenericScreen):
         Args:
             province: Value used for province.
         """
-        if not self.scenario.scenario:
+        if not self.editor_scenario.scenario:
             return
 
-        content_widget = ProvincePropertiesWidget(self.scenario, province)
+        content_widget = ProvincePropertiesWidget(self.editor_scenario, province)
         dialog = GameDialog(self._client.main_window, content_widget, title='Provinces', delete_on_close=True,
                             help_callback=self._help('provinces'), close_callback=self._refresh_maps)
         dialog.show()
@@ -398,10 +399,10 @@ class EditorScreen(GenericScreen):
             logger.warning(f"Wrong workforce type: {workforce_type}")
             return
 
-        selected_nation = self.scenario.scenario.nation_at(row, col)
+        selected_nation = self.editor_scenario.scenario.nation_at(row, col)
 
         workforce_primitive = Workforce(uuid.uuid4(), row, col, selected_nation, workforce_type)
-        workforce = WorkforceFactory.create_new_workforce(self.scenario.scenario,
+        workforce = WorkforceFactory.create_new_workforce(self.editor_scenario.scenario,
                                                           None,
                                                           workforce_primitive)
         if not workforce:
@@ -414,4 +415,4 @@ class EditorScreen(GenericScreen):
 
         self._workforce_widgets[workforce_widget.get_workforce().get_id()] = workforce_widget
 
-        self.scenario.scenario.get_nation_asset(selected_nation).add_or_update_workforce(workforce_primitive)
+        self.editor_scenario.scenario.get_nation_asset(selected_nation).add_or_update_workforce(workforce_primitive)

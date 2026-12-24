@@ -40,13 +40,13 @@ class GenericScreen(QtWidgets.QWidget):
     clicks on the editor pixmap in the client main screen.
     """
 
-    def __init__(self, client: Application, scenario, main_map: MainMap, info_panel: InfoPanel) -> None:
+    def __init__(self, client: Application, generic_scenario, main_map: MainMap, info_panel: InfoPanel) -> None:
         """
         Create and setup all the elements.
 
         Args:
             client: The running application.
-            scenario: Value used for scenario.
+            generic_scenario: Value used for generic scenario.
             main_map: Value used for main map.
             info_panel: Shows information about the tile under the mouse.
         """
@@ -57,7 +57,7 @@ class GenericScreen(QtWidgets.QWidget):
         # store the client
         self._client = client
 
-        self.scenario = scenario
+        self.generic_scenario = generic_scenario
 
         # toolbar on top of the window
         self._toolbar = QtWidgets.QToolBar()
@@ -71,11 +71,11 @@ class GenericScreen(QtWidgets.QWidget):
         self.main_map.mouse_move_event.connect(self._info_panel.update_tile_info)
 
         # mini map
-        self._mini_map = MiniMap(self.scenario)
+        self._mini_map = MiniMap(self.generic_scenario)
         self._mini_map.roi_changed.connect(self.main_map.set_center_position)
 
         # connect to scenario
-        self.scenario.scenario_changed.connect(self.scenario_changed)
+        self.generic_scenario.scenario_changed.connect(self.scenario_changed)
 
         # layout of widgets and toolbar
         self._layout = QtWidgets.QGridLayout(self)
@@ -149,7 +149,7 @@ class GenericScreen(QtWidgets.QWidget):
         Args:
             file_name: The file.
         """
-        self.scenario.load(file_name)
+        self.generic_scenario.load(file_name)
 
     def save_scenario_dialog(self) -> str:
         """
@@ -174,4 +174,4 @@ class GenericScreen(QtWidgets.QWidget):
         Args:
             file_name: The file.
         """
-        self.scenario.save(file_name)
+        self.generic_scenario.save(file_name)

@@ -111,9 +111,9 @@ def test_editor_reports_result_of_saving(client, qtbot, monkeypatch) -> None:
     box.button(QtWidgets.QMessageBox.StandardButton.Ok).click()
     qtbot.waitUntil(lambda: client.main_window.findChild(QtWidgets.QMessageBox) is None)
 
-    monkeypatch.setattr(screen.scenario, 'save', lambda file_name: None)
-    screen.scenario.scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME,
-                                                            paths.SCENARIO_RULESET_FOLDER)
+    monkeypatch.setattr(screen.editor_scenario, 'save', lambda file_name: None)
+    screen.editor_scenario.scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME,
+                                                                   paths.SCENARIO_RULESET_FOLDER)
     screen._save_scenario('C:/saves/a.scenario')
     assert client.notifications == ['Saved to a.scenario']
     assert client.main_window.findChild(QtWidgets.QMessageBox) is None
@@ -121,7 +121,7 @@ def test_editor_reports_result_of_saving(client, qtbot, monkeypatch) -> None:
     def fail(file_name) -> None:
         raise PermissionError('denied')
 
-    monkeypatch.setattr(screen.scenario, 'save', fail)
+    monkeypatch.setattr(screen.editor_scenario, 'save', fail)
     screen._save_scenario('C:/saves/b.scenario')
     assert client.notifications == ['Saved to a.scenario']
     box = client.main_window.findChild(QtWidgets.QMessageBox)
@@ -139,7 +139,7 @@ def test_editor_does_not_save_without_capitals(client, qtbot, monkeypatch) -> No
     scenario.set_nation_property(scenario.add_nation(), enums.NationProperty.NAME, 'Atlantis')
     capital = scenario.nation_property(0, enums.NationProperty.CAPITAL_PROVINCE)
     scenario.remove_province_map_tile(capital, scenario.town_location(capital))
-    screen.scenario.scenario = scenario
+    screen.editor_scenario.scenario = scenario
     monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName', lambda *args: pytest.fail('asked for a file'))
 
     screen.save_scenario_dialog()
@@ -173,7 +173,7 @@ def test_editor_reports_refused_file(client, qtbot, monkeypatch, tmp_path, write
         screen.load_scenario_dialog()
 
     choose(server_helpers.SAVED_GAME)
-    edited = screen.scenario.scenario
+    edited = screen.editor_scenario.scenario
     assert edited is not None
     assert client.main_window.findChild(QtWidgets.QMessageBox) is None
     loaded = ['Loaded {}'.format(os.path.basename(server_helpers.SAVED_GAME))]
@@ -183,7 +183,7 @@ def test_editor_reports_refused_file(client, qtbot, monkeypatch, tmp_path, write
     box = client.main_window.findChild(QtWidgets.QMessageBox)
     assert box.isVisible()
     assert box.text().startswith('The scenario could not be loaded from refused.scenario.')
-    assert screen.scenario.scenario is edited
+    assert screen.editor_scenario.scenario is edited
     assert client.notifications == loaded
 
 
@@ -338,7 +338,7 @@ def test_game_starts_at_the_capital(client, game, qtbot) -> None:
     client.main_window.resize(1200, 800)
     switcher.switch(game)
 
-    column, row = game.scenario.scenario.get_capital_position(6)
+    column, row = game.game_scenario.scenario.get_capital_position(6)
     x, y = staggered_grid.scene_position(column, row)
     capital = QtCore.QPointF(x + 0.5, y + 0.5) * display.TILE_SIZE
 
@@ -394,7 +394,7 @@ def test_game_shows_the_workers_of_the_server(game) -> None:
     """
     The game screen shows the workers of the player and creates none itself.
     """
-    workforces = game.scenario.scenario.get_nation_asset(6).get_workforces()
+    workforces = game.game_scenario.scenario.get_nation_asset(6).get_workforces()
 
     assert len(workforces) == 6
     assert set(game._workforce_widgets) == set(workforces)

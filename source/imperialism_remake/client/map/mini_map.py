@@ -43,18 +43,18 @@ class MiniMap(QtWidgets.QWidget):
     #    the normalized x and y position of the center of the new ROI
     roi_changed = QtCore.Signal(float, float)
 
-    def __init__(self, scenario) -> None:
+    def __init__(self, generic_scenario) -> None:
         """
         Sets up the graphics view, the toolbar and the tracker rectangle.
 
         Args:
-            scenario: Value used for scenario.
+            generic_scenario: Value used for generic scenario.
         """
         super().__init__()
 
         logger.debug('__init__')
 
-        self.scenario = scenario
+        self.generic_scenario = generic_scenario
 
         self.setObjectName('mini-map-widget')
 
@@ -118,8 +118,8 @@ class MiniMap(QtWidgets.QWidget):
         logger.debug('redraw')
 
         # get number of columns and rows from the scenario
-        columns = self.scenario.scenario[enums.ScenarioProperty.MAP_COLUMNS]
-        rows = self.scenario.scenario[enums.ScenarioProperty.MAP_ROWS]
+        columns = self.generic_scenario.scenario[enums.ScenarioProperty.MAP_COLUMNS]
+        rows = self.generic_scenario.scenario[enums.ScenarioProperty.MAP_ROWS]
 
         # square tiles, every second row is shifted by half a tile, the map is at most as high as wide (as the panel)
         width = columns + 0.5
@@ -152,17 +152,17 @@ class MiniMap(QtWidgets.QWidget):
             # draw the nation borders and content (non-smooth)
 
             # for all nations
-            for nation in self.scenario.scenario.nations():
+            for nation in self.generic_scenario.scenario.nations():
                 # get nation color
-                color_string = self.scenario.scenario.nation_property(nation, enums.NationProperty.COLOR)
+                color_string = self.generic_scenario.scenario.nation_property(nation, enums.NationProperty.COLOR)
                 color = QtGui.QColor(color_string)
                 # get all provinces
-                provinces = self.scenario.scenario.provinces_of_nation(nation)
+                provinces = self.generic_scenario.scenario.provinces_of_nation(nation)
                 tiles = []
                 # get all tiles
                 for province in provinces:
-                    tiles.extend(self.scenario.scenario.province_property(province,
-                                                                          enums.ProvinceProperty.TILES))
+                    tiles.extend(self.generic_scenario.scenario.province_property(province,
+                                                                                  enums.ProvinceProperty.TILES))
                 # get rectangular path for each tile, in tile units where shared edges of neighbours are exactly equal
                 path = QtGui.QPainterPath()
                 for tile in tiles:
@@ -189,11 +189,11 @@ class MiniMap(QtWidgets.QWidget):
 
             # go through each position
             paths = {}
-            for t in range(1, len(self.scenario.scenario.rules.terrain_settings)):
+            for t in range(1, len(self.generic_scenario.scenario.rules.terrain_settings)):
                 paths[t] = QtGui.QPainterPath()
             for column in range(0, columns):
                 for row in range(0, rows):
-                    t = self.scenario.scenario.terrain_at(column, row)
+                    t = self.generic_scenario.scenario.terrain_at(column, row)
                     if t != 0:
                         # not for sea, in tile units where shared edges of neighbours are exactly equal
                         sx, sy = scene_position(column, row)

@@ -62,15 +62,15 @@ class GameMainScreen(GenericScreen):
         self._leave_after_saving_to = ''
         # whether the map was centered on the capital
         self._centered = False
-        self.scenario = GameScenario()
+        self.game_scenario = GameScenario()
 
-        self._main_map = MainMap(self.scenario, selected_nation)
+        self._main_map = MainMap(self.game_scenario, selected_nation)
 
-        super().__init__(client, self.scenario, self._main_map, GameInfoPanel(self.scenario))
+        super().__init__(client, self.game_scenario, self._main_map, GameInfoPanel(self.game_scenario))
         self._layout.addWidget(self._toolbar, 0, 0, 1, 2)
         self._layout.addWidget(self._mini_map, 1, 0)
 
-        self.scenario.init(server_base_scenario)
+        self.game_scenario.init(server_base_scenario)
 
         self._selected_object = GameSelectedObject(self._info_panel)
 
@@ -79,11 +79,11 @@ class GameMainScreen(GenericScreen):
         self._main_map.mouse_press_event.connect(self._main_map_mouse_press_event)
         self._main_map.mouse_move_event.connect(self._main_map_mouse_move_event)
 
-        self._turn_manager = TurnManager(client.connection, self.scenario, selected_nation)
+        self._turn_manager = TurnManager(client.connection, self.game_scenario, selected_nation)
         self._turn_manager.event_turn_completed.connect(self._event_turn_completed)
 
         turn_end_widget = TurnEndWidget(self._turn_manager)
-        order_buttons_widget = OrderButtonsWidget(self.scenario)
+        order_buttons_widget = OrderButtonsWidget(self.game_scenario)
         order_buttons_widget.order_screen_opened.connect(self._show_order_screen)
 
         self._layout.addWidget(order_buttons_widget, 2, 0)
@@ -129,7 +129,7 @@ class GameMainScreen(GenericScreen):
         """
         Center the map on the capital of the player and show the visible part in the mini map.
         """
-        self.main_map.center_on_tile(*self.scenario.scenario.get_capital_position(self._selected_nation))
+        self.main_map.center_on_tile(*self.game_scenario.scenario.get_capital_position(self._selected_nation))
         self._mini_map.activate_tracker(self.main_map.visible_rect())
 
     def _exit(self) -> None:
@@ -206,7 +206,7 @@ class GameMainScreen(GenericScreen):
             event: Event handled by this method.
         """
         scene_position = main_map.mapToScene(event.pos()) / display.TILE_SIZE
-        column, row = self.scenario.scenario.map_position(scene_position.x(), scene_position.y())
+        column, row = self.game_scenario.scenario.map_position(scene_position.x(), scene_position.y())
 
         logger.debug("_main_map_mouse_press_event x:%s, y:%s, button:%s, row:%s, col:%s", event.x(), event.y(),
                      event.button(), row,
@@ -299,7 +299,7 @@ class GameMainScreen(GenericScreen):
             del wf_widget
         self._workforce_widgets = {}
 
-        self.scenario.scenario.update_scenario_base(turn_result.get_scenario_base())
+        self.game_scenario.scenario.update_scenario_base(turn_result.get_scenario_base())
 
         self._add_workforces()
 
@@ -311,9 +311,9 @@ class GameMainScreen(GenericScreen):
         """
         Add workforces.
         """
-        for nation in self.scenario.scenario.nations():
-            for k, workforce in self.scenario.scenario.get_nation_asset(nation).get_workforces().items():
-                new_workforce = WorkforceFactory.create_new_workforce(self.scenario.scenario,
+        for nation in self.game_scenario.scenario.nations():
+            for k, workforce in self.game_scenario.scenario.get_nation_asset(nation).get_workforces().items():
+                new_workforce = WorkforceFactory.create_new_workforce(self.game_scenario.scenario,
                                                                       self._turn_manager.get_turn_planned(),
                                                                       workforce)
                 r, c = new_workforce.get_current_position()

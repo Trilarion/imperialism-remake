@@ -39,16 +39,16 @@ class UnitButtonsWidget(QtWidgets.QWidget):
     event_unit_done_clicked = QtCore.Signal()
     event_unit_sleep_clicked = QtCore.Signal()
 
-    def __init__(self, scenario: GenericScenario) -> None:
+    def __init__(self, game_scenario: GenericScenario) -> None:
         """
         Initialize the instance.
 
         Args:
-            scenario: Value used for scenario.
+            game_scenario: Value used for game scenario.
         """
         super().__init__()
 
-        self._scenario = scenario
+        self._game_scenario = game_scenario
 
         logger.debug('__init__')
 

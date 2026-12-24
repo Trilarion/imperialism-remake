@@ -36,13 +36,13 @@ class TurnManager(QtCore.QObject):
     """
     event_turn_completed = QtCore.Signal(TurnResult)
 
-    def __init__(self, connection: ClientNetworkConnection, scenario, selected_nation) -> None:
+    def __init__(self, connection: ClientNetworkConnection, game_scenario, selected_nation) -> None:
         """
         Initialize the instance.
 
         Args:
             connection: The connection to the server.
-            scenario: Value used for scenario.
+            game_scenario: Value used for game scenario.
             selected_nation: Value used for selected nation.
         """
         super().__init__()
@@ -50,7 +50,7 @@ class TurnManager(QtCore.QObject):
         logger.debug('__init__')
 
         self._connection = connection
-        self._scenario = scenario
+        self._game_scenario = game_scenario
         self._selected_nation = selected_nation
         self._turn_planned = TurnPlanned(self._selected_nation)
 

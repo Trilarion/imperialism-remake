@@ -33,33 +33,33 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
     Modify general properties of a scenario dialog.
     """
 
-    def __init__(self, scenario) -> None:
+    def __init__(self, editor_scenario) -> None:
         """
         Initialize the instance.
 
         Args:
-            scenario: Value used for scenario.
+            editor_scenario: Value used for editor scenario.
         """
         super().__init__()
 
-        self.scenario = scenario
+        self.editor_scenario = editor_scenario
 
         widget_layout = QtWidgets.QVBoxLayout(self)
 
         # title
         self.title_edit = QtWidgets.QLineEdit()
         self.title_edit.setFixedWidth(300)
-        self.title_edit.setText(self.scenario.scenario[enums.ScenarioProperty.TITLE])
+        self.title_edit.setText(self.editor_scenario.scenario[enums.ScenarioProperty.TITLE])
         widget_layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Title'), self.title_edit)))
 
         # description
         self.description_edit = QtWidgets.QLineEdit()
         self.description_edit.setFixedWidth(300)
-        self.description_edit.setText(self.scenario.scenario[enums.ScenarioProperty.DESCRIPTION])
+        self.description_edit.setText(self.editor_scenario.scenario[enums.ScenarioProperty.DESCRIPTION])
         widget_layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Description'), self.description_edit)))
 
         # game years
-        game_range = self.scenario.scenario[enums.ScenarioProperty.GAME_YEAR_RANGE]
+        game_range = self.editor_scenario.scenario[enums.ScenarioProperty.GAME_YEAR_RANGE]
         self.game_year_from = QtWidgets.QSpinBox()
         self.game_year_from.setFixedWidth(100)
         self.game_year_from.setRange(1, 9999)
@@ -89,7 +89,7 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
         """
         logger.debug('close_request')
 
-        scenario = self.scenario.scenario
+        scenario = self.editor_scenario.scenario
         values = {enums.ScenarioProperty.DESCRIPTION: self.description_edit.text(),
                   enums.ScenarioProperty.GAME_YEAR_RANGE: (self.game_year_from.value(), self.game_year_to.value())}
         if self.title_edit.text().strip():

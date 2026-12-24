@@ -36,17 +36,17 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
     Modify provinces properties dialog.
     """
 
-    def __init__(self, scenario, initial_province=None) -> None:
+    def __init__(self, editor_scenario, initial_province=None) -> None:
         """
         Initialize the instance.
 
         Args:
-            scenario: Value used for scenario.
+            editor_scenario: Value used for editor scenario.
             initial_province: Value used for initial province.
         """
         super().__init__()
 
-        self.scenario = scenario
+        self.editor_scenario = editor_scenario
 
         widget_layout = QtWidgets.QVBoxLayout(self)
 
@@ -74,8 +74,8 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         self.nation_combobox = QtWidgets.QComboBox()
         self.nation_combobox.setFixedWidth(200)
         self.nation_combobox.setPlaceholderText('None')
-        nations = [(self.scenario.scenario.nation_property(nation, enums.NationProperty.NAME), nation)
-                   for nation in self.scenario.scenario.nations()]
+        nations = [(self.editor_scenario.scenario.nation_property(nation, enums.NationProperty.NAME), nation)
+                   for nation in self.editor_scenario.scenario.nations()]
         for name, nation in sorted(nations):  # by first element, which is the name
             self.nation_combobox.addItem(name, nation)
         # only emitted for user input, not if a province is selected
@@ -103,10 +103,10 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         logger.debug('reset_content')
 
         # get all province ids
-        provinces = self.scenario.scenario.provinces()
+        provinces = self.editor_scenario.scenario.provinces()
         # get names for all provinces
         name_of_province = [
-            (self.scenario.scenario.province_property(province, enums.ProvinceProperty.NAME), province)
+            (self.editor_scenario.scenario.province_property(province, enums.ProvinceProperty.NAME), province)
             for province in provinces]
         if name_of_province:
             name_of_province = sorted(name_of_province)  # by first element, which is the name
@@ -130,7 +130,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         self.nation_combobox.setEnabled(index >= 0)
         nation = None
         if index >= 0:
-            nation = self.scenario.scenario.nation_of_province(self.provinces[index])
+            nation = self.editor_scenario.scenario.nation_of_province(self.provinces[index])
         self.nation_combobox.setCurrentIndex(-1 if nation is None else self.nation_combobox.findData(nation))
 
     def nation_chosen(self, index: int) -> None:
@@ -141,7 +141,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
             index: Position in the list of nations.
         """
         province = self.provinces[self.provinces_combobox.currentIndex()]
-        self.scenario.scenario.transfer_province_to_nation(province, self.nation_combobox.itemData(index))
+        self.editor_scenario.scenario.transfer_province_to_nation(province, self.nation_combobox.itemData(index))
 
     def add_province(self) -> None:
         """
@@ -149,7 +149,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         """
         logger.debug('add_province')
 
-        scenario = self.scenario.scenario
+        scenario = self.editor_scenario.scenario
         existing_names = [scenario.province_property(province, enums.ProvinceProperty.NAME)
                           for province in scenario.provinces()]
         name = name_input.ask_for_new_name(self, 'Add Province', existing_names)
@@ -174,7 +174,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
                                                 QtWidgets.QMessageBox.StandardButton.Yes)
         if answer == QtWidgets.QMessageBox.StandardButton.Yes:
             province = self.provinces[index]
-            self.scenario.scenario.remove_province(province)  # there is no going back on this one
+            self.editor_scenario.scenario.remove_province(province)  # there is no going back on this one
 
             # reset content
             self.reset_content()

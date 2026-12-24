@@ -34,16 +34,16 @@ class GameInfoPanel(InfoPanel):
     Shows also the selected unit with its buttons and the assets of the nation of the player.
     """
 
-    def __init__(self, scenario: GenericScenario) -> None:
+    def __init__(self, game_scenario: GenericScenario) -> None:
         """
         Layout.
 
         Args:
-            scenario: The scenario.
+            game_scenario: The scenario.
         """
-        super().__init__(scenario)
+        super().__init__(game_scenario)
 
-        self._unit_buttons_widget = UnitButtonsWidget(self.scenario)
+        self._unit_buttons_widget = UnitButtonsWidget(self.generic_scenario)
         self._layout.insertWidget(0, self._unit_buttons_widget)
         self._unit_buttons_widget.hide()
 
@@ -79,7 +79,7 @@ class GameInfoPanel(InfoPanel):
         """
         Perform the refresh nation asset info operation.
         """
-        scenario = self.scenario.scenario
+        scenario = self.generic_scenario.scenario
         rules = scenario.rules
         asset = scenario.get_nation_asset(scenario.get_player_nation())
 

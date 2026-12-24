@@ -102,12 +102,12 @@ class MainMap(QtWidgets.QGraphicsView):
 
     mouse_press_event = QtCore.Signal(object, QtGui.QMouseEvent)
 
-    def __init__(self, scenario, selected_nation) -> None:
+    def __init__(self, generic_scenario, selected_nation) -> None:
         """
         Initialize the instance.
 
         Args:
-            scenario: Value used for scenario.
+            generic_scenario: Value used for generic scenario.
             selected_nation: Value used for selected nation.
         """
         super().__init__()
@@ -116,7 +116,7 @@ class MainMap(QtWidgets.QGraphicsView):
 
         logger.debug('__init__')
 
-        self.scenario = scenario
+        self.generic_scenario = generic_scenario
 
         self.setObjectName('map-view')
         self.scene = QtWidgets.QGraphicsScene()
@@ -149,18 +149,18 @@ class MainMap(QtWidgets.QGraphicsView):
         self._structures = []
         self._towns = []
 
-        columns = self.scenario.scenario[enums.ScenarioProperty.MAP_COLUMNS]
-        rows = self.scenario.scenario[enums.ScenarioProperty.MAP_ROWS]
+        columns = self.generic_scenario.scenario[enums.ScenarioProperty.MAP_COLUMNS]
+        rows = self.generic_scenario.scenario[enums.ScenarioProperty.MAP_ROWS]
 
         width = (columns + 0.5) * display.TILE_SIZE
         height = rows * display.TILE_SIZE
         self.scene.setSceneRect(0, 0, width, height)
 
-        self._fill_textures(columns, rows, self.scenario.get_terrain_type_to_pixmap_mapper(),
-                            self.scenario.scenario.terrain_at)
+        self._fill_textures(columns, rows, self.generic_scenario.get_terrain_type_to_pixmap_mapper(),
+                            self.generic_scenario.scenario.terrain_at)
 
-        self._fill_textures(columns, rows, self.scenario.get_terrain_resource_to_pixmap_mapper(),
-                            self.scenario.scenario.terrain_resource_at)
+        self._fill_textures(columns, rows, self.generic_scenario.get_terrain_resource_to_pixmap_mapper(),
+                            self.generic_scenario.scenario.terrain_resource_at)
 
         self._fill_half_tiles(columns, rows)
 
@@ -239,17 +239,18 @@ class MainMap(QtWidgets.QGraphicsView):
         """
         logger.debug("_draw_prospector_terrain_resources")
         if self._selected_nation is None:
-            selected_nations = self.scenario.scenario.nations()
+            selected_nations = self.generic_scenario.scenario.nations()
         else:
             selected_nations = [self._selected_nation]
 
         for nation in selected_nations:
-            for row, value in self.scenario.scenario.nation_property(nation,
-                                                                     enums.NationProperty.PROSPECTOR_RESOURCE_STATE).items():
+            for row, value in self.generic_scenario.scenario.nation_property(nation,
+                                                                             enums.NationProperty.PROSPECTOR_RESOURCE_STATE).items():
                 for column, prospector_resource_state in value.items():
                     for resource_type, resource_state in prospector_resource_state.items():
                         if ProspectorResourceState.REVEALED == resource_state:
-                            self.fill_texture(column, row, self.scenario.get_terrain_resource_to_pixmap_mapper(),
+                            self.fill_texture(column, row,
+                                              self.generic_scenario.get_terrain_resource_to_pixmap_mapper(),
                                               resource_type)
 
     def _fill_half_tiles(self, columns, rows) -> None:
@@ -306,11 +307,11 @@ class MainMap(QtWidgets.QGraphicsView):
 
         # draw towns and names
         city_pixmap = QtGui.QPixmap(paths.extend(paths.GRAPHICS_MAP_FOLDER, 'city.png'))
-        for nation in self.scenario.scenario.nations():
+        for nation in self.generic_scenario.scenario.nations():
             # get all provinces of this nation
-            provinces = self.scenario.scenario.provinces_of_nation(nation)
+            provinces = self.generic_scenario.scenario.provinces_of_nation(nation)
             for province in provinces:
-                town = self.scenario.scenario.town_location(province)
+                town = self.generic_scenario.scenario.town_location(province)
                 if town is None:
                     continue
                 column, row = town
@@ -318,8 +319,8 @@ class MainMap(QtWidgets.QGraphicsView):
                 # center city image on center of tile
                 self._towns.append(scene_utils.put_pixmap_in_tile_center(self.scene, city_pixmap, sx, sy, 6))
                 # display province name below
-                province_name = self.scenario.scenario.province_property(province,
-                                                                         enums.ProvinceProperty.NAME)
+                province_name = self.generic_scenario.scenario.province_property(province,
+                                                                                 enums.ProvinceProperty.NAME)
                 item = self.scene.addSimpleText(province_name)
                 self._towns.append(item)
                 item.setPen(graphics_items.TRANSPARENT_PEN)
@@ -354,7 +355,7 @@ class MainMap(QtWidgets.QGraphicsView):
             self.scene.removeItem(border)
         self._borders = []
 
-        scenario = self.scenario.scenario
+        scenario = self.generic_scenario.scenario
         owners = {}
         for province in scenario.provinces():
             nation = scenario.nation_of_province(province)
@@ -407,7 +408,7 @@ class MainMap(QtWidgets.QGraphicsView):
         # draw rivers
         river_pen = QtGui.QPen(QtGui.QColor(64, 64, 255))
         river_pen.setWidth(5)
-        for river in self.scenario.scenario.get_rivers():
+        for river in self.generic_scenario.scenario.get_rivers():
             path = QtGui.QPainterPath()
             for index, tile in enumerate(river['tiles']):
                 sx, sy = scene_position(tile[0], tile[1])
@@ -431,7 +432,7 @@ class MainMap(QtWidgets.QGraphicsView):
             self.scene.removeItem(road)
         self._roads = []
 
-        for road_section in self.scenario.scenario.get_roads():
+        for road_section in self.generic_scenario.scenario.get_roads():
             self.draw_road(road_section[0], road_section[1])
 
     def _draw_structures(self) -> None:
@@ -443,7 +444,7 @@ class MainMap(QtWidgets.QGraphicsView):
             self.scene.removeItem(structure_item)
         self._structures = []
 
-        for row, structure_in_row in self.scenario.scenario.get_structures().items():
+        for row, structure_in_row in self.generic_scenario.scenario.get_structures().items():
             for column, structures in structure_in_row.items():
                 for structure in structures:
                     self.draw_structure(row, column, structure)
@@ -458,7 +459,8 @@ class MainMap(QtWidgets.QGraphicsView):
             column: Column of the tile.
             structure: The structure.
         """
-        pixmap = self.scenario.get_structure_type_to_pixmap_mapper().get_pixmap_of_type(structure.get_type().value)
+        mapper = self.generic_scenario.get_structure_type_to_pixmap_mapper()
+        pixmap = mapper.get_pixmap_of_type(structure.get_type().value)
         if pixmap is None:
             logger.warning("No pixmap defined for type:%s, col:%s, row:%s", structure.get_type(), column, row)
             return
@@ -557,10 +559,10 @@ class MainMap(QtWidgets.QGraphicsView):
         Args:
             event: Event handled by this method.
         """
-        if self.scenario.scenario is not None:
+        if self.generic_scenario.scenario is not None:
             # get mouse position in scene coordinates
             scene_position = self.mapToScene(event.pos()) / display.TILE_SIZE
-            column, row = self.scenario.scenario.map_position(scene_position.x(), scene_position.y())
+            column, row = self.generic_scenario.scenario.map_position(scene_position.x(), scene_position.y())
 
             if column != self.current_column or row != self.current_row:
                 self.current_column = column

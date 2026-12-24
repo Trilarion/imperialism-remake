@@ -212,8 +212,8 @@ def test_dialog_without_nations(qtbot, monkeypatch) -> None:
     """
     Without nations nothing can be changed or removed until a nation is added.
     """
-    scenario = types.SimpleNamespace(scenario=Scenario(ScenarioData()))
-    widget = NationPropertiesWidget(scenario, None)
+    editor_scenario = types.SimpleNamespace(scenario=Scenario(ScenarioData()))
+    widget = NationPropertiesWidget(editor_scenario, None)
     qtbot.addWidget(widget)
     assert not _editable(widget)
 

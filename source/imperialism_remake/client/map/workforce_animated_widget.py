@@ -49,7 +49,7 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
             main_map: Value used for main map.
             workforce_common: Value used for workforce common.
         """
-        super().__init__(main_map.scenario.get_workforce_to_texture_mapper().get_pixmap_of_type(
+        super().__init__(main_map.generic_scenario.get_workforce_to_texture_mapper().get_pixmap_of_type(
             workforce_common.get_type().value,
             WorkforceAction.STAND))
 
@@ -60,19 +60,19 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         self.setWindowFlags(QtCore.Qt.WindowType.Popup | QtCore.Qt.WindowType.FramelessWindowHint)
 
         self._workforce_common = workforce_common
-        self._scenario = main_map.scenario
+        self._generic_scenario = main_map.generic_scenario
 
         # do not store the scene: a worker holding the scene that owns it can crash when both are garbage-collected,
         # see docs/design/pyside6_bugs.md
         self._item = main_map.scene.addWidget(self)
         self._item.setZValue(10)
 
-        pixmaps_duty_action = self._scenario.get_workforce_to_texture_mapper().get_pixmap_of_type(
+        pixmaps_duty_action = self._generic_scenario.get_workforce_to_texture_mapper().get_pixmap_of_type(
             self._workforce_common.get_type().value,
             WorkforceAction.DUTY_ACTION)
         self._add_animation_pixmaps(pixmaps_duty_action)
 
-        self._workforce_to_action_icon_mapper = WorkforceToActionCursorMapper(main_map.scenario.scenario)
+        self._workforce_to_action_icon_mapper = WorkforceToActionCursorMapper(main_map.generic_scenario.scenario)
 
     def destroy(self) -> None:
         """
