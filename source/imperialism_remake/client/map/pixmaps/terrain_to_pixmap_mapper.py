@@ -32,20 +32,20 @@ class TerrainToPixmapMapper:
     """
     Represent terrain to pixmap mapper.
     """
-    def __init__(self, settings, folder) -> None:
+    def __init__(self, file_names, folder) -> None:
         """
         Initialize the instance.
 
         Args:
-            settings: Rules records with an id and a texture file name.
+            file_names: File name of the texture by type (enum member).
             folder: Folder of the textures.
         """
         super().__init__()
 
         self.pixmaps = {}
-        for setting in settings:
-            pixmap = QtGui.QPixmap(paths.extend(folder, setting.texture_filename))
-            self.pixmaps[setting.id.value] = self._scaled(pixmap)
+        for key, file_name in file_names.items():
+            pixmap = QtGui.QPixmap(paths.extend(folder, file_name))
+            self.pixmaps[key.value] = self._scaled(pixmap)
 
     def _scaled(self, pixmap: QtGui.QPixmap) -> QtGui.QPixmap:
         """

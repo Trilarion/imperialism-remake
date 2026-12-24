@@ -40,102 +40,81 @@ _Setting = typing.TypeVar('_Setting', bound=pydantic.BaseModel)
 
 class TerrainSetting(pydantic.BaseModel):
     """
-    Display metadata for a terrain type.
+    Rules of a terrain type.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
     id: TerrainType
     name: str
-    texture_filename: str
 
 
 class TerrainResourceSetting(pydantic.BaseModel):
     """
-    Display metadata for a terrain resource.
+    Rules of a terrain resource.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
     id: TerrainResourceType
     name: str
-    texture_filename: str
     raw_resource_type: RawResourceType
     invisible: bool = False
 
 
 class RawResourceSetting(pydantic.BaseModel):
     """
-    Display metadata for a raw resource.
+    Rules of a raw resource.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
     id: RawResourceType
     name: str
-    texture_filename: str
 
 
 class MaterialSetting(pydantic.BaseModel):
     """
-    Display metadata for a material.
+    Rules of a material.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
     id: Materials
     name: str
-    texture_filename: str
 
 
 class GoodsSetting(pydantic.BaseModel):
     """
-    Display metadata for a good.
+    Rules of a good.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
     id: Goods
     name: str
-    texture_filename: str
 
 
 class WorkforceSetting(pydantic.BaseModel):
     """
-    Display metadata for a workforce type.
+    Rules of a workforce type.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
     id: WorkforceType
     name: str
-    texture_filename_stand: str
-    texture_filename_on_duty: str
-
-
-class WorkforceActionCursorSetting(pydantic.BaseModel):
-    """
-    Cursor assets for a workforce type's actions.
-    """
-
-    model_config = pydantic.ConfigDict(extra='forbid')
-
-    id: WorkforceType
-    workforce_action_cursor_move: str
-    workforce_action_cursor_duty_action: str
-    workforce_action_cursor_not_allowed: str
 
 
 class StructureSetting(pydantic.BaseModel):
     """
-    Display metadata for a structure type.
+    Rules of a structure type.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
     id: StructureType
     name: str
-    texture_filename: str
 
 
 def _find(settings: typing.Sequence[_Setting], setting_id: enum.Enum) -> _Setting:
@@ -161,7 +140,7 @@ def _find(settings: typing.Sequence[_Setting], setting_id: enum.Enum) -> _Settin
 class ScenarioRules(pydantic.BaseModel):
     """
     Validated standard rules, stored as JSON records with stable numeric IDs. They are the same for the file, the
-    network and the running game and must not be changed.
+    network and the running game and must not be changed. Pictures are not part of them.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -172,7 +151,6 @@ class ScenarioRules(pydantic.BaseModel):
     material_settings: list[MaterialSetting]
     goods_settings: list[GoodsSetting]
     workforce_settings: list[WorkforceSetting]
-    workforce_action_cursors: list[WorkforceActionCursorSetting]
     structure_settings: list[StructureSetting]
     #: technologies that all nations have from the start
     starting_technologies: list[TechnologyType]

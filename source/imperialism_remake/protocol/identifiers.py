@@ -26,7 +26,7 @@ from imperialism_remake.lib.common import auto_enum
 NETWORK_PORT = 42932
 
 #: version of the message protocol, increase it when messages change incompatibly
-PROTOCOL_VERSION = 2
+PROTOCOL_VERSION = 3
 
 
 @unique

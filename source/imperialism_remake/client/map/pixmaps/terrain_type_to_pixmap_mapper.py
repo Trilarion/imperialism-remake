@@ -20,6 +20,7 @@ Map terrain types to their graphics.
 
 import logging
 
+from imperialism_remake.client.map.pixmaps import textures
 from imperialism_remake.client.map.pixmaps.terrain_to_pixmap_mapper import TerrainToPixmapMapper
 from imperialism_remake.config import paths
 
@@ -30,14 +31,11 @@ class TerrainTypeToPixmapMapper(TerrainToPixmapMapper):
     """
     Represent terrain type to pixmap mapper.
     """
-    def __init__(self, scenario) -> None:
+    def __init__(self) -> None:
         """
         Initialize the instance.
-
-        Args:
-            scenario: Value used for scenario.
         """
-        super().__init__(scenario.rules.terrain_settings, paths.GRAPHICS_TERRAINS_FOLDER)
+        super().__init__(textures.TERRAINS, paths.GRAPHICS_TERRAINS_FOLDER)
 
     def get_pixmap_of_type(self, resource_type: int):
         """

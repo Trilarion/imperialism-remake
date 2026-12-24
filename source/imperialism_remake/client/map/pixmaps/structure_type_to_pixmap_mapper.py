@@ -22,6 +22,7 @@ import logging
 
 from PySide6 import QtCore, QtGui
 
+from imperialism_remake.client.map.pixmaps import textures
 from imperialism_remake.client.map.pixmaps.terrain_to_pixmap_mapper import TerrainToPixmapMapper
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
@@ -33,14 +34,11 @@ class StructureTypeToPixmapMapper(TerrainToPixmapMapper):
     """
     Represent structure type to pixmap mapper.
     """
-    def __init__(self, scenario) -> None:
+    def __init__(self) -> None:
         """
         Initialize the instance.
-
-        Args:
-            scenario: Value used for scenario.
         """
-        super().__init__(scenario.rules.structure_settings, paths.GRAPHICS_STRUCTURE_FOLDER)
+        super().__init__(textures.STRUCTURES, paths.GRAPHICS_STRUCTURE_FOLDER)
 
     def _scaled(self, pixmap: QtGui.QPixmap) -> QtGui.QPixmap:
         """

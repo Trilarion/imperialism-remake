@@ -72,7 +72,7 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
             WorkforceAction.DUTY_ACTION)
         self._add_animation_pixmaps(pixmaps_duty_action)
 
-        self._workforce_to_action_icon_mapper = WorkforceToActionCursorMapper(main_map.generic_scenario.scenario)
+        self._workforce_to_action_icon_mapper = WorkforceToActionCursorMapper()
 
     def destroy(self) -> None:
         """

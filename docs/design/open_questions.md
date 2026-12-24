@@ -72,8 +72,8 @@ Current state:
   between opposite edges, hills are nearly seamless (about 3), orchard, scrub forest, swamp and
   buffalo show slight seams (11 to 16), desert, tundra, forest and sheep clear ones (22 to 32), and
   mountains, grain and cotton strong ones (46 to 70). The outer images measure about 2.
-- Switching itself would be contained: `MainMap` picks the texture per tile, and the rules would
-  need a second file name per terrain and resource.
+- Switching itself would be contained: `MainMap` picks the texture per tile, and
+  `client/map/pixmaps/textures.py` would need a second file name per terrain and resource.
 - The top and bottom edges of the outer images were blended for the half tile shift of every
   second row with `tools/blend_terrain_row_seams.py`, so rows of land tiles join without seams.
   Inner images would need the same treatment.

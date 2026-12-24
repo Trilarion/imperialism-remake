@@ -25,13 +25,13 @@ import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.client.map.main_map import MainMap, _level_badge
+from imperialism_remake.client.map.pixmaps import textures
 from imperialism_remake.client.map.pixmaps.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
 from imperialism_remake.client.map.scene_utils import outline_path, tile_edge
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import StructureType
-from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_data import ScenarioData
 from imperialism_remake.domain.structure import Structure
@@ -139,12 +139,11 @@ def test_structure_without_upgrades_has_no_badge(qapp) -> None:
 
 
 def test_structure_graphics_keep_their_aspect_ratio(qapp) -> None:
-    rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
-    mapper = StructureTypeToPixmapMapper(types.SimpleNamespace(rules=rules))
+    mapper = StructureTypeToPixmapMapper()
 
-    for setting in rules.structure_settings:
-        pixmap = mapper.get_pixmap_of_type(setting.id.value)
-        original = QtGui.QPixmap(paths.extend(paths.GRAPHICS_STRUCTURE_FOLDER, setting.texture_filename))
+    for structure_type, file_name in textures.STRUCTURES.items():
+        pixmap = mapper.get_pixmap_of_type(structure_type.value)
+        original = QtGui.QPixmap(paths.extend(paths.GRAPHICS_STRUCTURE_FOLDER, file_name))
         assert max(pixmap.width(), pixmap.height()) == T
         assert pixmap.width() / pixmap.height() == pytest.approx(original.width() / original.height(), rel=0.05)
 

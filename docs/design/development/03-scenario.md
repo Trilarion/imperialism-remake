@@ -76,7 +76,8 @@ The standard ruleset is stored separately as JSON records in `data/scenarios/rul
 with Pydantic models. The validated object (`ScenarioRules`) is used unchanged while the game runs and is sent to the
 clients. The folder with the rulesets is an argument of `scenario_files.load_scenario` and `Scenario.load_rules`,
 because the package `domain` does not know where files are installed. `Scenario.rules` gives access to it, its methods
-look up records by enum member, for example `rules.terrain(TerrainType.SEA).name`.
+look up records by enum member, for example `rules.terrain(TerrainType.SEA).name`. The rules do not contain names of
+picture files; the client has them in `client/map/pixmaps/textures.py`.
 
 `starting_technologies` in the ruleset lists the technologies (`TechnologyType`, stored as numbers) that all nations
 have from the start. They limit what workers can do (`Scenario.is_technology_available`). The table in

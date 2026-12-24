@@ -22,6 +22,7 @@ import logging
 
 from PySide6 import QtGui
 
+from imperialism_remake.client.map.pixmaps import textures
 from imperialism_remake.config import paths
 from imperialism_remake.domain.enums import WorkforceAction
 
@@ -32,25 +33,21 @@ class WorkforceToActionCursorMapper:
     """
     Represent workforce to action cursor mapper.
     """
-    def __init__(self, scenario) -> None:
+    def __init__(self) -> None:
         """
         Initialize the instance.
-
-        Args:
-            scenario: Value used for scenario.
         """
         super().__init__()
 
         self._cursors = {}
         self._cursor_not_allowed = {}
 
-        for setting in scenario.rules.workforce_action_cursors:
-            workforce_type = setting.id.value
-            self._cursors[workforce_type] = {
-                WorkforceAction.MOVE: self._load_cursor(setting.workforce_action_cursor_move),
-                WorkforceAction.DUTY_ACTION: self._load_cursor(setting.workforce_action_cursor_duty_action)
+        for workforce_type, file_name in textures.WORK_CURSORS.items():
+            self._cursors[workforce_type.value] = {
+                WorkforceAction.MOVE: self._load_cursor(textures.MOVE_CURSOR),
+                WorkforceAction.DUTY_ACTION: self._load_cursor(file_name)
             }
-            self._cursor_not_allowed[workforce_type] = self._load_cursor(setting.workforce_action_cursor_not_allowed)
+            self._cursor_not_allowed[workforce_type.value] = self._load_cursor(textures.NOT_ALLOWED_CURSOR)
 
     @staticmethod
     def _load_cursor(file_name: str) -> QtGui.QCursor:
