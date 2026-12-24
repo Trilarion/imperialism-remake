@@ -20,7 +20,7 @@ Display contextual information alongside game orders.
 
 import logging
 
-from PySide6 import QtWidgets
+from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.client.game.game_scenario import GameScenario
 from imperialism_remake.client.shell import icons
@@ -32,20 +32,22 @@ class GameLeftInfoPanel(QtWidgets.QWidget):
     """
     Represent game left info panel.
     """
-    def __init__(self, scenario: GameScenario, client) -> None:
+
+    #: emitted when the player leaves the orders
+    closed = QtCore.Signal()
+
+    def __init__(self, scenario: GameScenario) -> None:
         """
         Layout.
 
         Args:
             scenario: Value used for scenario.
-            client: Value used for client.
         """
         super().__init__()
 
         logger.debug('__init__')
 
         self._scenario = scenario
-        self._client = client
 
         button = QtWidgets.QPushButton("", self)
         button.setIcon(icons.load_ui_icon('icon.back_to_startscreen.svg'))
@@ -66,4 +68,4 @@ class GameLeftInfoPanel(QtWidgets.QWidget):
         """
         logger.debug("_exit_clicked")
 
-        self._client.widget_switcher.switch(self._client.game_widget)
+        self.closed.emit()

@@ -20,7 +20,7 @@ Provide buttons for selecting game orders.
 
 import logging
 
-from PySide6 import QtWidgets
+from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.client.game.game_scenario import GameScenario
 from imperialism_remake.client.game.order_screens.game_generic_order_screen import GameGenericOrderScreen
@@ -33,19 +33,21 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 class OrderButtonsWidget(QtWidgets.QWidget):
     """
-    Represent order buttons widget.
+    Buttons opening the screens for the orders of the nation.
     """
-    def __init__(self, scenario: GameScenario, client) -> None:
+
+    #: emitted with the new screen (GameGenericOrderScreen) when a button is clicked
+    order_screen_opened = QtCore.Signal(object)
+
+    def __init__(self, scenario: GameScenario) -> None:
         """
         Initialize the instance.
 
         Args:
             scenario: Value used for scenario.
-            client: Value used for client.
         """
         super().__init__()
         self.scenario = scenario
-        self.client = client
 
         logger.debug('__init__')
 
@@ -92,9 +94,9 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         """
         logger.debug("_transport_clicked")
 
-        widget = GameGenericOrderScreen(self.scenario, self.client)
+        widget = GameGenericOrderScreen(self.scenario)
         widget.set_transport_screen()
-        self.client.widget_switcher.show(widget)
+        self.order_screen_opened.emit(widget)
 
     def _industry_clicked(self) -> None:
         """
@@ -102,9 +104,9 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         """
         logger.debug("_industry_clicked")
 
-        widget = GameGenericOrderScreen(self.scenario, self.client)
+        widget = GameGenericOrderScreen(self.scenario)
         widget.set_industry_screen()
-        self.client.widget_switcher.show(widget)
+        self.order_screen_opened.emit(widget)
 
     def _market_clicked(self) -> None:
         """
@@ -112,9 +114,9 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         """
         logger.debug("_market_clicked")
 
-        widget = GameGenericOrderScreen(self.scenario, self.client)
+        widget = GameGenericOrderScreen(self.scenario)
         widget.set_market_screen()
-        self.client.widget_switcher.show(widget)
+        self.order_screen_opened.emit(widget)
 
     def _diplomacy_clicked(self) -> None:
         """
@@ -122,6 +124,6 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         """
         logger.debug("_diplomacy_clicked")
 
-        widget = GameGenericOrderScreen(self.scenario, self.client)
+        widget = GameGenericOrderScreen(self.scenario)
         widget.set_diplomacy_screen()
-        self.client.widget_switcher.show(widget)
+        self.order_screen_opened.emit(widget)

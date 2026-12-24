@@ -22,7 +22,7 @@ from datetime import datetime
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.client.shell.connection import network_connection
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.protocol import identifiers, network_client
 
 #: Text of the status line, with the time of the last update and the number of connected clients.
@@ -34,15 +34,18 @@ class ServerMonitorWidget(QtWidgets.QWidget):
     Displays server stats
     """
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, connection: ClientNetworkConnection, *args, **kwargs) -> None:
         """
         Initialize the instance.
 
         Args:
+            connection: The connection to the server.
             *args: Value used for args.
             **kwargs: Value used for kwargs.
         """
         super().__init__(*args, **kwargs)
+
+        self._connection = connection
 
         self.layout = QtWidgets.QVBoxLayout(self)
 
@@ -53,7 +56,7 @@ class ServerMonitorWidget(QtWidgets.QWidget):
         self.layout.addWidget(self.status)
         self.layout.addStretch()
 
-        network_connection.connect_to_system(self.update_monitor)
+        self._connection.connect_to_system(self.update_monitor)
 
         # one initial update
         self.request_monitor_update()
@@ -68,7 +71,7 @@ class ServerMonitorWidget(QtWidgets.QWidget):
         """
         Sends a request for an update of the system monitor.
         """
-        network_connection.request_monitor_update_from_system()
+        self._connection.request_monitor_update_from_system()
 
     def update_monitor(self, client: network_client.NetworkClient, channel: identifiers.C,
                        action: identifiers.M, content) -> None:
@@ -102,5 +105,5 @@ class ServerMonitorWidget(QtWidgets.QWidget):
             True, the dialog may close.
         """
         self.timer.stop()
-        network_connection.disconnect_from_system(self.update_monitor)
+        self._connection.disconnect_from_system(self.update_monitor)
         return True

@@ -108,16 +108,15 @@ def test_shut_down_closes_monitor_before_stopping_server(qtbot, monkeypatch) -> 
     """
     connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
     monkeypatch.setattr(connection, 'request_monitor_update_from_system', lambda: None)
-    monkeypatch.setattr(server_monitor, 'network_connection', connection)
     changed_options = {}
     monkeypatch.setattr(options, 'set_option', lambda option, value: changed_options.update({option: value}))
     events = []
     monkeypatch.setattr(client_module.audio, 'soundtrack_player', SimpleNamespace(stop=lambda: events.append('music')))
-    monkeypatch.setattr(client_module, 'network_connection', SimpleNamespace(
-        stop=lambda: events.append(f'server, monitor open: {fake_client.server_monitor_open}')))
+    monkeypatch.setattr(connection, 'stop',
+                        lambda: events.append(f'server, monitor open: {fake_client.server_monitor_open}'))
     main_window = QtWidgets.QWidget()
     qtbot.addWidget(main_window)
-    fake_client = SimpleNamespace(main_window=main_window, show_help_browser=lambda: None,
+    fake_client = SimpleNamespace(main_window=main_window, connection=connection, show_help_browser=lambda: None,
                                   server_monitor_dialog=None, server_monitor_open=False)
     Client.show_server_monitor(fake_client)
     monitor = fake_client.server_monitor_dialog.findChild(server_monitor.ServerMonitorWidget)

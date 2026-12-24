@@ -219,11 +219,12 @@ def test_local_network_connect_reports_failure(qapp, monkeypatch) -> None:
     def fail() -> None:
         raise RuntimeError('Failed to connect to server: host=x port=1')
 
-    monkeypatch.setattr(client.network_connection, 'start', fail)
+    connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
+    monkeypatch.setattr(connection, 'start', fail)
     monkeypatch.setattr(QtWidgets.QMessageBox, 'critical', lambda *args: shown.append(args))
     monkeypatch.setattr(QtWidgets.QApplication, 'quit', lambda: quit_calls.append(True))
 
-    client.local_network_connect()
+    client.local_network_connect(connection)
 
     assert len(shown) == 1
     assert 'Failed to connect to server' in shown[0][2]

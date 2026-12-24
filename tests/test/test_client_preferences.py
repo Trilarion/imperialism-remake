@@ -23,7 +23,10 @@ from PySide6 import QtCore, QtNetwork, QtWidgets
 
 from imperialism_remake.client import preferences
 from imperialism_remake.client.shell import audio, options
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.lib.net import addresses
+from imperialism_remake.protocol import messages
+from imperialism_remake.protocol.network_client import NetworkClient
 
 
 class _Reply:
@@ -90,23 +93,31 @@ def requested_urls(monkeypatch) -> list[str]:
 
 
 @pytest.fixture
-def open_preferences(qtbot):
+def connection(qapp) -> ClientNetworkConnection:
+    """
+    A connection that is not connected to a server.
+    """
+    return ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
+
+
+@pytest.fixture
+def open_preferences(qtbot, connection):
     """
     Returns a function that opens the preferences and returns the texts of all labels.
     """
     def open_widget() -> list[str]:
-        widget = preferences.PreferencesWidget()
+        widget = preferences.PreferencesWidget(connection)
         qtbot.addWidget(widget)
         return [label.text() for label in widget.findChildren(QtWidgets.QLabel)]
 
     return open_widget
 
 
-def test_opens_while_connected(open_preferences, monkeypatch) -> None:
+def test_opens_while_connected(open_preferences, connection, monkeypatch) -> None:
     """
     With a connection, the normal case, the address of the server is shown.
     """
-    network_client = preferences.network_connection._network_client
+    network_client = connection._network_client
     monkeypatch.setattr(network_client, 'is_connected', lambda: True)
     monkeypatch.setattr(network_client, 'peer_address', lambda: (QtNetwork.QHostAddress('127.0.0.1'), 42932))
 
@@ -206,11 +217,11 @@ def player(qapp, monkeypatch) -> _Player:
 
 
 @pytest.fixture
-def widget(qtbot, player) -> preferences.PreferencesWidget:
+def widget(qtbot, player, connection) -> preferences.PreferencesWidget:
     """
     The preferences widget.
     """
-    widget = preferences.PreferencesWidget()
+    widget = preferences.PreferencesWidget(connection)
     qtbot.addWidget(widget)
     return widget
 
@@ -269,12 +280,12 @@ def test_changes_can_be_discarded(widget, monkeypatch) -> None:
     assert options._options == unchanged
 
 
-def test_blank_alias_becomes_the_default(qtbot, player, monkeypatch) -> None:
+def test_blank_alias_becomes_the_default(qtbot, player, connection, monkeypatch) -> None:
     """
     A blank alias is saved as the default name.
     """
     options.set_option(options.Option.LOCALCLIENT_NAME, 'Carol')
-    widget = preferences.PreferencesWidget()
+    widget = preferences.PreferencesWidget(connection)
     qtbot.addWidget(widget)
     _input(widget, options.Option.LOCALCLIENT_NAME).setText('  ')
 
@@ -284,12 +295,12 @@ def test_blank_alias_becomes_the_default(qtbot, player, monkeypatch) -> None:
 
 
 @pytest.mark.parametrize('volume', [0, 50, 100])
-def test_no_question_without_changes(qtbot, player, monkeypatch, volume) -> None:
+def test_no_question_without_changes(qtbot, player, connection, monkeypatch, volume) -> None:
     """
     Closing unchanged preferences asks nothing, whatever the volume is.
     """
     options.set_option(options.Option.SOUNDTRACK_VOLUME, volume)
-    widget = preferences.PreferencesWidget()
+    widget = preferences.PreferencesWidget(connection)
     qtbot.addWidget(widget)
 
     assert _close(widget, monkeypatch, 'Yes') == 0

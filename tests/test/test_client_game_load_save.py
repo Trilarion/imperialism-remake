@@ -29,9 +29,10 @@ from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.client.client.client import Client
 from imperialism_remake.client.editor.editor_screen import EditorScreen
-from imperialism_remake.client.game import game_scenario
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
-from imperialism_remake.client.map.generic_screen import GenericScreen
+from imperialism_remake.client.game.order_buttons_widget import OrderButtonsWidget
+from imperialism_remake.client.game.order_screens.game_generic_order_screen import GameGenericOrderScreen
+from imperialism_remake.client.game.order_screens.game_left_info_panel_order_screen import GameLeftInfoPanel
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
@@ -53,10 +54,11 @@ def client(qtbot, monkeypatch) -> collections.abc.Iterator[types.SimpleNamespace
     qtbot.addWidget(main_window)
     main_window.show()
     client = types.SimpleNamespace(main_window=main_window, notifications=[], switched=[], game_widget=mock.Mock(),
-                                   loading_file_name=None)
+                                   loading_file_name=None, connection=mock.Mock())
     client.widget_switcher = types.SimpleNamespace(switch=client.switched.append)
     client.schedule_notification = client.notifications.append
     client.show_warning = types.MethodType(Client.show_warning, client)
+    client.load_saved_game = types.MethodType(Client.load_saved_game, client)
     yield client
     # an open warning would become the parent of the warnings in later tests
     for box in main_window.findChildren(QtWidgets.QMessageBox):
@@ -91,24 +93,6 @@ def test_refusal_shows_warning(qtbot, client, action, content, text) -> None:
     assert client.notifications == []
     box.button(QtWidgets.QMessageBox.StandardButton.Ok).click()
     qtbot.waitUntil(lambda: client.main_window.findChild(QtWidgets.QMessageBox) is None)
-
-
-def test_game_save_is_reported_when_confirmed(client, monkeypatch) -> None:
-    """
-    Choosing a file only sends the request, success is reported when the server confirms it.
-    """
-    requests = []
-    monkeypatch.setattr(game_scenario.network_connection, 'request_game_to_save', requests.append)
-    monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName', lambda *args: ('C:/saves/a.scenario', ''))
-    screen = types.SimpleNamespace(_client=client, scenario=game_scenario.GameScenario())
-    screen._save_scenario = types.MethodType(GenericScreen._save_scenario, screen)
-
-    GenericScreen.save_scenario_dialog(screen)
-    assert requests == ['C:/saves/a.scenario']
-    assert client.notifications == []
-
-    _receive(client, identifiers.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name='C:/saves/a.scenario'))
-    assert client.notifications == ['Saved to a.scenario']
 
 
 def test_editor_reports_result_of_saving(client, qtbot, monkeypatch) -> None:
@@ -209,7 +193,7 @@ def game(client, qtbot, monkeypatch) -> GameMainScreen:
     client.requests, client.left = [], []
     client.show_help_browser = lambda: None
     client.switch_to_start_screen = lambda: client.left.append(True)
-    monkeypatch.setattr(game_scenario.network_connection, 'request_game_to_save', client.requests.append)
+    client.connection.request_game_to_save = client.requests.append
     monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName', lambda *args: ('C:/saves/a.scenario', ''))
     scenario = ServerScenario.from_file(server_helpers.CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
     scenario.set_player_nation(6)
@@ -217,6 +201,33 @@ def game(client, qtbot, monkeypatch) -> GameMainScreen:
     client.game_widget = GameMainScreen(client, scenario.get_scenario_base_for_nation(6), 6)
     qtbot.addWidget(client.game_widget)
     return client.game_widget
+
+
+def test_game_save_is_reported_when_confirmed(client, game) -> None:
+    """
+    Choosing a file only sends the request, success is reported when the server confirms it.
+    """
+    game.save_scenario_dialog()
+    assert client.requests == ['C:/saves/a.scenario']
+    assert client.notifications == []
+
+    _receive(client, identifiers.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name='C:/saves/a.scenario'))
+    assert client.notifications == ['Saved to a.scenario']
+
+
+def test_order_screen_returns_to_the_game(client, game) -> None:
+    """
+    A button opens the screen for orders, closing it shows the game again.
+    """
+    shown = []
+    client.widget_switcher.show = shown.append
+
+    game.findChild(OrderButtonsWidget)._market_clicked()
+    assert isinstance(shown[0], GameGenericOrderScreen)
+    assert client.switched == []
+
+    shown[0].findChild(GameLeftInfoPanel).findChild(QtWidgets.QPushButton).click()
+    assert client.switched == [game]
 
 
 def _leave(game, monkeypatch, answer: QtWidgets.QMessageBox.StandardButton) -> None:
@@ -289,8 +300,7 @@ def test_game_load_is_reported_when_confirmed(client, game, qtbot, monkeypatch) 
     refused load or a start from the lobby is not reported as loaded.
     """
     requests = []
-    monkeypatch.setattr(game_scenario.network_connection, 'send_game_to_load',
-                        lambda file_name: requests.append(file_name))
+    client.connection.send_game_to_load = lambda file_name: requests.append(file_name)
     monkeypatch.setattr(QtWidgets.QFileDialog, 'getOpenFileName', lambda *args: (server_helpers.SAVED_GAME, ''))
     loaded = 'Loaded {}'.format(os.path.basename(server_helpers.SAVED_GAME))
 
@@ -311,7 +321,6 @@ def test_game_load_is_reported_when_confirmed(client, game, qtbot, monkeypatch) 
     assert client.notifications == [loaded]
 
     game.load_scenario_dialog()
-    monkeypatch.setattr(game_scenario.network_connection, 'send_game_load_request', lambda request: None)
     Client.single_player_start(client, messages.GameLoadRequest(scenario='a.scenario'))
     _load_response(client, qtbot)
     assert client.notifications == [loaded]

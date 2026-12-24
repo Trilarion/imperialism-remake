@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtCore
 
-from imperialism_remake.client.shell.connection import network_connection
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.domain.orders import TurnPlanned, TurnResult
 from imperialism_remake.protocol import identifiers
 from imperialism_remake.protocol.network_client import NetworkClient
@@ -36,11 +36,12 @@ class TurnManager(QtCore.QObject):
     """
     event_turn_completed = QtCore.Signal(TurnResult)
 
-    def __init__(self, scenario, selected_nation) -> None:
+    def __init__(self, connection: ClientNetworkConnection, scenario, selected_nation) -> None:
         """
         Initialize the instance.
 
         Args:
+            connection: The connection to the server.
             scenario: Value used for scenario.
             selected_nation: Value used for selected nation.
         """
@@ -48,11 +49,12 @@ class TurnManager(QtCore.QObject):
 
         logger.debug('__init__')
 
+        self._connection = connection
         self._scenario = scenario
         self._selected_nation = selected_nation
         self._turn_planned = TurnPlanned(self._selected_nation)
 
-        network_connection.connect_to_game(self._game_message_received)
+        self._connection.connect_to_game(self._game_message_received)
 
     def get_selected_nation(self):
         """
@@ -106,7 +108,7 @@ class TurnManager(QtCore.QObject):
         """
         logger.debug("_send_turn_planned_to_server message:%s", turn_planned)
 
-        network_connection.request_turn_process_for_game(turn_planned)
+        self._connection.request_turn_process_for_game(turn_planned)
 
     def _game_message_received(self, client: NetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
@@ -127,4 +129,4 @@ class TurnManager(QtCore.QObject):
         Perform the destroy operation.
         """
         logger.debug("destroy")
-        network_connection.disconnect_from_game(self._game_message_received)
+        self._connection.disconnect_from_game(self._game_message_received)

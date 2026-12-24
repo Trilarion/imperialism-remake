@@ -36,24 +36,24 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 class GameGenericOrderScreen(QtWidgets.QGraphicsView):
     """
-    The screen the contains the whole scenario editor. Is copied into the application main window if the user
-    clicks on the editor pixmap in the client main screen.
+    The screen for the orders of the nation, with one page each for transport, industry, market and diplomacy.
     """
 
-    def __init__(self, scenario: GameScenario, client) -> None:
+    #: emitted when the player leaves the orders
+    closed = QtCore.Signal()
+
+    def __init__(self, scenario: GameScenario) -> None:
         """
         Create and setup all the elements.
 
         Args:
             scenario: Value used for scenario.
-            client: Value used for client.
         """
         super().__init__()
 
         logger.debug('__init__')
 
         self.scenario = scenario
-        self.client = client
 
         # toolbar on top of the window
         self._toolbar = QtWidgets.QToolBar()
@@ -65,7 +65,9 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         self._layout.setContentsMargins(0, 0, 0, 0)
 
         self._layout.addWidget(self._toolbar, 0, 0, 1, 2)
-        self._layout.addWidget(GameLeftInfoPanel(self.scenario, self.client), 1, 0)
+        left_info_panel = GameLeftInfoPanel(self.scenario)
+        left_info_panel.closed.connect(self.closed)
+        self._layout.addWidget(left_info_panel, 1, 0)
 
         self._layout.setRowStretch(1, 1)
         self._layout.setColumnStretch(1, 1)
@@ -162,7 +164,7 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         if self._screen:
             self._layout.removeWidget(self._screen)
 
-        self._screen = type_screen(self.scenario, self.client)
+        self._screen = type_screen(self.scenario)
         self._layout.addWidget(self._screen, 1, 1)
 
     def _transport_clicked(self) -> None:

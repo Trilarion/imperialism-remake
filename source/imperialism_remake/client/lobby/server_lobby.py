@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.shell.connection import network_connection
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.lib.gui import layouts
 from imperialism_remake.protocol import identifiers, network_client
 
@@ -34,15 +34,18 @@ class ServerLobby(QtWidgets.QWidget):
     Server lobby.
     """
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, connection: ClientNetworkConnection, *args, **kwargs) -> None:
         """
         Initialize the instance.
 
         Args:
+            connection: The connection to the server.
             *args: Value used for args.
             **kwargs: Value used for kwargs.
         """
         super().__init__(*args, **kwargs)
+
+        self._connection = connection
 
         layout = QtWidgets.QHBoxLayout(self)
 
@@ -66,11 +69,11 @@ class ServerLobby(QtWidgets.QWidget):
         # connection to server
 
         # chat messages
-        network_connection.connect_to_chat(self.receive_chat_messages)
-        network_connection.request_chat_log()
+        self._connection.connect_to_chat(self.receive_chat_messages)
+        self._connection.request_chat_log()
 
         # LOBBY
-        network_connection.connect_to_lobby(self.receive_lobby_messages)
+        self._connection.connect_to_lobby(self.receive_lobby_messages)
 
         self.request_updated_client_list()
 
@@ -84,7 +87,7 @@ class ServerLobby(QtWidgets.QWidget):
         """
         Sends a chat message.
         """
-        network_connection.send_message_to_chat(self.chat_input_edit.text())
+        self._connection.send_message_to_chat(self.chat_input_edit.text())
 
         self.chat_input_edit.setText('')
 
@@ -111,7 +114,7 @@ class ServerLobby(QtWidgets.QWidget):
         """
         Sends a request to get an updated connected client list.
         """
-        network_connection.request_client_list_for_chat()
+        self._connection.request_client_list_for_chat()
 
     def receive_lobby_messages(self, client: network_client.NetworkClient, channel: identifiers.C, action: identifiers.M,
                                content) -> None:
@@ -132,8 +135,8 @@ class ServerLobby(QtWidgets.QWidget):
         """
         The server lobby is left: unsubscribe from the chat and stop listening on the lobby channel.
         """
-        network_connection.disconnect_from_chat(self.receive_chat_messages)
-        network_connection.disconnect_from_lobby(self.receive_lobby_messages)
+        self._connection.disconnect_from_chat(self.receive_chat_messages)
+        self._connection.disconnect_from_lobby(self.receive_lobby_messages)
 
     def cleanup(self, parent_widget) -> bool:
         """

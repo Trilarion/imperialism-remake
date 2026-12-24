@@ -26,12 +26,14 @@ from imperialism_remake.client.game.game_info_panel import GameInfoPanel
 from imperialism_remake.client.game.game_scenario import GameScenario
 from imperialism_remake.client.game.game_selected_object import GameSelectedObject
 from imperialism_remake.client.game.order_buttons_widget import OrderButtonsWidget
+from imperialism_remake.client.game.order_screens.game_generic_order_screen import GameGenericOrderScreen
 from imperialism_remake.client.game.turn_end_widget import TurnEndWidget
 from imperialism_remake.client.game.turn_manager import TurnManager
 from imperialism_remake.client.map.generic_screen import GenericScreen
 from imperialism_remake.client.map.main_map import MainMap
 from imperialism_remake.client.map.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.client.shell import display, icons
+from imperialism_remake.client.shell.application import Application
 from imperialism_remake.domain.orders import TurnResult
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.lib.gui import widgets
@@ -44,12 +46,12 @@ class GameMainScreen(GenericScreen):
     The whole screen (layout of single elements and interactions.
     """
 
-    def __init__(self, client, server_base_scenario, selected_nation) -> None:
+    def __init__(self, client: Application, server_base_scenario, selected_nation) -> None:
         """
         Initialize the instance.
 
         Args:
-            client: Value used for client.
+            client: The running application.
             server_base_scenario: Value used for server base scenario.
             selected_nation: Value used for selected nation.
         """
@@ -77,11 +79,12 @@ class GameMainScreen(GenericScreen):
         self._main_map.mouse_press_event.connect(self._main_map_mouse_press_event)
         self._main_map.mouse_move_event.connect(self._main_map_mouse_move_event)
 
-        self._turn_manager = TurnManager(self.scenario, selected_nation)
+        self._turn_manager = TurnManager(client.connection, self.scenario, selected_nation)
         self._turn_manager.event_turn_completed.connect(self._event_turn_completed)
 
         turn_end_widget = TurnEndWidget(self._turn_manager)
-        order_buttons_widget = OrderButtonsWidget(self.scenario, client)
+        order_buttons_widget = OrderButtonsWidget(self.scenario)
+        order_buttons_widget.order_screen_opened.connect(self._show_order_screen)
 
         self._layout.addWidget(order_buttons_widget, 2, 0)
         self._layout.addWidget(self._info_panel, 3, 0)
@@ -152,8 +155,32 @@ class GameMainScreen(GenericScreen):
         Args:
             file_name: The file.
         """
-        self._client.loading_file_name = file_name
-        super()._load_scenario(file_name)
+        self._client.load_saved_game(file_name)
+
+    def _save_scenario(self, file_name: str) -> None:
+        """
+        Ask the server to save the game. The client tells the player the result when the server answers.
+
+        Args:
+            file_name: The file.
+        """
+        self._client.connection.request_game_to_save(file_name)
+
+    def _show_order_screen(self, order_screen: GameGenericOrderScreen) -> None:
+        """
+        Show a screen for orders until it is closed.
+
+        Args:
+            order_screen: The screen.
+        """
+        order_screen.closed.connect(self._order_screen_closed)
+        self._client.widget_switcher.show(order_screen)
+
+    def _order_screen_closed(self) -> None:
+        """
+        Return to this screen.
+        """
+        self._client.widget_switcher.switch(self)
 
     def saving_finished(self, file_name: str, saved: bool) -> None:
         """

@@ -27,6 +27,7 @@ from imperialism_remake.client.map.info_panel import InfoPanel
 from imperialism_remake.client.map.main_map import MainMap
 from imperialism_remake.client.map.mini_map import MiniMap
 from imperialism_remake.client.shell import icons
+from imperialism_remake.client.shell.application import Application
 from imperialism_remake.config import paths
 from imperialism_remake.lib.gui import widgets
 
@@ -39,12 +40,12 @@ class GenericScreen(QtWidgets.QWidget):
     clicks on the editor pixmap in the client main screen.
     """
 
-    def __init__(self, client, scenario, main_map: MainMap, info_panel: InfoPanel) -> None:
+    def __init__(self, client: Application, scenario, main_map: MainMap, info_panel: InfoPanel) -> None:
         """
         Create and setup all the elements.
 
         Args:
-            client: Value used for client.
+            client: The running application.
             scenario: Value used for scenario.
             main_map: Value used for main map.
             info_panel: Shows information about the tile under the mouse.
@@ -79,12 +80,12 @@ class GenericScreen(QtWidgets.QWidget):
         # layout of widgets and toolbar
         self._layout = QtWidgets.QGridLayout(self)
 
-    def _add_help_and_exit_buttons(self, client, help_section: str) -> None:
+    def _add_help_and_exit_buttons(self, client: Application, help_section: str) -> None:
         """
         Add help and exit buttons.
 
         Args:
-            client: Value used for client.
+            client: The running application.
             help_section: Id of the section of the tutorial that the help button shows.
         """
         # spacer

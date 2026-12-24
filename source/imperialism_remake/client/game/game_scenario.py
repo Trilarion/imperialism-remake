@@ -15,15 +15,12 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-GUI and internal working of the scenario editor. This is also partly of the client but since the client should not
-know anything about the scenario, we put it in the server module.
+The scenario of a running game as the server sent it. Loading and saving games is up to the server.
 """
 
 import logging
-import os
 
 from imperialism_remake.client.map.generic_scenario import GenericScenario
-from imperialism_remake.client.shell.connection import network_connection
 from imperialism_remake.domain.scenario import ServerScenario
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -45,24 +42,3 @@ class GameScenario(GenericScenario):
         self.server_scenario = ServerScenario(server_base_scenario)
 
         self._init()
-
-    def load(self, file_name) -> None:
-        """
-        Args:
-            file_name: Value used for file name.
-        """
-        logger.debug('load file_name:%s', file_name)
-
-        if os.path.isfile(file_name):
-            network_connection.send_game_to_load(file_name=file_name)
-
-    def save(self, file_name) -> None:
-        """
-        Ask the server to save the game. The client tells the player the result when the server answers.
-
-        Args:
-            file_name: Value used for file name.
-        """
-        logger.debug('save file_name:%s', file_name)
-
-        network_connection.request_game_to_save(file_name)

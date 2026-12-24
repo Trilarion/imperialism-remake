@@ -26,7 +26,7 @@ from imperialism_remake.client.lobby.server_lobby import ServerLobby
 from imperialism_remake.client.lobby.single_player_scenario_preview import SinglePlayerScenarioPreview
 from imperialism_remake.client.lobby.single_player_scenario_title_selection import SinglePlayerScenarioTitleSelection
 from imperialism_remake.client.shell import icons
-from imperialism_remake.client.shell.connection import network_connection
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.config import paths
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.protocol import identifiers, messages
@@ -49,15 +49,18 @@ class GameLobbyWidget(QtWidgets.QWidget):
     #: signal, emitted with a messages.GameLoadRequest when a single player game shall start
     single_player_start = QtCore.Signal(object)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, connection: ClientNetworkConnection, *args, **kwargs) -> None:
         """
         Create toolbar.
 
         Args:
+            connection: The connection to the server.
             *args: Value used for args.
             **kwargs: Value used for kwargs.
         """
         super().__init__(*args, **kwargs)
+
+        self._connection = connection
 
         self.layout = QtWidgets.QVBoxLayout(self)
         self.layout.setContentsMargins(0, 0, 0, 0)
@@ -96,7 +99,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
         self._awaited_actions = ()
         self._preview_request = None
 
-        network_connection.connect_to_lobby(self._receive_lobby_messages)
+        self._connection.connect_to_lobby(self._receive_lobby_messages)
 
     def change_content_widget(self, widget, alignment=None) -> None:
         """
@@ -154,7 +157,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
         """
         if checked:
             # create new widget
-            widget = ServerLobby()
+            widget = ServerLobby(self._connection)
 
             # change content widget
             self.change_content_widget(widget)
@@ -179,7 +182,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
         self._show_loading()
         self._awaited_actions = (identifiers.M.LOBBY_SCENARIO_PREVIEW, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED)
         self._preview_request = request
-        network_connection.request_scenario_preview_from_lobby(request)
+        self._connection.request_scenario_preview_from_lobby(request)
 
     def cleanup(self, parent_widget) -> bool:
         """
@@ -193,7 +196,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
         """
         if self.content:
             self._stop_content()
-        network_connection.disconnect_from_lobby(self._receive_lobby_messages)
+        self._connection.disconnect_from_lobby(self._receive_lobby_messages)
         return True
 
     def _receive_lobby_messages(self, client, channel: identifiers.C, action: identifiers.M, content) -> None:
@@ -228,7 +231,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
         """
         self._show_loading()
         self._awaited_actions = (identifiers.M.LOBBY_SCENARIO_CORE_LIST,)
-        network_connection.request_scenario_list_from_lobby()
+        self._connection.request_scenario_list_from_lobby()
 
     def _choose_saved_game(self) -> None:
         """

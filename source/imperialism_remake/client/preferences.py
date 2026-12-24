@@ -23,7 +23,7 @@ import logging
 from PySide6 import QtCore, QtGui, QtNetwork, QtWidgets
 
 from imperialism_remake.client.shell import audio, icons, options
-from imperialism_remake.client.shell.connection import network_connection
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.lib.gui import layouts, widgets
 from imperialism_remake.lib.net import addresses
 from imperialism_remake.protocol import identifiers
@@ -42,15 +42,18 @@ class PreferencesWidget(QtWidgets.QWidget):
     Content widget for the options/preferences dialog window, based on QTabWidget.
     """
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, connection: ClientNetworkConnection, *args, **kwargs) -> None:
         """
         Create and add all tab
 
         Args:
+            connection: The connection to the server.
             *args: Value used for args.
             **kwargs: Value used for kwargs.
         """
         super().__init__(*args, **kwargs)
+
+        self._connection = connection
 
         toolbar = QtWidgets.QToolBar()
         toolbar.setIconSize(QtCore.QSize(32, 32))
@@ -202,8 +205,8 @@ class PreferencesWidget(QtWidgets.QWidget):
 
         # client
         layout = QtWidgets.QVBoxLayout()
-        if network_connection.is_connected():
-            peer_address, peer_port = network_connection.get_peer_address()
+        if self._connection.is_connected():
+            peer_address, peer_port = self._connection.get_peer_address()
             status = 'Connected to {}:{}'.format(peer_address.toString(), peer_port)
         else:
             status = 'Disconnected'

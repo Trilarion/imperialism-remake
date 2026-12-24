@@ -19,6 +19,7 @@ Tests that the help opens the section of the manual that describes what the user
 """
 
 import types
+from unittest import mock
 
 import pytest
 import server_helpers
@@ -42,7 +43,8 @@ def client(qtbot, monkeypatch) -> types.SimpleNamespace:
     monkeypatch.setattr(QtWidgets.QMessageBox, 'question', lambda *args: QtWidgets.QMessageBox.StandardButton.Discard)
     main_window = QtWidgets.QWidget()
     qtbot.addWidget(main_window)
-    client = types.SimpleNamespace(main_window=main_window, help=[], schedule_notification=lambda text: None)
+    client = types.SimpleNamespace(main_window=main_window, help=[], schedule_notification=lambda text: None,
+                                   connection=mock.Mock())
 
     # the signature of Client.show_help_browser, signals must not fill its arguments
     def show_help_browser(path=None, section=None) -> None:

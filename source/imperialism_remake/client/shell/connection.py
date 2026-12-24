@@ -32,7 +32,7 @@ class ClientNetworkConnection:
     """
     Represent client network connection.
     """
-    def __init__(self, network_client) -> None:
+    def __init__(self, network_client: NetworkClient) -> None:
         """
         Initialize the instance.
 
@@ -265,6 +265,3 @@ class ClientNetworkConnection:
         if not name.strip():
             name = options.Option.LOCALCLIENT_NAME.default
         self._network_client.send(identifiers.C.GENERAL, identifiers.M.GENERAL_NAME, messages.ClientName(name=name))
-
-
-network_connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))

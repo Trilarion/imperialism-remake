@@ -32,7 +32,7 @@ from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.preferences import PreferencesWidget
 from imperialism_remake.client.server_monitor import ServerMonitorWidget
 from imperialism_remake.client.shell import audio, display, icons, options
-from imperialism_remake.client.shell.connection import network_connection
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.config import paths, version
 from imperialism_remake.lib.common import json_files
@@ -166,11 +166,16 @@ class Client:
     content of the main window, the audio player
     """
 
-    def __init__(self) -> None:
+    def __init__(self, connection: ClientNetworkConnection) -> None:
         """
         Create the main window, the help browser dialog, the audio player, ... Logging is configured before, in
         start.py.
+
+        Args:
+            connection: The connection to the server.
         """
+        self.connection = connection
+
         # main window
         self.main_window = MainWindow()
         self.main_window.closing.connect(self.shut_down)
@@ -217,7 +222,7 @@ class Client:
         # set it active again or it doesn't get keyboard focus
         self.main_window.activateWindow()
 
-        network_connection.connect_to_system(self._system_messages)
+        self.connection.connect_to_system(self._system_messages)
 
         logger.debug('Client initialized')
 
@@ -284,7 +289,7 @@ class Client:
             self.server_monitor_dialog.activateWindow()
             return
 
-        monitor_widget = ServerMonitorWidget()
+        monitor_widget = ServerMonitorWidget(self.connection)
 
         def close_server_monitor(parent_widget) -> bool:
             # keep the reference to the dialog: if this closure held the last reference to the main window, deleting
@@ -319,7 +324,7 @@ class Client:
         """
         logger.debug('show_game_lobby_dialog')
 
-        lobby_widget = GameLobbyWidget()
+        lobby_widget = GameLobbyWidget(self.connection)
         dialog = GameDialog(self.main_window, lobby_widget, delete_on_close=True,
                             title='Game Lobby', help_callback=self.show_help_browser,
                             close_callback=lobby_widget.cleanup)
@@ -340,7 +345,20 @@ class Client:
 
         # the game screen appearing is confirmation enough
         self.loading_file_name = None
-        network_connection.send_game_load_request(request)
+        self.connection.send_game_load_request(request)
+
+    def load_saved_game(self, file_name: str) -> None:
+        """
+        Asks the server to load a saved game while playing; it is confirmed once the server has loaded it.
+
+        Args:
+            file_name: The file.
+        """
+        logger.debug('load_saved_game file_name:%s', file_name)
+
+        if os.path.isfile(file_name):
+            self.loading_file_name = file_name
+            self.connection.send_game_to_load(file_name=file_name)
 
     def switch_to_editor_screen(self) -> None:
         """
@@ -357,7 +375,7 @@ class Client:
         """
         logger.debug('show_preferences_dialog')
 
-        preferences_widget = PreferencesWidget()
+        preferences_widget = PreferencesWidget(self.connection)
         dialog = GameDialog(
             self.main_window, preferences_widget, delete_on_close=True, title='Preferences',
             help_callback=partial(self.show_help_browser,
@@ -448,19 +466,22 @@ class Client:
             self.server_monitor_dialog.close()
 
         # stop the local server
-        network_connection.stop()
+        self.connection.stop()
 
 
-def local_network_connect() -> None:
+def local_network_connect(connection: ClientNetworkConnection) -> None:
     """
     Connect to a server running locally.
+
+    Args:
+        connection: The connection to the server.
     """
 
     # connect network client of client
     logger.info('client tries to connect to server')
     try:
         # retries several times before giving up
-        network_connection.start()
+        connection.start()
     except RuntimeError as error:
         logger.error('client could not connect to server: %s', error)
         # noinspection PyTypeChecker
@@ -470,7 +491,7 @@ def local_network_connect() -> None:
         return
 
     # tell name
-    network_connection.send_client_name()
+    connection.send_client_name()
 
 
 def start_client() -> None:
@@ -533,12 +554,13 @@ def start_client() -> None:
         soundtrack_player.play()
 
     # create client object and switch to start screen
-    client = Client()
+    connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
+    client = Client(connection)
     client.switch_to_start_screen()
 
     # start Qt app execution and immediately try to connect to local server
     logger.info('client initialized (pid=%d), start Qt app execution', os.getpid())
 
     # noinspection PyCallByClass
-    QtCore.QTimer.singleShot(0, local_network_connect)
+    QtCore.QTimer.singleShot(0, partial(local_network_connect, connection))
     app.exec()

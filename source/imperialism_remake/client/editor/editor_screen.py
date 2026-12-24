@@ -40,6 +40,7 @@ from imperialism_remake.client.map.generic_screen import GenericScreen
 from imperialism_remake.client.map.info_panel import InfoPanel
 from imperialism_remake.client.map.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.client.shell import icons
+from imperialism_remake.client.shell.application import Application
 from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
@@ -58,12 +59,12 @@ class EditorScreen(GenericScreen):
     clicks on the editor pixmap in the client main screen.
     """
 
-    def __init__(self, client) -> None:
+    def __init__(self, client: Application) -> None:
         """
         Create and setup all the elements.
 
         Args:
-            client: Value used for client.
+            client: The running application.
         """
         self.scenario = EditorScenario()
 

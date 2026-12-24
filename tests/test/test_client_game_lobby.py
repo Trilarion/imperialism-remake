@@ -27,7 +27,8 @@ from PySide6 import QtWidgets
 from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.lobby.single_player_scenario_preview import SinglePlayerScenarioPreview
 from imperialism_remake.client.lobby.single_player_scenario_title_selection import SinglePlayerScenarioTitleSelection
-from imperialism_remake.client.shell import connection
+from imperialism_remake.client.shell import options
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.lib.gui.hover_path_item import HoverPathItem
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.protocol.network_client import NetworkClient
@@ -62,10 +63,10 @@ def lobby(qapp, monkeypatch):
     """
     A game lobby whose network requests are recorded instead of sent.
     """
-    server = connection.network_connection
+    server = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
     for name in ['connect_to_lobby', 'disconnect_from_lobby', 'request_scenario_list_from_lobby']:
         monkeypatch.setattr(server, name, lambda *args: None)
-    lobby = GameLobbyWidget()
+    lobby = GameLobbyWidget(server)
     lobby.preview_requests = []
     lobby.started = []
     monkeypatch.setattr(server, 'request_scenario_preview_from_lobby', lobby.preview_requests.append)
@@ -221,10 +222,10 @@ def test_destroying_lobby_with_replaced_page(qtbot, monkeypatch) -> None:
     Deleting a replaced page after the lobby was given up does not crash the application, which PySide does if a signal
     of the page is connected to a lambda that holds the last reference to the lobby.
     """
-    server = connection.network_connection
+    server = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
     for name in ['connect_to_lobby', 'request_scenario_preview_from_lobby']:
         monkeypatch.setattr(server, name, lambda *args: None)
-    lobby = GameLobbyWidget()
+    lobby = GameLobbyWidget(server)
     request = messages.ScenarioPreviewRequest(scenario='a.scenario')
     lobby.single_player_scenario_selection_preview(request)
     receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED, messages.ScenarioPreviewRefused(scenario='a.scenario'))
@@ -305,8 +306,7 @@ def network_lobby(qapp, monkeypatch):
     monkeypatch.setattr(network_client, 'send',
                         lambda channel, action, content=None: network_client.sent.append(action))
     monkeypatch.setattr(network_client, 'is_connected', lambda: True)
-    monkeypatch.setattr(connection.network_connection, '_network_client', network_client)
-    lobby = GameLobbyWidget()
+    lobby = GameLobbyWidget(ClientNetworkConnection(network_client))
     lobby.network_client = network_client
     return lobby
 
@@ -351,9 +351,9 @@ def test_blank_client_name_is_replaced(monkeypatch, option, name) -> None:
     network_client = NetworkClient(messages.TO_CLIENT)
     sent = []
     monkeypatch.setattr(network_client, 'send', lambda channel, action, content: sent.append((action, content)))
-    monkeypatch.setattr(connection.options, 'get_option', lambda _: option)
+    monkeypatch.setattr(options, 'get_option', lambda _: option)
 
-    connection.ClientNetworkConnection(network_client).send_client_name()
+    ClientNetworkConnection(network_client).send_client_name()
 
     assert sent == [(identifiers.M.GENERAL_NAME, messages.ClientName(name=name))]
 

@@ -40,14 +40,13 @@ def test_closing_monitor_keeps_game_start_receiver(qapp, monkeypatch) -> None:
     connection = ClientNetworkConnection(network_client)
     requests = []
     monkeypatch.setattr(connection, 'request_monitor_update_from_system', lambda: requests.append(True))
-    monkeypatch.setattr(server_monitor, 'network_connection', connection)
 
     def game_start_receiver(*letter) -> None:
         pass
 
     connection.connect_to_system(game_start_receiver)
     main_window = QtWidgets.QWidget()
-    monitor = server_monitor.ServerMonitorWidget()
+    monitor = server_monitor.ServerMonitorWidget(connection)
     dialog = GameDialog(main_window, monitor, modal=False, title='Server Monitor', close_callback=monitor.cleanup)
     dialog.show()
     assert requests == [True]
@@ -64,8 +63,7 @@ def test_status_line_fits_from_the_start(qtbot, monkeypatch) -> None:
     """
     connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
     monkeypatch.setattr(connection, 'request_monitor_update_from_system', lambda: None)
-    monkeypatch.setattr(server_monitor, 'network_connection', connection)
-    monitor = server_monitor.ServerMonitorWidget()
+    monitor = server_monitor.ServerMonitorWidget(connection)
     qtbot.addWidget(monitor)
     width = monitor.status.minimumWidth()
 
@@ -83,10 +81,9 @@ def test_second_show_reuses_open_monitor(qtbot, monkeypatch) -> None:
     connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
     requests = []
     monkeypatch.setattr(connection, 'request_monitor_update_from_system', lambda: requests.append(True))
-    monkeypatch.setattr(server_monitor, 'network_connection', connection)
     main_window = QtWidgets.QWidget()
     qtbot.addWidget(main_window)
-    fake_client = SimpleNamespace(main_window=main_window, show_help_browser=lambda: None,
+    fake_client = SimpleNamespace(main_window=main_window, connection=connection, show_help_browser=lambda: None,
                                   server_monitor_dialog=None, server_monitor_open=False)
 
     Client.show_server_monitor(fake_client)

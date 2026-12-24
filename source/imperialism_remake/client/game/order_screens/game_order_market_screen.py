@@ -33,13 +33,12 @@ class GameOrderMarketScreen(QtWidgets.QWidget):
     clicks on the editor pixmap in the client main screen.
     """
 
-    def __init__(self, scenario: GameScenario, client) -> None:
+    def __init__(self, scenario: GameScenario) -> None:
         """
         Initialize the instance.
 
         Args:
             scenario: Value used for scenario.
-            client: Value used for client.
         """
         super().__init__()
 
