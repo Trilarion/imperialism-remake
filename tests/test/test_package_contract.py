@@ -34,18 +34,19 @@ ALLOWED_IMPORTS: dict[str, set[str]] = {
     'lib.common': set(),
     'lib.net': {'lib.common'},
     'lib.gui': {'lib.common'},
-    'version': set(),
-    'base': {'lib', 'version'},
-    'server': {'base', 'lib'},
-    'client': {'base', 'lib', 'version'},
-    'start': {'base', 'client', 'lib', 'server', 'version'},
+    'config': {'lib.common'},
+    'base': {'lib'},
+    'server': {'base', 'config', 'lib'},
+    'client': {'base', 'client.shell', 'config', 'lib'},
+    'client.shell': {'config', 'lib'},
+    'start': {'client', 'config', 'lib', 'server'},
 }
 
 #: every package that may use only some of the PySide6 modules, the others may use all of them
 ALLOWED_QT_MODULES: dict[str, set[str]] = {
     'lib.common': set(),
     'lib.net': {'QtCore', 'QtNetwork'},
-    'version': set(),
+    'config': {'QtCore'},
     'server': {'QtCore', 'QtNetwork'},
 }
 

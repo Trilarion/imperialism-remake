@@ -22,8 +22,8 @@ import logging
 
 from PySide6 import QtWidgets, QtCore
 
-from imperialism_remake.base import tools
 from imperialism_remake.client.game.turn_manager import TurnManager
+from imperialism_remake.client.shell import icons
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ class TurnEndWidget(QtWidgets.QWidget):
         logger.debug('__init__')
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.end_turn.svg'))
+        button.setIcon(icons.load_ui_icon('icon.end_turn.svg'))
         button.setIconSize(QtCore.QSize(24, 24))
         button.clicked.connect(self._turn_end_clicked)
 

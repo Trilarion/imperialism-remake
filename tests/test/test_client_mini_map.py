@@ -25,6 +25,8 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.common.mini_map import MAXIMAL_HEIGHT, MiniMap
+from imperialism_remake.client.shell import display
+from imperialism_remake.config import paths
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.server_scenario import ServerScenario
 
@@ -59,8 +61,8 @@ def test_map_includes_shifted_half_tiles(qtbot) -> None:
     rect = mini_map.scene.sceneRect()
 
     assert rect.width() / rect.height() == pytest.approx(100.5 / 60)
-    assert rect.width() == pytest.approx(constants.PANEL_VIEW_WIDTH)
-    assert mini_map.view.height() == int(constants.PANEL_VIEW_WIDTH / 100.5 * 60)
+    assert rect.width() == pytest.approx(display.PANEL_VIEW_WIDTH)
+    assert mini_map.view.height() == int(display.PANEL_VIEW_WIDTH / 100.5 * 60)
 
 
 @pytest.mark.parametrize('columns, rows', [(60, 200), (1, 1000), (20, 20)])
@@ -72,7 +74,7 @@ def test_height_is_capped(qtbot, columns: int, rows: int) -> None:
     rect = mini_map.scene.sceneRect()
 
     assert mini_map.view.height() <= MAXIMAL_HEIGHT
-    assert rect.width() <= constants.PANEL_VIEW_WIDTH
+    assert rect.width() <= display.PANEL_VIEW_WIDTH
     assert rect.width() / rect.height() == pytest.approx((columns + 0.5) / rows)
 
 
@@ -108,7 +110,7 @@ def test_outlines_only_run_along_borders(qtbot, geographical: bool) -> None:
 
     Merging tile rectangles in scaled coordinates left rounding slits inside the shapes, which the pen drew as lines.
     """
-    server_scenario = ServerScenario.from_file(constants.extend(constants.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'))
+    server_scenario = ServerScenario.from_file(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'))
     mini_map = MiniMap(types.SimpleNamespace(server_scenario=server_scenario))
     qtbot.addWidget(mini_map)
     mini_map.show()

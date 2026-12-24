@@ -63,8 +63,8 @@ class Window(QtWidgets.QWidget):
         """
         message = 'Test notification'
         self.notification = animations.Notification(self, message,
-                                            position_constraint=layouts.RelativeLayoutConstraint().center_horizontal().south(
-                                                20))
+                                                    position_constraint=layouts.RelativeLayoutConstraint().center_horizontal().south(
+                                                        20))
         self.notification.show()
 
 

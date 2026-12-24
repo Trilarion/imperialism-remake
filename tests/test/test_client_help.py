@@ -24,11 +24,11 @@ import pytest
 import server_helpers
 from PySide6 import QtGui, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.client.client import Client
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
 from imperialism_remake.client.graphics.game_dialog import GameDialog
+from imperialism_remake.config import paths
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.server.server_scenario import ServerScenario
 
@@ -63,11 +63,11 @@ def test_local_url_with_section() -> None:
     """
     A section becomes the fragment of the URL and is not escaped into the path.
     """
-    url = widgets.local_url(constants.DOCUMENTATION_TUTORIAL_FILE, 'using-the-editor')
+    url = widgets.local_url(paths.DOCUMENTATION_TUTORIAL_FILE, 'using-the-editor')
     assert url.isLocalFile()
     assert url.fragment() == 'using-the-editor'
     assert url.toLocalFile().endswith('tutorial.html')
-    assert not widgets.local_url(constants.DOCUMENTATION_TUTORIAL_FILE).hasFragment()
+    assert not widgets.local_url(paths.DOCUMENTATION_TUTORIAL_FILE).hasFragment()
 
 
 def test_show_help_browser_opens_section(monkeypatch) -> None:
@@ -77,7 +77,7 @@ def test_show_help_browser_opens_section(monkeypatch) -> None:
     opened = []
     monkeypatch.setattr(QtGui.QDesktopServices, 'openUrl', opened.append)
 
-    Client.show_help_browser(None, path=constants.DOCUMENTATION_TUTORIAL_FILE, section='nations')
+    Client.show_help_browser(None, path=paths.DOCUMENTATION_TUTORIAL_FILE, section='nations')
 
     assert opened[0].fragment() == 'nations'
     assert opened[0].toLocalFile().endswith('tutorial.html')
@@ -91,13 +91,13 @@ def test_editor_help(client, qtbot) -> None:
     qtbot.addWidget(screen)
 
     _trigger(screen, 'Show help')
-    assert client.help == [(constants.DOCUMENTATION_TUTORIAL_FILE, 'using-the-editor')]
+    assert client.help == [(paths.DOCUMENTATION_TUTORIAL_FILE, 'using-the-editor')]
 
     screen._load_scenario(server_helpers.SAVED_GAME)
     screen.nations_dialog()
     dialog = client.main_window.findChild(GameDialog)
     _trigger(dialog, 'Help')
-    assert client.help[-1] == (constants.DOCUMENTATION_TUTORIAL_FILE, 'nations')
+    assert client.help[-1] == (paths.DOCUMENTATION_TUTORIAL_FILE, 'nations')
     dialog.close()
 
 
@@ -112,4 +112,4 @@ def test_game_help(client, qtbot) -> None:
 
     _trigger(screen, 'Show help')
 
-    assert client.help == [(constants.DOCUMENTATION_TUTORIAL_FILE, 'playing-a-game')]
+    assert client.help == [(paths.DOCUMENTATION_TUTORIAL_FILE, 'playing-a-game')]

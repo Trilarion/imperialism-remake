@@ -18,8 +18,8 @@
 The soundtrack of the game.
 """
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.config.configuration import SoundtrackConfiguration
+from imperialism_remake.config import paths
 from imperialism_remake.lib.common import json_files
 from imperialism_remake.lib.gui import music_player, widgets
 
@@ -42,11 +42,11 @@ def load_soundtrack_playlist() -> music_player.Playlist:
     """
     playlist = music_player.Playlist()
     data = SoundtrackConfiguration.model_validate(
-        json_files.read_as_json(constants.SOUNDTRACK_JSON_FILE)
+        json_files.read_as_json(paths.SOUNDTRACK_JSON_FILE)
     )
 
     for entry in data.tracks:
-        file = constants.extend(constants.SOUNDTRACK_FOLDER, entry.filename)
+        file = paths.extend(paths.SOUNDTRACK_FOLDER, entry.filename)
         playlist.add_track(widgets.local_url(file))
     return playlist
 

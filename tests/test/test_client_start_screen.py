@@ -20,9 +20,9 @@ Tests the description of start screen map items and the subtitle of the start sc
 
 from PySide6 import QtGui, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.client.client import create_start_screen_widget
 from imperialism_remake.client.config import configuration
+from imperialism_remake.config import paths
 from imperialism_remake.lib.common import json_files
 from imperialism_remake.lib.gui.described_pixmap_item import DescribedPixmapItem
 
@@ -55,7 +55,7 @@ def _start_screen(qtbot, width: int, height: int):
         The screen, its first map item and its subtitle label.
     """
     image_map = configuration.StartScreenMap.model_validate(
-        json_files.read_as_json(constants.START_SCREEN_MAP_FILE)
+        json_files.read_as_json(paths.START_SCREEN_MAP_FILE)
     ).root
     screen = create_start_screen_widget({key: lambda: None for key in image_map})
     qtbot.addWidget(screen)

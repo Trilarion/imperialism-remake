@@ -27,6 +27,7 @@ import pydantic
 import pytest
 
 from imperialism_remake.base import constants
+from imperialism_remake.config import paths
 from imperialism_remake.lib.common import zip_archives
 from imperialism_remake.server import server_lobby
 from imperialism_remake.server.models import (
@@ -37,9 +38,9 @@ from imperialism_remake.server.models import (
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.server_scenario import ServerScenario
 
-CORE_SCENARIO = os.path.join(constants.CORE_SCENARIO_FOLDER, 'Europe1814.scenario')
+CORE_SCENARIO = os.path.join(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario')
 #: saved game with structures and workforces
-SAVED_GAME = os.path.join(constants.SCENARIO_FOLDER, 'test01.scenario')
+SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 
 
 def _content(server_scenario: ServerScenario) -> scenario_archive.ScenarioArchive:

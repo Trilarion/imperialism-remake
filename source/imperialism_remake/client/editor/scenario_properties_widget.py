@@ -71,7 +71,7 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
         self.game_year_from.setValue(game_range[0])
         self.game_year_to.setValue(game_range[1])
         widget_layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Time range from'), self.game_year_from,
-                                                      QtWidgets.QLabel('to'), self.game_year_to)))
+                                                          QtWidgets.QLabel('to'), self.game_year_to)))
 
         # vertical stretch
         widget_layout.addStretch()

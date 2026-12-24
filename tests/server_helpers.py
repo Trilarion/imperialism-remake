@@ -25,12 +25,13 @@ import zipfile
 from PySide6 import QtNetwork
 
 from imperialism_remake.base import constants
+from imperialism_remake.config import paths
 from imperialism_remake.server.models import scenario_archive
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
-SAVED_GAME = os.path.join(constants.SCENARIO_FOLDER, 'test01.scenario')
+SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 #: a scenario without workers
-CORE_SCENARIO = os.path.join(constants.CORE_SCENARIO_FOLDER, 'Europe1814.scenario')
+CORE_SCENARIO = os.path.join(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario')
 
 
 class RecordingClient(ServerNetworkClient):

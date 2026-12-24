@@ -25,8 +25,7 @@ from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake import version
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
 from imperialism_remake.client import audio
 from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.client.config import configuration
@@ -36,6 +35,8 @@ from imperialism_remake.client.graphics.game_dialog import GameDialog
 from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.preferences import PreferencesWidget
 from imperialism_remake.client.server_monitor import ServerMonitorWidget
+from imperialism_remake.client.shell import display, icons, options
+from imperialism_remake.config import paths, version
 from imperialism_remake.lib.common import json_files
 from imperialism_remake.lib.gui import animations, layouts, widgets
 from imperialism_remake.lib.gui.described_pixmap_item import DescribedPixmapItem
@@ -66,7 +67,7 @@ def create_start_screen_widget(actions):
 
     layout = layouts.RelativeLayout(screen)
 
-    path = constants.extend(constants.GRAPHICS_UI_FOLDER, 'start.background.jpg')
+    path = paths.extend(paths.GRAPHICS_UI_FOLDER, 'start.background.jpg')
     start_image = QtGui.QPixmap(path)
     start_image_item = QtWidgets.QGraphicsPixmapItem(start_image)
     start_image_item.setZValue(1)
@@ -106,7 +107,7 @@ def create_start_screen_widget(actions):
         # hidden while empty, otherwise the padding would show an empty backdrop
         subtitle.setVisible(bool(text))
 
-    image_map_file = constants.START_SCREEN_MAP_FILE
+    image_map_file = paths.START_SCREEN_MAP_FILE
     image_map = configuration.StartScreenMap.model_validate(
         json_files.read_as_json(image_map_file)
     ).root
@@ -119,7 +120,7 @@ def create_start_screen_widget(actions):
     frame_pen = QtGui.QPen(QtGui.QBrush(QtGui.QColor(255, 255, 255, 64)), 6)
     for k, v in image_map.items():
         # add action from our predefined action dictionary
-        pixmap = QtGui.QPixmap(constants.extend(constants.GRAPHICS_UI_FOLDER, v.overlay))
+        pixmap = QtGui.QPixmap(paths.extend(paths.GRAPHICS_UI_FOLDER, v.overlay))
         map_item = DescribedPixmapItem(scene, pixmap, description=v.label)
         map_item.description_change.connect(show_subtitle)
         map_item.item.setZValue(3)
@@ -176,14 +177,14 @@ class Client:
         self.main_window = MainWindow()
         self.main_window.closing.connect(self.shut_down)
         # set geometry
-        self.main_window.setGeometry(tools.get_option(constants.Option.MAINWINDOW_BOUNDS))
+        self.main_window.setGeometry(options.get_option(options.Option.MAINWINDOW_BOUNDS))
         # set title
         self.main_window.setWindowTitle('Imperialism Remake')
         # show in full screen, maximized or normal
-        if tools.get_option(constants.Option.MAINWINDOW_FULLSCREEN):
+        if options.get_option(options.Option.MAINWINDOW_FULLSCREEN):
             self.main_window.setWindowFlags(self.main_window.windowFlags() | QtCore.Qt.WindowType.FramelessWindowHint)
             self.main_window.showFullScreen()
-        elif tools.get_option(constants.Option.MAINWINDOW_MAXIMIZED):
+        elif options.get_option(options.Option.MAINWINDOW_MAXIMIZED):
             self.main_window.showMaximized()
         else:
             self.main_window.show()
@@ -270,7 +271,7 @@ class Client:
             url = widgets.local_url(path, section)
             QtGui.QDesktopServices.openUrl(url)
         else:
-            QtGui.QDesktopServices.openUrl(widgets.local_url(constants.DOCUMENTATION_INDEX_FILE))
+            QtGui.QDesktopServices.openUrl(widgets.local_url(paths.DOCUMENTATION_INDEX_FILE))
 
     def show_server_monitor(self) -> None:
         """
@@ -362,7 +363,7 @@ class Client:
         dialog = GameDialog(
             self.main_window, preferences_widget, delete_on_close=True, title='Preferences',
             help_callback=partial(self.show_help_browser,
-                                  path=constants.DOCUMENTATION_PREFERENCES_FILE),
+                                  path=paths.DOCUMENTATION_PREFERENCES_FILE),
             close_callback=preferences_widget.close_request)
         dialog.show()
 
@@ -436,8 +437,8 @@ class Client:
         logger.debug('shut_down')
 
         # store state in options
-        tools.set_option(constants.Option.MAINWINDOW_BOUNDS, self.main_window.normalGeometry())
-        tools.set_option(constants.Option.MAINWINDOW_MAXIMIZED, self.main_window.isMaximized())
+        options.set_option(options.Option.MAINWINDOW_BOUNDS, self.main_window.normalGeometry())
+        options.set_option(options.Option.MAINWINDOW_MAXIMIZED, self.main_window.isMaximized())
 
         # audio
         if audio.soundtrack_player is None:
@@ -498,39 +499,39 @@ def start_client() -> None:
     if screen is None:
         raise RuntimeError('No display screen is available.')
     rect = screen.geometry()
-    if ((rect.width() < constants.MINIMAL_SCREEN_SIZE[0])
-            or (rect.height() < constants.MINIMAL_SCREEN_SIZE[1])):
+    if ((rect.width() < display.MINIMAL_SCREEN_SIZE[0])
+            or (rect.height() < display.MINIMAL_SCREEN_SIZE[1])):
         # noinspection PyTypeChecker
         QtWidgets.QMessageBox.warning(None, 'Warning',
                                       'Actual screen size below minimal screen size {}.'
-                                      .format(constants.MINIMAL_SCREEN_SIZE))
+                                      .format(display.MINIMAL_SCREEN_SIZE))
         return
 
     # if no bounds are set, set reasonable bounds
-    if tools.get_option(constants.Option.MAINWINDOW_BOUNDS) is None:
-        tools.set_option(constants.Option.MAINWINDOW_BOUNDS,
-                         screen.availableGeometry().adjusted(50, 50, -100, -100))
-        tools.set_option(constants.Option.MAINWINDOW_MAXIMIZED, True)
+    if options.get_option(options.Option.MAINWINDOW_BOUNDS) is None:
+        options.set_option(options.Option.MAINWINDOW_BOUNDS,
+                           screen.availableGeometry().adjusted(50, 50, -100, -100))
+        options.set_option(options.Option.MAINWINDOW_MAXIMIZED, True)
         logger.info('No previous bounds of the main window stored, start maximized')
 
     # load global stylesheet to app
     # open is 'r' by default
-    with open(constants.GLOBAL_STYLESHEET_FILE, encoding='utf-8') as file:
+    with open(paths.GLOBAL_STYLESHEET_FILE, encoding='utf-8') as file:
         style_sheet = file.read()
     app.setStyleSheet(style_sheet)
 
     # set icon
-    app.setWindowIcon(tools.load_ui_icon('window.icon.ico'))
+    app.setWindowIcon(icons.load_ui_icon('window.icon.ico'))
 
     # setup sound system
     audio.setup_soundtrack_player()
     soundtrack_player = audio.soundtrack_player
     if soundtrack_player is None:
         raise RuntimeError('Soundtrack player was not initialized.')
-    soundtrack_player.set_volume(tools.get_option(constants.Option.SOUNDTRACK_VOLUME))
+    soundtrack_player.set_volume(options.get_option(options.Option.SOUNDTRACK_VOLUME))
 
     # start audio player if wished
-    if not tools.get_option(constants.Option.SOUNDTRACK_MUTE):
+    if not options.get_option(options.Option.SOUNDTRACK_MUTE):
         soundtrack_player.play()
 
     # create client object and switch to start screen

@@ -26,7 +26,7 @@ import multiprocessing
 import os
 import sys
 
-from imperialism_remake import version
+from imperialism_remake.config import version
 
 
 def get_arguments() -> argparse.Namespace:
@@ -73,20 +73,24 @@ def main() -> None:
         sys.path.insert(0, source_directory)
 
     # import imperialism remake modules
-    from imperialism_remake.base import constants, switches, tools
+    from imperialism_remake.client.shell import options
+    from imperialism_remake.config import user_directory
     from imperialism_remake.lib.common import logging_setup
 
     # user folder
-    user_folder = constants.get_user_directory()
+    user_folder = user_directory.get_user_directory()
 
     # if the user folder does not exist yet, copy the one of earlier versions (if any), then create it
-    migrated_from = constants.migrate_legacy_user_directory(user_folder)
+    migrated_from = user_directory.migrate_legacy_user_directory(user_folder)
     os.makedirs(user_folder, exist_ok=True)
 
-    # determine DEBUG_MODE from runtime arguments and configure logging before the first message
-    switches.DEBUG_MODE = get_arguments().debug
+    # determine debug mode from runtime arguments and configure logging before the first message
+    # DEBUG ON (True): logs also debug messages, prints all log messages also on the console
+    # DEBUG OFF (False): logs information messages and above, prints only errors on the console
+    # the server process is started with spawn and shares nothing with this one, so it gets the value as an argument
+    debug = get_arguments().debug
     log_file = os.path.join(user_folder, 'remake_client.log')
-    logging.config.dictConfig(logging_setup.log_config(switches.DEBUG_MODE, log_file))
+    logging.config.dictConfig(logging_setup.log_config(debug, log_file))
     logger = logging.getLogger()
 
     logger.info('user data stored in: {}'.format(user_folder))
@@ -96,10 +100,10 @@ def main() -> None:
     # search for existing options file, if not existing, save it once (should just save an empty dictionary)
     options_file = os.path.join(user_folder, 'options.json')
     if not os.path.exists(options_file):
-        tools.save_options(options_file)
+        options.save_options(options_file)
 
     # create single options object, load options and send a log message
-    tools.load_options(options_file)
+    options.load_options(options_file)
     logger.info('options loaded from user folder (%s)', user_folder)
 
     # full screen once failed on Linux desktops (Ubuntu, Xfce, GNOME), likely dialogs behind the window: see git history
@@ -107,7 +111,7 @@ def main() -> None:
     # start server
     from imperialism_remake.server.server_process import ServerProcess
 
-    server_process = ServerProcess(debug=switches.DEBUG_MODE)
+    server_process = ServerProcess(debug=debug)
     server_process.start()
 
     logger.info('server process started (%s)', server_process.pid)
@@ -122,12 +126,8 @@ def main() -> None:
     server_process.join()
 
     # save options
-    tools.save_options(options_file)
+    options.save_options(options_file)
     logger.info('options saved to file %s', options_file)
-
-    # report on unused resources
-    if switches.DEBUG_MODE:
-        tools.find_unused_resources()
 
     # good bye message and shutdown logger
     logger.info('will exit soon - good bye')

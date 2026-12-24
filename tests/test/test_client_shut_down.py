@@ -23,12 +23,12 @@ from types import SimpleNamespace
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client import server_monitor
 from imperialism_remake.client.client import client as client_module
 from imperialism_remake.client.client.client import Client, MainWindow
 from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
+from imperialism_remake.client.shell import options
 from imperialism_remake.server import messages
 
 
@@ -109,8 +109,8 @@ def test_shut_down_closes_monitor_before_stopping_server(qtbot, monkeypatch) -> 
     connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
     monkeypatch.setattr(connection, 'request_monitor_update_from_system', lambda: None)
     monkeypatch.setattr(server_monitor, 'network_connection', connection)
-    options = {}
-    monkeypatch.setattr(client_module.tools, 'set_option', lambda option, value: options.update({option: value}))
+    changed_options = {}
+    monkeypatch.setattr(options, 'set_option', lambda option, value: changed_options.update({option: value}))
     events = []
     monkeypatch.setattr(client_module.audio, 'soundtrack_player', SimpleNamespace(stop=lambda: events.append('music')))
     monkeypatch.setattr(client_module, 'network_connection', SimpleNamespace(
@@ -124,6 +124,6 @@ def test_shut_down_closes_monitor_before_stopping_server(qtbot, monkeypatch) -> 
 
     Client.shut_down(fake_client)
 
-    assert set(options) == {constants.Option.MAINWINDOW_BOUNDS, constants.Option.MAINWINDOW_MAXIMIZED}
+    assert set(changed_options) == {options.Option.MAINWINDOW_BOUNDS, options.Option.MAINWINDOW_MAXIMIZED}
     assert events == ['music', 'server, monitor open: False']
     assert not monitor.timer.isActive()

@@ -23,10 +23,11 @@ from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import constants, tools
 from imperialism_remake.client.common.info_panel import InfoPanel
 from imperialism_remake.client.common.main_map import MainMap
 from imperialism_remake.client.common.mini_map import MiniMap
+from imperialism_remake.client.shell import icons
+from imperialism_remake.config import paths
 from imperialism_remake.lib.gui import widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -96,12 +97,12 @@ class GenericScreen(QtWidgets.QWidget):
         self._toolbar.addWidget(clock)
 
         # help and exit action
-        a = QtGui.QAction(tools.load_ui_icon('icon.help.svg'), 'Show help', self)
-        a.triggered.connect(partial(client.show_help_browser, path=constants.DOCUMENTATION_TUTORIAL_FILE,
+        a = QtGui.QAction(icons.load_ui_icon('icon.help.svg'), 'Show help', self)
+        a.triggered.connect(partial(client.show_help_browser, path=paths.DOCUMENTATION_TUTORIAL_FILE,
                                     section=help_section))
         self._toolbar.addAction(a)
 
-        a = QtGui.QAction(tools.load_ui_icon('icon.back_to_startscreen.svg'), 'Exit to main menu', self)
+        a = QtGui.QAction(icons.load_ui_icon('icon.back_to_startscreen.svg'), 'Exit to main menu', self)
         a.triggered.connect(self._exit)
         self._toolbar.addAction(a)
 
@@ -134,7 +135,7 @@ class GenericScreen(QtWidgets.QWidget):
         logger.debug("load_scenario_dialog")
 
         # noinspection PyCallByClass
-        file_name = QtWidgets.QFileDialog.getOpenFileName(self, 'Load Scenario', constants.SCENARIO_FOLDER,
+        file_name = QtWidgets.QFileDialog.getOpenFileName(self, 'Load Scenario', paths.SCENARIO_FOLDER,
                                                           'Scenario Files (*.scenario)')[0]
         if file_name:
             self._load_scenario(file_name)
@@ -158,7 +159,7 @@ class GenericScreen(QtWidgets.QWidget):
         logger.debug("save_scenario_dialog")
 
         # noinspection PyCallByClass
-        file_name = QtWidgets.QFileDialog.getSaveFileName(self, 'Save Scenario', constants.SCENARIO_FOLDER,
+        file_name = QtWidgets.QFileDialog.getSaveFileName(self, 'Save Scenario', paths.SCENARIO_FOLDER,
                                                           'Scenario Files (*.scenario)')[0]
         if file_name:
             self._save_scenario(file_name)

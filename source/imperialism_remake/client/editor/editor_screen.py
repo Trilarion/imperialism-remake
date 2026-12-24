@@ -26,7 +26,7 @@ from functools import partial
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
 from imperialism_remake.client.common.generic_screen import GenericScreen
 from imperialism_remake.client.editor.add_workforce_widget import AddWorkforceWidget
 from imperialism_remake.client.editor.change_terrain_resource_widget import ChangeTerrainResourceWidget
@@ -39,7 +39,9 @@ from imperialism_remake.client.editor.province_property_widget import ProvincePr
 from imperialism_remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
 from imperialism_remake.client.graphics.game_dialog import GameDialog
+from imperialism_remake.client.shell import icons
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
+from imperialism_remake.config import paths
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.server.models.workforce import Workforce
 from imperialism_remake.server.models.workforce_action import WorkforceAction
@@ -68,14 +70,14 @@ class EditorScreen(GenericScreen):
         super().__init__(client, self.scenario, EditorMainMap(self.scenario, None))
 
         # new, load, save scenario actions
-        a = widgets.create_action(tools.load_ui_icon('icon.scenario.new.svg'), 'Create new scenario', self,
-                             self.new_scenario_dialog)
+        a = widgets.create_action(icons.load_ui_icon('icon.scenario.new.svg'), 'Create new scenario', self,
+                                  self.new_scenario_dialog)
         self._toolbar.addAction(a)
-        a = widgets.create_action(tools.load_ui_icon('icon.scenario.load.svg'), 'Load scenario', self,
-                             self.load_scenario_dialog)
+        a = widgets.create_action(icons.load_ui_icon('icon.scenario.load.svg'), 'Load scenario', self,
+                                  self.load_scenario_dialog)
         self._toolbar.addAction(a)
-        a = widgets.create_action(tools.load_ui_icon('icon.scenario.save.svg'), 'Save scenario', self,
-                             self.save_scenario_dialog)
+        a = widgets.create_action(icons.load_ui_icon('icon.scenario.save.svg'), 'Save scenario', self,
+                                  self.save_scenario_dialog)
         self._toolbar.addAction(a)
 
         # main map
@@ -88,14 +90,14 @@ class EditorScreen(GenericScreen):
         self.main_map.remove_workforce_event.connect(self.remove_workforce_event_impl)
 
         # edit properties (general, nations, provinces) actions, the lambdas drop the checked state of the actions
-        a = widgets.create_action(tools.load_ui_icon('icon.editor.general.svg'), 'Edit general properties', self,
-                             self.general_properties_dialog)
+        a = widgets.create_action(icons.load_ui_icon('icon.editor.general.svg'), 'Edit general properties', self,
+                                  self.general_properties_dialog)
         self._toolbar.addAction(a)
-        a = widgets.create_action(tools.load_ui_icon('icon.editor.nations.svg'), 'Edit nations', self,
-                             lambda: self.nations_dialog())
+        a = widgets.create_action(icons.load_ui_icon('icon.editor.nations.svg'), 'Edit nations', self,
+                                  lambda: self.nations_dialog())
         self._toolbar.addAction(a)
-        a = widgets.create_action(tools.load_ui_icon('icon.editor.provinces.svg'), 'Edit provinces', self,
-                             lambda: self.provinces_dialog())
+        a = widgets.create_action(icons.load_ui_icon('icon.editor.provinces.svg'), 'Edit provinces', self,
+                                  lambda: self.provinces_dialog())
         self._toolbar.addAction(a)
 
         self._layout.addWidget(self._toolbar, 0, 0, 1, 2)
@@ -253,7 +255,7 @@ class EditorScreen(GenericScreen):
         Returns:
             A callback that shows the section in the manual.
         """
-        return partial(self._client.show_help_browser, path=constants.DOCUMENTATION_TUTORIAL_FILE, section=section)
+        return partial(self._client.show_help_browser, path=paths.DOCUMENTATION_TUTORIAL_FILE, section=section)
 
     def new_scenario_dialog(self) -> None:
         """

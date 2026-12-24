@@ -23,6 +23,7 @@ import uuid
 import pytest
 
 from imperialism_remake.base import constants
+from imperialism_remake.config import paths
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.models.technology_type import TechnologyType
@@ -46,7 +47,7 @@ def scenario() -> ServerScenario:
     Two nations on a 5 x 2 map: plains, but sea at (1, 4), and no technologies. The first nation owns all tiles.
     """
     scenario_base = ServerScenarioBase()
-    scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
+    scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.rules.starting_technologies.clear()
     scenario_base.nations[NATION] = {constants.NationProperty.PROVINCES: []}
     scenario_base.nations[OTHER_NATION] = {constants.NationProperty.PROVINCES: []}

@@ -22,9 +22,10 @@ import logging
 
 from PySide6 import QtCore, QtGui, QtNetwork, QtWidgets
 
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
 from imperialism_remake.client import audio
 from imperialism_remake.client.client.client_network_connection import network_connection
+from imperialism_remake.client.shell import icons, options
 from imperialism_remake.lib.gui import layouts, widgets
 from imperialism_remake.lib.net import addresses
 
@@ -57,27 +58,27 @@ class PreferencesWidget(QtWidgets.QWidget):
         action_group = QtGui.QActionGroup(toolbar)
 
         # general preferences
-        action_general = widgets.create_action(tools.load_ui_icon('icon.preferences.general.svg'),
-                                          'Show general preferences', action_group,
-                                          toggle_connection=self._toggled_action_preferences_general, checkable=True)
+        action_general = widgets.create_action(icons.load_ui_icon('icon.preferences.general.svg'),
+                                               'Show general preferences', action_group,
+                                               toggle_connection=self._toggled_action_preferences_general, checkable=True)
         toolbar.addAction(action_general)
 
         # network preferences
-        a = widgets.create_action(tools.load_ui_icon('icon.preferences.network.svg'),
-                             'Show network preferences', action_group,
-                             toggle_connection=self._toggled_action_preferences_network, checkable=True)
+        a = widgets.create_action(icons.load_ui_icon('icon.preferences.network.svg'),
+                                  'Show network preferences', action_group,
+                                  toggle_connection=self._toggled_action_preferences_network, checkable=True)
         toolbar.addAction(a)
 
         # graphics preferences
-        a = widgets.create_action(tools.load_ui_icon('icon.preferences.graphics.svg'),
-                             'Show graphics preferences', action_group,
-                             toggle_connection=self._toggled_action_preferences_graphics, checkable=True)
+        a = widgets.create_action(icons.load_ui_icon('icon.preferences.graphics.svg'),
+                                  'Show graphics preferences', action_group,
+                                  toggle_connection=self._toggled_action_preferences_graphics, checkable=True)
         toolbar.addAction(a)
 
         # music preferences
-        a = widgets.create_action(tools.load_ui_icon('icon.preferences.music.svg'),
-                             'Show music preferences', action_group,
-                             toggle_connection=self._toggled_action_preferences_music, checkable=True)
+        a = widgets.create_action(icons.load_ui_icon('icon.preferences.music.svg'),
+                                  'Show music preferences', action_group,
+                                  toggle_connection=self._toggled_action_preferences_music, checkable=True)
         toolbar.addAction(a)
 
         # spacer
@@ -86,7 +87,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         toolbar.addWidget(spacer)
 
         # reset preferences
-        a = QtGui.QAction(tools.load_ui_icon('icon.preferences.reset.svg'), 'Reset preferences', self)
+        a = QtGui.QAction(icons.load_ui_icon('icon.preferences.reset.svg'), 'Reset preferences', self)
         a.triggered.connect(self.reset_preferences)
         toolbar.addAction(a)
 
@@ -173,7 +174,7 @@ class PreferencesWidget(QtWidgets.QWidget):
 
         # full screen mode
         checkbox = QtWidgets.QCheckBox('Full screen mode')
-        self._register_check_box(checkbox, constants.Option.MAINWINDOW_FULLSCREEN)
+        self._register_check_box(checkbox, options.Option.MAINWINDOW_FULLSCREEN)
         tab_layout.addWidget(checkbox)
 
         # vertical stretch
@@ -213,7 +214,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         label = QtWidgets.QLabel('Alias')
         edit = QtWidgets.QLineEdit()
         edit.setFixedWidth(300)
-        self._register_line_edit(edit, constants.Option.LOCALCLIENT_NAME)
+        self._register_line_edit(edit, options.Option.LOCALCLIENT_NAME)
         layout.addLayout(layouts.wrap_in_boxlayout((label, edit)))
 
         # local server group box
@@ -231,20 +232,20 @@ class PreferencesWidget(QtWidgets.QWidget):
         layout.addLayout(layouts.wrap_in_boxlayout((self._public_address_label, self._public_address_button)))
         # accepts incoming connections checkbox
         checkbox = QtWidgets.QCheckBox('Accepts incoming connections')
-        self._register_check_box(checkbox, constants.Option.LOCALSERVER_OPEN)
+        self._register_check_box(checkbox, options.Option.LOCALSERVER_OPEN)
         layout.addWidget(checkbox)
         # alias name edit box
         label = QtWidgets.QLabel('Alias')
         edit = QtWidgets.QLineEdit()
         edit.setFixedWidth(300)
-        self._register_line_edit(edit, constants.Option.LOCALSERVER_NAME)
+        self._register_line_edit(edit, options.Option.LOCALSERVER_NAME)
         layout.addLayout(layouts.wrap_in_boxlayout((label, edit)))
         # actions toolbar
         toolbar = QtWidgets.QToolBar()
         toolbar.setIconSize(QtCore.QSize(24, 24))
         # show local server monitor
         toolbar.addAction(
-            widgets.create_action(tools.load_ui_icon('icon.preferences.network.svg'), 'Show local server monitor', toolbar))
+            widgets.create_action(icons.load_ui_icon('icon.preferences.network.svg'), 'Show local server monitor', toolbar))
         layout.addLayout(layouts.wrap_in_boxlayout(toolbar))
         tab_layout.addWidget(layouts.wrap_in_groupbox(layout, 'Local Server'))
 
@@ -259,8 +260,8 @@ class PreferencesWidget(QtWidgets.QWidget):
         toolbar = QtWidgets.QToolBar()
         toolbar.setIconSize(QtCore.QSize(24, 24))
         # connect to remote server
-        a = widgets.create_action(tools.load_ui_icon('icon.preferences.network.svg'), 'Connect/Disconnect to remote server',
-                             toolbar, checkable=True)
+        a = widgets.create_action(icons.load_ui_icon('icon.preferences.network.svg'), 'Connect/Disconnect to remote server',
+                                  toolbar, checkable=True)
         toolbar.addAction(a)
         layout.addLayout(layouts.wrap_in_boxlayout(toolbar))
         tab_layout.addWidget(layouts.wrap_in_groupbox(layout, 'Remote Server'))
@@ -315,7 +316,7 @@ class PreferencesWidget(QtWidgets.QWidget):
 
         # mute checkbox
         checkbox = QtWidgets.QCheckBox('Mute soundtrack')
-        self._register_check_box(checkbox, constants.Option.SOUNDTRACK_MUTE)
+        self._register_check_box(checkbox, options.Option.SOUNDTRACK_MUTE)
         layout.addWidget(checkbox)
 
         # volume slide
@@ -325,7 +326,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         slider.setTickInterval(25)
         slider.setTickPosition(QtWidgets.QSlider.TickPosition.TicksBelow)
         slider.setMaximumWidth(100)
-        self._register_slider(slider, constants.Option.SOUNDTRACK_VOLUME)
+        self._register_slider(slider, options.Option.SOUNDTRACK_VOLUME)
         layout.addWidget(slider)
 
         # wrap in group box and add to tab
@@ -347,7 +348,7 @@ class PreferencesWidget(QtWidgets.QWidget):
             checkbox: Value used for checkbox.
             option: Value used for option.
         """
-        checkbox.setChecked(tools.get_option(option))
+        checkbox.setChecked(options.get_option(option))
         self._check_boxes.append((checkbox, option))
 
     def _register_slider(self, slider, option) -> None:
@@ -356,7 +357,7 @@ class PreferencesWidget(QtWidgets.QWidget):
             slider: Value used for slider.
             option: Value used for option.
         """
-        slider.setValue(tools.get_option(option))
+        slider.setValue(options.get_option(option))
         self._sliders.append((slider, option))
 
     def _register_line_edit(self, edit, option) -> None:
@@ -365,7 +366,7 @@ class PreferencesWidget(QtWidgets.QWidget):
             edit: Value used for edit.
             option: Value used for option.
         """
-        edit.setText(tools.get_option(option))
+        edit.setText(options.get_option(option))
         self._line_edits.append((edit, option))
 
     def close_request(self, parent_widget) -> bool:
@@ -393,13 +394,13 @@ class PreferencesWidget(QtWidgets.QWidget):
                                                     QtWidgets.QMessageBox.StandardButton.Yes)
             if answer == QtWidgets.QMessageBox.StandardButton.Yes:
                 for option, value in changed_options.items():
-                    tools.set_option(option, value)
+                    options.set_option(option, value)
                 # start/stop audio player (depending on mute)
                 soundtrack_player = audio.soundtrack_player
                 if soundtrack_player is None:
                     raise RuntimeError('Soundtrack player was not initialized.')
-                soundtrack_player.set_volume(tools.get_option(constants.Option.SOUNDTRACK_VOLUME))
-                if tools.get_option(constants.Option.SOUNDTRACK_MUTE):
+                soundtrack_player.set_volume(options.get_option(options.Option.SOUNDTRACK_VOLUME))
+                if options.get_option(options.Option.SOUNDTRACK_MUTE):
                     soundtrack_player.stop()
                 else:
                     soundtrack_player.play()
@@ -415,4 +416,4 @@ class PreferencesWidget(QtWidgets.QWidget):
         values = {option: box.isChecked() for box, option in self._check_boxes}
         values.update({option: edit.text().strip() or option.default for edit, option in self._line_edits})
         values.update({option: slider.value() for slider, option in self._sliders})
-        return {option: value for option, value in values.items() if value != tools.get_option(option)}
+        return {option: value for option, value in values.items() if value != options.get_option(option)}

@@ -22,7 +22,8 @@ import logging
 
 from PySide6 import QtWidgets, QtCore
 
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
+from imperialism_remake.client.shell import icons
 from imperialism_remake.lib.gui import widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -104,7 +105,7 @@ class NewScenarioWidget(QtWidgets.QWidget):
         # add confirmation button
         layout = QtWidgets.QHBoxLayout()
         toolbar = QtWidgets.QToolBar()
-        a = widgets.create_action(tools.load_ui_icon('icon.confirm.svg'), 'Create new scenario', toolbar, self.on_ok)
+        a = widgets.create_action(icons.load_ui_icon('icon.confirm.svg'), 'Create new scenario', toolbar, self.on_ok)
         toolbar.addAction(a)
         layout.addStretch()
         layout.addWidget(toolbar)

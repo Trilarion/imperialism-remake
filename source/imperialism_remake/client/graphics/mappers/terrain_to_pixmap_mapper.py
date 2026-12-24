@@ -22,7 +22,8 @@ import logging
 
 from PySide6 import QtGui
 
-from imperialism_remake.base import constants
+from imperialism_remake.client.shell import display
+from imperialism_remake.config import paths
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -43,7 +44,7 @@ class TerrainToPixmapMapper:
 
         self.pixmaps = {}
         for setting in settings:
-            pixmap = QtGui.QPixmap(constants.extend(folder, setting.texture_filename))
+            pixmap = QtGui.QPixmap(paths.extend(folder, setting.texture_filename))
             self.pixmaps[setting.id.value] = self._scaled(pixmap)
 
     def _scaled(self, pixmap: QtGui.QPixmap) -> QtGui.QPixmap:
@@ -56,7 +57,7 @@ class TerrainToPixmapMapper:
         Returns:
             The texture with the size of a tile.
         """
-        return pixmap.scaled(constants.TILE_SIZE, constants.TILE_SIZE)
+        return pixmap.scaled(display.TILE_SIZE, display.TILE_SIZE)
 
     def _get_pixmap_of_type(self, texture_type: int):
         """

@@ -17,7 +17,7 @@
 """
 Draws the placeholder graphics of the workers, structures, sea and some terrain resources on the main map until real
 artwork exists. Every worker type gets its own clothing color, hat and tool, every structure its own simple building,
-so they can be told apart on the map. Workers are frames of constants.WORKFORCE_SIZE, the working animation has two of
+so they can be told apart on the map. Workers are frames of display.WORKFORCE_SIZE, the working animation has two of
 them side by side. Structures are drawn in the size the map shows them, so they are not scaled. Coal, ore and oil are
 drawn as symbols on the texture of the terrain they lie on. The sea gets faint waves that continue across tiles, and
 the fish resource is drawn on that same sea texture. The cursors for a selected worker show its tool where it
@@ -208,9 +208,10 @@ def create_worker_images(clothing: str, hat: str, brim: int, tool: str) -> tuple
     Returns:
         The standing image and the working animation with the frames side by side.
     """
-    from imperialism_remake.base import constants
+    from imperialism_remake.client.shell import display
+    from imperialism_remake.config import paths
 
-    width, height = constants.WORKFORCE_SIZE
+    width, height = display.WORKFORCE_SIZE
     stand = _empty_image(width, height)
     painter = _painter(stand)
     _draw_worker(painter, 0, clothing, hat, brim, tool, STAND_ANGLE)
@@ -455,9 +456,10 @@ def create_resource_image(terrain_file_name: str, draw) -> QtGui.QImage:
     Raises:
         RuntimeError: Raised when the terrain texture cannot be loaded.
     """
-    from imperialism_remake.base import constants
+    from imperialism_remake.client.shell import display
+    from imperialism_remake.config import paths
 
-    file_name = constants.extend(constants.GRAPHICS_TERRAINS_FOLDER, terrain_file_name)
+    file_name = paths.extend(paths.GRAPHICS_TERRAINS_FOLDER, terrain_file_name)
     image = QtGui.QImage(file_name)
     if image.isNull():
         raise RuntimeError('Cannot load {}'.format(file_name))
@@ -491,9 +493,10 @@ def create_sea_texture() -> QtGui.QImage:
     Returns:
         The texture, in the size of a tile.
     """
-    from imperialism_remake.base import constants
+    from imperialism_remake.client.shell import display
+    from imperialism_remake.config import paths
 
-    size = constants.TILE_SIZE
+    size = display.TILE_SIZE
     image = _empty_image(size, size)
     image.fill(QtGui.QColor(SEA_COLOR))
     painter = QtGui.QPainter(image)
@@ -655,7 +658,8 @@ def run() -> None:
     Raises:
         RuntimeError: Raised when an image cannot be written.
     """
-    from imperialism_remake.base import constants
+    from imperialism_remake.client.shell import display
+    from imperialism_remake.config import paths
 
     def save(image: QtGui.QImage, folder: str, name: str) -> None:
         """
@@ -669,26 +673,26 @@ def run() -> None:
         Raises:
             RuntimeError: Raised when the file cannot be written.
         """
-        file_name = constants.extend(folder, name)
+        file_name = paths.extend(folder, name)
         if not image.save(file_name, 'PNG'):
             raise RuntimeError('Cannot write {}'.format(file_name))
         print('write to {}'.format(file_name))
 
     for name, (clothing, hat, brim, tool) in WORKERS.items():
         stand, on_duty = create_worker_images(clothing, hat, brim, tool)
-        save(stand, constants.GRAPHICS_WORKFORCE_FOLDER, '{}.stand.png'.format(name))
-        save(on_duty, constants.GRAPHICS_WORKFORCE_FOLDER, '{}.on_duty.png'.format(name))
+        save(stand, paths.GRAPHICS_WORKFORCE_FOLDER, '{}.stand.png'.format(name))
+        save(on_duty, paths.GRAPHICS_WORKFORCE_FOLDER, '{}.on_duty.png'.format(name))
     for name, draw in STRUCTURES.items():
-        save(create_structure_image(draw), constants.GRAPHICS_STRUCTURE_FOLDER, '{}.png'.format(name))
+        save(create_structure_image(draw), paths.GRAPHICS_STRUCTURE_FOLDER, '{}.png'.format(name))
     for name, (terrain_file_name, draw) in RESOURCES.items():
-        save(create_resource_image(terrain_file_name, draw), constants.GRAPHICS_TERRAIN_RESOURCES_FOLDER,
+        save(create_resource_image(terrain_file_name, draw), paths.GRAPHICS_TERRAIN_RESOURCES_FOLDER,
              '{}.png'.format(name))
     for name, tool in CURSORS.items():
-        save(create_tool_cursor(tool), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(name))
-    save(create_move_cursor(), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(MOVE_CURSOR))
-    save(create_not_allowed_cursor(), constants.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(NOT_ALLOWED_CURSOR))
-    save(create_sea_texture(), constants.GRAPHICS_TERRAINS_FOLDER, 'terrain.sea.png')
-    save(create_fish_image(), constants.GRAPHICS_TERRAIN_RESOURCES_FOLDER, 'resource.fish.png')
+        save(create_tool_cursor(tool), paths.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(name))
+    save(create_move_cursor(), paths.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(MOVE_CURSOR))
+    save(create_not_allowed_cursor(), paths.GRAPHICS_MAP_ICON_FOLDER, '{}.png'.format(NOT_ALLOWED_CURSOR))
+    save(create_sea_texture(), paths.GRAPHICS_TERRAINS_FOLDER, 'terrain.sea.png')
+    save(create_fish_image(), paths.GRAPHICS_TERRAIN_RESOURCES_FOLDER, 'resource.fish.png')
 
 
 if __name__ == '__main__':

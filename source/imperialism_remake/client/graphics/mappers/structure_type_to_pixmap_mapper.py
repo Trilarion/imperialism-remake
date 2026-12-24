@@ -22,8 +22,9 @@ import logging
 
 from PySide6 import QtCore, QtGui
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.graphics.mappers.terrain_to_pixmap_mapper import TerrainToPixmapMapper
+from imperialism_remake.client.shell import display
+from imperialism_remake.config import paths
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -39,7 +40,7 @@ class StructureTypeToPixmapMapper(TerrainToPixmapMapper):
         Args:
             server_scenario: Value used for server scenario.
         """
-        super().__init__(server_scenario.rules.structure_settings, constants.GRAPHICS_STRUCTURE_FOLDER)
+        super().__init__(server_scenario.rules.structure_settings, paths.GRAPHICS_STRUCTURE_FOLDER)
 
     def _scaled(self, pixmap: QtGui.QPixmap) -> QtGui.QPixmap:
         """
@@ -51,7 +52,7 @@ class StructureTypeToPixmapMapper(TerrainToPixmapMapper):
         Returns:
             The graphic, as large as fits into a tile.
         """
-        return pixmap.scaled(constants.TILE_SIZE, constants.TILE_SIZE, QtCore.Qt.AspectRatioMode.KeepAspectRatio,
+        return pixmap.scaled(display.TILE_SIZE, display.TILE_SIZE, QtCore.Qt.AspectRatioMode.KeepAspectRatio,
                              QtCore.Qt.TransformationMode.SmoothTransformation)
 
     def get_pixmap_of_type(self, structure_type: int):

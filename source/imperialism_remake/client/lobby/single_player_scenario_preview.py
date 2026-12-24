@@ -23,7 +23,7 @@ from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import tools
+from imperialism_remake.client.shell import icons
 from imperialism_remake.lib.common import sequences
 from imperialism_remake.lib.gui import graphics_items, graphics_views, layouts, widgets
 from imperialism_remake.lib.gui.hover_path_item import HoverPathItem
@@ -107,8 +107,8 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
 
         # add the start button
         toolbar = QtWidgets.QToolBar()
-        toolbar.addAction(widgets.create_action(tools.load_ui_icon('icon.confirm.svg'), 'Start selected scenario', toolbar,
-                                           trigger_connection=self.start_scenario_clicked))
+        toolbar.addAction(widgets.create_action(icons.load_ui_icon('icon.confirm.svg'), 'Start selected scenario', toolbar,
+                          trigger_connection=self.start_scenario_clicked))
         layout.addWidget(toolbar, 3, 0, 1, 2, alignment=QtCore.Qt.AlignmentFlag.AlignRight)
 
         # draw the map

@@ -33,6 +33,7 @@ from imperialism_remake.client.editor.province_property_widget import ProvincePr
 from imperialism_remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
 from imperialism_remake.client.graphics.game_dialog import GameDialog
+from imperialism_remake.client.shell import display
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.server import messages
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
@@ -271,7 +272,7 @@ def _top_pixmap(screen, column: int, row: int) -> int:
     The cache key of the picture that is visible on a tile, without grid and borders.
     """
     x, y = scene_position(column, row)
-    centre = QtCore.QPointF((x + 0.5) * constants.TILE_SIZE, (y + 0.5) * constants.TILE_SIZE)
+    centre = QtCore.QPointF((x + 0.5) * display.TILE_SIZE, (y + 0.5) * display.TILE_SIZE)
     items = screen.main_map.scene.items(centre)
     return next(item.pixmap().cacheKey() for item in items if isinstance(item, QtWidgets.QGraphicsPixmapItem))
 

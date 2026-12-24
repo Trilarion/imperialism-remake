@@ -22,11 +22,11 @@ import logging
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.base import tools, constants
 from imperialism_remake.client.game.game_scenario import GameScenario
 from imperialism_remake.client.game.order_screens.game_generic_order_screen import GameGenericOrderScreen
+from imperialism_remake.client.shell import display, icons
 
-BUTTON_WIDTH = constants.PANEL_VIEW_WIDTH // 5
+BUTTON_WIDTH = display.PANEL_VIEW_WIDTH // 5
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -50,32 +50,32 @@ class OrderButtonsWidget(QtWidgets.QWidget):
         logger.debug('__init__')
 
         buttons = QtWidgets.QToolBar()
-        buttons.setFixedWidth(constants.PANEL_VIEW_WIDTH)
+        buttons.setFixedWidth(display.PANEL_VIEW_WIDTH)
         buttons.setFixedHeight(BUTTON_WIDTH)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.transport.button.svg'))
+        button.setIcon(icons.load_ui_icon('icon.transport.button.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._transport_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.industry.button.svg'))
+        button.setIcon(icons.load_ui_icon('icon.industry.button.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._industry_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.market.button.svg'))
+        button.setIcon(icons.load_ui_icon('icon.market.button.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._market_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.diplomacy.button.svg'))
+        button.setIcon(icons.load_ui_icon('icon.diplomacy.button.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._diplomacy_clicked)
 

@@ -24,7 +24,7 @@ import uuid
 
 import pytest
 
-from imperialism_remake.base import constants
+from imperialism_remake.config import paths
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.structure_type import StructureType
 from imperialism_remake.server.models.technology_type import TechnologyType
@@ -37,7 +37,7 @@ from imperialism_remake.server.models.workforce_type import WorkforceType
 from imperialism_remake.server.server_scenario import ServerScenario
 from imperialism_remake.server.turn_processing.server_turn_processor import ServerTurnProcessor
 
-SAVED_GAME = os.path.join(constants.SCENARIO_FOLDER, 'test01.scenario')
+SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 
 
 class _Client:

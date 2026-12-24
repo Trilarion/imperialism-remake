@@ -21,8 +21,8 @@ Tests opening the preferences widget and saving changed preferences.
 import pytest
 from PySide6 import QtCore, QtNetwork, QtWidgets
 
-from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio, preferences
+from imperialism_remake.client.shell import options
 from imperialism_remake.lib.net import addresses
 
 
@@ -54,7 +54,7 @@ def default_options(monkeypatch) -> None:
     """
     Use the default options.
     """
-    monkeypatch.setattr(tools, 'options', {option: option.default for option in constants.Option})
+    monkeypatch.setattr(options, '_options', {option: option.default for option in options.Option})
 
 
 class _Signal:
@@ -215,7 +215,7 @@ def widget(qtbot, player) -> preferences.PreferencesWidget:
     return widget
 
 
-def _input(widget: preferences.PreferencesWidget, option: constants.Option) -> QtWidgets.QWidget:
+def _input(widget: preferences.PreferencesWidget, option: options.Option) -> QtWidgets.QWidget:
     """
     The input widget of an option.
     """
@@ -241,46 +241,46 @@ def test_changed_names_and_volume_are_saved(widget, player, monkeypatch, tmp_pat
     """
     Alias and volume are still changed after the options are written and read again; the volume is heard immediately.
     """
-    _input(widget, constants.Option.LOCALCLIENT_NAME).setText(' Carol ')
-    _input(widget, constants.Option.LOCALSERVER_NAME).setText('Server')
-    _input(widget, constants.Option.SOUNDTRACK_VOLUME).setValue(20)
+    _input(widget, options.Option.LOCALCLIENT_NAME).setText(' Carol ')
+    _input(widget, options.Option.LOCALSERVER_NAME).setText('Server')
+    _input(widget, options.Option.SOUNDTRACK_VOLUME).setValue(20)
 
     assert _close(widget, monkeypatch, 'Yes') == 1
 
     assert player.volume == 20
     assert player.playing
     file_name = str(tmp_path / 'options.json')
-    tools.save_options(file_name)
-    tools.load_options(file_name)
-    assert tools.get_option(constants.Option.LOCALCLIENT_NAME) == 'Carol'
-    assert tools.get_option(constants.Option.LOCALSERVER_NAME) == 'Server'
-    assert tools.get_option(constants.Option.SOUNDTRACK_VOLUME) == 20
+    options.save_options(file_name)
+    options.load_options(file_name)
+    assert options.get_option(options.Option.LOCALCLIENT_NAME) == 'Carol'
+    assert options.get_option(options.Option.LOCALSERVER_NAME) == 'Server'
+    assert options.get_option(options.Option.SOUNDTRACK_VOLUME) == 20
 
 
 def test_changes_can_be_discarded(widget, monkeypatch) -> None:
     """
     Answering no keeps the options.
     """
-    options = dict(tools.options)
-    _input(widget, constants.Option.LOCALCLIENT_NAME).setText('Carol')
+    unchanged = dict(options._options)
+    _input(widget, options.Option.LOCALCLIENT_NAME).setText('Carol')
 
     assert _close(widget, monkeypatch, 'No') == 1
 
-    assert tools.options == options
+    assert options._options == unchanged
 
 
 def test_blank_alias_becomes_the_default(qtbot, player, monkeypatch) -> None:
     """
     A blank alias is saved as the default name.
     """
-    tools.set_option(constants.Option.LOCALCLIENT_NAME, 'Carol')
+    options.set_option(options.Option.LOCALCLIENT_NAME, 'Carol')
     widget = preferences.PreferencesWidget()
     qtbot.addWidget(widget)
-    _input(widget, constants.Option.LOCALCLIENT_NAME).setText('  ')
+    _input(widget, options.Option.LOCALCLIENT_NAME).setText('  ')
 
     assert _close(widget, monkeypatch, 'Yes') == 1
 
-    assert tools.get_option(constants.Option.LOCALCLIENT_NAME) == constants.Option.LOCALCLIENT_NAME.default
+    assert options.get_option(options.Option.LOCALCLIENT_NAME) == options.Option.LOCALCLIENT_NAME.default
 
 
 @pytest.mark.parametrize('volume', [0, 50, 100])
@@ -288,7 +288,7 @@ def test_no_question_without_changes(qtbot, player, monkeypatch, volume) -> None
     """
     Closing unchanged preferences asks nothing, whatever the volume is.
     """
-    tools.set_option(constants.Option.SOUNDTRACK_VOLUME, volume)
+    options.set_option(options.Option.SOUNDTRACK_VOLUME, volume)
     widget = preferences.PreferencesWidget()
     qtbot.addWidget(widget)
 
@@ -299,9 +299,9 @@ def test_muting_stops_the_music(widget, player, monkeypatch) -> None:
     """
     Saving the mute option stops the music.
     """
-    _input(widget, constants.Option.SOUNDTRACK_MUTE).setChecked(True)
+    _input(widget, options.Option.SOUNDTRACK_MUTE).setChecked(True)
 
     assert _close(widget, monkeypatch, 'Yes') == 1
 
     assert not player.playing
-    assert tools.get_option(constants.Option.SOUNDTRACK_MUTE) is True
+    assert options.get_option(options.Option.SOUNDTRACK_MUTE) is True

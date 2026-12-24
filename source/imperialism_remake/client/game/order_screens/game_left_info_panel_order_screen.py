@@ -22,8 +22,8 @@ import logging
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.base import tools
 from imperialism_remake.client.game.game_scenario import GameScenario
+from imperialism_remake.client.shell import icons
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -48,7 +48,7 @@ class GameLeftInfoPanel(QtWidgets.QWidget):
         self._client = client
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.back_to_startscreen.svg'))
+        button.setIcon(icons.load_ui_icon('icon.back_to_startscreen.svg'))
         button.clicked.connect(self._exit_clicked)
         button.setFixedSize(32, 32)
 

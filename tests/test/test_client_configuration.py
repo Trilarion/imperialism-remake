@@ -21,7 +21,7 @@ Tests validation of client metadata stored as JSON.
 import pytest
 import pydantic
 
-from imperialism_remake.base import constants
+from imperialism_remake.config import paths
 from imperialism_remake.client.config.configuration import (
     SoundtrackConfiguration,
     StartScreenMap,
@@ -34,10 +34,10 @@ def test_builtin_client_metadata_is_valid() -> None:
     Validate the soundtrack and start-screen JSON resources.
     """
     soundtrack = SoundtrackConfiguration.model_validate(
-        json_files.read_as_json(constants.SOUNDTRACK_JSON_FILE)
+        json_files.read_as_json(paths.SOUNDTRACK_JSON_FILE)
     )
     start_screen = StartScreenMap.model_validate(
-        json_files.read_as_json(constants.START_SCREEN_MAP_FILE)
+        json_files.read_as_json(paths.START_SCREEN_MAP_FILE)
     )
 
     assert soundtrack.tracks[0].filename == '01 Imperialism Theme.ogg'

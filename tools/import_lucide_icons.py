@@ -89,9 +89,9 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.base import constants
+    from imperialism_remake.config import paths
 
-    ui_folder = pathlib.Path(constants.GRAPHICS_UI_FOLDER)
+    ui_folder = pathlib.Path(paths.GRAPHICS_UI_FOLDER)
 
     # check all before writing anything
     missing = sorted({name for name in ICONS.values() if not (lucide_folder / f'{name}.svg').is_file()})

@@ -20,7 +20,7 @@ Position graphics items relative to map tiles.
 
 from PySide6 import QtWidgets, QtGui
 
-from imperialism_remake.base import constants
+from imperialism_remake.client.shell import display
 from imperialism_remake.lib.common import outlines, staggered_grid
 
 
@@ -42,8 +42,8 @@ def put_pixmap_in_tile_center(scene: QtWidgets.QGraphicsScene, pixmap: QtGui.QPi
     if pixmap is None:
         return None
 
-    x = (row + 0.5) * constants.TILE_SIZE - pixmap.width() / 2
-    y = (column + 0.5) * constants.TILE_SIZE - pixmap.height() / 2
+    x = (row + 0.5) * display.TILE_SIZE - pixmap.width() / 2
+    y = (column + 0.5) * display.TILE_SIZE - pixmap.height() / 2
     item = scene.addPixmap(pixmap)
     item.setOffset(x, y)
     item.setZValue(z_value)
@@ -60,8 +60,8 @@ def put_widget_in_tile_center(widget: QtWidgets.QWidget, row: int, column: int) 
         column: Value used for column.
     """
     scene_column, scene_row = staggered_grid.scene_position(column, row)
-    y = (scene_row + 0.5) * constants.TILE_SIZE - widget.width() / 2
-    x = (scene_column + 0.5) * constants.TILE_SIZE - widget.height() / 2
+    y = (scene_row + 0.5) * display.TILE_SIZE - widget.width() / 2
+    x = (scene_column + 0.5) * display.TILE_SIZE - widget.height() / 2
 
     widget.move(x, y)
 
@@ -81,8 +81,8 @@ def tile_edge(column: int, row: int, direction: staggered_grid.TileDirections) -
         Start and end point (x, y) of the edge.
     """
     (start_x, start_y), (end_x, end_y) = staggered_grid.tile_edge(column, row, direction)
-    return ((start_x * constants.TILE_SIZE, start_y * constants.TILE_SIZE),
-            (end_x * constants.TILE_SIZE, end_y * constants.TILE_SIZE))
+    return ((start_x * display.TILE_SIZE, start_y * display.TILE_SIZE),
+            (end_x * display.TILE_SIZE, end_y * display.TILE_SIZE))
 
 
 def outline_path(edges, inset: float) -> QtGui.QPainterPath:

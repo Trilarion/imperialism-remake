@@ -12,21 +12,25 @@ page is the contract for them: what each package contains and what it may import
   - `lib.net` contains network connections, messages on channels and IP addresses.
   - `lib.gui` contains general elements for user interfaces: layouts, widgets, animations, graphics
     items and views.
-- `base` contains paths, options, scenario keys and the message envelope shared by client and server.
+- `config` contains what the client and the server know about the installation: the name and version
+  of the application, the paths of its files and the user directory.
+- `base` contains scenario keys, network identifiers and the message envelope shared by client and
+  server.
 - `server` contains the server process, the scenario and its rules, and the processing of turns.
 - `client` contains everything the player sees, the scenario editor and the connection to the server.
-- `version` contains the name and version of the application.
+  - `client.shell` contains what the whole client uses: options, icons, sizes and display modes.
 - `start` is the entry point. It starts the server process and the client.
 
 ## Allowed imports
 
-- `lib` and `version` import no other package. `lib.common` does not use Qt.
+- `lib` imports no other package. `lib.common` does not use Qt.
   `lib.net` may import `lib.common` and uses only `QtCore` and `QtNetwork`.
   `lib.gui` may import `lib.common` and use all Qt modules.
-- `base` may import `lib` and `version`.
-- `server` may import `base` and `lib`. It uses only the Qt modules `QtCore` and `QtNetwork`, also
+- `config` may import `lib.common` and uses only `QtCore`.
+- `base` may import `lib`.
+- `server` may import `base`, `config` and `lib`. It uses only the Qt modules `QtCore` and `QtNetwork`, also
   indirectly.
-- `client` may import `base`, `lib` and `version`.
+- `client` may import `base`, `config` and `lib`. `client.shell` may import only `config` and `lib`.
 - `start` may import everything.
 
 The client and the server must not import each other. The imports that still break this rule are

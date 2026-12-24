@@ -22,13 +22,13 @@ import logging
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import tools
 from imperialism_remake.client.game.game_scenario import GameScenario
 from imperialism_remake.client.game.order_screens.game_left_info_panel_order_screen import GameLeftInfoPanel
 from imperialism_remake.client.game.order_screens.game_order_diplomacy_screen import GameOrderDiplomacyScreen
 from imperialism_remake.client.game.order_screens.game_order_industry_screen import GameOrderIndustryScreen
 from imperialism_remake.client.game.order_screens.game_order_market_screen import GameOrderMarketScreen
 from imperialism_remake.client.game.order_screens.game_order_transport_screen import GameOrderTransportScreen
+from imperialism_remake.client.shell import icons
 from imperialism_remake.lib.gui import widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -80,21 +80,21 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
         spacer.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Expanding)
         self._toolbar.addWidget(spacer)
 
-        self._transport_top_button = QtGui.QAction(tools.load_ui_icon('icon.order_screen.transport.svg'),
+        self._transport_top_button = QtGui.QAction(icons.load_ui_icon('icon.order_screen.transport.svg'),
                                                        'Transport', self)
         self._transport_top_button.triggered.connect(self._transport_clicked)
         self._toolbar.addAction(self._transport_top_button)
 
-        self._industry_top_button = QtGui.QAction(tools.load_ui_icon('icon.order_screen.industry.svg'), 'Industry',
+        self._industry_top_button = QtGui.QAction(icons.load_ui_icon('icon.order_screen.industry.svg'), 'Industry',
                                                       self)
         self._industry_top_button.triggered.connect(self._industry_clicked)
         self._toolbar.addAction(self._industry_top_button)
 
-        self._market_top_button = QtGui.QAction(tools.load_ui_icon('icon.order_screen.market.svg'), 'Market', self)
+        self._market_top_button = QtGui.QAction(icons.load_ui_icon('icon.order_screen.market.svg'), 'Market', self)
         self._market_top_button.triggered.connect(self._market_clicked)
         self._toolbar.addAction(self._market_top_button)
 
-        self._diplomacy_top_button = QtGui.QAction(tools.load_ui_icon('icon.order_screen.diplomacy.svg'),
+        self._diplomacy_top_button = QtGui.QAction(icons.load_ui_icon('icon.order_screen.diplomacy.svg'),
                                                        'Diplomacy', self)
         self._diplomacy_top_button.triggered.connect(self._diplomacy_clicked)
         self._toolbar.addAction(self._diplomacy_top_button)

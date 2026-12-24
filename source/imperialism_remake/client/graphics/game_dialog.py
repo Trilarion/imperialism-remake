@@ -18,7 +18,7 @@
 The dialog of the game with its icons and style.
 """
 
-from imperialism_remake.base import tools
+from imperialism_remake.client.shell import icons
 from imperialism_remake.lib.gui import dialogs
 
 
@@ -38,5 +38,5 @@ class GameDialog(dialogs.FramelessDialog):
             content: Widget shown in the dialog.
             **kwargs: Further arguments of the frameless dialog, for example title, modal or close_callback.
         """
-        super().__init__(parent, content, tools.load_ui_icon('icon.help.svg'), tools.load_ui_icon('icon.close.svg'),
+        super().__init__(parent, content, icons.load_ui_icon('icon.help.svg'), icons.load_ui_icon('icon.close.svg'),
                          object_name='game-dialog', **kwargs)

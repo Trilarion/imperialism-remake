@@ -21,9 +21,10 @@ Tests the server manager: client names, which channels a client gets, the system
 import pytest
 import server_helpers
 
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
 from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
+from imperialism_remake.client.shell import options
 from imperialism_remake.server import messages
 from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.server_manager import ServerManager
@@ -145,7 +146,7 @@ def test_game_load_over_the_network(qtbot, manager, monkeypatch) -> None:
     """
     A client starts a core scenario through a real connection and receives the scenario (a large message).
     """
-    monkeypatch.setattr(tools, 'get_option', lambda option: 'Bob')
+    monkeypatch.setattr(options, 'get_option', lambda option: 'Bob')
     manager.server.start(0)
     network_client = NetworkClient(messages.TO_CLIENT)
     network_client.connect_to_host(manager.server.tcp_server.serverPort())

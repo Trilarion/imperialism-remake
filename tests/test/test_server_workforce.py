@@ -23,6 +23,7 @@ import uuid
 import pytest
 
 from imperialism_remake.base import constants
+from imperialism_remake.config import paths
 from imperialism_remake.server.models.nation_asset import NationAsset
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
@@ -51,7 +52,7 @@ def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resourc
     A farmer can build on orchards and grain only with the technology for that resource.
     """
     scenario_base = ServerScenarioBase()
-    scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
+    scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.rules.starting_technologies[:] = [technology]
     scenario_base.nations[NATION] = {constants.NationProperty.ASSETS: NationAsset(NATION),
                                      constants.NationProperty.PROVINCES: [PROVINCE]}
@@ -76,7 +77,7 @@ def warehouse_scenario() -> ServerScenario:
     not the capital.
     """
     scenario_base = ServerScenarioBase()
-    scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
+    scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     server_scenario = ServerScenario(scenario_base)
     server_scenario.create_empty_map(3, 1)
     for column in range(3):

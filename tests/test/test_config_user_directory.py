@@ -23,13 +23,12 @@ import pathlib
 
 import pytest
 
-from imperialism_remake import version
-from imperialism_remake.base import constants
+from imperialism_remake.config import user_directory, version
 
 
 def test_user_directory_is_named_after_application() -> None:
     """The user directory is the last path segment `version.APPLICATION_NAME` without an organization folder."""
-    user_folder = pathlib.Path(constants.get_user_directory())
+    user_folder = pathlib.Path(user_directory.get_user_directory())
 
     assert user_folder.is_absolute()
     assert user_folder.name == version.APPLICATION_NAME
@@ -37,11 +36,11 @@ def test_user_directory_is_named_after_application() -> None:
 
 def test_legacy_directories_are_absolute() -> None:
     """The former user directories are absolute paths and not the new user directory."""
-    legacy_folders = constants.get_legacy_user_directories()
+    legacy_folders = user_directory.get_legacy_user_directories()
 
     assert legacy_folders
     assert all(os.path.isabs(folder) for folder in legacy_folders)
-    assert constants.get_user_directory() not in legacy_folders
+    assert user_directory.get_user_directory() not in legacy_folders
 
 
 @pytest.fixture
@@ -60,7 +59,7 @@ def legacy_folder(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> pa
     (folder / 'saves').mkdir(parents=True)
     (folder / 'options.json').write_text('{"a": 1}', encoding='utf-8')
     (folder / 'saves' / 'game.json').write_text('{}', encoding='utf-8')
-    monkeypatch.setattr(constants, 'get_legacy_user_directories', lambda: [str(folder)])
+    monkeypatch.setattr(user_directory, 'get_legacy_user_directories', lambda: [str(folder)])
     return folder
 
 
@@ -68,7 +67,7 @@ def test_migration_copies_legacy_directory(tmp_path: pathlib.Path, legacy_folder
     """The former directory is copied completely and left untouched."""
     user_folder = tmp_path / 'new' / 'user'
 
-    migrated_from = constants.migrate_legacy_user_directory(str(user_folder))
+    migrated_from = user_directory.migrate_legacy_user_directory(str(user_folder))
 
     assert migrated_from == str(legacy_folder)
     assert (user_folder / 'options.json').read_text(encoding='utf-8') == '{"a": 1}'
@@ -82,15 +81,15 @@ def test_migration_keeps_existing_user_directory(tmp_path: pathlib.Path, legacy_
     user_folder.mkdir()
     (user_folder / 'options.json').write_text('{"b": 2}', encoding='utf-8')
 
-    assert constants.migrate_legacy_user_directory(str(user_folder)) is None
+    assert user_directory.migrate_legacy_user_directory(str(user_folder)) is None
     assert (user_folder / 'options.json').read_text(encoding='utf-8') == '{"b": 2}'
     assert not (user_folder / 'saves').exists()
 
 
 def test_migration_without_legacy_directory(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Nothing happens, and nothing is created, if no former directory exists."""
-    monkeypatch.setattr(constants, 'get_legacy_user_directories', lambda: [str(tmp_path / 'missing')])
+    monkeypatch.setattr(user_directory, 'get_legacy_user_directories', lambda: [str(tmp_path / 'missing')])
     user_folder = tmp_path / 'user'
 
-    assert constants.migrate_legacy_user_directory(str(user_folder)) is None
+    assert user_directory.migrate_legacy_user_directory(str(user_folder)) is None
     assert not user_folder.exists()

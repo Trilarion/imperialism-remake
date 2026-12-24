@@ -28,6 +28,7 @@ import zlib
 
 from imperialism_remake.base import constants
 from imperialism_remake.base.constants import NationProperty
+from imperialism_remake.config import paths
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.server.models import scenario_archive
 from imperialism_remake.server.models.nation_asset import NationAsset
@@ -105,7 +106,7 @@ class ServerScenario:
         """
         Load the ruleset that the scenario names (ScenarioProperty.RULES) from the folder of rulesets.
         """
-        rule_file = constants.extend(constants.SCENARIO_RULESET_FOLDER, self[constants.ScenarioProperty.RULES])
+        rule_file = paths.extend(paths.SCENARIO_RULESET_FOLDER, self[constants.ScenarioProperty.RULES])
         self._scenario_base.rules = ScenarioRules.from_file(rule_file)
 
     def update_scenario_base(self, scenario_base) -> None:

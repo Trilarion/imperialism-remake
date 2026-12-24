@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtGui
 
-from imperialism_remake.base import constants
+from imperialism_remake.config import paths
 from imperialism_remake.server.models.workforce_action import WorkforceAction
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -63,7 +63,7 @@ class WorkforceToActionCursorMapper:
         Returns:
             The cursor.
         """
-        return QtGui.QCursor(QtGui.QPixmap(constants.extend(constants.GRAPHICS_MAP_ICON_FOLDER, file_name)))
+        return QtGui.QCursor(QtGui.QPixmap(paths.extend(paths.GRAPHICS_MAP_ICON_FOLDER, file_name)))
 
     def get_cursor_of_type(self, workforce_type: int, action: WorkforceAction):
         """

@@ -20,8 +20,9 @@ Manage network connections between the client and server.
 
 import logging
 
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
 from imperialism_remake.base.network import NetworkClient
+from imperialism_remake.client.shell import options
 from imperialism_remake.server import messages
 from imperialism_remake.server.models.turn_planned import TurnPlanned
 
@@ -261,9 +262,9 @@ class ClientNetworkConnection:
         lobby or start a game, therefore the default name replaces a blank one.
         """
         logger.debug('send_client_name')
-        name = tools.get_option(constants.Option.LOCALCLIENT_NAME)
+        name = options.get_option(options.Option.LOCALCLIENT_NAME)
         if not name.strip():
-            name = constants.Option.LOCALCLIENT_NAME.default
+            name = options.Option.LOCALCLIENT_NAME.default
         self._network_client.send(constants.C.GENERAL, constants.M.GENERAL_NAME, messages.ClientName(name=name))
 
 

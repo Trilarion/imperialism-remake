@@ -20,10 +20,12 @@ Tests that debug mode decides the log level and what is printed on the console, 
 
 import logging
 import os
+import sys
 
 import pytest
 
-from imperialism_remake.base import constants, switches
+from imperialism_remake import start
+from imperialism_remake.config import user_directory
 from imperialism_remake.lib.common import logging_setup
 from imperialism_remake.server import server_process
 from imperialism_remake.server.server_process import ServerProcess
@@ -58,7 +60,7 @@ def test_server_log_files_are_in_user_folder() -> None:
     """
     handlers = server_process.log_config(False)['handlers']
 
-    folder = constants.get_user_directory()
+    folder = user_directory.get_user_directory()
     assert handlers['file']['filename'] == os.path.join(folder, 'remake_server.log')
     assert handlers['file_error']['filename'] == os.path.join(folder, 'remake_server_error.log')
 
@@ -71,17 +73,20 @@ def test_server_error_log_has_errors_only() -> None:
         assert server_process.log_config(debug)['handlers']['file_error']['level'] == logging.ERROR
 
 
-def test_debug_mode_is_off_by_default() -> None:
+@pytest.mark.parametrize('arguments, debug', [([], False), (['--debug'], True)])
+def test_debug_mode_is_off_by_default(monkeypatch, arguments, debug) -> None:
     """
     Debug mode is off unless the command-line option --debug turns it on.
     """
-    assert switches.DEBUG_MODE is False
+    monkeypatch.setattr(sys, 'argv', ['imperialism_remake', *arguments])
+
+    assert start.get_arguments().debug is debug
 
 
 def test_server_process_gets_debug_mode() -> None:
     """
     The server process logs without debug mode by default and keeps the debug mode it is given, since it does not
-    share the switch with the process that starts it.
+    share anything with the process that starts it.
     """
     assert ServerProcess().debug is False
     assert ServerProcess(debug=True).debug is True

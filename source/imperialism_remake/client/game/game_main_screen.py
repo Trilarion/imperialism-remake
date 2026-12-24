@@ -22,7 +22,6 @@ import logging
 
 from PySide6 import QtGui, QtCore, QtWidgets
 
-from imperialism_remake.base import constants, tools
 from imperialism_remake.client.common.generic_screen import GenericScreen
 from imperialism_remake.client.common.main_map import MainMap
 from imperialism_remake.client.game.game_scenario import GameScenario
@@ -30,6 +29,7 @@ from imperialism_remake.client.game.game_selected_object import GameSelectedObje
 from imperialism_remake.client.game.order_buttons_widget import OrderButtonsWidget
 from imperialism_remake.client.game.turn_end_widget import TurnEndWidget
 from imperialism_remake.client.game.turn_manager import TurnManager
+from imperialism_remake.client.shell import display, icons
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.server.models.turn_result import TurnResult
@@ -91,11 +91,11 @@ class GameMainScreen(GenericScreen):
 
         self._workforce_widgets = {}
 
-        a = widgets.create_action(tools.load_ui_icon('icon.scenario.load.svg'), 'Load scenario', self,
-                             self.load_scenario_dialog)
+        a = widgets.create_action(icons.load_ui_icon('icon.scenario.load.svg'), 'Load scenario', self,
+                                  self.load_scenario_dialog)
         self._toolbar.addAction(a)
-        a = widgets.create_action(tools.load_ui_icon('icon.scenario.save.svg'), 'Save scenario', self,
-                             self.save_scenario_dialog)
+        a = widgets.create_action(icons.load_ui_icon('icon.scenario.save.svg'), 'Save scenario', self,
+                                  self.save_scenario_dialog)
         self._toolbar.addAction(a)
 
         self._add_help_and_exit_buttons(client, 'playing-a-game')
@@ -177,7 +177,7 @@ class GameMainScreen(GenericScreen):
             main_map: Value used for main map.
             event: Event handled by this method.
         """
-        scene_position = main_map.mapToScene(event.pos()) / constants.TILE_SIZE
+        scene_position = main_map.mapToScene(event.pos()) / display.TILE_SIZE
         column, row = self.scenario.server_scenario.map_position(scene_position.x(), scene_position.y())
 
         logger.debug("_main_map_mouse_press_event x:%s, y:%s, button:%s, row:%s, col:%s", event.x(), event.y(),

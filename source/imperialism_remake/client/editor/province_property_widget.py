@@ -22,8 +22,9 @@ import logging
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
 from imperialism_remake.client.editor import name_input
+from imperialism_remake.client.shell import icons
 from imperialism_remake.lib.common import sequences
 from imperialism_remake.lib.gui import layouts, widgets
 
@@ -51,10 +52,10 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
 
         # toolbar
         toolbar = QtWidgets.QToolBar()
-        a = widgets.create_action(tools.load_ui_icon('icon.add.svg'), 'Add province', toolbar, self.add_province)
+        a = widgets.create_action(icons.load_ui_icon('icon.add.svg'), 'Add province', toolbar, self.add_province)
         toolbar.addAction(a)
-        self.remove_action = widgets.create_action(tools.load_ui_icon('icon.delete.svg'), 'Remove province', toolbar,
-                                              self.remove_province)
+        self.remove_action = widgets.create_action(icons.load_ui_icon('icon.delete.svg'), 'Remove province', toolbar,
+                                                   self.remove_province)
         toolbar.addAction(self.remove_action)
         widget_layout.addLayout(layouts.wrap_in_boxlayout(toolbar))
 
@@ -64,7 +65,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         self.provinces_combobox.setFixedWidth(200)
         self.provinces_combobox.currentIndexChanged.connect(self.province_combobox_index_changed)
         widget_layout.addWidget(layouts.wrap_in_groupbox(layouts.wrap_in_boxlayout((label, self.provinces_combobox)),
-                                                    constants.SCENARIO_FILE_PROVINCES))
+                                                         constants.SCENARIO_FILE_PROVINCES))
 
         # province info panel
         layout = QtWidgets.QVBoxLayout()

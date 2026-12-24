@@ -28,6 +28,7 @@ import pydantic
 import pytest
 
 from imperialism_remake.base import constants
+from imperialism_remake.config import paths
 from imperialism_remake.server import messages
 from imperialism_remake.server.models import scenario_archive
 from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
@@ -37,7 +38,7 @@ from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.models.workforce_type import WorkforceType
 from imperialism_remake.server.server_scenario import ServerScenario
 
-SAVED_GAME = os.path.join(constants.SCENARIO_FOLDER, 'test01.scenario')
+SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 _PACKAGE = pathlib.Path(messages.__file__).parent.parent
 _SEND = re.compile(r'\.send\(\s*[\w.]+,\s*constants\.M\.(\w+)')
 

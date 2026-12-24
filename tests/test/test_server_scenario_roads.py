@@ -25,9 +25,10 @@ import uuid
 import pytest
 
 from imperialism_remake.base import constants
+from imperialism_remake.config import paths
+from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
-from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.structure_type import StructureType
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
@@ -127,7 +128,7 @@ def test_resource_calculation_with_editor_roads() -> None:
     """
     Roads added like the editor does (lists) can be used by the resource calculation, which uses tiles as keys.
     """
-    server_scenario = ServerScenario.from_file(os.path.join(constants.SCENARIO_FOLDER, 'test01.scenario'))
+    server_scenario = ServerScenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'))
     nation = server_scenario[constants.ScenarioProperty.PLAYER_NATION]
     column, row = server_scenario.get_capital_position(nation)
     server_scenario.add_road([row, column], [row, column + 1])
@@ -141,7 +142,7 @@ def test_warehouse_and_farm_on_the_same_tile() -> None:
     """
     The farm delivers even if the warehouse was built first on its tile, and surrounding resources count only once.
     """
-    server_scenario = ServerScenario.from_file(os.path.join(constants.SCENARIO_FOLDER, 'test01.scenario'))
+    server_scenario = ServerScenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'))
     nation = server_scenario[constants.ScenarioProperty.PLAYER_NATION]
     column, row = server_scenario.get_capital_position(nation)
     server_scenario.get_roads().clear()
@@ -173,7 +174,7 @@ def test_resource_tile_delivers_once(roads, warehouses, grain) -> None:
     A resource tile delivers once, whatever the direction of the roads and however many warehouses reach it. Positions
     are columns relative to the capital.
     """
-    server_scenario = ServerScenario.from_file(os.path.join(constants.SCENARIO_FOLDER, 'test01.scenario'))
+    server_scenario = ServerScenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'))
     nation = server_scenario[constants.ScenarioProperty.PLAYER_NATION]
     capital_column, row = server_scenario.get_capital_position(nation)
     server_scenario.get_roads().clear()
@@ -200,7 +201,7 @@ def border_scenario() -> ServerScenario:
     capital at 9. Both have a warehouse at the border, at 4 and 5, connected to their capitals.
     """
     scenario_base = ServerScenarioBase()
-    scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
+    scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     for nation, columns, town in ((1, range(5), 0), (2, range(5, 10), 9)):
         scenario_base.provinces[nation] = {constants.ProvinceProperty.NATION: nation,
                                            constants.ProvinceProperty.TILES: [[column, 0] for column in columns],

@@ -15,16 +15,26 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Global switches (and default values).
+Sizes and modes for displaying the game.
 """
 
-#: global switch for DEBUG MODE, set from the command-line option --debug in start.py
-# DEBUG ON (True): logs also debug messages, prints all log messages also on the console, reports unused resources at
-# the end
-# DEBUG OFF (False): logs information messages and above, prints only errors on the console
-# The server process is started with spawn and imports its own copy of this module, so it gets the value as an
-# argument of ServerProcess instead.
-DEBUG_MODE = False
+from enum import unique
 
-#: global switch for checking existence if files in constants (not needed if we are creating these files)
-FILE_EXISTENCE_CHECK = False
+from imperialism_remake.lib.common import auto_enum
+
+#: minimal screen resolution
+MINIMAL_SCREEN_SIZE = (1024, 768)
+
+TILE_SIZE = 80
+WORKFORCE_SIZE = [48, 60]
+
+PANEL_VIEW_WIDTH = 300
+
+
+@unique
+class OverviewMapMode(auto_enum.AutoNumberedEnum):
+    """
+    Overview map modes.
+    """
+    POLITICAL = ()
+    GEOGRAPHICAL = ()

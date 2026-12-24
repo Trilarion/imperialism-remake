@@ -22,7 +22,8 @@ import logging
 
 from PySide6 import QtGui
 
-from imperialism_remake.base import constants
+from imperialism_remake.client.shell import display
+from imperialism_remake.config import paths
 from imperialism_remake.server.models.workforce_action import WorkforceAction
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -46,22 +47,22 @@ class WorkforceToTextureMapper:
         for setting in server_scenario.rules.workforce_settings:
             workforce_type = setting.id.value
             pixmap_stand = QtGui.QPixmap(
-                constants.extend(constants.GRAPHICS_WORKFORCE_FOLDER, setting.texture_filename_stand))
-            self.pixmaps_stand[workforce_type] = pixmap_stand.scaled(constants.WORKFORCE_SIZE[0],
-                                                                     constants.WORKFORCE_SIZE[1])
+                paths.extend(paths.GRAPHICS_WORKFORCE_FOLDER, setting.texture_filename_stand))
+            self.pixmaps_stand[workforce_type] = pixmap_stand.scaled(display.WORKFORCE_SIZE[0],
+                                                                     display.WORKFORCE_SIZE[1])
 
-            duty_image = QtGui.QImage(constants.extend(constants.GRAPHICS_WORKFORCE_FOLDER,
-                                                       setting.texture_filename_on_duty))
+            duty_image = QtGui.QImage(paths.extend(paths.GRAPHICS_WORKFORCE_FOLDER,
+                                      setting.texture_filename_on_duty))
 
             # must be sure that sprite is divided evenly
-            hor_count = int(duty_image.width() / constants.WORKFORCE_SIZE[0])
-            ver_count = int(duty_image.height() / constants.WORKFORCE_SIZE[1])
-            width = constants.WORKFORCE_SIZE[0]
-            height = constants.WORKFORCE_SIZE[1]
+            hor_count = int(duty_image.width() / display.WORKFORCE_SIZE[0])
+            ver_count = int(duty_image.height() / display.WORKFORCE_SIZE[1])
+            width = display.WORKFORCE_SIZE[0]
+            height = display.WORKFORCE_SIZE[1]
             self.pixmaps_on_duty[workforce_type] = [
                 QtGui.QPixmap.fromImage(duty_image.copy(row * height, col * width, width, height)).scaled(
-                    constants.WORKFORCE_SIZE[0],
-                    constants.WORKFORCE_SIZE[1]) for row
+                    display.WORKFORCE_SIZE[0],
+                    display.WORKFORCE_SIZE[1]) for row
                 in range(hor_count) for col in range(ver_count)]
 
     def get_pixmap_of_type(self, workforce_type: int, action: WorkforceAction):

@@ -22,10 +22,10 @@ import logging
 
 from PySide6 import QtWidgets, QtCore
 
-from imperialism_remake.base import tools, constants
 from imperialism_remake.client.common.generic_scenario import GenericScenario
+from imperialism_remake.client.shell import display, icons
 
-BUTTON_WIDTH = (constants.PANEL_VIEW_WIDTH - 32) // 5
+BUTTON_WIDTH = (display.PANEL_VIEW_WIDTH - 32) // 5
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -53,32 +53,32 @@ class UnitButtonsWidget(QtWidgets.QWidget):
         logger.debug('__init__')
 
         buttons = QtWidgets.QToolBar()
-        buttons.setFixedWidth(constants.PANEL_VIEW_WIDTH - 32)
+        buttons.setFixedWidth(display.PANEL_VIEW_WIDTH - 32)
         buttons.setFixedHeight(BUTTON_WIDTH)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.unit.disband.svg'))
+        button.setIcon(icons.load_ui_icon('icon.unit.disband.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._disband_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.unit.next.svg'))
+        button.setIcon(icons.load_ui_icon('icon.unit.next.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._next_unit_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.unit.done.svg'))
+        button.setIcon(icons.load_ui_icon('icon.unit.done.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._done_clicked)
 
         buttons.addWidget(button)
 
         button = QtWidgets.QPushButton("", self)
-        button.setIcon(tools.load_ui_icon('icon.unit.sleep.svg'))
+        button.setIcon(icons.load_ui_icon('icon.unit.sleep.svg'))
         button.setFixedSize(BUTTON_WIDTH, BUTTON_WIDTH)
         button.clicked.connect(self._sleep_clicked)
 

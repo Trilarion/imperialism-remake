@@ -33,6 +33,7 @@ from imperialism_remake.client.common.generic_screen import GenericScreen
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game import game_scenario
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
+from imperialism_remake.client.shell import display
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.server import messages
@@ -327,7 +328,7 @@ def test_game_starts_at_the_capital(client, game, qtbot) -> None:
 
     column, row = game.scenario.server_scenario.get_capital_position(6)
     x, y = staggered_grid.scene_position(column, row)
-    capital = QtCore.QPointF(x + 0.5, y + 0.5) * constants.TILE_SIZE
+    capital = QtCore.QPointF(x + 0.5, y + 0.5) * display.TILE_SIZE
 
     def is_centered() -> bool:
         offset = main_map.mapToScene(main_map.viewport().rect()).boundingRect().center() - capital

@@ -23,14 +23,15 @@ import math
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
+from imperialism_remake.client.shell import display, icons
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.lib.gui import graphics_items, graphics_views, widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
 
 #: The mini map is at most as high as the panel is wide.
-MAXIMAL_HEIGHT = constants.PANEL_VIEW_WIDTH
+MAXIMAL_HEIGHT = display.PANEL_VIEW_WIDTH
 
 
 class MiniMap(QtWidgets.QWidget):
@@ -78,8 +79,8 @@ class MiniMap(QtWidgets.QWidget):
         layout.addWidget(self.view)
 
         # the width is the width of the panel, the height follows the map in redraw(), this is only a start value
-        self.view.setFixedWidth(constants.PANEL_VIEW_WIDTH)
-        view_height = math.floor(0.6 * constants.PANEL_VIEW_WIDTH)
+        self.view.setFixedWidth(display.PANEL_VIEW_WIDTH)
+        view_height = math.floor(0.6 * display.PANEL_VIEW_WIDTH)
         self.view.setFixedHeight(view_height)
 
         # tool bar below the mini map
@@ -89,14 +90,14 @@ class MiniMap(QtWidgets.QWidget):
         # action group (only one of them can be checked at each time)
         action_group = QtGui.QActionGroup(self.toolbar)
         # political view in the beginning
-        a = widgets.create_action(tools.load_ui_icon('icon.mini.political.svg'), 'Show political view', action_group,
-                             toggle_connection=self.switch_to_political_view, checkable=True)
+        a = widgets.create_action(icons.load_ui_icon('icon.mini.political.svg'), 'Show political view', action_group,
+                                  toggle_connection=self.switch_to_political_view, checkable=True)
         self.toolbar.addAction(a)
         # geographical view
-        a = widgets.create_action(tools.load_ui_icon('icon.mini.geographical.svg'), 'Show geographical view', action_group,
-                             toggle_connection=self.switch_to_geographical_view, checkable=True)
+        a = widgets.create_action(icons.load_ui_icon('icon.mini.geographical.svg'), 'Show geographical view', action_group,
+                                  toggle_connection=self.switch_to_geographical_view, checkable=True)
         self.toolbar.addAction(a)
-        self.mode = constants.OverviewMapMode.POLITICAL
+        self.mode = display.OverviewMapMode.POLITICAL
 
         # wrap tool bar into horizontal layout with stretch
         tl = QtWidgets.QHBoxLayout()
@@ -138,7 +139,7 @@ class MiniMap(QtWidgets.QWidget):
         self.view.fitInView(self.scene.sceneRect(), QtCore.Qt.AspectRatioMode.KeepAspectRatio)
         # by design there should be almost no scaling or anything else
 
-        if self.mode == constants.OverviewMapMode.POLITICAL:
+        if self.mode == display.OverviewMapMode.POLITICAL:
             # political mode
 
             # fill the ground layer with a neutral color
@@ -175,7 +176,7 @@ class MiniMap(QtWidgets.QWidget):
                 item.setZValue(1)
                 self.scene_items.extend([item])
 
-        elif self.mode == constants.OverviewMapMode.GEOGRAPHICAL:
+        elif self.mode == display.OverviewMapMode.GEOGRAPHICAL:
 
             # fill the background with sea (blue)
             item = self.scene.addRect(0, 0, width * tile_size, rows * tile_size)
@@ -218,7 +219,7 @@ class MiniMap(QtWidgets.QWidget):
 
         if checked:
             # mode should not be political
-            self.mode = constants.OverviewMapMode.POLITICAL
+            self.mode = display.OverviewMapMode.POLITICAL
             self.redraw()
 
     def switch_to_geographical_view(self, checked) -> None:
@@ -232,7 +233,7 @@ class MiniMap(QtWidgets.QWidget):
 
         if checked:
             # mode should not be geographical
-            self.mode = constants.OverviewMapMode.GEOGRAPHICAL
+            self.mode = display.OverviewMapMode.GEOGRAPHICAL
             self.redraw()
 
     def mousePressEvent(self, event):  # noqa: N802

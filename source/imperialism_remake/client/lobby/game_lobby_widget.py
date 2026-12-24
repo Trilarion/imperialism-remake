@@ -22,11 +22,13 @@ import logging
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
 from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.client.lobby.server_lobby import ServerLobby
 from imperialism_remake.client.lobby.single_player_scenario_preview import SinglePlayerScenarioPreview
 from imperialism_remake.client.lobby.single_player_scenario_title_selection import SinglePlayerScenarioTitleSelection
+from imperialism_remake.client.shell import icons
+from imperialism_remake.config import paths
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.server import messages
 
@@ -66,25 +68,25 @@ class GameLobbyWidget(QtWidgets.QWidget):
         action_group = QtGui.QActionGroup(toolbar)
 
         # actions single player new/load
-        a = widgets.create_action(tools.load_ui_icon('icon.lobby.single.new.svg'),
-                             'Start new single player scenario', action_group,
-                             toggle_connection=self.toggled_single_player_scenario_selection, checkable=True)
+        a = widgets.create_action(icons.load_ui_icon('icon.lobby.single.new.svg'),
+                                  'Start new single player scenario', action_group,
+                                  toggle_connection=self.toggled_single_player_scenario_selection, checkable=True)
         toolbar.addAction(a)
-        a = widgets.create_action(tools.load_ui_icon('icon.lobby.single.load.svg'),
-                             'Continue saved single player scenario', action_group,
-                             toggle_connection=self.toggled_single_player_load_scenario, checkable=True)
+        a = widgets.create_action(icons.load_ui_icon('icon.lobby.single.load.svg'),
+                                  'Continue saved single player scenario', action_group,
+                                  toggle_connection=self.toggled_single_player_load_scenario, checkable=True)
         toolbar.addAction(a)
 
         toolbar.addSeparator()
 
         # actions multi player
-        a = widgets.create_action(tools.load_ui_icon('icon.lobby.network.svg'),
-                             'Show server lobby', action_group,
-                             toggle_connection=self.toggled_server_lobby, checkable=True)
+        a = widgets.create_action(icons.load_ui_icon('icon.lobby.network.svg'),
+                                  'Show server lobby', action_group,
+                                  toggle_connection=self.toggled_server_lobby, checkable=True)
         toolbar.addAction(a)
-        a = widgets.create_action(tools.load_ui_icon('icon.lobby.multiplayer-game.svg'),
-                             'Start or continue multiplayer scenario', action_group,
-                             toggle_connection=self.toggled_multiplayer_scenario_selection, checkable=True)
+        a = widgets.create_action(icons.load_ui_icon('icon.lobby.multiplayer-game.svg'),
+                                  'Start or continue multiplayer scenario', action_group,
+                                  toggle_connection=self.toggled_multiplayer_scenario_selection, checkable=True)
         toolbar.addAction(a)
 
         self.layout.addWidget(toolbar, alignment=QtCore.Qt.AlignmentFlag.AlignTop)
@@ -235,7 +237,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
         """
         # noinspection PyCallByClass
         file_name = QtWidgets.QFileDialog.getOpenFileName(
-            self, 'Continue Single Player Scenario', constants.SCENARIO_FOLDER, 'Scenario Files (*.scenario)')[0]
+            self, 'Continue Single Player Scenario', paths.SCENARIO_FOLDER, 'Scenario Files (*.scenario)')[0]
         if file_name:
             self.single_player_scenario_selection_preview(messages.ScenarioPreviewRequest(file_name=file_name))
 

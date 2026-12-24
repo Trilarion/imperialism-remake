@@ -27,7 +27,9 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from imperialism_remake.base import constants
 from imperialism_remake.client.common.main_map import MainMap, _level_badge
 from imperialism_remake.client.graphics.mappers.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
+from imperialism_remake.client.shell import display
 from imperialism_remake.client.utils.scene_utils import outline_path, tile_edge
+from imperialism_remake.config import paths
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
@@ -36,7 +38,7 @@ from imperialism_remake.server.models.structure import Structure
 from imperialism_remake.server.models.structure_type import StructureType
 from imperialism_remake.server.server_scenario import ServerScenario
 
-T = constants.TILE_SIZE
+T = display.TILE_SIZE
 D = staggered_grid.TileDirections
 _OPPOSITE = {D.WEST: D.EAST, D.EAST: D.WEST, D.NORTH_WEST: D.SOUTH_EAST, D.SOUTH_EAST: D.NORTH_WEST,
              D.NORTH_EAST: D.SOUTH_WEST, D.SOUTH_WEST: D.NORTH_EAST}
@@ -137,12 +139,12 @@ def test_structure_without_upgrades_has_no_badge(qapp) -> None:
 
 
 def test_structure_graphics_keep_their_aspect_ratio(qapp) -> None:
-    rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
+    rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     mapper = StructureTypeToPixmapMapper(types.SimpleNamespace(rules=rules))
 
     for setting in rules.structure_settings:
         pixmap = mapper.get_pixmap_of_type(setting.id.value)
-        original = QtGui.QPixmap(constants.extend(constants.GRAPHICS_STRUCTURE_FOLDER, setting.texture_filename))
+        original = QtGui.QPixmap(paths.extend(paths.GRAPHICS_STRUCTURE_FOLDER, setting.texture_filename))
         assert max(pixmap.width(), pixmap.height()) == T
         assert pixmap.width() / pixmap.height() == pytest.approx(original.width() / original.height(), rel=0.05)
 

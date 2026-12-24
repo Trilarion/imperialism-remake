@@ -39,7 +39,7 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.base import constants
+    from imperialism_remake.config import paths
     from imperialism_remake.lib.common import json_files
     from imperialism_remake.server.models.scenario_rules import ScenarioRules
 
@@ -199,6 +199,6 @@ if __name__ == '__main__':
     })
 
     # save
-    file = constants.SCENARIO_RULESET_STANDARD_FILE
+    file = paths.SCENARIO_RULESET_STANDARD_FILE
     print('write to {}'.format(file))
     json_files.write_as_json(file, rules.model_dump(mode='json'))

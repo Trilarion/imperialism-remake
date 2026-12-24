@@ -107,10 +107,10 @@ def run() -> None:
     Raises:
         RuntimeError: Raised when a tile cannot be read or written.
     """
-    from imperialism_remake.base import constants
+    from imperialism_remake.config import paths
 
-    files = [constants.extend(constants.GRAPHICS_TERRAINS_FOLDER, name) for name in TERRAINS]
-    files += [constants.extend(constants.GRAPHICS_TERRAIN_RESOURCES_FOLDER, name) for name in RESOURCES]
+    files = [paths.extend(paths.GRAPHICS_TERRAINS_FOLDER, name) for name in TERRAINS]
+    files += [paths.extend(paths.GRAPHICS_TERRAIN_RESOURCES_FOLDER, name) for name in RESOURCES]
     images = {}
     for file_name in files:
         image = QtGui.QImage(file_name)

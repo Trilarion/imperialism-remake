@@ -26,6 +26,7 @@ import pathlib
 import time
 
 from imperialism_remake.base import constants
+from imperialism_remake.config import paths
 from imperialism_remake.server import messages
 from imperialism_remake.server.models import scenario_archive
 from imperialism_remake.server.server_network_client import ServerNetworkClient
@@ -124,7 +125,7 @@ class LobbyReceiver:
         return preview
 
 
-def scenario_core_titles(folder: str = constants.CORE_SCENARIO_FOLDER) -> list[tuple[str, str]]:
+def scenario_core_titles(folder: str = paths.CORE_SCENARIO_FOLDER) -> list[tuple[str, str]]:
     """
     Read the titles of all scenario files in a folder.
 
@@ -141,7 +142,7 @@ def scenario_core_titles(folder: str = constants.CORE_SCENARIO_FOLDER) -> list[t
     return sorted(scenarios)
 
 
-def core_scenario_file(scenario_id: str, folder: str = constants.CORE_SCENARIO_FOLDER) -> str:
+def core_scenario_file(scenario_id: str, folder: str = paths.CORE_SCENARIO_FOLDER) -> str:
     """
     Return the file of a scenario offered by the lobby.
 

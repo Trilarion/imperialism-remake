@@ -22,8 +22,9 @@ import logging
 
 from PySide6 import QtWidgets, QtGui
 
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
 from imperialism_remake.client.editor import name_input
+from imperialism_remake.client.shell import icons
 from imperialism_remake.lib.common import sequences
 from imperialism_remake.lib.gui import layouts, widgets
 
@@ -56,10 +57,10 @@ class NationPropertiesWidget(QtWidgets.QWidget):
 
         # toolbar
         toolbar = QtWidgets.QToolBar()
-        a = widgets.create_action(tools.load_ui_icon('icon.add.svg'), 'Add nation', toolbar, self.add_nation)
+        a = widgets.create_action(icons.load_ui_icon('icon.add.svg'), 'Add nation', toolbar, self.add_nation)
         toolbar.addAction(a)
-        self.remove_action = widgets.create_action(tools.load_ui_icon('icon.delete.svg'), 'Remove nation', toolbar,
-                                              self.remove_nation)
+        self.remove_action = widgets.create_action(icons.load_ui_icon('icon.delete.svg'), 'Remove nation', toolbar,
+                                                   self.remove_nation)
         toolbar.addAction(self.remove_action)
         widget_layout.addLayout(layouts.wrap_in_boxlayout(toolbar))
 
@@ -165,7 +166,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
 
         nation = self.nations[index]
         self.description_edit.setText(self.scenario.server_scenario.nation_property(nation,
-                                                                                    constants.NationProperty.DESCRIPTION))
+                                      constants.NationProperty.DESCRIPTION))
 
         # color
         color_name = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.COLOR)

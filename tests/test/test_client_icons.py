@@ -15,7 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests the user interface icons loaded by base/tools.
+Tests the user interface icons loaded by client/shell/icons.
 """
 
 import pathlib
@@ -23,10 +23,12 @@ import re
 
 import pytest
 
-from imperialism_remake.base import constants, tools
+from imperialism_remake.base import constants
+from imperialism_remake.client.shell import icons
+from imperialism_remake.config import paths
 
 SOURCE_FOLDER = pathlib.Path(constants.__file__).resolve().parents[1]
-UI_FOLDER = pathlib.Path(constants.GRAPHICS_UI_FOLDER)
+UI_FOLDER = pathlib.Path(paths.GRAPHICS_UI_FOLDER)
 ICON_REFERENCE = re.compile(r"(?:load_ui_icon|icon_provider)\('([^']+)'\)")
 
 
@@ -63,7 +65,7 @@ def test_svg_icon_renders(qapp, name: str) -> None:
     """
     Every SVG icon loads and renders, which needs the Qt SVG icon engine.
     """
-    icon = tools.load_ui_icon(name)
+    icon = icons.load_ui_icon(name)
     assert not icon.isNull()
     pixmap = icon.pixmap(32, 32)
     assert not pixmap.isNull()

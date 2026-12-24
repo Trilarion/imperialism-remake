@@ -29,6 +29,7 @@ from imperialism_remake.client.common.info_panel import InfoPanel
 from imperialism_remake.client.game.game_selected_object import GameSelectedObject
 from imperialism_remake.client.graphics.mappers.workforce_to_pixmap_mapper import WorkforceToTextureMapper
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
+from imperialism_remake.config import paths
 from imperialism_remake.lib.gui.blinking_animated_widget import BlinkingAnimatedWidget
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
@@ -50,7 +51,7 @@ def game(qtbot) -> types.SimpleNamespace:
     A selection with two standing workers of one nation on a 3 x 1 map of plains.
     """
     scenario_base = ServerScenarioBase()
-    scenario_base.rules = ScenarioRules.from_file(constants.SCENARIO_RULESET_STANDARD_FILE)
+    scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.nations[NATION] = {constants.NationProperty.PROVINCES: []}
     server_scenario = ServerScenario(scenario_base)
     server_scenario.create_empty_map(3, 1)

@@ -352,7 +352,7 @@ def test_blank_client_name_is_replaced(monkeypatch, option, name) -> None:
     network_client = NetworkClient(messages.TO_CLIENT)
     sent = []
     monkeypatch.setattr(network_client, 'send', lambda channel, action, content: sent.append((action, content)))
-    monkeypatch.setattr(client_network_connection.tools, 'get_option', lambda _: option)
+    monkeypatch.setattr(client_network_connection.options, 'get_option', lambda _: option)
 
     client_network_connection.ClientNetworkConnection(network_client).send_client_name()
 

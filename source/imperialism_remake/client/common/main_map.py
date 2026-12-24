@@ -24,8 +24,10 @@ import typing
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants
+from imperialism_remake.client.shell import display
 from imperialism_remake.client.utils import scene_utils
 from imperialism_remake.client.utils.scene_utils import outline_path, tile_edge
+from imperialism_remake.config import paths
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.lib.gui import graphics_items
@@ -150,8 +152,8 @@ class MainMap(QtWidgets.QGraphicsView):
         columns = self.scenario.server_scenario[constants.ScenarioProperty.MAP_COLUMNS]
         rows = self.scenario.server_scenario[constants.ScenarioProperty.MAP_ROWS]
 
-        width = (columns + 0.5) * constants.TILE_SIZE
-        height = rows * constants.TILE_SIZE
+        width = (columns + 0.5) * display.TILE_SIZE
+        height = rows * display.TILE_SIZE
         self.scene.setSceneRect(0, 0, width, height)
 
         self._fill_textures(columns, rows, self.scenario.get_terrain_type_to_pixmap_mapper(),
@@ -263,11 +265,11 @@ class MainMap(QtWidgets.QGraphicsView):
         brush = QtGui.QBrush(QtCore.Qt.GlobalColor.darkGray)
         for row in range(0, rows):
             if row % 2 == 0:
-                item = self.scene.addRect(columns * constants.TILE_SIZE, row * constants.TILE_SIZE,
-                                          constants.TILE_SIZE / 2,
-                                          constants.TILE_SIZE, pen=graphics_items.TRANSPARENT_PEN)
+                item = self.scene.addRect(columns * display.TILE_SIZE, row * display.TILE_SIZE,
+                                          display.TILE_SIZE / 2,
+                                          display.TILE_SIZE, pen=graphics_items.TRANSPARENT_PEN)
             else:
-                item = self.scene.addRect(0, row * constants.TILE_SIZE, constants.TILE_SIZE / 2, constants.TILE_SIZE,
+                item = self.scene.addRect(0, row * display.TILE_SIZE, display.TILE_SIZE / 2, display.TILE_SIZE,
                                           pen=graphics_items.TRANSPARENT_PEN)
             item.setBrush(brush)
             item.setZValue(1)
@@ -288,8 +290,8 @@ class MainMap(QtWidgets.QGraphicsView):
                 text = '({},{})'.format(column, row)
                 item = QtWidgets.QGraphicsSimpleTextItem(text)
                 item.setBrush(QtGui.QBrush(QtCore.Qt.GlobalColor.black))
-                item.setPos((sx + 0.5) * constants.TILE_SIZE - item.boundingRect().width() / 2,
-                            sy * constants.TILE_SIZE)
+                item.setPos((sx + 0.5) * display.TILE_SIZE - item.boundingRect().width() / 2,
+                            sy * display.TILE_SIZE)
                 item.setZValue(1001)
                 self.scene.addItem(item)
 
@@ -303,7 +305,7 @@ class MainMap(QtWidgets.QGraphicsView):
         self._towns = []
 
         # draw towns and names
-        city_pixmap = QtGui.QPixmap(constants.extend(constants.GRAPHICS_MAP_FOLDER, 'city.png'))
+        city_pixmap = QtGui.QPixmap(paths.extend(paths.GRAPHICS_MAP_FOLDER, 'city.png'))
         for nation in self.scenario.server_scenario.nations():
             # get all provinces of this nation
             provinces = self.scenario.server_scenario.provinces_of_nation(nation)
@@ -322,8 +324,8 @@ class MainMap(QtWidgets.QGraphicsView):
                 self._towns.append(item)
                 item.setPen(graphics_items.TRANSPARENT_PEN)
                 item.setBrush(QtGui.QBrush(QtCore.Qt.GlobalColor.darkRed))
-                x = (sx + 0.5) * constants.TILE_SIZE - item.boundingRect().width() / 2
-                y = (sy + 1) * constants.TILE_SIZE - item.boundingRect().height()
+                x = (sx + 0.5) * display.TILE_SIZE - item.boundingRect().width() / 2
+                y = (sy + 1) * display.TILE_SIZE - item.boundingRect().height()
                 item.setPos(x, y)
                 item.setZValue(6)
                 # display rounded rectangle below province name
@@ -409,8 +411,8 @@ class MainMap(QtWidgets.QGraphicsView):
             path = QtGui.QPainterPath()
             for index, tile in enumerate(river['tiles']):
                 sx, sy = scene_position(tile[0], tile[1])
-                x = (sx + 0.5) * constants.TILE_SIZE
-                y = (sy + 0.5) * constants.TILE_SIZE
+                x = (sx + 0.5) * display.TILE_SIZE
+                y = (sy + 0.5) * display.TILE_SIZE
                 if index == 0:
                     path.moveTo(x, y)
                 else:
@@ -466,8 +468,8 @@ class MainMap(QtWidgets.QGraphicsView):
         self._structures.append(scene_utils.put_pixmap_in_tile_center(self.scene, pixmap, sx, sy, 20))
         if structure.get_max_level() > 1:
             badge = _level_badge(structure.get_level())
-            badge.setPos((sx + 1) * constants.TILE_SIZE - _BADGE_SIZE - _BADGE_MARGIN,
-                         (sy + 1) * constants.TILE_SIZE - _BADGE_SIZE - _BADGE_MARGIN)
+            badge.setPos((sx + 1) * display.TILE_SIZE - _BADGE_SIZE - _BADGE_MARGIN,
+                         (sy + 1) * display.TILE_SIZE - _BADGE_SIZE - _BADGE_MARGIN)
             badge.setZValue(21)
             self.scene.addItem(badge)
             self._structures.append(badge)
@@ -487,13 +489,13 @@ class MainMap(QtWidgets.QGraphicsView):
 
         path = QtGui.QPainterPath()
         startx, starty = scene_position(start[1], start[0])
-        startx = (startx + 0.5) * constants.TILE_SIZE
-        starty = (starty + 0.5) * constants.TILE_SIZE
+        startx = (startx + 0.5) * display.TILE_SIZE
+        starty = (starty + 0.5) * display.TILE_SIZE
         path.moveTo(startx, starty)
 
         stopx, stopy = scene_position(stop[1], stop[0])
-        stopx = (stopx + 0.5) * constants.TILE_SIZE
-        stopy = (stopy + 0.5) * constants.TILE_SIZE
+        stopx = (stopx + 0.5) * display.TILE_SIZE
+        stopy = (stopy + 0.5) * display.TILE_SIZE
         path.lineTo(stopx, stopy)
 
         item = self.scene.addPath(path, pen=road_pen)
@@ -546,7 +548,7 @@ class MainMap(QtWidgets.QGraphicsView):
             row: Row of the tile.
         """
         x, y = scene_position(column, row)
-        self.centerOn((x + 0.5) * constants.TILE_SIZE, (y + 0.5) * constants.TILE_SIZE)
+        self.centerOn((x + 0.5) * display.TILE_SIZE, (y + 0.5) * display.TILE_SIZE)
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802
         """
@@ -557,7 +559,7 @@ class MainMap(QtWidgets.QGraphicsView):
         """
         if self.scenario.server_scenario is not None:
             # get mouse position in scene coordinates
-            scene_position = self.mapToScene(event.pos()) / constants.TILE_SIZE
+            scene_position = self.mapToScene(event.pos()) / display.TILE_SIZE
             column, row = self.scenario.server_scenario.map_position(scene_position.x(), scene_position.y())
 
             if column != self.current_column or row != self.current_row:

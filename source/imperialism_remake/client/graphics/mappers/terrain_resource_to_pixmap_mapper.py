@@ -20,8 +20,8 @@ Map terrain resource types to their graphics.
 
 import logging
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.graphics.mappers.terrain_to_pixmap_mapper import TerrainToPixmapMapper
+from imperialism_remake.config import paths
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ class TerrainResourceToPixmapMapper(TerrainToPixmapMapper):
         Args:
             server_scenario: Value used for server scenario.
         """
-        super().__init__(server_scenario.rules.terrain_resources_settings, constants.GRAPHICS_TERRAIN_RESOURCES_FOLDER)
+        super().__init__(server_scenario.rules.terrain_resources_settings, paths.GRAPHICS_TERRAIN_RESOURCES_FOLDER)
 
     def get_pixmap_of_type(self, resource_type: int):
         """

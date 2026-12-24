@@ -24,7 +24,7 @@ import os
 
 from PySide6 import QtCore
 
-from imperialism_remake.base import constants
+from imperialism_remake.config import user_directory
 from imperialism_remake.lib.common import logging_setup
 from imperialism_remake.server.server_manager import ServerManager
 
@@ -41,7 +41,7 @@ def log_config(debug: bool) -> dict:
     Returns:
         The configuration dictionary for logging.config.dictConfig.
     """
-    user_folder = constants.get_user_directory()
+    user_folder = user_directory.get_user_directory()
     return logging_setup.log_config(debug, os.path.join(user_folder, 'remake_server.log'),
                                     os.path.join(user_folder, 'remake_server_error.log'))
 
@@ -56,7 +56,7 @@ class ServerProcess(multiprocessing.Process):
         Initialize the instance.
 
         Args:
-            debug: Whether the server logs in debug mode (see switches.DEBUG_MODE, which the process does not share
+            debug: Whether the server logs in debug mode (from the command line, which the process does not share
                 because it is started with spawn).
         """
         # daemon: terminated with the client process, so a crashing client does not leave an orphaned server
