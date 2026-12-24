@@ -81,6 +81,8 @@ if __name__ == '__main__':
                                          'raw_resource_type': RawResourceType.COAL, 'invisible': True},
         TerrainResourceType.COTTON.value: {'name': 'Cotton', 'texture_filename': 'resource.cotton.outer.png',
                                            'raw_resource_type': RawResourceType.COTTON},
+        TerrainResourceType.FISH.value: {'name': 'Fish', 'texture_filename': 'resource.fish.png',
+                                         'raw_resource_type': RawResourceType.FISH},
         TerrainResourceType.FOREST.value: {'name': 'Forest', 'texture_filename': 'resource.forest.outer.png',
                                            'raw_resource_type': RawResourceType.WOOD},
         TerrainResourceType.GRAIN.value: {'name': 'Grain', 'texture_filename': 'resource.grain.outer.png',
