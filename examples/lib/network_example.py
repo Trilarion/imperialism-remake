@@ -114,7 +114,7 @@ def server_new_client(client) -> None:
         client: Value used for client.
     """
     global server_client
-    server_client = network.ExtendedTcpSocket(client)
+    server_client = tcp.ExtendedTcpSocket(client)
     server_client.received.connect(server_client_received)
     server_client.error.connect(print)
     log('server has new connection')
@@ -146,18 +146,18 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.lib import network
+    from imperialism_remake.lib.net import tcp
 
     app = QtCore.QCoreApplication([])
 
     # create client
-    client = network.ExtendedTcpSocket()
+    client = tcp.ExtendedTcpSocket()
     client.connected.connect(client_connected)
     client.disconnected.connect(client_disconnected)
     client.received.connect(client_received)
     client.error.connect(print)
 
-    server = network.ExtendedTcpServer()
+    server = tcp.ExtendedTcpServer()
     server.new_client.connect(server_new_client)
 
     # actions

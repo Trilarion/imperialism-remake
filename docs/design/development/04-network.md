@@ -11,11 +11,12 @@ The server listens on a port, each client is connected to the server by a connec
 Everything received over the network is untrusted. Messages are data only (JSON) and are validated before any
 game code sees them; Python objects are never deserialized from the network.
 
-- Transport (`lib/network.py`): each message is a JSON value, encoded as UTF-8 and compressed with zlib, sent as
+- Transport (`lib/net/tcp.py`): each message is a JSON value, encoded as UTF-8 and compressed with zlib, sent as
   one frame of a 4-byte big-endian length and the compressed bytes. A frame is processed only once it has arrived
   completely. Frames larger than 16 MiB, messages that decompress to more than 64 MiB and data that is not valid
   JSON close the connection.
-- Envelope (`base/network.py`): every message is a JSON object with `protocol_version`, `channel` and `action` (the
+- Envelope (`lib/net/messaging.py`, with the channels, actions and version of the game in
+  `base/network.py`): every message is a JSON object with `protocol_version`, `channel` and `action` (the
   names of the `constants.C` and `constants.M` members) and `content`. Increase `PROTOCOL_VERSION` for
   incompatible message changes; a message with another version closes the connection.
 - Content (`server/messages.py`): every action has one Pydantic content model per direction, registered in

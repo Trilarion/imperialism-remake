@@ -26,7 +26,7 @@ from functools import partial
 from PySide6 import QtCore, QtNetwork
 
 from imperialism_remake.base import constants
-from imperialism_remake.lib import network as lib_network
+from imperialism_remake.lib.net import tcp
 from imperialism_remake.server import messages
 from imperialism_remake.server.server_chat import ChatReceiver
 from imperialism_remake.server.server_game import GameReceiver
@@ -52,7 +52,7 @@ class ServerManager(QtCore.QObject):
         """
         super().__init__()
         logger.info("ServerManager started")
-        self.server = lib_network.ExtendedTcpServer()
+        self.server = tcp.ExtendedTcpServer()
         self.server.new_client.connect(self._new_client)
         #: the connected clients, shared with the receivers, therefore only changed in place
         self.server_clients = []

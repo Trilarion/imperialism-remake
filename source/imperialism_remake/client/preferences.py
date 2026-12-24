@@ -18,7 +18,6 @@
 Preferences Widget
 """
 
-import ipaddress
 import logging
 
 from PySide6 import QtCore, QtGui, QtNetwork, QtWidgets
@@ -27,6 +26,7 @@ from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio
 from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.lib import qt
+from imperialism_remake.lib.net import addresses
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -35,28 +35,6 @@ PUBLIC_ADDRESS_URL = 'https://api.ipify.org'
 
 #: milliseconds to wait for the public IP address
 PUBLIC_ADDRESS_TIMEOUT = 10000
-
-
-def _local_addresses() -> list[str]:
-    """
-    The IPv4 addresses of this computer in the local networks.
-
-    Returns:
-        The addresses of all network interfaces that are up and running, without loopback and link-local addresses,
-        sorted.
-    """
-    flags = QtNetwork.QNetworkInterface.InterfaceFlag
-    addresses = set()
-    for interface in QtNetwork.QNetworkInterface.allInterfaces():
-        interface_flags = interface.flags()
-        if not (interface_flags & flags.IsUp and interface_flags & flags.IsRunning) or interface_flags & flags.IsLoopBack:
-            continue
-        for entry in interface.addressEntries():
-            address = entry.ip()
-            if (address.protocol() == QtNetwork.QAbstractSocket.NetworkLayerProtocol.IPv4Protocol
-                    and not address.isLoopback() and not address.isLinkLocal()):
-                addresses.add(address.toString())
-    return sorted(addresses)
 
 
 class PreferencesWidget(QtWidgets.QWidget):
@@ -240,7 +218,7 @@ class PreferencesWidget(QtWidgets.QWidget):
 
         # local server group box
         layout = QtWidgets.QVBoxLayout()
-        local_addresses = _local_addresses()
+        local_addresses = addresses.local_addresses()
         layout.addWidget(QtWidgets.QLabel('Local IP addresses: {}'.format(', '.join(local_addresses) or 'unknown')))
         # public address, only looked up on request
         self._public_address_label = QtWidgets.QLabel('Public IP address: not looked up')
@@ -300,9 +278,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         """
         self._public_address_button.setEnabled(False)
         self._public_address_label.setText('Public IP address: looking up …')
-        request = QtNetwork.QNetworkRequest(QtCore.QUrl(PUBLIC_ADDRESS_URL))
-        request.setTransferTimeout(PUBLIC_ADDRESS_TIMEOUT)
-        reply = self._network_access.get(request)
+        reply = addresses.request_public_address(self._network_access, PUBLIC_ADDRESS_URL, PUBLIC_ADDRESS_TIMEOUT)
         reply.finished.connect(lambda: self._show_public_address(reply))
 
     def _show_public_address(self, reply: QtNetwork.QNetworkReply) -> None:
@@ -312,15 +288,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         Args:
             reply: The finished reply of the service.
         """
-        address = 'unknown'
-        if reply.error() == QtNetwork.QNetworkReply.NetworkError.NoError:
-            text = bytes(reply.readAll().data()).decode('ascii', errors='replace').strip()
-            try:
-                address = str(ipaddress.ip_address(text))
-            except ValueError:
-                logger.warning('public IP address service answered with no address: %.100r', text)
-        else:
-            logger.warning('public IP address not found: %s', reply.errorString())
+        address = addresses.public_address(reply) or 'unknown'
         reply.deleteLater()
         self._public_address_label.setText('Public IP address: {}'.format(address))
         self._public_address_button.setEnabled(True)

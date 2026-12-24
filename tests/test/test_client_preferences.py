@@ -23,6 +23,7 @@ from PySide6 import QtCore, QtMultimedia, QtNetwork, QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio, preferences
+from imperialism_remake.lib.net import addresses
 
 
 class _Reply:
@@ -123,10 +124,10 @@ def test_local_addresses_are_shown(open_preferences, monkeypatch) -> None:
     """
     The local IP addresses are shown, or unknown if there are none.
     """
-    monkeypatch.setattr(preferences, '_local_addresses', lambda: ['192.168.1.5', '10.0.0.2'])
+    monkeypatch.setattr(addresses, 'local_addresses', lambda: ['192.168.1.5', '10.0.0.2'])
     assert 'Local IP addresses: 192.168.1.5, 10.0.0.2' in open_preferences()
 
-    monkeypatch.setattr(preferences, '_local_addresses', lambda: [])
+    monkeypatch.setattr(addresses, 'local_addresses', lambda: [])
     assert 'Local IP addresses: unknown' in open_preferences()
 
 
@@ -134,7 +135,7 @@ def test_local_addresses_are_reachable_from_others() -> None:
     """
     Loopback and link-local addresses, which other computers cannot reach, are left out.
     """
-    for address in preferences._local_addresses():
+    for address in addresses.local_addresses():
         assert not address.startswith(('127.', '169.254.'))
 
 

@@ -32,6 +32,7 @@ PACKAGE_FOLDER = SOURCE_FOLDER / ROOT_PACKAGE
 ALLOWED_IMPORTS: dict[str, set[str]] = {
     'lib': set(),
     'lib.common': set(),
+    'lib.net': {'lib.common'},
     'version': set(),
     'base': {'lib', 'version'},
     'server': {'base', 'lib'},
@@ -42,6 +43,7 @@ ALLOWED_IMPORTS: dict[str, set[str]] = {
 #: every package that may use only some of the PySide6 modules, the others may use all of them
 ALLOWED_QT_MODULES: dict[str, set[str]] = {
     'lib.common': set(),
+    'lib.net': {'QtCore', 'QtNetwork'},
     'version': set(),
     'server': {'QtCore', 'QtNetwork'},
 }

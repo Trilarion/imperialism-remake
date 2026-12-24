@@ -27,7 +27,7 @@ from PySide6 import QtNetwork
 
 from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
-from imperialism_remake.lib import network as lib_network
+from imperialism_remake.lib.net import tcp
 from imperialism_remake.server import messages
 
 
@@ -36,10 +36,10 @@ def server(qapp):
     """
     Start a local server on a free port and collect the sockets of accepted clients.
     """
-    tcp_server = lib_network.ExtendedTcpServer()
+    tcp_server = tcp.ExtendedTcpServer()
     tcp_server.start(0)
     tcp_server.accepted = []
-    tcp_server.new_client.connect(lambda socket: tcp_server.accepted.append(lib_network.ExtendedTcpSocket(socket)))
+    tcp_server.new_client.connect(lambda socket: tcp_server.accepted.append(tcp.ExtendedTcpSocket(socket)))
     yield tcp_server
     for accepted in tcp_server.accepted:
         accepted.disconnect_from_host()
@@ -54,7 +54,7 @@ def test_connecting_while_connected_raises(qtbot, server) -> None:
     """
     Connecting again is refused and leaves the existing connection usable; after disconnecting it is possible.
     """
-    client = lib_network.ExtendedTcpSocket()
+    client = tcp.ExtendedTcpSocket()
     client.connect_to_host(_port(server))
     qtbot.waitUntil(lambda: len(server.accepted) == 1)
     received = []
@@ -77,7 +77,7 @@ def test_flush_delivers_pending_message(qtbot, server) -> None:
     """
     A message sent and flushed arrives completely on the server side.
     """
-    client = lib_network.ExtendedTcpSocket()
+    client = tcp.ExtendedTcpSocket()
     client.connect_to_host(_port(server))
     qtbot.waitUntil(lambda: len(server.accepted) == 1)
     received = []
@@ -94,14 +94,14 @@ def test_flush_without_pending_data_returns_true(qapp) -> None:
     """
     Flushing an unconnected socket with nothing to write succeeds immediately.
     """
-    assert lib_network.ExtendedTcpSocket().flush() is True
+    assert tcp.ExtendedTcpSocket().flush() is True
 
 
 def test_connected_sockets_can_be_discarded(qtbot, server) -> None:
     """
     Both ends of a connection can be deleted without disconnecting first; this used to crash the interpreter.
     """
-    client = lib_network.ExtendedTcpSocket()
+    client = tcp.ExtendedTcpSocket()
     client.connect_to_host(_port(server))
     qtbot.waitUntil(lambda: len(server.accepted) == 1)
     disconnected = []
@@ -145,17 +145,17 @@ def _frame(payload: bytes) -> bytes:
     return len(payload).to_bytes(4, 'big') + payload
 
 
-def _connected_raw_client(qtbot, server) -> lib_network.ExtendedTcpSocket:
+def _connected_raw_client(qtbot, server) -> tcp.ExtendedTcpSocket:
     """
     A client connected to the server fixture, whose socket is used to write raw bytes.
     """
-    client = lib_network.ExtendedTcpSocket()
+    client = tcp.ExtendedTcpSocket()
     client.connect_to_host(_port(server))
     qtbot.waitUntil(lambda: len(server.accepted) == 1)
     return client
 
 
-def _write(client: lib_network.ExtendedTcpSocket, data: bytes) -> None:
+def _write(client: tcp.ExtendedTcpSocket, data: bytes) -> None:
     """
     Write raw bytes and wait until they are sent.
     """
@@ -185,8 +185,8 @@ def test_message_split_over_several_deliveries_is_received_once(qtbot, server) -
 
 
 @pytest.mark.parametrize('data', [
-    (lib_network.MAX_MESSAGE_SIZE + 1).to_bytes(4, 'big'),
-    _frame(zlib.compress(b' ' * (lib_network.MAX_UNCOMPRESSED_SIZE + 1))),
+    (tcp.MAX_MESSAGE_SIZE + 1).to_bytes(4, 'big'),
+    _frame(zlib.compress(b' ' * (tcp.MAX_UNCOMPRESSED_SIZE + 1))),
     _frame(b'not compressed'),
     _frame(zlib.compress(b'{not json')),
     _frame(zlib.compress(b'[1]') + b'trailing'),
