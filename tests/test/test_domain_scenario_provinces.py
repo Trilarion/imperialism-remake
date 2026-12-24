@@ -262,6 +262,25 @@ def test_absent_scenario_properties_have_defaults(scenario) -> None:
     assert record.to_runtime() == properties
 
 
+def test_new_scenario_has_empty_maps() -> None:
+    """
+    Before a map is created there are no roads and structures, also not on a tile.
+    """
+    scenario = Scenario(ScenarioData())
+
+    assert scenario.get_roads() == []
+    assert scenario.get_structures() == {}
+    assert scenario.get_structures_at(0, 0) is None
+
+
+def test_mistyped_map_is_an_error(scenario) -> None:
+    """
+    The maps have only the attributes of their class.
+    """
+    with pytest.raises(AttributeError):
+        scenario.get_scenario_base().maps.road = []
+
+
 def test_mistyped_property_is_an_error(scenario) -> None:
     """
     The properties have only the attributes of their class.

@@ -26,7 +26,7 @@ import pytest
 
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.nation_asset import NationAsset
-from imperialism_remake.domain.scenario_data import Province, River, ScenarioProperties
+from imperialism_remake.domain.scenario_data import Province, River, ScenarioMaps, ScenarioProperties
 
 TOOL = pathlib.Path(__file__).resolve().parents[2] / 'tools' / 'convert_pickled_scenarios.py'
 
@@ -81,6 +81,18 @@ def test_properties_are_converted(converter) -> None:
                                                   keys.RIVERS: [{'name': 'Rhine', 'tiles': [[1, 2]]}]})
 
     assert properties == ScenarioProperties(title='Old', rules_file='standard.rules', rivers=[River('Rhine', [[1, 2]])])
+
+
+def test_maps_are_converted(converter) -> None:
+    """
+    The keys become attributes, roads and structures can be absent, unknown maps are an error.
+    """
+    road = ((0, 0), (0, 1))
+
+    assert converter._convert_maps({'terrain': [1, 2], 'resource': [0, 3]}) == ScenarioMaps([1, 2], [0, 3])
+    assert converter._convert_maps({'terrain': [], 'resource': [], 'road': [road]}) == ScenarioMaps(roads=[road])
+    with pytest.raises(ValueError, match='Unknown maps'):
+        converter._convert_maps({'terrain': [], 'resource': [], 'height': []})
 
 
 def test_province_is_converted(converter) -> None:

@@ -36,6 +36,7 @@ from imperialism_remake.domain.scenario_data import (
     Province,
     River,
     ScenarioData,
+    ScenarioMaps,
     ScenarioProperties,
     default_nation_name,
     default_province_name,
@@ -155,11 +156,7 @@ class Scenario:
         self.properties.map_columns = columns
         self.properties.map_rows = rows
         number_tiles = columns * rows
-        self._scenario_base.maps[ScenarioData.TERRAIN] = [0] * number_tiles
-        self._scenario_base.maps[ScenarioData.RESOURCE] = [0] * number_tiles
-
-        self._scenario_base.maps[ScenarioData.ROAD] = []
-        self._scenario_base.maps[ScenarioData.STRUCTURE] = {}
+        self._scenario_base.maps = ScenarioMaps(terrain=[0] * number_tiles, resource=[0] * number_tiles)
 
     def add_river(self, name: str, tiles: list[list[int]]) -> None:
         """
@@ -194,7 +191,7 @@ class Scenario:
             stop: Ending tile (row, column).
         """
         start, stop = tuple(start), tuple(stop)
-        roads = self._scenario_base.maps[ScenarioData.ROAD]
+        roads = self._scenario_base.maps.roads
         if (start, stop) not in roads and (stop, start) not in roads:
             logger.debug('add_road section start:%s, stop:%s', start, stop)
             roads.append((start, stop))
@@ -213,7 +210,7 @@ class Scenario:
             Whether a section was removed.
         """
         start, stop = tuple(start), tuple(stop)
-        roads = self._scenario_base.maps[ScenarioData.ROAD]
+        roads = self._scenario_base.maps.roads
         for section in ((start, stop), (stop, start)):
             if section in roads:
                 roads.remove(section)
@@ -233,7 +230,7 @@ class Scenario:
             Whether the section exists.
         """
         start, stop = tuple(start), tuple(stop)
-        roads = self._scenario_base.maps[ScenarioData.ROAD]
+        roads = self._scenario_base.maps.roads
         return (start, stop) in roads or (stop, start) in roads
 
     def is_on_road(self, row: int, column: int) -> bool:
@@ -248,7 +245,7 @@ class Scenario:
             Whether the tile is on a road.
         """
         tile = (row, column)
-        return any(tile in section for section in self._scenario_base.maps[ScenarioData.ROAD])
+        return any(tile in section for section in self._scenario_base.maps.roads)
 
     def get_roads(self) -> list[tuple[tuple[int, int], tuple[int, int]]]:
         """
@@ -257,7 +254,7 @@ class Scenario:
         Returns:
             Road sections, each a pair of tiles (row, column).
         """
-        return self._scenario_base.maps[ScenarioData.ROAD]
+        return self._scenario_base.maps.roads
 
     def add_structure(self, row: int, col: int, structure: Structure) -> None:
         """
@@ -269,12 +266,7 @@ class Scenario:
             structure: Value used for structure.
         """
         logger.debug('add_structure r:%s, c:%s', row, col)
-        if row not in self._scenario_base.maps[ScenarioData.STRUCTURE]:
-            self._scenario_base.maps[ScenarioData.STRUCTURE][row] = {}
-        if col not in self._scenario_base.maps[ScenarioData.STRUCTURE][row]:
-            self._scenario_base.maps[ScenarioData.STRUCTURE][row][col] = []
-
-        self._scenario_base.maps[ScenarioData.STRUCTURE][row][col].append(structure)
+        self._scenario_base.maps.structures.setdefault(row, {}).setdefault(col, []).append(structure)
 
     def get_structures_at(self, row: int, col: int) -> list[Structure] | None:
         """
@@ -287,12 +279,7 @@ class Scenario:
         Returns:
             Structures at the coordinate, or ``None`` if it has no entry.
         """
-        if row not in self._scenario_base.maps[ScenarioData.STRUCTURE]:
-            return None
-        if col not in self._scenario_base.maps[ScenarioData.STRUCTURE][row]:
-            return None
-
-        return self._scenario_base.maps[ScenarioData.STRUCTURE][row][col]
+        return self._scenario_base.maps.structures.get(row, {}).get(col)
 
     def get_structures(self) -> dict[int, dict[int, list[Structure]]]:
         """
@@ -301,7 +288,7 @@ class Scenario:
         Returns:
             Structure lists indexed by tile row and column.
         """
-        return self._scenario_base.maps[ScenarioData.STRUCTURE]
+        return self._scenario_base.maps.structures
 
     def get_nation_asset(self, nation) -> NationAsset:
         """
@@ -339,7 +326,7 @@ class Scenario:
         """
         logger.debug('set_terrain_at column:%s, row:%s, terrain:%s', column, row, terrain)
 
-        self._scenario_base.maps[ScenarioData.TERRAIN][self._map_index(column, row)] = terrain
+        self._scenario_base.maps.terrain[self._map_index(column, row)] = terrain
 
     def terrain_at(self, column, row):
         """
@@ -352,7 +339,7 @@ class Scenario:
         Returns:
             Terrain value
         """
-        return self._scenario_base.maps[ScenarioData.TERRAIN][self._map_index(column, row)]
+        return self._scenario_base.maps.terrain[self._map_index(column, row)]
 
     def is_land_at(self, column, row) -> bool:
         """
@@ -379,7 +366,7 @@ class Scenario:
             resource: Resource value
         """
         logger.debug('set_resource_at column:%s, row:%s, resource:%s', column, row, resource)
-        self._scenario_base.maps[ScenarioData.RESOURCE][self._map_index(column, row)] = resource
+        self._scenario_base.maps.resource[self._map_index(column, row)] = resource
 
     def terrain_resource_at(self, column, row):
         """
@@ -392,7 +379,7 @@ class Scenario:
         Returns:
             Resource value
         """
-        return self._scenario_base.maps[ScenarioData.RESOURCE][self._map_index(column, row)]
+        return self._scenario_base.maps.resource[self._map_index(column, row)]
 
     def get_raw_resource_type(self, row, column) -> RawResourceType | None:
         """

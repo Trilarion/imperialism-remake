@@ -52,8 +52,6 @@ def load_scenario(file_path: str, rules_folder: str) -> Scenario:
     archive = ScenarioArchive.read(file_path)
     archive.check_consistency()
     properties, maps, provinces, nations = archive.to_runtime()
-    maps.setdefault(ScenarioData.ROAD, [])
-    maps.setdefault(ScenarioData.STRUCTURE, {})
     scenario = Scenario(ScenarioData(properties=properties, maps=maps, provinces=provinces, nations=nations))
     # files saved after their player nation was removed can still name it
     scenario.forget_unknown_player_nation()

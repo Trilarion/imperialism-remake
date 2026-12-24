@@ -95,6 +95,10 @@ class NationProperty(auto_enum.AutoNumberedEnum):
 _FORMER_CLASSES = {former.__name__: former for former in (ScenarioProperty, ProvinceProperty, NationProperty)}
 
 
+#: attributes of the maps by their keys in the pickles
+_MAPS = {'terrain': 'terrain', 'resource': 'resource', 'road': 'roads', 'structure': 'structures'}
+
+
 class _Unpickler(pickle.Unpickler):
     """
     Finds the classes of the game at their current location. Pickles name the module that contained a class when they
@@ -171,6 +175,25 @@ def _convert_properties(legacy: dict) -> scenario_data.ScenarioProperties:
     attributes = _attributes(legacy, ScenarioProperty)
     rivers = [scenario_data.River(**river) for river in attributes.pop('rivers', [])]
     return scenario_data.ScenarioProperties(rivers=rivers, rules_file=attributes.pop('rules', None), **attributes)
+
+
+def _convert_maps(legacy: dict) -> scenario_data.ScenarioMaps:
+    """
+    Convert the maps.
+
+    Args:
+        legacy: The unpickled maps, which can lack the roads and structures.
+
+    Returns:
+        The maps.
+
+    Raises:
+        ValueError: If there is an unknown map.
+    """
+    unknown = set(legacy) - set(_MAPS)
+    if unknown:
+        raise ValueError('Unknown maps {}.'.format(sorted(unknown)))
+    return scenario_data.ScenarioMaps(**{_MAPS[key]: value for key, value in legacy.items()})
 
 
 def _convert_province(province_id: int, legacy: dict) -> scenario_data.Province:
@@ -257,6 +280,7 @@ def convert(input_file: pathlib.Path, output_file: pathlib.Path) -> None:
         nations = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_NATIONS))
 
     properties = _convert_properties(properties)
+    maps = _convert_maps(maps)
     provinces = {province_id: _convert_province(province_id, province) for province_id, province in provinces.items()}
     nations = {nation_id: _convert_nation(nation_id, nation) for nation_id, nation in nations.items()}
 

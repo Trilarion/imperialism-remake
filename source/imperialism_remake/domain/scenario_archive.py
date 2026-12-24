@@ -19,7 +19,7 @@ Pydantic schemas for the JSON members of a zipped scenario archive and their con
 of ScenarioData.
 
 A scenario archive is a zip file with four JSON members (properties, maps, provinces, nations). The runtime data are
-a ScenarioProperties object and the Province and Nation objects, with NationAsset, Workforce and
+ScenarioProperties and ScenarioMaps objects and the Province and Nation objects, with NationAsset, Workforce and
 Structure objects inside. Enum values are stored as numbers, like in the rules file.
 """
 
@@ -50,12 +50,6 @@ SCENARIO_FILE_MAPS = 'maps'
 SCENARIO_FILE_PROVINCES = 'provinces'
 #: name of nations file in a zipped scenario file
 SCENARIO_FILE_NATIONS = 'nations'
-
-#: names of the map entries in ScenarioData.maps (same values as the ScenarioData constants)
-_MAP_TERRAIN = 'terrain'
-_MAP_RESOURCE = 'resource'
-_MAP_ROAD = 'road'
-_MAP_STRUCTURE = 'structure'
 
 Position = tuple[int, int]
 
@@ -183,38 +177,34 @@ class MapsRecord(_Record):
     structures: list[StructureRecord] = []
 
     @classmethod
-    def from_runtime(cls, maps: dict) -> 'MapsRecord':
+    def from_runtime(cls, maps: scenario_data.ScenarioMaps) -> 'MapsRecord':
         """
         Convert the runtime maps.
 
         Args:
-            maps: Maps as in ScenarioData.maps.
+            maps: The maps.
 
         Returns:
             The record.
         """
-        unknown = set(maps) - {_MAP_TERRAIN, _MAP_RESOURCE, _MAP_ROAD, _MAP_STRUCTURE}
-        if unknown:
-            raise ValueError('Unknown maps {}.'.format(sorted(unknown)))
         structures = [StructureRecord.from_runtime(structure)
-                      for row in maps.get(_MAP_STRUCTURE, {}).values()
+                      for row in maps.structures.values()
                       for column in row.values()
                       for structure in column]
-        return cls(terrain=maps[_MAP_TERRAIN], resource=maps[_MAP_RESOURCE], roads=maps.get(_MAP_ROAD, []),
-                   structures=structures)
+        return cls(terrain=maps.terrain, resource=maps.resource, roads=maps.roads, structures=structures)
 
-    def to_runtime(self) -> dict:
+    def to_runtime(self) -> scenario_data.ScenarioMaps:
         """
         Convert to the runtime maps.
 
         Returns:
-            Maps as in ScenarioData.maps, structures keyed by row and column.
+            The maps.
         """
         structures = {}
         for record in self.structures:
             structures.setdefault(record.row, {}).setdefault(record.column, []).append(record.to_runtime())
-        return {_MAP_TERRAIN: list(self.terrain), _MAP_RESOURCE: list(self.resource), _MAP_ROAD: list(self.roads),
-                _MAP_STRUCTURE: structures}
+        return scenario_data.ScenarioMaps(terrain=list(self.terrain), resource=list(self.resource),
+                                          roads=list(self.roads), structures=structures)
 
 
 class ProvinceRecord(_Record):
@@ -454,14 +444,14 @@ class ScenarioArchive(_Record):
     nations: list[NationRecord]
 
     @classmethod
-    def from_runtime(cls, properties: scenario_data.ScenarioProperties, maps: dict, provinces: dict,
-                     nations: dict) -> 'ScenarioArchive':
+    def from_runtime(cls, properties: scenario_data.ScenarioProperties, maps: scenario_data.ScenarioMaps,
+                     provinces: dict, nations: dict) -> 'ScenarioArchive':
         """
         Convert the runtime data of a scenario.
 
         Args:
             properties: The general properties.
-            maps: Maps as in ScenarioData.maps.
+            maps: The maps.
             provinces: Provinces by id.
             nations: Nations by id.
 
@@ -473,7 +463,7 @@ class ScenarioArchive(_Record):
                    provinces=[ProvinceRecord.from_runtime(key, value) for key, value in sorted(provinces.items())],
                    nations=[NationRecord.from_runtime(key, value) for key, value in sorted(nations.items())])
 
-    def to_runtime(self) -> tuple[scenario_data.ScenarioProperties, dict, dict, dict]:
+    def to_runtime(self) -> tuple[scenario_data.ScenarioProperties, scenario_data.ScenarioMaps, dict, dict]:
         """
         Convert to the runtime data of a scenario.
 
@@ -497,7 +487,7 @@ class ScenarioArchive(_Record):
         columns, rows = self.properties.map_columns, self.properties.map_rows
         if columns is None or rows is None or columns < 1 or rows < 1:
             raise ValueError('Invalid map size {} x {}.'.format(columns, rows))
-        for name, tiles in ((_MAP_TERRAIN, self.maps.terrain), (_MAP_RESOURCE, self.maps.resource)):
+        for name, tiles in (('terrain', self.maps.terrain), ('resource', self.maps.resource)):
             if len(tiles) != columns * rows:
                 raise ValueError('Map {} has {} tiles, expected {}.'.format(name, len(tiles), columns * rows))
 
