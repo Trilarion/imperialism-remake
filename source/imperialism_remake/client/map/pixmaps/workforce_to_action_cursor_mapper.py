@@ -32,19 +32,19 @@ class WorkforceToActionCursorMapper:
     """
     Represent workforce to action cursor mapper.
     """
-    def __init__(self, server_scenario) -> None:
+    def __init__(self, scenario) -> None:
         """
         Initialize the instance.
 
         Args:
-            server_scenario: Value used for server scenario.
+            scenario: Value used for scenario.
         """
         super().__init__()
 
         self._cursors = {}
         self._cursor_not_allowed = {}
 
-        for setting in server_scenario.rules.workforce_action_cursors:
+        for setting in scenario.rules.workforce_action_cursors:
             workforce_type = setting.id.value
             self._cursors[workforce_type] = {
                 WorkforceAction.MOVE: self._load_cursor(setting.workforce_action_cursor_move),

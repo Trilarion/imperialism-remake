@@ -74,9 +74,8 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         self.nation_combobox = QtWidgets.QComboBox()
         self.nation_combobox.setFixedWidth(200)
         self.nation_combobox.setPlaceholderText('None')
-        server_scenario = self.scenario.server_scenario
-        nations = [(server_scenario.nation_property(nation, enums.NationProperty.NAME), nation)
-                   for nation in server_scenario.nations()]
+        nations = [(self.scenario.scenario.nation_property(nation, enums.NationProperty.NAME), nation)
+                   for nation in self.scenario.scenario.nations()]
         for name, nation in sorted(nations):  # by first element, which is the name
             self.nation_combobox.addItem(name, nation)
         # only emitted for user input, not if a province is selected
@@ -104,10 +103,10 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         logger.debug('reset_content')
 
         # get all province ids
-        provinces = self.scenario.server_scenario.provinces()
+        provinces = self.scenario.scenario.provinces()
         # get names for all provinces
         name_of_province = [
-            (self.scenario.server_scenario.province_property(province, enums.ProvinceProperty.NAME), province)
+            (self.scenario.scenario.province_property(province, enums.ProvinceProperty.NAME), province)
             for province in provinces]
         if name_of_province:
             name_of_province = sorted(name_of_province)  # by first element, which is the name
@@ -131,7 +130,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         self.nation_combobox.setEnabled(index >= 0)
         nation = None
         if index >= 0:
-            nation = self.scenario.server_scenario.nation_of_province(self.provinces[index])
+            nation = self.scenario.scenario.nation_of_province(self.provinces[index])
         self.nation_combobox.setCurrentIndex(-1 if nation is None else self.nation_combobox.findData(nation))
 
     def nation_chosen(self, index: int) -> None:
@@ -142,7 +141,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
             index: Position in the list of nations.
         """
         province = self.provinces[self.provinces_combobox.currentIndex()]
-        self.scenario.server_scenario.transfer_province_to_nation(province, self.nation_combobox.itemData(index))
+        self.scenario.scenario.transfer_province_to_nation(province, self.nation_combobox.itemData(index))
 
     def add_province(self) -> None:
         """
@@ -150,13 +149,13 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         """
         logger.debug('add_province')
 
-        server_scenario = self.scenario.server_scenario
-        existing_names = [server_scenario.province_property(province, enums.ProvinceProperty.NAME)
-                          for province in server_scenario.provinces()]
+        scenario = self.scenario.scenario
+        existing_names = [scenario.province_property(province, enums.ProvinceProperty.NAME)
+                          for province in scenario.provinces()]
         name = name_input.ask_for_new_name(self, 'Add Province', existing_names)
         if name is not None:
-            province = server_scenario.add_province()
-            server_scenario.set_province_property(province, enums.ProvinceProperty.NAME, name)
+            province = scenario.add_province()
+            scenario.set_province_property(province, enums.ProvinceProperty.NAME, name)
 
             # reset content
             self.reset_content()
@@ -175,7 +174,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
                                                 QtWidgets.QMessageBox.StandardButton.Yes)
         if answer == QtWidgets.QMessageBox.StandardButton.Yes:
             province = self.provinces[index]
-            self.scenario.server_scenario.remove_province(province)  # there is no going back on this one
+            self.scenario.scenario.remove_province(province)  # there is no going back on this one
 
             # reset content
             self.reset_content()

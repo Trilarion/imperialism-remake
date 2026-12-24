@@ -66,12 +66,12 @@ class EditorMainMap(MainMap):
         logger.debug('contextMenuEvent event.pos:%s', event.pos())
 
         # if there is no scenario existing, don't process the context click
-        if not self.scenario.server_scenario:
+        if not self.scenario.scenario:
             return
 
         # get mouse position in scene coordinates
         scene_position = self.mapToScene(event.pos()) / display.TILE_SIZE
-        column, row = self.scenario.server_scenario.map_position(scene_position.x(), scene_position.y())
+        column, row = self.scenario.scenario.map_position(scene_position.x(), scene_position.y())
         if column < 0:
             # outside the map
             return
@@ -96,7 +96,7 @@ class EditorMainMap(MainMap):
                                   partial(self.change_terrain.emit, column, row))
         menu.addAction(a)
 
-        terrain_type = self.scenario.server_scenario.terrain_at(column, row)
+        terrain_type = self.scenario.scenario.terrain_at(column, row)
         if terrain_type != TerrainType.SEA.value:
             self._add_menu_item_set_resource(column, menu, row)
 
@@ -127,7 +127,7 @@ class EditorMainMap(MainMap):
             menu: The menu.
             row: Row of the tile.
         """
-        has_fish = editing.has_fish(self.scenario.server_scenario, column, row)
+        has_fish = editing.has_fish(self.scenario.scenario, column, row)
         a = widgets.create_action(icons.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                                   'Remove fish' if has_fish else 'Add fish', self,
                                   partial(self._set_fish_event, column, row, not has_fish))
@@ -142,7 +142,7 @@ class EditorMainMap(MainMap):
             row: Row of the tile.
             has_fish: Whether the tile has fish afterwards.
         """
-        scenario = self.scenario.server_scenario
+        scenario = self.scenario.scenario
         editing.set_fish(scenario, column, row, has_fish)
 
         # the sea covers the fish that was there
@@ -158,7 +158,7 @@ class EditorMainMap(MainMap):
             column: Column of the tile.
             row: Row of the tile.
         """
-        if editing.has_fish(self.scenario.server_scenario, column, row):
+        if editing.has_fish(self.scenario.scenario, column, row):
             self.fill_texture(column, row, self.scenario.get_terrain_resource_to_pixmap_mapper(),
                               TerrainResourceType.FISH.value)
 
@@ -173,10 +173,10 @@ class EditorMainMap(MainMap):
         """
         on_workforce = None
 
-        selected_nation = self.scenario.server_scenario.nation_at(row, column)
+        selected_nation = self.scenario.scenario.nation_at(row, column)
         if selected_nation is None:
             return
-        workforces = self.scenario.server_scenario.get_nation_asset(selected_nation).get_workforces()
+        workforces = self.scenario.scenario.get_nation_asset(selected_nation).get_workforces()
 
         for id, w in workforces.items():
             if w.get_current_position() == (row, column):
@@ -206,18 +206,18 @@ class EditorMainMap(MainMap):
             menu: The context menu.
             row: Row of the tile.
         """
-        server_scenario = self.scenario.server_scenario
+        scenario = self.scenario.scenario
         for direction in staggered_grid.TileDirections:
-            neighbor = server_scenario.neighbor_position(column, row, direction)
+            neighbor = scenario.neighbor_position(column, row, direction)
             if neighbor is None:
                 continue
             name = direction.name.lower().replace('_', '-')
-            if server_scenario.has_road((row, column), (neighbor[1], neighbor[0])):
+            if scenario.has_road((row, column), (neighbor[1], neighbor[0])):
                 a = widgets.create_action(icons.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                                           'Remove road to ' + name, self,
                                           partial(self._remove_road_event, column, row, neighbor))
                 menu.addAction(a)
-            elif editing.can_connect_road(server_scenario, *neighbor):
+            elif editing.can_connect_road(scenario, *neighbor):
                 a = widgets.create_action(icons.load_ui_icon('icon.editor.change_terrain_resource.svg'),
                                           'Connect road to ' + name, self,
                                           partial(self._connect_road_event, column, row, neighbor))
@@ -232,7 +232,7 @@ class EditorMainMap(MainMap):
             row: Row of the tile.
             neighbor: The neighbored tile [column, row].
         """
-        self.scenario.server_scenario.add_road((row, column), (neighbor[1], neighbor[0]))
+        self.scenario.scenario.add_road((row, column), (neighbor[1], neighbor[0]))
         self._draw_roads()
 
     def _remove_road_event(self, column, row, neighbor) -> None:
@@ -244,7 +244,7 @@ class EditorMainMap(MainMap):
             row: Row of the tile.
             neighbor: The neighbored tile [column, row].
         """
-        self.scenario.server_scenario.remove_road((row, column), (neighbor[1], neighbor[0]))
+        self.scenario.scenario.remove_road((row, column), (neighbor[1], neighbor[0]))
         self._draw_roads()
 
     def _add_menu_item_river(self, column, menu, row) -> None:
@@ -256,7 +256,7 @@ class EditorMainMap(MainMap):
             menu: The context menu.
             row: Row of the tile.
         """
-        scenario = self.scenario.server_scenario
+        scenario = self.scenario.scenario
         if (river := editing.river_starting_at(scenario, column, row)) is not None:
             text, change = 'Remove river', partial(editing.shorten_river, river)
         elif (river := editing.river_to_extend(scenario, column, row)) is not None:
@@ -306,7 +306,7 @@ class EditorMainMap(MainMap):
         Returns:
             Result produced by this operation.
         """
-        nation = self.scenario.server_scenario.nation_at(row, column)
+        nation = self.scenario.scenario.nation_at(row, column)
         if nation is not None:
             a = widgets.create_action(icons.load_ui_icon('icon.editor.nation_info.svg'), 'Nation info', self,
                                       partial(self.nation_info.emit, nation))
@@ -325,7 +325,7 @@ class EditorMainMap(MainMap):
         Returns:
             Result produced by this operation.
         """
-        province = self.scenario.server_scenario.province_at(column, row)
+        province = self.scenario.scenario.province_at(column, row)
         if province is not None:
             a = widgets.create_action(icons.load_ui_icon('icon.editor.province_info.svg'), 'Province info', self,
                                       partial(self.province_info.emit, province))
@@ -342,7 +342,7 @@ class EditorMainMap(MainMap):
             province: Province of the tile or None.
             row: Row of the tile.
         """
-        if province is None or self.scenario.server_scenario.town_location(province) == [column, row]:
+        if province is None or self.scenario.scenario.town_location(province) == [column, row]:
             return
         a = widgets.create_action(icons.load_ui_icon('icon.editor.province_info.svg'), 'Set town', self,
                                   partial(self._set_town_event, column, row, province))
@@ -357,7 +357,7 @@ class EditorMainMap(MainMap):
             row: Row of the tile.
             province: The province.
         """
-        self.scenario.server_scenario.set_town(province, column, row)
+        self.scenario.scenario.set_town(province, column, row)
 
         self.redraw_provinces()
 
@@ -400,6 +400,6 @@ class EditorMainMap(MainMap):
         """
         logger.debug(f"change_nation_tile {row}, {column}, province:{province}")
 
-        self.scenario.server_scenario.change_province_map_tile(province, [column, row])
+        self.scenario.scenario.change_province_map_tile(province, [column, row])
 
         self.redraw_provinces()

@@ -35,28 +35,28 @@ from imperialism_remake.domain.scenario_data import ScenarioData
 
 
 @pytest.fixture
-def server_scenario() -> Scenario:
+def scenario() -> Scenario:
     """
     A scenario with the nation Austria and its capital province Vienna.
     """
-    server_scenario = Scenario(ScenarioData())
-    nation = server_scenario.add_nation()
-    province = server_scenario.add_province()
-    server_scenario.set_province_property(province, ProvinceProperty.NAME, 'Vienna')
-    server_scenario.set_province_property(province, ProvinceProperty.TOWN_LOCATION, [0, 0])
-    server_scenario.transfer_province_to_nation(province, nation)
+    scenario = Scenario(ScenarioData())
+    nation = scenario.add_nation()
+    province = scenario.add_province()
+    scenario.set_province_property(province, ProvinceProperty.NAME, 'Vienna')
+    scenario.set_province_property(province, ProvinceProperty.TOWN_LOCATION, [0, 0])
+    scenario.transfer_province_to_nation(province, nation)
     for key, value in ((NationProperty.NAME, 'Austria'), (NationProperty.COLOR, '#ff0000'),
                        (NationProperty.DESCRIPTION, 'An empire'), (NationProperty.CAPITAL_PROVINCE, province)):
-        server_scenario.set_nation_property(nation, key, value)
-    return server_scenario
+        scenario.set_nation_property(nation, key, value)
+    return scenario
 
 
 @pytest.fixture
-def widget(qtbot, server_scenario) -> NationPropertiesWidget:
+def widget(qtbot, scenario) -> NationPropertiesWidget:
     """
     The nation dialog, showing Austria.
     """
-    widget = NationPropertiesWidget(types.SimpleNamespace(server_scenario=server_scenario), None)
+    widget = NationPropertiesWidget(types.SimpleNamespace(scenario=scenario), None)
     qtbot.addWidget(widget)
     return widget
 
@@ -70,13 +70,13 @@ def _editable(widget) -> bool:
     return editable
 
 
-def test_select_nation_without_capital(widget, server_scenario) -> None:
+def test_select_nation_without_capital(widget, scenario) -> None:
     """
     The capital is empty if the capital province was removed.
     """
     assert widget.capital_combobox.currentText() == 'Vienna'
 
-    server_scenario.remove_province(0)
+    scenario.remove_province(0)
     widget.reset_content()
 
     assert widget.description_edit.text() == 'An empire'
@@ -98,14 +98,14 @@ def test_added_nation_is_selected(widget, monkeypatch) -> None:
     assert widget.number_provinces_label.text() == 'Provinces (0)'
 
 
-def test_remove_last_nation(widget, server_scenario, monkeypatch) -> None:
+def test_remove_last_nation(widget, scenario, monkeypatch) -> None:
     """
     Nothing is shown after the last nation was removed.
     """
     monkeypatch.setattr(QtWidgets.QMessageBox, 'question', lambda *args: QtWidgets.QMessageBox.StandardButton.Yes)
     widget.remove_nation()
 
-    assert not server_scenario.nations()
+    assert not scenario.nations()
     assert not _editable(widget)
     assert widget.nation_combobox.count() == 0
     assert widget.description_edit.text() == ''
@@ -113,16 +113,16 @@ def test_remove_last_nation(widget, server_scenario, monkeypatch) -> None:
     assert widget.provinces_combobox.count() == 0
 
 
-def _add_nation(server_scenario, name: str, *provinces: str) -> int:
+def _add_nation(scenario, name: str, *provinces: str) -> int:
     """
     Add a nation with provinces.
     """
-    nation = server_scenario.add_nation()
-    server_scenario.set_nation_property(nation, NationProperty.NAME, name)
+    nation = scenario.add_nation()
+    scenario.set_nation_property(nation, NationProperty.NAME, name)
     for province_name in provinces:
-        province = server_scenario.add_province()
-        server_scenario.set_province_property(province, ProvinceProperty.NAME, province_name)
-        server_scenario.transfer_province_to_nation(province, nation)
+        province = scenario.add_province()
+        scenario.set_province_property(province, ProvinceProperty.NAME, province_name)
+        scenario.transfer_province_to_nation(province, nation)
     return nation
 
 
@@ -134,14 +134,14 @@ def _choose(qtbot, combobox: QtWidgets.QComboBox, text: str) -> None:
     assert combobox.currentText().startswith(text)
 
 
-def test_set_nation_changes_tile_only_if_chosen(qtbot, server_scenario) -> None:
+def test_set_nation_changes_tile_only_if_chosen(qtbot, scenario) -> None:
     """
     Opening the dialog or choosing the same nation or one without provinces does not change the tile.
     """
-    _add_nation(server_scenario, 'Prussia', 'Berlin', 'Danzig')
-    _add_nation(server_scenario, 'Sweden')
+    _add_nation(scenario, 'Prussia', 'Berlin', 'Danzig')
+    _add_nation(scenario, 'Sweden')
     main_map = mock.Mock()
-    widget = SetNationWidget(types.SimpleNamespace(server_scenario=server_scenario), main_map, 2, 3, 1, 2)
+    widget = SetNationWidget(types.SimpleNamespace(scenario=scenario), main_map, 2, 3, 1, 2)
     qtbot.addWidget(widget)
 
     assert (widget.nation_combobox.currentText(), widget.provinces_combobox.currentText()) == ('Prussia', 'Danzig')
@@ -157,13 +157,13 @@ def test_set_nation_changes_tile_only_if_chosen(qtbot, server_scenario) -> None:
 
 
 @pytest.mark.parametrize('name, changes', [('Austria', [mock.call(2, 3, 0)]), ('Sweden', [])])
-def test_set_nation_of_unassigned_tile(qtbot, server_scenario, name, changes) -> None:
+def test_set_nation_of_unassigned_tile(qtbot, scenario, name, changes) -> None:
     """
     Nothing is selected at first. The chosen nation gets the tile if it has a province.
     """
-    _add_nation(server_scenario, 'Sweden')
+    _add_nation(scenario, 'Sweden')
     main_map = mock.Mock()
-    widget = SetNationWidget(types.SimpleNamespace(server_scenario=server_scenario), main_map, 2, 3, None, None)
+    widget = SetNationWidget(types.SimpleNamespace(scenario=scenario), main_map, 2, 3, None, None)
     qtbot.addWidget(widget)
     assert widget.nation_combobox.currentIndex() == -1
 
@@ -173,36 +173,36 @@ def test_set_nation_of_unassigned_tile(qtbot, server_scenario, name, changes) ->
     assert main_map.change_nation_tile.mock_calls == changes
 
 
-def test_province_dialog_assigns_nation(qtbot, server_scenario) -> None:
+def test_province_dialog_assigns_nation(qtbot, scenario) -> None:
     """
     The nation of a province is shown, also the one with id 0, and the chosen one is stored.
     """
-    prussia = _add_nation(server_scenario, 'Prussia')
-    berlin = server_scenario.add_province()
-    server_scenario.set_province_property(berlin, ProvinceProperty.NAME, 'Berlin')
-    widget = ProvincePropertiesWidget(types.SimpleNamespace(server_scenario=server_scenario), 0)
+    prussia = _add_nation(scenario, 'Prussia')
+    berlin = scenario.add_province()
+    scenario.set_province_property(berlin, ProvinceProperty.NAME, 'Berlin')
+    widget = ProvincePropertiesWidget(types.SimpleNamespace(scenario=scenario), 0)
     qtbot.addWidget(widget)
     assert (widget.provinces_combobox.currentText(), widget.nation_combobox.currentText()) == ('Vienna', 'Austria')
 
     widget.provinces_combobox.setCurrentIndex(0)
     assert widget.nation_combobox.currentIndex() == -1
-    assert server_scenario.nation_of_province(berlin) is None
+    assert scenario.nation_of_province(berlin) is None
     _choose(qtbot, widget.nation_combobox, 'Prussia')
-    assert server_scenario.nation_of_province(berlin) == prussia
-    assert server_scenario.provinces_of_nation(prussia) == [berlin]
+    assert scenario.nation_of_province(berlin) == prussia
+    assert scenario.provinces_of_nation(prussia) == [berlin]
 
 
-def test_province_dialog_without_provinces(qtbot, server_scenario, monkeypatch) -> None:
+def test_province_dialog_without_provinces(qtbot, scenario, monkeypatch) -> None:
     """
     After the last province was removed nothing can be changed or removed.
     """
     monkeypatch.setattr(QtWidgets.QMessageBox, 'question', lambda *args: QtWidgets.QMessageBox.StandardButton.Yes)
-    widget = ProvincePropertiesWidget(types.SimpleNamespace(server_scenario=server_scenario))
+    widget = ProvincePropertiesWidget(types.SimpleNamespace(scenario=scenario))
     qtbot.addWidget(widget)
     assert widget.remove_action.isEnabled()
     widget.remove_province()
 
-    assert not server_scenario.provinces()
+    assert not scenario.provinces()
     assert not widget.remove_action.isEnabled()
     assert not widget.nation_combobox.isEnabled()
     assert widget.nation_combobox.currentIndex() == -1
@@ -212,7 +212,7 @@ def test_dialog_without_nations(qtbot, monkeypatch) -> None:
     """
     Without nations nothing can be changed or removed until a nation is added.
     """
-    scenario = types.SimpleNamespace(server_scenario=Scenario(ScenarioData()))
+    scenario = types.SimpleNamespace(scenario=Scenario(ScenarioData()))
     widget = NationPropertiesWidget(scenario, None)
     qtbot.addWidget(widget)
     assert not _editable(widget)
@@ -225,16 +225,16 @@ def test_dialog_without_nations(qtbot, monkeypatch) -> None:
 
 
 @pytest.fixture(params=['nation', 'province'])
-def names(request, qtbot, server_scenario) -> types.SimpleNamespace:
+def names(request, qtbot, scenario) -> types.SimpleNamespace:
     """
     The nation or province dialog: how to add a name, all names and the selected one. Vienna and Austria exist.
     """
-    scenario = types.SimpleNamespace(server_scenario=server_scenario)
+    editor_scenario = types.SimpleNamespace(scenario=scenario)
     if request.param == 'nation':
-        widget = NationPropertiesWidget(scenario, None)
+        widget = NationPropertiesWidget(editor_scenario, None)
         add, combobox, existing = widget.add_nation, widget.nation_combobox, 'Austria'
     else:
-        widget = ProvincePropertiesWidget(scenario)
+        widget = ProvincePropertiesWidget(editor_scenario)
         add, combobox, existing = widget.add_province, widget.provinces_combobox, 'Vienna'
     qtbot.addWidget(widget)
     return types.SimpleNamespace(widget=widget, add=add, existing=existing, selected=combobox.currentText,
@@ -296,15 +296,15 @@ def test_added_name_is_selected(names, monkeypatch, text) -> None:
     assert len(names.all()) == 2
 
 
-def test_edits_are_stored_for_selected_nation(qtbot, server_scenario) -> None:
+def test_edits_are_stored_for_selected_nation(qtbot, scenario) -> None:
     """
     The description and the capital are stored for the selected nation, selecting nations changes nothing.
     """
     # Prussia (1) with the provinces Berlin (1) and Danzig (2), without a capital
-    prussia = _add_nation(server_scenario, 'Prussia', 'Berlin', 'Danzig')
-    widget = NationPropertiesWidget(types.SimpleNamespace(server_scenario=server_scenario), None)
+    prussia = _add_nation(scenario, 'Prussia', 'Berlin', 'Danzig')
+    widget = NationPropertiesWidget(types.SimpleNamespace(scenario=scenario), None)
     qtbot.addWidget(widget)
-    nations = server_scenario.get_scenario_base().nations
+    nations = scenario.get_scenario_base().nations
 
     widget.nation_combobox.setCurrentIndex(1)
     assert widget.capital_combobox.currentIndex() == -1

@@ -118,9 +118,9 @@ def test_scenario_state_transfer() -> None:
     """
     The scenario for a nation, with rules, arrives unchanged after the trip through JSON.
     """
-    server_scenario = scenario_files.load_scenario(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
-    scenario_base = nation_view.get_scenario_base_for_nation(server_scenario, nation)
+    scenario = scenario_files.load_scenario(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
+    scenario_base = nation_view.get_scenario_base_for_nation(scenario, nation)
 
     received = _over_the_wire(messages.ScenarioState.from_scenario_base(scenario_base)).to_scenario_base()
 
@@ -132,12 +132,12 @@ def test_scenario_for_nation_hides_other_nations() -> None:
     """
     A nation sees its own assets and prospector results only.
     """
-    server_scenario = scenario_files.load_scenario(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    own, other = list(server_scenario.nations())[:2]
+    scenario = scenario_files.load_scenario(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    own, other = list(scenario.nations())[:2]
     for nation in (own, other):
-        server_scenario.set_nation_prospector_resource_state(nation, 1, 2, 3, ProspectorResourceState.REVEALED)
+        scenario.set_nation_prospector_resource_state(nation, 1, 2, 3, ProspectorResourceState.REVEALED)
 
-    nations = nation_view.get_scenario_base_for_nation(server_scenario, own).nations
+    nations = nation_view.get_scenario_base_for_nation(scenario, own).nations
 
     assert enums.NationProperty.PROSPECTOR_RESOURCE_STATE in nations[own]
     assert enums.NationProperty.ASSETS not in nations[other]

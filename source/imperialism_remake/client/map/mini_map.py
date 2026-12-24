@@ -118,8 +118,8 @@ class MiniMap(QtWidgets.QWidget):
         logger.debug('redraw')
 
         # get number of columns and rows from the scenario
-        columns = self.scenario.server_scenario[enums.ScenarioProperty.MAP_COLUMNS]
-        rows = self.scenario.server_scenario[enums.ScenarioProperty.MAP_ROWS]
+        columns = self.scenario.scenario[enums.ScenarioProperty.MAP_COLUMNS]
+        rows = self.scenario.scenario[enums.ScenarioProperty.MAP_ROWS]
 
         # square tiles, every second row is shifted by half a tile, the map is at most as high as wide (as the panel)
         width = columns + 0.5
@@ -152,17 +152,17 @@ class MiniMap(QtWidgets.QWidget):
             # draw the nation borders and content (non-smooth)
 
             # for all nations
-            for nation in self.scenario.server_scenario.nations():
+            for nation in self.scenario.scenario.nations():
                 # get nation color
-                color_string = self.scenario.server_scenario.nation_property(nation, enums.NationProperty.COLOR)
+                color_string = self.scenario.scenario.nation_property(nation, enums.NationProperty.COLOR)
                 color = QtGui.QColor(color_string)
                 # get all provinces
-                provinces = self.scenario.server_scenario.provinces_of_nation(nation)
+                provinces = self.scenario.scenario.provinces_of_nation(nation)
                 tiles = []
                 # get all tiles
                 for province in provinces:
-                    tiles.extend(self.scenario.server_scenario.province_property(province,
-                                                                                 enums.ProvinceProperty.TILES))
+                    tiles.extend(self.scenario.scenario.province_property(province,
+                                                                          enums.ProvinceProperty.TILES))
                 # get rectangular path for each tile, in tile units where shared edges of neighbours are exactly equal
                 path = QtGui.QPainterPath()
                 for tile in tiles:
@@ -189,11 +189,11 @@ class MiniMap(QtWidgets.QWidget):
 
             # go through each position
             paths = {}
-            for t in range(1, len(self.scenario.server_scenario.rules.terrain_settings)):
+            for t in range(1, len(self.scenario.scenario.rules.terrain_settings)):
                 paths[t] = QtGui.QPainterPath()
             for column in range(0, columns):
                 for row in range(0, rows):
-                    t = self.scenario.server_scenario.terrain_at(column, row)
+                    t = self.scenario.scenario.terrain_at(column, row)
                     if t != 0:
                         # not for sea, in tile units where shared edges of neighbours are exactly equal
                         sx, sy = scene_position(column, row)

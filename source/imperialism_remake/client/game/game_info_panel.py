@@ -79,9 +79,9 @@ class GameInfoPanel(InfoPanel):
         """
         Perform the refresh nation asset info operation.
         """
-        server_scenario = self.scenario.server_scenario
-        rules = server_scenario.rules
-        asset = server_scenario.get_nation_asset(server_scenario.get_player_nation())
+        scenario = self.scenario.scenario
+        rules = scenario.rules
+        asset = scenario.get_nation_asset(scenario.get_player_nation())
 
         asset_text = self._print_data(asset.get_raw_resources(), rules.raw_resource)
         asset_text += self._print_data(asset.get_materials(), rules.material)

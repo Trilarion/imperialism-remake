@@ -43,13 +43,13 @@ class WorkforceFactory:
     Represent workforce factory.
     """
     @staticmethod
-    def create_new_workforce(server_scenario: Scenario, turn_planned: TurnPlanned,
+    def create_new_workforce(scenario: Scenario, turn_planned: TurnPlanned,
                              workforce: Workforce) -> WorkforceCommon | None:
         """
         Create the object that knows what a worker may do.
 
         Args:
-            server_scenario: The scenario.
+            scenario: The scenario.
             turn_planned: The orders of the nation.
             workforce: The worker.
 
@@ -57,4 +57,4 @@ class WorkforceFactory:
             The object, None for a type of worker that does not exist in the game yet.
         """
         workforce_class = _WORKFORCE_CLASSES.get(workforce.get_type())
-        return workforce_class(server_scenario, turn_planned, workforce) if workforce_class is not None else None
+        return workforce_class(scenario, turn_planned, workforce) if workforce_class is not None else None

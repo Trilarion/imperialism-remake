@@ -206,7 +206,7 @@ class EditorScreen(GenericScreen):
         Returns:
             The chosen file, empty if the scenario is incomplete or the user chose none.
         """
-        missing = self._missing_capitals() if self.scenario.server_scenario else []
+        missing = self._missing_capitals() if self.scenario.scenario else []
         if missing:
             self._client.show_warning('The scenario cannot be saved yet.\n'
                                       'Every nation needs a capital with a town:\n{}'.format('\n'.join(missing)))
@@ -220,15 +220,15 @@ class EditorScreen(GenericScreen):
         Returns:
             One line for each incomplete nation, sorted by name.
         """
-        server_scenario = self.scenario.server_scenario
+        scenario = self.scenario.scenario
         lines = []
-        for nation in server_scenario.nations_without_capital():
-            name = server_scenario.nation_property(nation, enums.NationProperty.NAME)
-            capital = server_scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
+        for nation in scenario.nations_without_capital():
+            name = scenario.nation_property(nation, enums.NationProperty.NAME)
+            capital = scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
             if capital is None:
                 lines.append('{}: no capital'.format(name))
             else:
-                capital_name = server_scenario.province_property(capital, enums.ProvinceProperty.NAME)
+                capital_name = scenario.province_property(capital, enums.ProvinceProperty.NAME)
                 lines.append('{}: no town in the capital {}'.format(name, capital_name))
         return sorted(lines)
 
@@ -298,7 +298,7 @@ class EditorScreen(GenericScreen):
         """
         Display the modify general properties dialog.
         """
-        if not self.scenario.server_scenario:
+        if not self.scenario.scenario:
             return
 
         content_widget = ScenarioPropertiesWidget(self.scenario)
@@ -315,10 +315,10 @@ class EditorScreen(GenericScreen):
             row: Value used for row.
             col: Value used for col.
         """
-        if not self.scenario.server_scenario:
+        if not self.scenario.scenario:
             return
 
-        content_widget = AddWorkforceWidget(row, col, self.scenario.server_scenario.rules.workforce_settings,
+        content_widget = AddWorkforceWidget(row, col, self.scenario.scenario.rules.workforce_settings,
                                             self.scenario.get_workforce_to_texture_mapper(),
                                             self.create_workforce_widget)
         dialog = GameDialog(self._client.main_window, content_widget, title='Workers', delete_on_close=True,
@@ -332,7 +332,7 @@ class EditorScreen(GenericScreen):
         Args:
             workforce: Value used for workforce.
         """
-        self.scenario.server_scenario.get_nation_asset(workforce.get_nation()).delete_workforce(workforce)
+        self.scenario.scenario.get_nation_asset(workforce.get_nation()).delete_workforce(workforce)
 
         self._workforce_widgets[workforce.get_id()].destroy()
         del self._workforce_widgets[workforce.get_id()]
@@ -347,7 +347,7 @@ class EditorScreen(GenericScreen):
             nation: Value used for nation.
             province: Value used for province.
         """
-        if not self.scenario.server_scenario:
+        if not self.scenario.scenario:
             return
 
         content_widget = SetNationWidget(self.scenario, self.main_map, row, col, nation, province)
@@ -362,7 +362,7 @@ class EditorScreen(GenericScreen):
         Args:
             nation: Value used for nation.
         """
-        if not self.scenario.server_scenario:
+        if not self.scenario.scenario:
             return
 
         content_widget = NationPropertiesWidget(self.scenario, self.main_map, nation)
@@ -377,7 +377,7 @@ class EditorScreen(GenericScreen):
         Args:
             province: Value used for province.
         """
-        if not self.scenario.server_scenario:
+        if not self.scenario.scenario:
             return
 
         content_widget = ProvincePropertiesWidget(self.scenario, province)
@@ -398,10 +398,10 @@ class EditorScreen(GenericScreen):
             logger.warning(f"Wrong workforce type: {workforce_type}")
             return
 
-        selected_nation = self.scenario.server_scenario.nation_at(row, col)
+        selected_nation = self.scenario.scenario.nation_at(row, col)
 
         workforce_primitive = Workforce(uuid.uuid4(), row, col, selected_nation, workforce_type)
-        workforce = WorkforceFactory.create_new_workforce(self.scenario.server_scenario,
+        workforce = WorkforceFactory.create_new_workforce(self.scenario.scenario,
                                                           None,
                                                           workforce_primitive)
         if not workforce:
@@ -414,4 +414,4 @@ class EditorScreen(GenericScreen):
 
         self._workforce_widgets[workforce_widget.get_workforce().get_id()] = workforce_widget
 
-        self.scenario.server_scenario.get_nation_asset(selected_nation).add_or_update_workforce(workforce_primitive)
+        self.scenario.scenario.get_nation_asset(selected_nation).add_or_update_workforce(workforce_primitive)

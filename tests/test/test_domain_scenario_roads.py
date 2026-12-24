@@ -15,7 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests road sections of a server scenario.
+Tests road sections of a scenario.
 """
 
 import collections
@@ -35,104 +35,104 @@ from imperialism_remake.server.turn_processing.resource_calculator import Resour
 
 
 @pytest.fixture
-def server_scenario() -> Scenario:
+def scenario() -> Scenario:
     """
     An empty 10 x 10 scenario.
     """
-    server_scenario = Scenario(ScenarioData())
-    server_scenario.create_empty_map(10, 10)
-    return server_scenario
+    scenario = Scenario(ScenarioData())
+    scenario.create_empty_map(10, 10)
+    return scenario
 
 
-def _own_tiles_east_of_capital(server_scenario, nation) -> None:
+def _own_tiles_east_of_capital(scenario, nation) -> None:
     """
     Add the tiles of the capital's row up to 8 columns east of it to the capital province.
     """
-    column, row = server_scenario.get_capital_position(nation)
-    province = server_scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
+    column, row = scenario.get_capital_position(nation)
+    province = scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
     for offset in range(1, 9):
-        server_scenario.change_province_map_tile(province, [column + offset, row])
+        scenario.change_province_map_tile(province, [column + offset, row])
 
 
-def _produced(server_scenario, nation) -> dict:
+def _produced(scenario, nation) -> dict:
     """
     Calculate the raw resources a nation gets in a turn.
     """
-    calculator = ResourceCalculator(server_scenario, nation, server_scenario.get_roads(),
-                                    server_scenario.get_structures())
+    calculator = ResourceCalculator(scenario, nation, scenario.get_roads(),
+                                    scenario.get_structures())
     calculator.calculate()
     amounts = collections.defaultdict(int)
     calculator.update_raw_resources(amounts)
     return amounts
 
 
-def test_roads_are_stored_as_tuples(server_scenario) -> None:
+def test_roads_are_stored_as_tuples(scenario) -> None:
     """
     Lists (as the editor passes them) and tuples (as the turn processing passes them) are stored alike.
     """
-    server_scenario.add_road([1, 2], [1, 3])
-    server_scenario.add_road((2, 2), (1, 2))
+    scenario.add_road([1, 2], [1, 3])
+    scenario.add_road((2, 2), (1, 2))
 
-    assert server_scenario.get_roads() == [((1, 2), (1, 3)), ((2, 2), (1, 2))]
+    assert scenario.get_roads() == [((1, 2), (1, 3)), ((2, 2), (1, 2))]
 
 
-def test_duplicate_road_is_skipped_in_both_directions(server_scenario) -> None:
+def test_duplicate_road_is_skipped_in_both_directions(scenario) -> None:
     """
     A section that exists already, in either direction and as list or tuple, is not added again.
     """
-    server_scenario.add_road((1, 2), (1, 3))
-    server_scenario.add_road([1, 2], [1, 3])
-    server_scenario.add_road([1, 3], [1, 2])
+    scenario.add_road((1, 2), (1, 3))
+    scenario.add_road([1, 2], [1, 3])
+    scenario.add_road([1, 3], [1, 2])
 
-    assert server_scenario.get_roads() == [((1, 2), (1, 3))]
+    assert scenario.get_roads() == [((1, 2), (1, 3))]
 
 
-def test_remove_road_in_both_directions(server_scenario) -> None:
+def test_remove_road_in_both_directions(scenario) -> None:
     """
     A section is removed whichever direction is given, and only once.
     """
-    server_scenario.add_road((1, 2), (1, 3))
-    server_scenario.add_road((1, 3), (2, 3))
+    scenario.add_road((1, 2), (1, 3))
+    scenario.add_road((1, 3), (2, 3))
 
-    assert server_scenario.remove_road([1, 3], [1, 2])
-    assert not server_scenario.remove_road((1, 2), (1, 3))
-    assert server_scenario.get_roads() == [((1, 3), (2, 3))]
+    assert scenario.remove_road([1, 3], [1, 2])
+    assert not scenario.remove_road((1, 2), (1, 3))
+    assert scenario.get_roads() == [((1, 3), (2, 3))]
 
 
-def test_has_road_in_both_directions(server_scenario) -> None:
+def test_has_road_in_both_directions(scenario) -> None:
     """
     A section connects its tiles in both directions, as list or tuple, and no other tiles.
     """
-    server_scenario.add_road((1, 2), (1, 3))
+    scenario.add_road((1, 2), (1, 3))
 
-    assert server_scenario.has_road((1, 2), (1, 3))
-    assert server_scenario.has_road([1, 3], [1, 2])
-    assert not server_scenario.has_road((1, 2), (2, 2))
+    assert scenario.has_road((1, 2), (1, 3))
+    assert scenario.has_road([1, 3], [1, 2])
+    assert not scenario.has_road((1, 2), (2, 2))
 
 
-def test_is_on_road(server_scenario) -> None:
+def test_is_on_road(scenario) -> None:
     """
     Both ends of a section are on the road, other tiles are not.
     """
-    server_scenario.add_road([1, 2], [1, 3])
+    scenario.add_road([1, 2], [1, 3])
 
-    assert server_scenario.is_on_road(1, 2)
-    assert server_scenario.is_on_road(1, 3)
-    assert not server_scenario.is_on_road(2, 1)
+    assert scenario.is_on_road(1, 2)
+    assert scenario.is_on_road(1, 3)
+    assert not scenario.is_on_road(2, 1)
 
 
 def test_resource_calculation_with_editor_roads() -> None:
     """
     Roads added like the editor does (lists) can be used by the resource calculation, which uses tiles as keys.
     """
-    server_scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
-                                                   paths.SCENARIO_RULESET_FOLDER)
-    nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
-    column, row = server_scenario.get_capital_position(nation)
-    server_scenario.add_road([row, column], [row, column + 1])
+    scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
+                                            paths.SCENARIO_RULESET_FOLDER)
+    nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
+    column, row = scenario.get_capital_position(nation)
+    scenario.add_road([row, column], [row, column + 1])
 
-    calculator = ResourceCalculator(server_scenario, nation, server_scenario.get_roads(),
-                                    server_scenario.get_structures())
+    calculator = ResourceCalculator(scenario, nation, scenario.get_roads(),
+                                    scenario.get_structures())
     calculator.calculate()
 
 
@@ -140,21 +140,21 @@ def test_warehouse_and_farm_on_the_same_tile() -> None:
     """
     The farm delivers even if the warehouse was built first on its tile, and surrounding resources count only once.
     """
-    server_scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
-                                                   paths.SCENARIO_RULESET_FOLDER)
-    nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
-    column, row = server_scenario.get_capital_position(nation)
-    server_scenario.get_roads().clear()
-    server_scenario.get_structures().clear()
-    _own_tiles_east_of_capital(server_scenario, nation)
+    scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
+                                            paths.SCENARIO_RULESET_FOLDER)
+    nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
+    column, row = scenario.get_capital_position(nation)
+    scenario.get_roads().clear()
+    scenario.get_structures().clear()
+    _own_tiles_east_of_capital(scenario, nation)
     tile = (row, column + 3)
-    server_scenario.add_road((row, column), tile)
+    scenario.add_road((row, column), tile)
 
-    server_scenario.add_structure(*tile, Structure(uuid.uuid4(), *tile, StructureType.WAREHOUSE, None, 1))
-    without_farm = _produced(server_scenario, nation)
-    server_scenario.add_structure(*tile, Structure(uuid.uuid4(), *tile, StructureType.FARM_ELEVATOR,
-                                                   RawResourceType.WHEAT, 3))
-    with_farm = _produced(server_scenario, nation)
+    scenario.add_structure(*tile, Structure(uuid.uuid4(), *tile, StructureType.WAREHOUSE, None, 1))
+    without_farm = _produced(scenario, nation)
+    scenario.add_structure(*tile, Structure(uuid.uuid4(), *tile, StructureType.FARM_ELEVATOR,
+                                            RawResourceType.WHEAT, 3))
+    with_farm = _produced(scenario, nation)
 
     without_farm[RawResourceType.WHEAT] += 1
     assert with_farm == without_farm
@@ -173,25 +173,25 @@ def test_resource_tile_delivers_once(roads, warehouses, grain) -> None:
     A resource tile delivers once, whatever the direction of the roads and however many warehouses reach it. Positions
     are columns relative to the capital.
     """
-    server_scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
-                                                   paths.SCENARIO_RULESET_FOLDER)
-    nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
-    capital_column, row = server_scenario.get_capital_position(nation)
-    server_scenario.get_roads().clear()
-    server_scenario.get_structures().clear()
-    _own_tiles_east_of_capital(server_scenario, nation)
-    for tile_column in range(server_scenario[enums.ScenarioProperty.MAP_COLUMNS]):
-        for tile_row in range(server_scenario[enums.ScenarioProperty.MAP_ROWS]):
-            server_scenario.set_terrain_resource_at(tile_column, tile_row, 0)
-    server_scenario.set_terrain_resource_at(capital_column + grain, row, TerrainResourceType.GRAIN.value)
+    scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
+                                            paths.SCENARIO_RULESET_FOLDER)
+    nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
+    capital_column, row = scenario.get_capital_position(nation)
+    scenario.get_roads().clear()
+    scenario.get_structures().clear()
+    _own_tiles_east_of_capital(scenario, nation)
+    for tile_column in range(scenario[enums.ScenarioProperty.MAP_COLUMNS]):
+        for tile_row in range(scenario[enums.ScenarioProperty.MAP_ROWS]):
+            scenario.set_terrain_resource_at(tile_column, tile_row, 0)
+    scenario.set_terrain_resource_at(capital_column + grain, row, TerrainResourceType.GRAIN.value)
     for start, stop in roads:
-        server_scenario.add_road((row, capital_column + start), (row, capital_column + stop))
+        scenario.add_road((row, capital_column + start), (row, capital_column + stop))
     for warehouse in warehouses:
         column = capital_column + warehouse
-        server_scenario.add_structure(row, column,
-                                      Structure(uuid.uuid4(), row, column, StructureType.WAREHOUSE, None, 1))
+        scenario.add_structure(row, column,
+                               Structure(uuid.uuid4(), row, column, StructureType.WAREHOUSE, None, 1))
 
-    assert _produced(server_scenario, nation) == {RawResourceType.WHEAT: 1}
+    assert _produced(scenario, nation) == {RawResourceType.WHEAT: 1}
 
 
 @pytest.fixture

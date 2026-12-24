@@ -51,16 +51,16 @@ def game(qtbot) -> types.SimpleNamespace:
     scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.nations[NATION] = {enums.NationProperty.PROVINCES: []}
-    server_scenario = Scenario(scenario_base)
-    server_scenario.create_empty_map(3, 1)
+    scenario = Scenario(scenario_base)
+    scenario.create_empty_map(3, 1)
     for column in range(3):
-        server_scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
+        scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
 
-    texture_mapper = WorkforceToTextureMapper(server_scenario)
-    scenario = types.SimpleNamespace(server_scenario=server_scenario,
+    texture_mapper = WorkforceToTextureMapper(scenario)
+    game_scenario = types.SimpleNamespace(scenario=scenario,
                                      get_workforce_to_texture_mapper=lambda: texture_mapper)
-    main_map = types.SimpleNamespace(scenario=scenario, scene=QtWidgets.QGraphicsScene())
-    info_panel = GameInfoPanel(scenario)
+    main_map = types.SimpleNamespace(scenario=game_scenario, scene=QtWidgets.QGraphicsScene())
+    info_panel = GameInfoPanel(game_scenario)
     qtbot.addWidget(info_panel)
     selection = GameSelectedObject(info_panel)
 
@@ -68,7 +68,7 @@ def game(qtbot) -> types.SimpleNamespace:
     widgets = {}
     for column, workforce_type in enumerate((WorkforceType.FARMER, WorkforceType.MINER)):
         workforce = WorkforceFactory.create_new_workforce(
-            server_scenario, turn_planned, Workforce(uuid.uuid4(), 0, column, NATION, workforce_type))
+            scenario, turn_planned, Workforce(uuid.uuid4(), 0, column, NATION, workforce_type))
         widget = WorkforceAnimatedWidget(main_map, workforce)
         widget.hovered.connect(info_panel.update_workforce_info)
         widget.plan_action(0, column, WorkforceAction.STAND)
@@ -208,10 +208,10 @@ def test_cursor_shows_what_the_selected_worker_can_do(game) -> None:
     The cursor for a tile depends on whether the selected worker can work there, only move there or do neither.
     """
     worker = game.workers[0]
-    server_scenario = game.main_map.scenario.server_scenario
-    province = server_scenario.add_province()
-    server_scenario.set_province_property(province, enums.ProvinceProperty.TILES, [[0, 0], [1, 0], [2, 0]])
-    server_scenario.transfer_province_to_nation(province, NATION)
+    scenario = game.main_map.scenario.scenario
+    province = scenario.add_province()
+    scenario.set_province_property(province, enums.ProvinceProperty.TILES, [[0, 0], [1, 0], [2, 0]])
+    scenario.transfer_province_to_nation(province, NATION)
     worker.event_widget_selected.emit(worker)
     cursors = worker._workforce_to_action_icon_mapper
     farmer = WorkforceType.FARMER.value
@@ -222,6 +222,6 @@ def test_cursor_shows_what_the_selected_worker_can_do(game) -> None:
     assert game.selection.get_workforce_to_action_cursor(0, 2) is cursors.get_cursor_of_type(
         farmer, WorkforceAction.MOVE)
 
-    server_scenario.set_terrain_resource_at(2, 0, TerrainResourceType.ORCHARD.value)
+    scenario.set_terrain_resource_at(2, 0, TerrainResourceType.ORCHARD.value)
     assert game.selection.get_workforce_to_action_cursor(0, 2) is cursors.get_cursor_of_type(
         farmer, WorkforceAction.DUTY_ACTION)

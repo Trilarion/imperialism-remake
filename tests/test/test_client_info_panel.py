@@ -35,15 +35,15 @@ def test_prospected_resource_is_shown(qtbot, player_nation: int) -> None:
     """
     The player sees resources found by own prospectors, also with the nation of id 0.
     """
-    server_scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    server_scenario.set_player_nation(player_nation)
+    scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    scenario.set_player_nation(player_nation)
     column, row = 0, 0
-    server_scenario.set_terrain_at(column, row, TerrainType.HILLS.value)
+    scenario.set_terrain_at(column, row, TerrainType.HILLS.value)
     # clients do not get hidden resources with the map
-    server_scenario.set_terrain_resource_at(column, row, 0)
-    server_scenario.set_nation_prospector_resource_state(player_nation, row, column, TerrainResourceType.COAL.value,
-                                                         ProspectorResourceState.REVEALED)
-    panel = InfoPanel(types.SimpleNamespace(server_scenario=server_scenario))
+    scenario.set_terrain_resource_at(column, row, 0)
+    scenario.set_nation_prospector_resource_state(player_nation, row, column, TerrainResourceType.COAL.value,
+                                                  ProspectorResourceState.REVEALED)
+    panel = InfoPanel(types.SimpleNamespace(scenario=scenario))
     qtbot.addWidget(panel)
 
     panel.update_tile_info(column, row)
@@ -55,11 +55,11 @@ def test_resource_at_sea_is_shown(qtbot) -> None:
     """
     Fish is shown, and the resource of the previous tile is not kept when the next one has none.
     """
-    server_scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     for column, resource in ((0, TerrainResourceType.FISH.value), (1, 0)):
-        server_scenario.set_terrain_at(column, 0, TerrainType.SEA.value)
-        server_scenario.set_terrain_resource_at(column, 0, resource)
-    panel = InfoPanel(types.SimpleNamespace(server_scenario=server_scenario))
+        scenario.set_terrain_at(column, 0, TerrainType.SEA.value)
+        scenario.set_terrain_resource_at(column, 0, resource)
+    panel = InfoPanel(types.SimpleNamespace(scenario=scenario))
     qtbot.addWidget(panel)
 
     panel.update_tile_info(0, 0)
@@ -72,12 +72,12 @@ def test_nation_assets_are_shown(qtbot) -> None:
     """
     The player sees the amounts of all raw resources, materials and goods by name, three per line.
     """
-    server_scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    asset = server_scenario.get_nation_asset(server_scenario.get_player_nation())
+    scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    asset = scenario.get_nation_asset(scenario.get_player_nation())
     for amounts in (asset.get_raw_resources(), asset.get_materials(), asset.get_goods()):
         amounts.update({kind: 0 for kind in amounts})
     asset.get_raw_resources()[RawResourceType.COAL] = 7
-    panel = GameInfoPanel(types.SimpleNamespace(server_scenario=server_scenario))
+    panel = GameInfoPanel(types.SimpleNamespace(scenario=scenario))
     qtbot.addWidget(panel)
 
     panel.refresh_nation_asset_info()
@@ -95,14 +95,14 @@ def test_tile_info_after_player_nation_was_removed(qtbot, player_nation: int) ->
     """
     The editor shows tiles without a resource of a saved game whose player nation was removed.
     """
-    server_scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    server_scenario.set_player_nation(player_nation)
-    server_scenario.set_terrain_at(0, 0, TerrainType.HILLS.value)
-    server_scenario.set_terrain_resource_at(0, 0, 0)
-    panel = InfoPanel(types.SimpleNamespace(server_scenario=server_scenario))
+    scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    scenario.set_player_nation(player_nation)
+    scenario.set_terrain_at(0, 0, TerrainType.HILLS.value)
+    scenario.set_terrain_resource_at(0, 0, 0)
+    panel = InfoPanel(types.SimpleNamespace(scenario=scenario))
     qtbot.addWidget(panel)
 
-    server_scenario.remove_nation(player_nation)
+    scenario.remove_nation(player_nation)
     panel.update_tile_info(0, 0)
 
     assert 'Terrain: Hills' in panel.tile_label.text()

@@ -35,12 +35,12 @@ _TARGET_ACTIONS = (WorkforceAction.MOVE, WorkforceAction.DUTY_ACTION)
 _STATIONARY_ACTIONS = (WorkforceAction.STAND, WorkforceAction.SLEEP, WorkforceAction.DONE, WorkforceAction.DISBAND)
 
 
-def validate_orders(server_scenario: Scenario, turn_planned: TurnPlanned) -> TurnPlanned:
+def validate_orders(scenario: Scenario, turn_planned: TurnPlanned) -> TurnPlanned:
     """
     Return the orders that are allowed. Workers with refused orders stand still.
 
     Args:
-        server_scenario: The scenario of the running game, it is not changed.
+        scenario: The scenario of the running game, it is not changed.
         turn_planned: The orders of a client, for the nation the server assigned to it.
 
     Returns:
@@ -50,12 +50,12 @@ def validate_orders(server_scenario: Scenario, turn_planned: TurnPlanned) -> Tur
     nation = turn_planned.get_nation()
     validated = TurnPlanned(nation)
     for order in turn_planned.get_workforces().values():
-        workforce = _create_workforce(server_scenario, nation, order)
+        workforce = _create_workforce(scenario, nation, order)
         if workforce is not None:
             validated.add_workforce(workforce)
 
     # decide on what the nation can see, like the client does: refusing must neither differ nor reveal hidden resources
-    nation_scenario = Scenario(nation_view.get_scenario_base_for_nation(server_scenario, nation))
+    nation_scenario = Scenario(nation_view.get_scenario_base_for_nation(scenario, nation))
 
     # a worker that has to stay can block the target of another one, so repeat until all remaining orders are allowed
     refused = True
@@ -72,19 +72,19 @@ def validate_orders(server_scenario: Scenario, turn_planned: TurnPlanned) -> Tur
     return validated
 
 
-def _create_workforce(server_scenario: Scenario, nation, order: Workforce) -> Workforce | None:
+def _create_workforce(scenario: Scenario, nation, order: Workforce) -> Workforce | None:
     """
     Create the worker of an order from the state of the server, with the ordered action.
 
     Args:
-        server_scenario: The scenario of the running game.
+        scenario: The scenario of the running game.
         nation: The nation that gave the order.
         order: The worker as sent by the client.
 
     Returns:
         The worker, None if the nation does not have it.
     """
-    known = server_scenario.get_nation_asset(nation).get_workforces().get(order.get_id())
+    known = scenario.get_nation_asset(nation).get_workforces().get(order.get_id())
     if known is None:
         _log_refused(nation, order)
         return None

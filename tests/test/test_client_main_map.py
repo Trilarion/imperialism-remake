@@ -49,11 +49,11 @@ def _main_map(structures=None, rivers=None) -> MainMap:
     Return a main map on a scenario that only provides structures and rivers.
     """
     pixmap = QtGui.QPixmap(10, 10)
-    server_scenario = types.SimpleNamespace(get_structures=lambda: structures or {}, get_rivers=lambda: rivers or [])
+    scenario = types.SimpleNamespace(get_structures=lambda: structures or {}, get_rivers=lambda: rivers or [])
     mapper = types.SimpleNamespace(get_pixmap_of_type=lambda _: pixmap)
-    scenario = types.SimpleNamespace(server_scenario=server_scenario,
+    game_scenario = types.SimpleNamespace(scenario=scenario,
                                      get_structure_type_to_pixmap_mapper=lambda: mapper)
-    return MainMap(scenario, None)
+    return MainMap(game_scenario, None)
 
 
 def _pixmap_items(main_map: MainMap) -> list[QtWidgets.QGraphicsItem]:
@@ -165,11 +165,11 @@ def test_river_through_its_first_tile_again_stays_connected(qapp) -> None:
 
 @pytest.mark.parametrize('row', [1, 2])
 def test_tile_edge_is_shared_with_the_neighbor_in_that_direction(row) -> None:
-    server_scenario = Scenario(ScenarioData())
-    server_scenario.create_empty_map(4, 4)
+    scenario = Scenario(ScenarioData())
+    scenario.create_empty_map(4, 4)
 
     for direction in D:
-        column, neighbor_row = server_scenario.neighbor_position(1, row, direction)
+        column, neighbor_row = scenario.neighbor_position(1, row, direction)
         start, end = tile_edge(1, row, direction)
         assert tile_edge(column, neighbor_row, _OPPOSITE[direction]) == (end, start)
 
@@ -212,10 +212,10 @@ def _region_edges(tiles) -> list[tuple[tuple[float, float], tuple[float, float]]
     """
     Return the edges around tiles in the middle of a large map.
     """
-    server_scenario = Scenario(ScenarioData())
-    server_scenario.create_empty_map(10, 10)
+    scenario = Scenario(ScenarioData())
+    scenario.create_empty_map(10, 10)
     return [tile_edge(column, row, direction) for column, row in tiles for direction in D
-            if tuple(server_scenario.neighbor_position(column, row, direction)) not in tiles]
+            if tuple(scenario.neighbor_position(column, row, direction)) not in tiles]
 
 
 def test_outline_of_a_tile_has_four_corners() -> None:
@@ -245,26 +245,26 @@ def _border_scenario(columns, rows, provinces) -> Scenario:
     """
     Return a scenario with provinces given as (nation or None, tiles). Nations get the colors red, blue, ...
     """
-    server_scenario = Scenario(ScenarioData())
-    server_scenario.create_empty_map(columns, rows)
+    scenario = Scenario(ScenarioData())
+    scenario.create_empty_map(columns, rows)
     colors = ['#ff0000', '#0000ff']
     for nation in sorted({nation for nation, _ in provinces if nation is not None}):
-        assert server_scenario.add_nation() == nation
-        server_scenario.set_nation_property(nation, enums.NationProperty.COLOR, colors[nation])
+        assert scenario.add_nation() == nation
+        scenario.set_nation_property(nation, enums.NationProperty.COLOR, colors[nation])
     for nation, tiles in provinces:
-        province = server_scenario.add_province()
+        province = scenario.add_province()
         for tile in tiles:
-            server_scenario.change_province_map_tile(province, list(tile))
+            scenario.change_province_map_tile(province, list(tile))
         if nation is not None:
-            server_scenario.transfer_province_to_nation(province, nation)
-    return server_scenario
+            scenario.transfer_province_to_nation(province, nation)
+    return scenario
 
 
-def _borders(server_scenario) -> dict[str, tuple[QtGui.QPainterPath, QtGui.QPen]]:
+def _borders(scenario) -> dict[str, tuple[QtGui.QPainterPath, QtGui.QPen]]:
     """
     Draw the borders and return path and pen of the drawn items by pen color name.
     """
-    main_map = MainMap(types.SimpleNamespace(server_scenario=server_scenario), None)
+    main_map = MainMap(types.SimpleNamespace(scenario=scenario), None)
     main_map._draw_province_and_nation_borders()
     main_map._draw_province_and_nation_borders()
     assert len(main_map.scene.items()) == len(main_map._borders)
@@ -287,9 +287,9 @@ def _reaches_into(border: tuple[QtGui.QPainterPath, QtGui.QPen], tiles) -> bool:
 def test_borders_run_between_provinces_and_nations_only(qapp) -> None:
     red = [(column, row) for column in (0, 1, 2) for row in range(3)]
     blue = [(3, row) for row in range(3)]
-    server_scenario = _border_scenario(4, 3, [(0, red[:6]), (0, red[6:]), (1, blue)])
+    scenario = _border_scenario(4, 3, [(0, red[:6]), (0, red[6:]), (1, blue)])
 
-    borders = _borders(server_scenario)
+    borders = _borders(scenario)
 
     # three vertical edges and two half edges where the odd row is shifted, no border at the map edge
     provinces = _subpaths(borders['#000000'][0])
@@ -305,18 +305,18 @@ def test_borders_run_between_provinces_and_nations_only(qapp) -> None:
 
 
 def test_nation_border_runs_along_the_coast(qapp) -> None:
-    server_scenario = _border_scenario(2, 1, [(0, [(0, 0)])])
+    scenario = _border_scenario(2, 1, [(0, [(0, 0)])])
 
-    borders = _borders(server_scenario)
+    borders = _borders(scenario)
 
     assert _subpaths(borders['#000000'][0]) == []
     assert _subpaths(borders['#ff0000'][0]) == [[(T - 2, 0), (T - 2, T)]]
 
 
 def test_province_without_nation_is_outlined(qapp) -> None:
-    server_scenario = _border_scenario(3, 1, [(0, [(0, 0)]), (None, [(1, 0)])])
+    scenario = _border_scenario(3, 1, [(0, [(0, 0)]), (None, [(1, 0)])])
 
-    borders = _borders(server_scenario)
+    borders = _borders(scenario)
 
     assert sorted(_subpaths(borders['#000000'][0])) == [[(T, T), (T, 0)], [(2 * T, 0), (2 * T, T)]]
     assert _subpaths(borders['#ff0000'][0]) == [[(T - 2, 0), (T - 2, T)]]

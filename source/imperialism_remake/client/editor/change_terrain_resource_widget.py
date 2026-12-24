@@ -42,11 +42,11 @@ class ChangeTerrainResourceWidget(ChangeTextureWidget):
             row: Value used for row.
         """
         # fish is only found at sea and set with the context menu there
-        settings = [setting for setting in screen.scenario.server_scenario.rules.terrain_resources_settings
+        settings = [setting for setting in screen.scenario.scenario.rules.terrain_resources_settings
                     if setting.id is not TerrainResourceType.FISH]
         super().__init__(screen.main_map, column, row, settings,
                          screen.scenario.get_terrain_resource_to_pixmap_mapper(),
-                         partial(editing.set_resource, screen.scenario.server_scenario))
+                         partial(editing.set_resource, screen.scenario.scenario))
 
     def mousePressEvent(self, event) -> None:
         """

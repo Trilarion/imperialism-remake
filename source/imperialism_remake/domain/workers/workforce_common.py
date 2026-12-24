@@ -29,17 +29,17 @@ class WorkforceCommon:
     """
     Represent workforce common.
     """
-    def __init__(self, server_scenario: Scenario, turn_planned: TurnPlanned, workforce) -> None:
+    def __init__(self, scenario: Scenario, turn_planned: TurnPlanned, workforce) -> None:
         """
         Initialize the instance.
 
         Args:
-            server_scenario: Value used for server scenario.
+            scenario: Value used for scenario.
             turn_planned: Value used for turn planned.
             workforce: Value used for workforce.
         """
         self._workforce = workforce
-        self._server_scenario = server_scenario
+        self._scenario = scenario
         self._turn_planned = turn_planned
 
     def is_action_allowed(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> bool:
@@ -54,7 +54,7 @@ class WorkforceCommon:
         Returns:
             Result produced by this operation.
         """
-        if not self._server_scenario.is_land_at(new_column, new_row):
+        if not self._scenario.is_land_at(new_column, new_row):
             return False
 
         # other actions do not have a target, they stay possible for a worker that is already on foreign land
@@ -63,7 +63,7 @@ class WorkforceCommon:
             return False
 
         # new workers are only in the planned turn, workers without orders only in the nation asset
-        nation_asset = self._server_scenario.get_nation_asset(self._turn_planned.get_nation())
+        nation_asset = self._scenario.get_nation_asset(self._turn_planned.get_nation())
         workforces = {**nation_asset.get_workforces(), **self._turn_planned.get_workforces()}
         for w_id, workforce in workforces.items():
             if w_id != self.get_id():
@@ -84,7 +84,7 @@ class WorkforceCommon:
         Returns:
             Whether the tile belongs to the nation.
         """
-        return self._server_scenario.nation_at(row, column) == self._turn_planned.get_nation()
+        return self._scenario.nation_at(row, column) == self._turn_planned.get_nation()
 
     def get_name(self) -> str:
         """
@@ -93,7 +93,7 @@ class WorkforceCommon:
         Returns:
             Result produced by this operation.
         """
-        return self._server_scenario.rules.workforce(self.get_type()).name
+        return self._scenario.rules.workforce(self.get_type()).name
 
     def plan_action(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> None:
         """
@@ -133,7 +133,7 @@ class WorkforceCommon:
         Returns:
             Result produced by this operation.
         """
-        return self._server_scenario.is_technology_available(technology_type)
+        return self._scenario.is_technology_available(technology_type)
 
     def get_id(self) -> uuid.UUID:
         """

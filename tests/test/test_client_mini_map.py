@@ -35,9 +35,9 @@ def _mini_map(qtbot, columns: int, rows: int) -> MiniMap:
     """
     A shown mini map of an empty map.
     """
-    server_scenario = Scenario(ScenarioData())
-    server_scenario.create_empty_map(columns, rows)
-    mini_map = MiniMap(types.SimpleNamespace(server_scenario=server_scenario))
+    scenario = Scenario(ScenarioData())
+    scenario.create_empty_map(columns, rows)
+    mini_map = MiniMap(types.SimpleNamespace(scenario=scenario))
     qtbot.addWidget(mini_map)
     mini_map.show()
     qtbot.waitExposed(mini_map)
@@ -110,9 +110,9 @@ def test_outlines_only_run_along_borders(qtbot, geographical: bool) -> None:
 
     Merging tile rectangles in scaled coordinates left rounding slits inside the shapes, which the pen drew as lines.
     """
-    server_scenario = scenario_files.load_scenario(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'),
-                                                   paths.SCENARIO_RULESET_FOLDER)
-    mini_map = MiniMap(types.SimpleNamespace(server_scenario=server_scenario))
+    scenario = scenario_files.load_scenario(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'),
+                                            paths.SCENARIO_RULESET_FOLDER)
+    mini_map = MiniMap(types.SimpleNamespace(scenario=scenario))
     qtbot.addWidget(mini_map)
     mini_map.show()
     qtbot.waitExposed(mini_map)
@@ -120,12 +120,12 @@ def test_outlines_only_run_along_borders(qtbot, geographical: bool) -> None:
         mini_map.switch_to_geographical_view(True)
     else:
         mini_map.redraw()
-    tile_size = mini_map.scene.sceneRect().height() / server_scenario[enums.ScenarioProperty.MAP_ROWS]
+    tile_size = mini_map.scene.sceneRect().height() / scenario[enums.ScenarioProperty.MAP_ROWS]
     to_tiles = QtGui.QTransform.fromScale(1 / tile_size, 1 / tile_size)
 
     outlines = [item for item in mini_map.scene_items
                 if isinstance(item, QtWidgets.QGraphicsPathItem) and item.zValue() == 1]
-    shapes = len(server_scenario.rules.terrain_settings) - 1 if geographical else len(list(server_scenario.nations()))
+    shapes = len(scenario.rules.terrain_settings) - 1 if geographical else len(list(scenario.nations()))
     assert len(outlines) == shapes
     for item in outlines:
         outline = to_tiles.map(item.path())

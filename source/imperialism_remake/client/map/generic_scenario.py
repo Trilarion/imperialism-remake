@@ -44,7 +44,7 @@ class GenericScenario(QtCore.QObject):
         """
         super().__init__()
 
-        self.server_scenario = None
+        self.scenario = None
 
         self._terrain_type_to_pixmap_mapper = None
         self._workforce_to_texture_mapper = None
@@ -57,10 +57,10 @@ class GenericScenario(QtCore.QObject):
         """
         logger.debug("_init")
 
-        self._terrain_type_to_pixmap_mapper = TerrainTypeToPixmapMapper(self.server_scenario)
-        self._workforce_to_texture_mapper = WorkforceToTextureMapper(self.server_scenario)
-        self._terrain_resource_to_pixmap_mapper = TerrainResourceToPixmapMapper(self.server_scenario)
-        self._structure_type_to_pixmap_mapper = StructureTypeToPixmapMapper(self.server_scenario)
+        self._terrain_type_to_pixmap_mapper = TerrainTypeToPixmapMapper(self.scenario)
+        self._workforce_to_texture_mapper = WorkforceToTextureMapper(self.scenario)
+        self._terrain_resource_to_pixmap_mapper = TerrainResourceToPixmapMapper(self.scenario)
+        self._structure_type_to_pixmap_mapper = StructureTypeToPixmapMapper(self.scenario)
 
         # emit that everything has changed
         self.scenario_changed.emit()

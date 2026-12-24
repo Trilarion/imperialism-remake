@@ -25,22 +25,22 @@ class ResourceCalculator:
     """
     Represent resource calculator.
     """
-    def __init__(self, server_scenario, nation_id, old_roads, old_structures) -> None:
+    def __init__(self, scenario, nation_id, old_roads, old_structures) -> None:
         """
         Initialize the instance.
 
         Args:
-            server_scenario: Value used for server scenario.
+            scenario: Value used for scenario.
             nation_id: Value used for nation id.
             old_roads: Value used for old roads.
             old_structures: Value used for old structures.
         """
-        self._server_scenario = server_scenario
+        self._scenario = scenario
         self._nation_id = nation_id
         self._old_roads = old_roads
         self._old_structures = old_structures
-        self._capital_col, self._capital_row = self._server_scenario.get_capital_position(self._nation_id)
-        self._own_tiles = self._server_scenario.tiles_of_nation(self._nation_id)
+        self._capital_col, self._capital_row = self._scenario.get_capital_position(self._nation_id)
+        self._own_tiles = self._scenario.tiles_of_nation(self._nation_id)
 
         self._produced_raw_resources = {}
 
@@ -68,7 +68,7 @@ class ResourceCalculator:
         Returns:
             The tiles [column, row].
         """
-        return [tile for tile in self._server_scenario.neighbored_tiles(column, row)
+        return [tile for tile in self._scenario.neighbored_tiles(column, row)
                 if tuple(tile) in self._own_tiles or self._is_fishing_ground(*tile)]
 
     def _is_fishing_ground(self, column: int, row: int) -> bool:
@@ -83,8 +83,8 @@ class ResourceCalculator:
         Returns:
             Whether the tile is a fishing ground.
         """
-        return not self._server_scenario.is_land_at(column, row) \
-            and self._server_scenario.get_raw_resource_type(row, column) == RawResourceType.FISH
+        return not self._scenario.is_land_at(column, row) \
+            and self._scenario.get_raw_resource_type(row, column) == RawResourceType.FISH
 
     def _calculate_produced_raw_resources(self) -> None:
         """
@@ -208,22 +208,22 @@ class ResourceCalculator:
         reachable_terrain_resources = set()
         for wh in capital_reachable_warehouses:
             row, col = wh.get_position()
-            terrain_resource = self._server_scenario.terrain_resource_at(col, row)
+            terrain_resource = self._scenario.terrain_resource_at(col, row)
             if terrain_resource in self._collectable_raw_resources:
                 reachable_terrain_resources.add((row, col))
             for neighbour_tile_col, neighbour_tile_row in self._collectable_neighbored_tiles(col, row):
-                terrain_resource = self._server_scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
+                terrain_resource = self._scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
                 if terrain_resource in self._collectable_raw_resources:
                     reachable_terrain_resources.add((neighbour_tile_row, neighbour_tile_col))
 
         for neighbour_tile_col, neighbour_tile_row in self._collectable_neighbored_tiles(self._capital_col,
                                                                                           self._capital_row):
-            terrain_resource = self._server_scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
+            terrain_resource = self._scenario.terrain_resource_at(neighbour_tile_col, neighbour_tile_row)
             if terrain_resource in self._collectable_raw_resources:
                 reachable_terrain_resources.add((neighbour_tile_row, neighbour_tile_col))
 
         for position in reachable_terrain_resources:
-            raw_resource_type = self._server_scenario.get_raw_resource_type(position[0], position[1])
+            raw_resource_type = self._scenario.get_raw_resource_type(position[0], position[1])
             if raw_resource_type is not None:
                 if raw_resource_type not in self._produced_raw_resources:
                     self._produced_raw_resources[raw_resource_type] = 0

@@ -28,16 +28,16 @@ class WorkforceProspector(WorkforceCommon):
     """
     Represent workforce prospector.
     """
-    def __init__(self, server_scenario: Scenario, turn_planned: TurnPlanned, workforce) -> None:
+    def __init__(self, scenario: Scenario, turn_planned: TurnPlanned, workforce) -> None:
         """
         Initialize the instance.
 
         Args:
-            server_scenario: Value used for server scenario.
+            scenario: Value used for scenario.
             turn_planned: Value used for turn planned.
             workforce: Value used for workforce.
         """
-        super().__init__(server_scenario, turn_planned, workforce)
+        super().__init__(scenario, turn_planned, workforce)
 
         self._tech_to_terrain_type = {
             TerrainType.SWAMP.value: TechnologyType.PROSPECTOR_WORK_SWAMP,
@@ -80,12 +80,12 @@ class WorkforceProspector(WorkforceCommon):
         Returns:
             Result produced by this operation.
         """
-        terrain_type = self._server_scenario.terrain_at(new_column, new_row)
+        terrain_type = self._scenario.terrain_at(new_column, new_row)
         if terrain_type not in self._tech_to_terrain_type:
             return False
 
         tech_allowed = self._is_tech_allowed_on_map(self._tech_to_terrain_type[terrain_type])
-        raw_resource_type = self._server_scenario.get_raw_resource_type(new_row, new_column)
+        raw_resource_type = self._scenario.get_raw_resource_type(new_row, new_column)
         not_minable_raw_resource = raw_resource_type is not None and raw_resource_type != RawResourceType.COAL and raw_resource_type != RawResourceType.ORE
 
         return tech_allowed and not not_minable_raw_resource

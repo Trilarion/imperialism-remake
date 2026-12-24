@@ -80,7 +80,7 @@ class LobbyReceiver:
                 client.send(channel, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
                 return
             try:
-                preview = self._scenario_preview(scenario=content.scenario, file_name=content.file_name)
+                preview = self._scenario_preview(scenario_id=content.scenario, file_name=content.file_name)
             except (*scenario_files.SCENARIO_ERRORS, RuntimeError) as error:
                 # RuntimeError: the scenario lacks a property without default, for example the title
                 logger.warning('client %s: no preview, %r', client.client_id, error)
@@ -94,13 +94,13 @@ class LobbyReceiver:
             client.send(channel, action, messages.ClientNames(names=connected_clients))
 
     @staticmethod
-    def _scenario_preview(scenario: str | None = None, file_name: str | None = None) -> messages.ScenarioPreview:
+    def _scenario_preview(scenario_id: str | None = None, file_name: str | None = None) -> messages.ScenarioPreview:
         """
-        Assemble the preview of a scenario offered by the lobby or of a saved game. Exactly one of scenario and file
-        name is given.
+        Assemble the preview of a scenario offered by the lobby or of a saved game. Exactly one of scenario id
+        and file name is given.
 
         Args:
-            scenario: Id of a scenario offered by the lobby.
+            scenario_id: Id of a scenario offered by the lobby.
             file_name: File of a saved game.
 
         Returns:
@@ -113,11 +113,11 @@ class LobbyReceiver:
         """
         t0 = time.perf_counter()
 
-        file_path = core_scenario_file(scenario) if scenario is not None else file_name
-        server_scenario = scenario_files.load_scenario(file_path, paths.SCENARIO_RULESET_FOLDER)
+        file_path = core_scenario_file(scenario_id) if scenario_id is not None else file_name
+        scenario = scenario_files.load_scenario(file_path, paths.SCENARIO_RULESET_FOLDER)
         logger.info('reading of the file took {}s'.format(time.perf_counter() - t0))
 
-        preview = scenario_preview(server_scenario, scenario=scenario, file_name=file_name)
+        preview = scenario_preview(scenario, scenario_id=scenario_id, file_name=file_name)
         logger.info('generating preview took {}s'.format(time.perf_counter() - t0))
 
         return preview
@@ -159,14 +159,14 @@ def core_scenario_file(scenario_id: str, folder: str = paths.CORE_SCENARIO_FOLDE
     return str(pathlib.Path(folder, scenario_id))
 
 
-def scenario_preview(server_scenario, scenario: str | None = None,
+def scenario_preview(scenario, scenario_id: str | None = None,
                      file_name: str | None = None) -> messages.ScenarioPreview:
     """
     Assemble the preview of a scenario that the lobby shows before a game starts.
 
     Args:
-        server_scenario: The loaded scenario (Scenario).
-        scenario: Id of a scenario offered by the lobby, sent back to identify the preview.
+        scenario: The loaded scenario (Scenario).
+        scenario_id: Id of a scenario offered by the lobby, sent back to identify the preview.
         file_name: File of a saved game, sent back to identify the preview, if no id is given.
 
     Returns:
@@ -177,29 +177,29 @@ def scenario_preview(server_scenario, scenario: str | None = None,
         IndexError: If a province has tiles outside the map.
         RuntimeError: If the scenario lacks a property without default, for example the title.
     """
-    columns = server_scenario[enums.ScenarioProperty.MAP_COLUMNS]
-    rows = server_scenario[enums.ScenarioProperty.MAP_ROWS]
+    columns = scenario[enums.ScenarioProperty.MAP_COLUMNS]
+    rows = scenario[enums.ScenarioProperty.MAP_ROWS]
 
     nations = []
     nations_map = [-1] * (columns * rows)
-    for nation_id in server_scenario.nations():
+    for nation_id in scenario.nations():
         nations.append(messages.PreviewNation(
             id=nation_id,
-            name=server_scenario.nation_property(nation_id, enums.NationProperty.NAME),
-            color=server_scenario.nation_property(nation_id, enums.NationProperty.COLOR),
-            description=server_scenario.nation_property(nation_id, enums.NationProperty.DESCRIPTION)))
-        for province in server_scenario.provinces_of_nation(nation_id):
-            tiles = server_scenario.province_property(province, enums.ProvinceProperty.TILES)
+            name=scenario.nation_property(nation_id, enums.NationProperty.NAME),
+            color=scenario.nation_property(nation_id, enums.NationProperty.COLOR),
+            description=scenario.nation_property(nation_id, enums.NationProperty.DESCRIPTION)))
+        for province in scenario.provinces_of_nation(nation_id):
+            tiles = scenario.province_property(province, enums.ProvinceProperty.TILES)
             for column, row in tiles:
                 nations_map[row * columns + column] = nation_id
 
     if not nations:
         raise ValueError('The scenario has no nations.')
-    server_scenario.check_capitals()
+    scenario.check_capitals()
 
-    return messages.ScenarioPreview(scenario=scenario, file_name=file_name,
-                                    title=server_scenario[enums.ScenarioProperty.TITLE],
-                                    description=server_scenario[enums.ScenarioProperty.DESCRIPTION],
+    return messages.ScenarioPreview(scenario=scenario_id, file_name=file_name,
+                                    title=scenario[enums.ScenarioProperty.TITLE],
+                                    description=scenario[enums.ScenarioProperty.DESCRIPTION],
                                     map_columns=columns, map_rows=rows, nations=nations, map=nations_map)
 
 

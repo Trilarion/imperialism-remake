@@ -33,14 +33,14 @@ class StructureTypeToPixmapMapper(TerrainToPixmapMapper):
     """
     Represent structure type to pixmap mapper.
     """
-    def __init__(self, server_scenario) -> None:
+    def __init__(self, scenario) -> None:
         """
         Initialize the instance.
 
         Args:
-            server_scenario: Value used for server scenario.
+            scenario: Value used for scenario.
         """
-        super().__init__(server_scenario.rules.structure_settings, paths.GRAPHICS_STRUCTURE_FOLDER)
+        super().__init__(scenario.rules.structure_settings, paths.GRAPHICS_STRUCTURE_FOLDER)
 
     def _scaled(self, pixmap: QtGui.QPixmap) -> QtGui.QPixmap:
         """

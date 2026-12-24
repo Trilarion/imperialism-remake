@@ -31,16 +31,16 @@ class WorkforceImprover(WorkforceCommon):
     A worker that builds and upgrades the structure of its type (see improvements).
     """
 
-    def __init__(self, server_scenario: Scenario, turn_planned: TurnPlanned, workforce: Workforce) -> None:
+    def __init__(self, scenario: Scenario, turn_planned: TurnPlanned, workforce: Workforce) -> None:
         """
         Initialize the instance.
 
         Args:
-            server_scenario: The scenario.
+            scenario: The scenario.
             turn_planned: The orders of the nation.
             workforce: The worker, of a type that has an improvement.
         """
-        super().__init__(server_scenario, turn_planned, workforce)
+        super().__init__(scenario, turn_planned, workforce)
         self._improvement = IMPROVEMENTS[workforce.get_type()]
 
     def is_action_allowed(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> bool:
@@ -71,7 +71,7 @@ class WorkforceImprover(WorkforceCommon):
             Whether the worker can build or upgrade.
         """
         level = 0
-        for structure in self._server_scenario.get_structures_at(row, column) or []:
+        for structure in self._scenario.get_structures_at(row, column) or []:
             if structure.get_type() == self._improvement.structure_type:
                 if not structure.can_upgrade():
                     return False
@@ -95,7 +95,7 @@ class WorkforceImprover(WorkforceCommon):
             The value of the TerrainResourceType, 0 if there is none or it was not found yet.
         """
         if not self._improvement.needs_prospecting:
-            return self._server_scenario.terrain_resource_at(column, row)
+            return self._scenario.terrain_resource_at(column, row)
         # a tile has one prospected resource at most
-        return next(iter(self._server_scenario.get_nation_prospector_resource_state(
+        return next(iter(self._scenario.get_nation_prospector_resource_state(
             self._workforce.get_nation(), row, column)))

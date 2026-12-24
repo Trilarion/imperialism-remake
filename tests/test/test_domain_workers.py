@@ -60,12 +60,12 @@ def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resourc
                                      enums.NationProperty.PROVINCES: [PROVINCE]}
     scenario_base.provinces[PROVINCE] = {enums.ProvinceProperty.NATION: NATION,
                                          enums.ProvinceProperty.TILES: [[0, 0], [1, 0], [2, 0]]}
-    server_scenario = Scenario(scenario_base)
-    server_scenario.create_empty_map(3, 1)
+    scenario = Scenario(scenario_base)
+    scenario.create_empty_map(3, 1)
     for column, resource in ((1, allowed_resource), (2, refused_resource)):
-        server_scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
-        server_scenario.set_terrain_resource_at(column, 0, resource.value)
-    farmer = WorkforceFactory.create_new_workforce(server_scenario, TurnPlanned(NATION),
+        scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
+        scenario.set_terrain_resource_at(column, 0, resource.value)
+    farmer = WorkforceFactory.create_new_workforce(scenario, TurnPlanned(NATION),
                                                    Workforce(uuid.uuid4(), 0, 0, NATION, WorkforceType.FARMER))
 
     assert farmer.is_action_allowed(0, 1, WorkforceAction.DUTY_ACTION)
@@ -80,25 +80,25 @@ def warehouse_scenario() -> Scenario:
     """
     scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
-    server_scenario = Scenario(scenario_base)
-    server_scenario.create_empty_map(3, 1)
+    scenario = Scenario(scenario_base)
+    scenario.create_empty_map(3, 1)
     for column in range(3):
-        server_scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
-    server_scenario.add_road((0, 0), (0, 1))
+        scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
+    scenario.add_road((0, 0), (0, 1))
     scenario_base.provinces[PROVINCE] = {enums.ProvinceProperty.NATION: NATION,
                                          enums.ProvinceProperty.TILES: [[0, 0], [1, 0], [2, 0]],
                                          enums.ProvinceProperty.TOWN_LOCATION: [0, 0]}
     for nation, provinces in ((NATION, [PROVINCE]), (OTHER_NATION, [])):
         scenario_base.nations[nation] = {enums.NationProperty.ASSETS: NationAsset(nation),
                                          enums.NationProperty.PROVINCES: provinces}
-    return server_scenario
+    return scenario
 
 
-def _can_build_warehouse(server_scenario, row, column) -> bool:
+def _can_build_warehouse(scenario, row, column) -> bool:
     """
     Return whether an engineer can work on the tile it stands on.
     """
-    engineer = WorkforceFactory.create_new_workforce(server_scenario, TurnPlanned(NATION),
+    engineer = WorkforceFactory.create_new_workforce(scenario, TurnPlanned(NATION),
                                                      Workforce(uuid.uuid4(), row, column, NATION,
                                                                WorkforceType.ENGINEER))
     return engineer.is_action_allowed(row, column, WorkforceAction.DUTY_ACTION)

@@ -86,12 +86,12 @@ def test_raw_resource_type_of_tile() -> None:
     """
     A tile yields the raw resource of its terrain resource, a tile without one yields nothing.
     """
-    server_scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    server_scenario.set_terrain_resource_at(1, 0, 0)
-    server_scenario.set_terrain_resource_at(2, 0, TerrainResourceType.HORSE.value)
+    scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    scenario.set_terrain_resource_at(1, 0, 0)
+    scenario.set_terrain_resource_at(2, 0, TerrainResourceType.HORSE.value)
 
-    assert server_scenario.get_raw_resource_type(0, 1) is None
-    assert server_scenario.get_raw_resource_type(0, 2) is RawResourceType.MEAT
+    assert scenario.get_raw_resource_type(0, 1) is None
+    assert scenario.get_raw_resource_type(0, 2) is RawResourceType.MEAT
 
 
 def test_standard_starting_technologies(rules) -> None:
@@ -124,23 +124,23 @@ def test_load_rules_named_by_scenario(rules) -> None:
     """
     A scenario loads the ruleset it names.
     """
-    server_scenario = Scenario(ScenarioData())
-    server_scenario[enums.ScenarioProperty.RULES] = 'standard.rules'
+    scenario = Scenario(ScenarioData())
+    scenario[enums.ScenarioProperty.RULES] = 'standard.rules'
 
-    server_scenario.load_rules(paths.SCENARIO_RULESET_FOLDER)
+    scenario.load_rules(paths.SCENARIO_RULESET_FOLDER)
 
-    assert server_scenario.rules == rules
+    assert scenario.rules == rules
 
 
 def test_available_technologies_follow_the_rules() -> None:
     """
     Only the starting technologies of the rules are available.
     """
-    server_scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    server_scenario.rules.starting_technologies[:] = [TechnologyType.ROAD_THROUGH_SWAMP]
+    scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    scenario.rules.starting_technologies[:] = [TechnologyType.ROAD_THROUGH_SWAMP]
 
-    assert server_scenario.is_technology_available(TechnologyType.ROAD_THROUGH_SWAMP)
-    assert not server_scenario.is_technology_available(TechnologyType.ROAD_THROUGH_PLAINS)
+    assert scenario.is_technology_available(TechnologyType.ROAD_THROUGH_SWAMP)
+    assert not scenario.is_technology_available(TechnologyType.ROAD_THROUGH_PLAINS)
 
 
 def test_unknown_starting_technology_is_rejected() -> None:

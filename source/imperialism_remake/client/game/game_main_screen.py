@@ -129,7 +129,7 @@ class GameMainScreen(GenericScreen):
         """
         Center the map on the capital of the player and show the visible part in the mini map.
         """
-        self.main_map.center_on_tile(*self.scenario.server_scenario.get_capital_position(self._selected_nation))
+        self.main_map.center_on_tile(*self.scenario.scenario.get_capital_position(self._selected_nation))
         self._mini_map.activate_tracker(self.main_map.visible_rect())
 
     def _exit(self) -> None:
@@ -206,7 +206,7 @@ class GameMainScreen(GenericScreen):
             event: Event handled by this method.
         """
         scene_position = main_map.mapToScene(event.pos()) / display.TILE_SIZE
-        column, row = self.scenario.server_scenario.map_position(scene_position.x(), scene_position.y())
+        column, row = self.scenario.scenario.map_position(scene_position.x(), scene_position.y())
 
         logger.debug("_main_map_mouse_press_event x:%s, y:%s, button:%s, row:%s, col:%s", event.x(), event.y(),
                      event.button(), row,
@@ -299,7 +299,7 @@ class GameMainScreen(GenericScreen):
             del wf_widget
         self._workforce_widgets = {}
 
-        self.scenario.server_scenario.update_scenario_base(turn_result.get_server_scenario_base())
+        self.scenario.scenario.update_scenario_base(turn_result.get_scenario_base())
 
         self._add_workforces()
 
@@ -311,9 +311,9 @@ class GameMainScreen(GenericScreen):
         """
         Add workforces.
         """
-        for nation in self.scenario.server_scenario.nations():
-            for k, workforce in self.scenario.server_scenario.get_nation_asset(nation).get_workforces().items():
-                new_workforce = WorkforceFactory.create_new_workforce(self.scenario.server_scenario,
+        for nation in self.scenario.scenario.nations():
+            for k, workforce in self.scenario.scenario.get_nation_asset(nation).get_workforces().items():
+                new_workforce = WorkforceFactory.create_new_workforce(self.scenario.scenario,
                                                                       self._turn_manager.get_turn_planned(),
                                                                       workforce)
                 r, c = new_workforce.get_current_position()

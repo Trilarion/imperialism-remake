@@ -33,18 +33,18 @@ class WorkforceToTextureMapper:
     """
     Represent workforce to texture mapper.
     """
-    def __init__(self, server_scenario) -> None:
+    def __init__(self, scenario) -> None:
         """
         Initialize the instance.
 
         Args:
-            server_scenario: Value used for server scenario.
+            scenario: Value used for scenario.
         """
         super().__init__()
 
         self.pixmaps_stand = {}
         self.pixmaps_on_duty = {}
-        for setting in server_scenario.rules.workforce_settings:
+        for setting in scenario.rules.workforce_settings:
             workforce_type = setting.id.value
             pixmap_stand = QtGui.QPixmap(
                 paths.extend(paths.GRAPHICS_WORKFORCE_FOLDER, setting.texture_filename_stand))

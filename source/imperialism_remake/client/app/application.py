@@ -277,10 +277,10 @@ class Client:
         """
         if action == identifiers.M.GAME_LOAD_RESPONSE:
             logger.debug("_system_messages message action:%s, scenario:%s", action, content)
-            server_scenario_base = content.scenario.to_scenario_base()
+            scenario_base = content.scenario.to_scenario_base()
             selected_nation = content.nation
 
-            self.game_widget = GameMainScreen(self, server_scenario_base, selected_nation)
+            self.game_widget = GameMainScreen(self, scenario_base, selected_nation)
             self.widget_switcher.switch(self.game_widget)
             if self.loading_file_name:
                 self.schedule_notification('Loaded {}'.format(os.path.basename(self.loading_file_name)))

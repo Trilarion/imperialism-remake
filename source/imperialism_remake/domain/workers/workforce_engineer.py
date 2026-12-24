@@ -28,16 +28,16 @@ class WorkforceEngineer(WorkforceCommon):
     """
     Represent workforce engineer.
     """
-    def __init__(self, server_scenario: Scenario, turn_planned: TurnPlanned, workforce) -> None:
+    def __init__(self, scenario: Scenario, turn_planned: TurnPlanned, workforce) -> None:
         """
         Initialize the instance.
 
         Args:
-            server_scenario: Value used for server scenario.
+            scenario: Value used for scenario.
             turn_planned: Value used for turn planned.
             workforce: Value used for workforce.
         """
-        super().__init__(server_scenario, turn_planned, workforce)
+        super().__init__(scenario, turn_planned, workforce)
 
         self._tech_to_terrain_type = {
             TerrainType.SWAMP.value: TechnologyType.ROAD_THROUGH_SWAMP,
@@ -69,17 +69,17 @@ class WorkforceEngineer(WorkforceCommon):
             if new_column == column and new_row == row:
                 return self._can_build_warehouse(row, column)
 
-            if [new_column, new_row] not in self._server_scenario.neighbored_tiles(column, row):
+            if [new_column, new_row] not in self._scenario.neighbored_tiles(column, row):
                 return False
 
             # both ends of a road must be on own land, the target is already checked
             if not self._is_own_land(row, column):
                 return False
 
-            neighbour_terrain_type = self._server_scenario.terrain_at(new_column, new_row)
+            neighbour_terrain_type = self._scenario.terrain_at(new_column, new_row)
             neighbour_tile_action_allowed = self._can_build(neighbour_terrain_type)
 
-            current_terrain_type = self._server_scenario.terrain_at(column, row)
+            current_terrain_type = self._scenario.terrain_at(column, row)
             current_tile_action_allowed = self._can_build(current_terrain_type)
 
             return neighbour_tile_action_allowed and current_tile_action_allowed
@@ -98,9 +98,9 @@ class WorkforceEngineer(WorkforceCommon):
         Returns:
             Whether a warehouse can be built.
         """
-        if not self._server_scenario.is_on_road(row, column) or self._server_scenario.is_capital_at(row, column):
+        if not self._scenario.is_on_road(row, column) or self._scenario.is_capital_at(row, column):
             return False
-        structures = self._server_scenario.get_structures_at(row, column) or []
+        structures = self._scenario.get_structures_at(row, column) or []
         return all(structure.get_type() != StructureType.WAREHOUSE for structure in structures)
 
     def _can_build(self, terrain_type):

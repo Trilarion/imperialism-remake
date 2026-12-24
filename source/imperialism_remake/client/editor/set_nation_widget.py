@@ -94,7 +94,7 @@ class SetNationWidget(QtWidgets.QWidget):
         self._shown_nation_index = -1
         if nation is not None:
             self._show_nation(sequences.index_of_element(self.nations, nation))
-            provinces = self.scenario.server_scenario.provinces_of_nation(nation)
+            provinces = self.scenario.scenario.provinces_of_nation(nation)
             self.provinces_combobox.setCurrentIndex(sequences.index_of_element(provinces, province))
 
     def reset_content(self) -> None:
@@ -104,9 +104,9 @@ class SetNationWidget(QtWidgets.QWidget):
         logger.debug('reset_content')
 
         # get all nation ids
-        nations = self.scenario.server_scenario.nations()
+        nations = self.scenario.scenario.nations()
         # get names for all nations
-        name_of_nation = [(self.scenario.server_scenario.nation_property(nation, enums.NationProperty.NAME), nation)
+        name_of_nation = [(self.scenario.scenario.nation_property(nation, enums.NationProperty.NAME), nation)
                           for nation in nations]
         if name_of_nation:
             name_of_nation = sorted(name_of_nation)  # by first element, which is the name
@@ -131,11 +131,11 @@ class SetNationWidget(QtWidgets.QWidget):
         nation = self.nations[index]
 
         # color
-        color_name = self.scenario.server_scenario.nation_property(nation, enums.NationProperty.COLOR)
+        color_name = self.scenario.scenario.nation_property(nation, enums.NationProperty.COLOR)
         self.color_picker.setStyleSheet('QPushButton { background-color: ' + color_name + '; }')
 
-        provinces = self.scenario.server_scenario.provinces_of_nation(nation)
-        provinces_names = [self.scenario.server_scenario.province_property(p, enums.ProvinceProperty.NAME)
+        provinces = self.scenario.scenario.provinces_of_nation(nation)
+        provinces_names = [self.scenario.scenario.province_property(p, enums.ProvinceProperty.NAME)
                            for p in provinces]
         self.number_provinces_label.setText('Provinces ({})'.format(len(provinces)))
         self.provinces_combobox.clear()
@@ -166,5 +166,5 @@ class SetNationWidget(QtWidgets.QWidget):
         """
         logger.debug('province_chosen index:%s', index)
 
-        provinces = self.scenario.server_scenario.provinces_of_nation(self.nations[self._shown_nation_index])
+        provinces = self.scenario.scenario.provinces_of_nation(self.nations[self._shown_nation_index])
         self._main_map.change_nation_tile(self._row, self._column, provinces[index])

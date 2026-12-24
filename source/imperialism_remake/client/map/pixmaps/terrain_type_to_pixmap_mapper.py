@@ -30,14 +30,14 @@ class TerrainTypeToPixmapMapper(TerrainToPixmapMapper):
     """
     Represent terrain type to pixmap mapper.
     """
-    def __init__(self, server_scenario) -> None:
+    def __init__(self, scenario) -> None:
         """
         Initialize the instance.
 
         Args:
-            server_scenario: Value used for server scenario.
+            scenario: Value used for scenario.
         """
-        super().__init__(server_scenario.rules.terrain_settings, paths.GRAPHICS_TERRAINS_FOLDER)
+        super().__init__(scenario.rules.terrain_settings, paths.GRAPHICS_TERRAINS_FOLDER)
 
     def get_pixmap_of_type(self, resource_type: int):
         """

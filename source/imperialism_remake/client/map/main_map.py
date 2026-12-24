@@ -149,18 +149,18 @@ class MainMap(QtWidgets.QGraphicsView):
         self._structures = []
         self._towns = []
 
-        columns = self.scenario.server_scenario[enums.ScenarioProperty.MAP_COLUMNS]
-        rows = self.scenario.server_scenario[enums.ScenarioProperty.MAP_ROWS]
+        columns = self.scenario.scenario[enums.ScenarioProperty.MAP_COLUMNS]
+        rows = self.scenario.scenario[enums.ScenarioProperty.MAP_ROWS]
 
         width = (columns + 0.5) * display.TILE_SIZE
         height = rows * display.TILE_SIZE
         self.scene.setSceneRect(0, 0, width, height)
 
         self._fill_textures(columns, rows, self.scenario.get_terrain_type_to_pixmap_mapper(),
-                            self.scenario.server_scenario.terrain_at)
+                            self.scenario.scenario.terrain_at)
 
         self._fill_textures(columns, rows, self.scenario.get_terrain_resource_to_pixmap_mapper(),
-                            self.scenario.server_scenario.terrain_resource_at)
+                            self.scenario.scenario.terrain_resource_at)
 
         self._fill_half_tiles(columns, rows)
 
@@ -239,13 +239,13 @@ class MainMap(QtWidgets.QGraphicsView):
         """
         logger.debug("_draw_prospector_terrain_resources")
         if self._selected_nation is None:
-            selected_nations = self.scenario.server_scenario.nations()
+            selected_nations = self.scenario.scenario.nations()
         else:
             selected_nations = [self._selected_nation]
 
         for nation in selected_nations:
-            for row, value in self.scenario.server_scenario.nation_property(nation,
-                                                                            enums.NationProperty.PROSPECTOR_RESOURCE_STATE).items():
+            for row, value in self.scenario.scenario.nation_property(nation,
+                                                                     enums.NationProperty.PROSPECTOR_RESOURCE_STATE).items():
                 for column, prospector_resource_state in value.items():
                     for resource_type, resource_state in prospector_resource_state.items():
                         if ProspectorResourceState.REVEALED == resource_state:
@@ -306,11 +306,11 @@ class MainMap(QtWidgets.QGraphicsView):
 
         # draw towns and names
         city_pixmap = QtGui.QPixmap(paths.extend(paths.GRAPHICS_MAP_FOLDER, 'city.png'))
-        for nation in self.scenario.server_scenario.nations():
+        for nation in self.scenario.scenario.nations():
             # get all provinces of this nation
-            provinces = self.scenario.server_scenario.provinces_of_nation(nation)
+            provinces = self.scenario.scenario.provinces_of_nation(nation)
             for province in provinces:
-                town = self.scenario.server_scenario.town_location(province)
+                town = self.scenario.scenario.town_location(province)
                 if town is None:
                     continue
                 column, row = town
@@ -318,8 +318,8 @@ class MainMap(QtWidgets.QGraphicsView):
                 # center city image on center of tile
                 self._towns.append(scene_utils.put_pixmap_in_tile_center(self.scene, city_pixmap, sx, sy, 6))
                 # display province name below
-                province_name = self.scenario.server_scenario.province_property(province,
-                                                                                enums.ProvinceProperty.NAME)
+                province_name = self.scenario.scenario.province_property(province,
+                                                                         enums.ProvinceProperty.NAME)
                 item = self.scene.addSimpleText(province_name)
                 self._towns.append(item)
                 item.setPen(graphics_items.TRANSPARENT_PEN)
@@ -354,18 +354,18 @@ class MainMap(QtWidgets.QGraphicsView):
             self.scene.removeItem(border)
         self._borders = []
 
-        server_scenario = self.scenario.server_scenario
+        scenario = self.scenario.scenario
         owners = {}
-        for province in server_scenario.provinces():
-            nation = server_scenario.nation_of_province(province)
-            for column, row in server_scenario.province_property(province, enums.ProvinceProperty.TILES):
+        for province in scenario.provinces():
+            nation = scenario.nation_of_province(province)
+            for column, row in scenario.province_property(province, enums.ProvinceProperty.TILES):
                 owners[(column, row)] = (province, nation)
 
         province_path = QtGui.QPainterPath()
         nation_edges = {}
         for (column, row), (province, nation) in owners.items():
             for direction in staggered_grid.TileDirections:
-                neighbor = server_scenario.neighbor_position(column, row, direction)
+                neighbor = scenario.neighbor_position(column, row, direction)
                 if neighbor is None:
                     continue
                 neighbor_province, neighbor_nation = owners.get(tuple(neighbor), (None, None))
@@ -386,7 +386,7 @@ class MainMap(QtWidgets.QGraphicsView):
         self._borders.append(item)
 
         for nation, edges in nation_edges.items():
-            color = QtGui.QColor(server_scenario.nation_property(nation, enums.NationProperty.COLOR))
+            color = QtGui.QColor(scenario.nation_property(nation, enums.NationProperty.COLOR))
             # with joined outlines and miter joins, neighboring nations meet at the corners without gaps or overlaps
             nation_border_pen = QtGui.QPen(color, _NATION_BORDER_WIDTH, QtCore.Qt.PenStyle.SolidLine,
                                            QtCore.Qt.PenCapStyle.FlatCap, QtCore.Qt.PenJoinStyle.MiterJoin)
@@ -407,7 +407,7 @@ class MainMap(QtWidgets.QGraphicsView):
         # draw rivers
         river_pen = QtGui.QPen(QtGui.QColor(64, 64, 255))
         river_pen.setWidth(5)
-        for river in self.scenario.server_scenario.get_rivers():
+        for river in self.scenario.scenario.get_rivers():
             path = QtGui.QPainterPath()
             for index, tile in enumerate(river['tiles']):
                 sx, sy = scene_position(tile[0], tile[1])
@@ -431,7 +431,7 @@ class MainMap(QtWidgets.QGraphicsView):
             self.scene.removeItem(road)
         self._roads = []
 
-        for road_section in self.scenario.server_scenario.get_roads():
+        for road_section in self.scenario.scenario.get_roads():
             self.draw_road(road_section[0], road_section[1])
 
     def _draw_structures(self) -> None:
@@ -443,7 +443,7 @@ class MainMap(QtWidgets.QGraphicsView):
             self.scene.removeItem(structure_item)
         self._structures = []
 
-        for row, structure_in_row in self.scenario.server_scenario.get_structures().items():
+        for row, structure_in_row in self.scenario.scenario.get_structures().items():
             for column, structures in structure_in_row.items():
                 for structure in structures:
                     self.draw_structure(row, column, structure)
@@ -557,10 +557,10 @@ class MainMap(QtWidgets.QGraphicsView):
         Args:
             event: Event handled by this method.
         """
-        if self.scenario.server_scenario is not None:
+        if self.scenario.scenario is not None:
             # get mouse position in scene coordinates
             scene_position = self.mapToScene(event.pos()) / display.TILE_SIZE
-            column, row = self.scenario.server_scenario.map_position(scene_position.x(), scene_position.y())
+            column, row = self.scenario.scenario.map_position(scene_position.x(), scene_position.y())
 
             if column != self.current_column or row != self.current_row:
                 self.current_column = column

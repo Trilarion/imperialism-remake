@@ -42,7 +42,7 @@ class EditorScenario(GenericScenario):
         """
         super().__init__()
 
-        self.server_scenario = None
+        self.scenario = None
         # content when the scenario was loaded, created or saved last
         self._unchanged_content = None
 
@@ -58,7 +58,7 @@ class EditorScenario(GenericScenario):
         """
         logger.debug('load file_name:%s', file_name)
 
-        self.server_scenario = scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER)
+        self.scenario = scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER)
         self._unchanged_content = self._content()
 
         self._init()
@@ -73,9 +73,9 @@ class EditorScenario(GenericScenario):
         """
         logger.debug('save file_name:%s', file_name)
 
-        if self.server_scenario is None:
+        if self.scenario is None:
             raise ValueError('There is no scenario to save.')
-        scenario_files.save_scenario(self.server_scenario, file_name)
+        scenario_files.save_scenario(self.scenario, file_name)
         self._unchanged_content = self._content()
 
     def has_unsaved_changes(self) -> bool:
@@ -85,7 +85,7 @@ class EditorScenario(GenericScenario):
         Returns:
             Whether changes would be lost without saving. An unchanged new scenario has none.
         """
-        return self.server_scenario is not None and self._content() != self._unchanged_content
+        return self.scenario is not None and self._content() != self._unchanged_content
 
     def _content(self) -> ScenarioArchive:
         """
@@ -95,9 +95,9 @@ class EditorScenario(GenericScenario):
             The content, independent of later changes of the scenario.
         """
         # reading the assets of a nation adds empty ones if absent, which is no change of the user
-        for nation in self.server_scenario.nations():
-            self.server_scenario.get_nation_asset(nation)
-        return scenario_files.to_archive(self.server_scenario)
+        for nation in self.scenario.nations():
+            self.scenario.get_nation_asset(nation)
+        return scenario_files.to_archive(self.scenario)
 
     def create(self, properties) -> None:
         """
@@ -108,15 +108,15 @@ class EditorScenario(GenericScenario):
         """
         logger.debug('create properties:%s', properties)
 
-        self.server_scenario = Scenario(ScenarioData())
-        self.server_scenario[enums.ScenarioProperty.TITLE] = properties[
+        self.scenario = Scenario(ScenarioData())
+        self.scenario[enums.ScenarioProperty.TITLE] = properties[
             enums.ScenarioProperty.TITLE]
-        self.server_scenario.create_empty_map(properties[enums.ScenarioProperty.MAP_COLUMNS],
-                                              properties[enums.ScenarioProperty.MAP_ROWS])
+        self.scenario.create_empty_map(properties[enums.ScenarioProperty.MAP_COLUMNS],
+                                       properties[enums.ScenarioProperty.MAP_ROWS])
 
         # standard rules
-        self.server_scenario[enums.ScenarioProperty.RULES] = 'standard.rules'
-        self.server_scenario.load_rules(paths.SCENARIO_RULESET_FOLDER)
+        self.scenario[enums.ScenarioProperty.RULES] = 'standard.rules'
+        self.scenario.load_rules(paths.SCENARIO_RULESET_FOLDER)
         self._unchanged_content = self._content()
 
         self._init()

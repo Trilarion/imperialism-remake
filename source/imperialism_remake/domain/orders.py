@@ -76,20 +76,20 @@ class TurnResult:
     """
     Represent turn result.
     """
-    def __init__(self, server_scenario_base) -> None:
+    def __init__(self, scenario_base) -> None:
         """
         Initialize the instance.
 
         Args:
-            server_scenario_base: Value used for server scenario base.
+            scenario_base: Value used for scenario base.
         """
-        self._server_scenario_base = server_scenario_base
+        self._scenario_base = scenario_base
 
-    def get_server_scenario_base(self) -> {}:
+    def get_scenario_base(self) -> {}:
         """
-        Return server scenario base.
+        Return scenario base.
 
         Returns:
             Result produced by this operation.
         """
-        return self._server_scenario_base
+        return self._scenario_base

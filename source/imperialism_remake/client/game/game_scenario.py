@@ -39,6 +39,6 @@ class GameScenario(GenericScenario):
         """
         logger.debug("init")
 
-        self.server_scenario = Scenario(server_base_scenario)
+        self.scenario = Scenario(server_base_scenario)
 
         self._init()

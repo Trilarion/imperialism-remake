@@ -139,14 +139,14 @@ class GameReceiver:
             request: The scenario or saved game and the nation of the player.
         """
         try:
-            server_scenario, response = self._prepare_game(request)
+            scenario, response = self._prepare_game(request)
         except scenario_files.SCENARIO_ERRORS as error:
             logger.warning('client %s: game not loaded, %r', client.client_id, error)
             client.send(channel, identifiers.M.GAME_LOAD_REFUSED,
                         messages.GameLoadRefused(scenario=request.scenario, file_name=request.file_name))
             return
 
-        self._game_session.set_scenario(server_scenario)
+        self._game_session.set_scenario(scenario)
         self._game_session.set_player(client, response.nation)
         client.send(channel, identifiers.M.GAME_LOAD_RESPONSE, response)
 
@@ -169,18 +169,18 @@ class GameReceiver:
             file_name = server_lobby.core_scenario_file(request.scenario)
         else:
             file_name = request.file_name
-        server_scenario = scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER)
-        server_scenario.check_capitals()
-        starting_workers.place_starting_workforces(server_scenario)
+        scenario = scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER)
+        scenario.check_capitals()
+        starting_workers.place_starting_workforces(scenario)
 
         nation = request.nation
         if nation is None:
-            nation = server_scenario.get_player_nation()
+            nation = scenario.get_player_nation()
             logger.info('use player nation %s from the file', nation)
-        if nation not in server_scenario.nations():
+        if nation not in scenario.nations():
             raise ValueError('The scenario has no nation {!r}.'.format(nation))
-        server_scenario.set_player_nation(nation)
+        scenario.set_player_nation(nation)
 
-        scenario_base = nation_view.get_scenario_base_for_nation(server_scenario, nation)
-        return server_scenario, messages.GameLoadResponse(
+        scenario_base = nation_view.get_scenario_base_for_nation(scenario, nation)
+        return scenario, messages.GameLoadResponse(
             nation=nation, scenario=messages.ScenarioState.from_scenario_base(scenario_base))
