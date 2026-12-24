@@ -24,6 +24,9 @@ page is the contract for them: what each package contains and what it may import
   The screens receive the running application and the connection as arguments, there is no global
   connection. `client.shell.application` describes what a screen may use of the application, so that
   the screens do not depend on the class that provides it and tests can pass a stand-in.
+  - `client.app` is the running client: its start, its window and the switching between the screens.
+  - `client.start_screen`, `client.lobby`, `client.game`, `client.editor`, `client.preferences` and
+    `client.server_monitor` are the screens and dialogs.
   - `client.map` contains the map and what is on it, shared by the game and the editor.
   - `client.shell` contains what the whole client uses: options, icons, sizes and
     display modes, the connection to the server, dialogs and the soundtrack.
@@ -39,8 +42,9 @@ page is the contract for them: what each package contains and what it may import
 - `protocol` may import `domain`, `lib.common` and `lib.net`.
 - `server` may import `protocol`, `domain`, `config`, `lib.common` and `lib.net`. It uses
   only the Qt modules `QtCore` and `QtNetwork`, also indirectly.
-- `client` may import `protocol`, `domain`, `config` and `lib`. `client.shell` may import the same,
-  but nothing else from `client`.
+- `client` may import `protocol`, `domain`, `config` and `lib`. Inside `client`, the dependencies go
+  only down: `client.app`, then the screens, then `client.map`, then `client.shell`. The screens do
+  not import each other. Only `client.game` and `client.editor` use the map.
 - `start` may import everything.
 
 The client and the server must not import each other. They share only `protocol`, `domain`, `config`

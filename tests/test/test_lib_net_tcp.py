@@ -211,7 +211,7 @@ def test_local_network_connect_reports_failure(qapp, monkeypatch) -> None:
     """
     from PySide6 import QtWidgets
 
-    from imperialism_remake.client.client import client
+    from imperialism_remake.client.app import startup
 
     shown = []
     quit_calls = []
@@ -224,7 +224,7 @@ def test_local_network_connect_reports_failure(qapp, monkeypatch) -> None:
     monkeypatch.setattr(QtWidgets.QMessageBox, 'critical', lambda *args: shown.append(args))
     monkeypatch.setattr(QtWidgets.QApplication, 'quit', lambda: quit_calls.append(True))
 
-    client.local_network_connect(connection)
+    startup.local_network_connect(connection)
 
     assert len(shown) == 1
     assert 'Failed to connect to server' in shown[0][2]

@@ -27,7 +27,7 @@ import pytest
 import server_helpers
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.client.client.client import Client
+from imperialism_remake.client.app.application import Client
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
 from imperialism_remake.client.game.order_buttons_widget import OrderButtonsWidget

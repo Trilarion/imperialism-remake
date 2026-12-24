@@ -39,16 +39,18 @@ ALLOWED_IMPORTS: dict[str, set[str]] = {
     'protocol': {'domain', 'lib.common', 'lib.net'},
     'server': {'config', 'domain', 'lib.common', 'lib.net', 'protocol', 'server.turn_processing'},
     'server.turn_processing': {'domain', 'lib.common'},
-    'client': {'client.editor', 'client.game', 'client.lobby', 'client.map', 'client.preferences',
-               'client.server_monitor', 'client.shell', 'config', 'domain', 'lib', 'protocol'},
+    'client': set(),
+    'client.app': {'client.editor', 'client.game', 'client.lobby', 'client.preferences', 'client.server_monitor',
+                   'client.shell', 'client.start_screen', 'config', 'lib', 'protocol'},
     'client.editor': {'client.map', 'client.shell', 'config', 'domain', 'lib', 'protocol'},
     'client.game': {'client.map', 'client.shell', 'config', 'domain', 'lib', 'protocol'},
     'client.lobby': {'client.shell', 'config', 'domain', 'lib', 'protocol'},
     'client.preferences': {'client.shell', 'config', 'lib', 'protocol'},
     'client.server_monitor': {'client.shell', 'config', 'lib', 'protocol'},
+    'client.start_screen': {'config', 'lib'},
     'client.map': {'client.shell', 'config', 'domain', 'lib'},
     'client.shell': {'config', 'domain', 'lib', 'protocol'},
-    'start': {'client', 'config', 'lib', 'server'},
+    'start': {'client.app', 'client.shell', 'config', 'lib', 'server'},
 }
 
 #: every package that may use only some of the PySide6 modules, the others may use all of them

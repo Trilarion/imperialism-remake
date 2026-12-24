@@ -15,25 +15,5 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Pydantic schemas for client metadata stored as JSON.
+The running client: its start, its window and the switching between the screens.
 """
-
-import pydantic
-
-
-class StartScreenAction(pydantic.BaseModel):
-    """
-    One interactive item on the start screen.
-    """
-
-    model_config = pydantic.ConfigDict(extra='forbid')
-
-    overlay: str
-    offset: tuple[int, int]
-    label: str
-
-
-class StartScreenMap(pydantic.RootModel[dict[str, StartScreenAction]]):
-    """
-    Validated map of start-screen action names to their display metadata.
-    """

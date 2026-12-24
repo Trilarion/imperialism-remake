@@ -244,7 +244,7 @@ attribute, crashes in the same way. Calling `gc.collect()` before the deletion d
 
 Keep another reference to the parent window, or to the child, for as long as the child can be
 deleted. The client holds its main window. It also keeps its reference to the server monitor dialog
-([client.py](../../source/imperialism_remake/client/client/client.py)) after the dialog closes,
+([application.py](../../source/imperialism_remake/client/app/application.py)) after the dialog closes,
 instead of clearing it in the close callback. Without that, the close callback, a closure that held
 the client, crashed `test_second_show_reuses_open_monitor` in
 [test_client_server_monitor.py](../../tests/test/test_client_server_monitor.py), where only that

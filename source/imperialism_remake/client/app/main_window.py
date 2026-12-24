@@ -15,5 +15,26 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Main window, start screen and connection to the server.
+The window of the application.
 """
+
+from PySide6 import QtCore, QtGui, QtWidgets
+
+
+class MainWindow(QtWidgets.QWidget):
+    """
+    The application window. Closing it, with the exit of the start screen, its close button or Alt+F4, ends the client.
+    """
+
+    #: Emitted when the window closes, after event filters, such as the one of the editor, did not stop the close.
+    closing = QtCore.Signal()
+
+    def closeEvent(self, event: QtGui.QCloseEvent) -> None:  # noqa: N802
+        """
+        The window closes.
+
+        Args:
+            event: The close event.
+        """
+        super().closeEvent(event)
+        self.closing.emit()

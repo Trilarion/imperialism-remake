@@ -15,149 +15,31 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Starts the client and delivers most of the code responsible for the main client screen and the diverse dialogs.
+The running client: switches between the screens, shows dialogs and messages and answers the server.
 """
 
 import logging
 import os
-import sys
 from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.config import configuration
+from imperialism_remake.client import start_screen
+from imperialism_remake.client.app.main_window import MainWindow
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
 from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.preferences import PreferencesWidget
 from imperialism_remake.client.server_monitor import ServerMonitorWidget
-from imperialism_remake.client.shell import audio, display, icons, options
+from imperialism_remake.client.shell import audio, options
 from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.client.shell.dialogs import GameDialog
-from imperialism_remake.config import paths, version
-from imperialism_remake.lib.common import json_files
+from imperialism_remake.config import paths
 from imperialism_remake.lib.gui import animations, layouts, widgets
-from imperialism_remake.lib.gui.described_pixmap_item import DescribedPixmapItem
-from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.protocol import identifiers
 from imperialism_remake.protocol.network_client import NetworkClient
 
 logger: logging.Logger = logging.getLogger(__name__)
-
-
-def create_start_screen_widget(actions):
-    """
-    Creates the start screen.
-
-    Args:
-        actions: Value used for actions.
-
-    Returns:
-        Result produced by this operation.
-
-    Raises:
-        RuntimeError: Raised when the operation cannot complete.
-    """
-    logger.debug('create_start_screen_widget actions:%s', actions)
-
-    screen = QtWidgets.QWidget()
-    screen.setAttribute(QtCore.Qt.WidgetAttribute.WA_StyledBackground, True)
-    screen.setProperty('background', 'black')
-
-    layout = layouts.RelativeLayout(screen)
-
-    path = paths.extend(paths.GRAPHICS_UI_FOLDER, 'start.background.jpg')
-    start_image = QtGui.QPixmap(path)
-    start_image_item = QtWidgets.QGraphicsPixmapItem(start_image)
-    start_image_item.setZValue(1)
-
-    scene = QtWidgets.QGraphicsScene(screen)
-    scene.addItem(start_image_item)
-
-    view = QtWidgets.QGraphicsView(scene)
-    view.resize(start_image.size())
-    view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-    view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-    view.setSceneRect(0, 0, start_image.width(), start_image.height())
-    view.layout_constraint = layouts.RelativeLayoutConstraint().center_horizontal() \
-        .center_vertical()
-    layout.addWidget(view)
-
-    subtitle = QtWidgets.QLabel('')
-    # the dark backdrop keeps the text readable where the subtitle overlaps the start image
-    subtitle.setStyleSheet('background-color: rgba(0, 0, 0, 160); padding: 2px 10px;')
-    subtitle.resize(0, 0)
-    subtitle.hide()
-    # below the start image, on screens only 768 px high the layout moves it up over the lower edge of the image
-    subtitle.layout_constraint = layouts.RelativeLayoutConstraint(
-        (0.5, -0.5, 0), (0.5, -0.5, start_image.height() / 2 + 20))
-    layout.addWidget(subtitle)
-
-    def show_subtitle(text: str) -> None:
-        """
-        Shows the description of the hovered map item below the start image.
-
-        Args:
-            text: Description to show, empty to clear the subtitle.
-        """
-        subtitle.setText('<font color=#ffffff size=6>{}</font>'.format(text) if text else '')
-        # the relative layout does not resize widgets, so the label has to fit itself to the new text
-        subtitle.adjustSize()
-        # hidden while empty, otherwise the padding would show an empty backdrop
-        subtitle.setVisible(bool(text))
-
-    image_map_file = paths.START_SCREEN_MAP_FILE
-    image_map = configuration.StartScreenMap.model_validate(
-        json_files.read_as_json(image_map_file)
-    ).root
-
-    # security check, they have to be the same
-    if actions.keys() != image_map.keys():
-        raise RuntimeError('Start screen hot map info file ({}) corrupt.'
-                           .format(image_map_file))
-
-    frame_pen = QtGui.QPen(QtGui.QBrush(QtGui.QColor(255, 255, 255, 64)), 6)
-    for k, v in image_map.items():
-        # add action from our predefined action dictionary
-        pixmap = QtGui.QPixmap(paths.extend(paths.GRAPHICS_UI_FOLDER, v.overlay))
-        map_item = DescribedPixmapItem(scene, pixmap, description=v.label)
-        map_item.description_change.connect(show_subtitle)
-        map_item.item.setZValue(3)
-        offset = v.offset
-        map_item.item.setOffset(QtCore.QPointF(offset[0], offset[1]))
-        map_item.item.signaller.clicked.connect(actions[k])
-
-        frame_path = QtGui.QPainterPath()
-        frame_path.addRect(map_item.item.boundingRect())
-        frame_item = scene.addPath(frame_path, frame_pen)
-        frame_item.setZValue(4)
-        scene.addItem(map_item.item)
-
-    version_label = QtWidgets.QLabel('<font color=#ffffff>{}</font>'
-                                     .format(version.VERSION))
-    version_label.resize(version_label.sizeHint())
-    version_label.layout_constraint = layouts.RelativeLayoutConstraint().east(20).south(20)
-    layout.addWidget(version_label)
-
-    return screen
-
-
-class MainWindow(QtWidgets.QWidget):
-    """
-    The application window. Closing it, with the exit of the start screen, its close button or Alt+F4, ends the client.
-    """
-
-    #: Emitted when the window closes, after event filters, such as the one of the editor, did not stop the close.
-    closing = QtCore.Signal()
-
-    def closeEvent(self, event: QtGui.QCloseEvent) -> None:  # noqa: N802
-        """
-        The window closes.
-
-        Args:
-            event: The close event.
-        """
-        super().closeEvent(event)
-        self.closing.emit()
 
 
 class Client:
@@ -315,7 +197,7 @@ class Client:
                    'lobby': self.show_game_lobby_dialog,
                    'editor': self.switch_to_editor_screen,
                    'options': self.show_preferences_dialog}
-        widget = create_start_screen_widget(actions)
+        widget = start_screen.create_start_screen_widget(actions)
         self.widget_switcher.switch(widget)
 
     def show_game_lobby_dialog(self) -> None:
@@ -467,100 +349,3 @@ class Client:
 
         # stop the local server
         self.connection.stop()
-
-
-def local_network_connect(connection: ClientNetworkConnection) -> None:
-    """
-    Connect to a server running locally.
-
-    Args:
-        connection: The connection to the server.
-    """
-
-    # connect network client of client
-    logger.info('client tries to connect to server')
-    try:
-        # retries several times before giving up
-        connection.start()
-    except RuntimeError as error:
-        logger.error('client could not connect to server: %s', error)
-        # noinspection PyTypeChecker
-        QtWidgets.QMessageBox.critical(None, 'Error',
-                                       'Could not connect to the local server.\n\n{}'.format(error))
-        QtWidgets.QApplication.quit()
-        return
-
-    # tell name
-    connection.send_client_name()
-
-
-def start_client() -> None:
-    """
-    Creates the Qt application and shows the main window.
-
-    Raises:
-        RuntimeError: Raised when the operation cannot complete.
-    """
-
-    logger.debug('start_client')
-
-    # on Windows, set the app id so the taskbar groups and shows the app with its own icon
-    if sys.platform == 'win32':
-        import ctypes
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(version.WINDOWS_APP_ID)
-
-    # create app
-    app = QtWidgets.QApplication([])
-    app.setApplicationName(version.APPLICATION_NAME)
-
-    # test for desktop availability
-    screen = QtGui.QGuiApplication.primaryScreen()
-    if screen is None:
-        raise RuntimeError('No display screen is available.')
-    rect = screen.geometry()
-    if ((rect.width() < display.MINIMAL_SCREEN_SIZE[0])
-            or (rect.height() < display.MINIMAL_SCREEN_SIZE[1])):
-        # noinspection PyTypeChecker
-        QtWidgets.QMessageBox.warning(None, 'Warning',
-                                      'Actual screen size below minimal screen size {}.'
-                                      .format(display.MINIMAL_SCREEN_SIZE))
-        return
-
-    # if no bounds are set, set reasonable bounds
-    if options.get_option(options.Option.MAINWINDOW_BOUNDS) is None:
-        options.set_option(options.Option.MAINWINDOW_BOUNDS,
-                           screen.availableGeometry().adjusted(50, 50, -100, -100))
-        options.set_option(options.Option.MAINWINDOW_MAXIMIZED, True)
-        logger.info('No previous bounds of the main window stored, start maximized')
-
-    # load global stylesheet to app
-    # open is 'r' by default
-    with open(paths.GLOBAL_STYLESHEET_FILE, encoding='utf-8') as file:
-        style_sheet = file.read()
-    app.setStyleSheet(style_sheet)
-
-    # set icon
-    app.setWindowIcon(icons.load_ui_icon('window.icon.ico'))
-
-    # setup sound system
-    audio.setup_soundtrack_player()
-    soundtrack_player = audio.soundtrack_player
-    if soundtrack_player is None:
-        raise RuntimeError('Soundtrack player was not initialized.')
-    soundtrack_player.set_volume(options.get_option(options.Option.SOUNDTRACK_VOLUME))
-
-    # start audio player if wished
-    if not options.get_option(options.Option.SOUNDTRACK_MUTE):
-        soundtrack_player.play()
-
-    # create client object and switch to start screen
-    connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))
-    client = Client(connection)
-    client.switch_to_start_screen()
-
-    # start Qt app execution and immediately try to connect to local server
-    logger.info('client initialized (pid=%d), start Qt app execution', os.getpid())
-
-    # noinspection PyCallByClass
-    QtCore.QTimer.singleShot(0, partial(local_network_connect, connection))
-    app.exec()

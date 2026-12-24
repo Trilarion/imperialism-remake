@@ -32,7 +32,7 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     # imperialism remake imports
-    from imperialism_remake.client.client import client
+    from imperialism_remake.client import start_screen
     from imperialism_remake.client.shell import display, icons, options
     from imperialism_remake.config import paths, user_directory
     from imperialism_remake.lib.gui import widgets
@@ -85,7 +85,7 @@ if __name__ == '__main__':
                'lobby': do_nothing,
                'editor': do_nothing,
                'options': do_nothing}
-    widget = client.create_start_screen_widget(actions)
+    widget = start_screen.create_start_screen_widget(actions)
     widget_switcher.switch(widget)
 
     app.exec()

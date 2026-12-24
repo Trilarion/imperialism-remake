@@ -24,9 +24,9 @@ from types import SimpleNamespace
 from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.client import server_monitor
-from imperialism_remake.client.client import client as client_module
-from imperialism_remake.client.client.client import Client, MainWindow
-from imperialism_remake.client.shell import options
+from imperialism_remake.client.app.application import Client
+from imperialism_remake.client.app.main_window import MainWindow
+from imperialism_remake.client.shell import audio, options
 from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.protocol import messages
 from imperialism_remake.protocol.network_client import NetworkClient
@@ -111,7 +111,7 @@ def test_shut_down_closes_monitor_before_stopping_server(qtbot, monkeypatch) -> 
     changed_options = {}
     monkeypatch.setattr(options, 'set_option', lambda option, value: changed_options.update({option: value}))
     events = []
-    monkeypatch.setattr(client_module.audio, 'soundtrack_player', SimpleNamespace(stop=lambda: events.append('music')))
+    monkeypatch.setattr(audio, 'soundtrack_player', SimpleNamespace(stop=lambda: events.append('music')))
     monkeypatch.setattr(connection, 'stop',
                         lambda: events.append(f'server, monitor open: {fake_client.server_monitor_open}'))
     main_window = QtWidgets.QWidget()

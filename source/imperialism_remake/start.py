@@ -117,7 +117,7 @@ def main() -> None:
     logger.info('server process started (%s)', server_process.pid)
 
     # start client, we will return when the client finishes
-    from imperialism_remake.client.client.client import start_client
+    from imperialism_remake.client.app.startup import start_client
     start_client()
 
     logger.info('client started')

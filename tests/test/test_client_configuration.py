@@ -21,8 +21,8 @@ Tests validation of client metadata stored as JSON.
 import pytest
 import pydantic
 
-from imperialism_remake.client.config.configuration import StartScreenMap
 from imperialism_remake.client.shell.audio import SoundtrackConfiguration
+from imperialism_remake.client.start_screen import StartScreenMap
 from imperialism_remake.config import paths
 from imperialism_remake.lib.common import json_files
 
