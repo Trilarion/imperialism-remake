@@ -24,7 +24,6 @@ from PySide6 import QtWidgets, QtGui
 
 from imperialism_remake.client.editor import name_input
 from imperialism_remake.client.shell import icons
-from imperialism_remake.domain import enums
 from imperialism_remake.lib.common import sequences
 from imperialism_remake.lib.gui import layouts, widgets
 
@@ -126,7 +125,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         if new_color.isValid():
             index = self.nation_combobox.currentIndex()
             nation = self.nations[index]
-            self.editor_scenario.scenario.set_nation_property(nation, enums.NationProperty.COLOR, new_color.name())
+            self.editor_scenario.scenario.nation(nation).color = new_color.name()
 
             self.nation_selected(index)
 
@@ -139,7 +138,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         # get all nation ids
         nations = self.editor_scenario.scenario.nations()
         # get names for all nations
-        name_of_nation = [(self.editor_scenario.scenario.nation_property(nation, enums.NationProperty.NAME), nation)
+        name_of_nation = [(self.editor_scenario.scenario.nation(nation).name, nation)
                           for nation in nations]
         if name_of_nation:
             name_of_nation = sorted(name_of_nation)  # by first element, which is the name
@@ -165,15 +164,14 @@ class NationPropertiesWidget(QtWidgets.QWidget):
             return
 
         nation = self.nations[index]
-        self.description_edit.setText(self.editor_scenario.scenario.nation_property(nation,
-                                      enums.NationProperty.DESCRIPTION))
+        self.description_edit.setText(self.editor_scenario.scenario.nation(nation).description)
 
         # color
-        color_name = self.editor_scenario.scenario.nation_property(nation, enums.NationProperty.COLOR)
+        color_name = self.editor_scenario.scenario.nation(nation).color
         self.color = QtGui.QColor(color_name)
         self.color_picker.setStyleSheet('QPushButton { background-color: ' + color_name + '; }')
 
-        provinces = self.editor_scenario.scenario.nation_property(nation, enums.NationProperty.PROVINCES)
+        provinces = self.editor_scenario.scenario.nation(nation).provinces
         provinces_names = [self.editor_scenario.scenario.province(p).name
                            for p in provinces]
         self.number_provinces_label.setText('Provinces ({})'.format(len(provinces)))
@@ -186,7 +184,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
             if self.editor_scenario.scenario.town_location(province) is None:
                 name += ' (no town)'
             self.capital_combobox.addItem(name, province)
-        capital = self.editor_scenario.scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
+        capital = self.editor_scenario.scenario.nation(nation).capital_province
         self.capital_combobox.setCurrentIndex(-1 if capital is None else self.capital_combobox.findData(capital))
 
         self._set_editable(True)
@@ -199,7 +197,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
             text: The new description.
         """
         nation = self.nations[self.nation_combobox.currentIndex()]
-        self.editor_scenario.scenario.set_nation_property(nation, enums.NationProperty.DESCRIPTION, text)
+        self.editor_scenario.scenario.nation(nation).description = text
 
     def capital_chosen(self, index: int) -> None:
         """
@@ -209,8 +207,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
             index: Position in the list of provinces.
         """
         nation = self.nations[self.nation_combobox.currentIndex()]
-        self.editor_scenario.scenario.set_nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE,
-                                                          self.capital_combobox.itemData(index))
+        self.editor_scenario.scenario.nation(nation).capital_province = self.capital_combobox.itemData(index)
 
     def _clear_info(self) -> None:
         """
@@ -240,12 +237,12 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         logger.debug('add_nation')
 
         scenario = self.editor_scenario.scenario
-        existing_names = [scenario.nation_property(nation, enums.NationProperty.NAME)
+        existing_names = [scenario.nation(nation).name
                           for nation in scenario.nations()]
         name = name_input.ask_for_new_name(self, 'Add Nation', existing_names)
         if name is not None:
             nation = scenario.add_nation()
-            scenario.set_nation_property(nation, enums.NationProperty.NAME, name)
+            scenario.nation(nation).name = name
 
             # reset content
             self.reset_content()

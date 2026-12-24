@@ -23,7 +23,6 @@ import logging
 from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.client.map.generic_scenario import GenericScenario
-from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import ProspectorResourceState, TerrainResourceType, TerrainType
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -86,7 +85,7 @@ class InfoPanel(QtWidgets.QWidget):
         if terrain != TerrainType.SEA.value:
             nation = self.generic_scenario.scenario.nation_at(row, column)
             if nation is not None:
-                name = self.generic_scenario.scenario.nation_property(nation, enums.NationProperty.NAME)
+                name = self.generic_scenario.scenario.nation(nation).name
                 text += '<br>Nation: {}'.format(name)
 
             province = self.generic_scenario.scenario.province_at(column, row)

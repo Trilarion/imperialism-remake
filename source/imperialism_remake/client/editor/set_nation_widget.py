@@ -22,7 +22,6 @@ import logging
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.domain import enums
 from imperialism_remake.lib.common import sequences
 from imperialism_remake.lib.gui import layouts
 
@@ -106,7 +105,7 @@ class SetNationWidget(QtWidgets.QWidget):
         # get all nation ids
         nations = self.editor_scenario.scenario.nations()
         # get names for all nations
-        name_of_nation = [(self.editor_scenario.scenario.nation_property(nation, enums.NationProperty.NAME), nation)
+        name_of_nation = [(self.editor_scenario.scenario.nation(nation).name, nation)
                           for nation in nations]
         if name_of_nation:
             name_of_nation = sorted(name_of_nation)  # by first element, which is the name
@@ -131,7 +130,7 @@ class SetNationWidget(QtWidgets.QWidget):
         nation = self.nations[index]
 
         # color
-        color_name = self.editor_scenario.scenario.nation_property(nation, enums.NationProperty.COLOR)
+        color_name = self.editor_scenario.scenario.nation(nation).color
         self.color_picker.setStyleSheet('QPushButton { background-color: ' + color_name + '; }')
 
         provinces = self.editor_scenario.scenario.provinces_of_nation(nation)

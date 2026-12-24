@@ -244,8 +244,7 @@ class MainMap(QtWidgets.QGraphicsView):
             selected_nations = [self._selected_nation]
 
         for nation in selected_nations:
-            for row, value in self.generic_scenario.scenario.nation_property(nation,
-                                                                             enums.NationProperty.PROSPECTOR_RESOURCE_STATE).items():
+            for row, value in self.generic_scenario.scenario.nation(nation).prospector_resource_state.items():
                 for column, prospector_resource_state in value.items():
                     for resource_type, resource_state in prospector_resource_state.items():
                         if ProspectorResourceState.REVEALED == resource_state:
@@ -386,7 +385,7 @@ class MainMap(QtWidgets.QGraphicsView):
         self._borders.append(item)
 
         for nation, edges in nation_edges.items():
-            color = QtGui.QColor(scenario.nation_property(nation, enums.NationProperty.COLOR))
+            color = QtGui.QColor(scenario.nation(nation).color)
             # with joined outlines and miter joins, neighboring nations meet at the corners without gaps or overlaps
             nation_border_pen = QtGui.QPen(color, _NATION_BORDER_WIDTH, QtCore.Qt.PenStyle.SolidLine,
                                            QtCore.Qt.PenCapStyle.FlatCap, QtCore.Qt.PenJoinStyle.MiterJoin)

@@ -43,7 +43,6 @@ from imperialism_remake.client.shell import icons
 from imperialism_remake.client.shell.application import Application
 from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import WorkforceAction, WorkforceType
 from imperialism_remake.domain.scenario_files import SCENARIO_ERRORS
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
@@ -224,8 +223,8 @@ class EditorScreen(GenericScreen):
         scenario = self.editor_scenario.scenario
         lines = []
         for nation in scenario.nations_without_capital():
-            name = scenario.nation_property(nation, enums.NationProperty.NAME)
-            capital = scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
+            name = scenario.nation(nation).name
+            capital = scenario.nation(nation).capital_province
             if capital is None:
                 lines.append('{}: no capital'.format(name))
             else:

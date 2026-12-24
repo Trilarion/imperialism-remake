@@ -30,7 +30,6 @@ from imperialism_remake.client.map.pixmaps.structure_type_to_pixmap_mapper impor
 from imperialism_remake.client.map.scene_utils import outline_path, tile_edge
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import StructureType
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_data import ScenarioData
@@ -249,7 +248,7 @@ def _border_scenario(columns, rows, provinces) -> Scenario:
     colors = ['#ff0000', '#0000ff']
     for nation in sorted({nation for nation, _ in provinces if nation is not None}):
         assert scenario.add_nation() == nation
-        scenario.set_nation_property(nation, enums.NationProperty.COLOR, colors[nation])
+        scenario.nation(nation).color = colors[nation]
     for nation, tiles in provinces:
         province = scenario.add_province()
         for tile in tiles:

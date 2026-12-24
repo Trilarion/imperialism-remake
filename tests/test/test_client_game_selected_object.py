@@ -30,12 +30,11 @@ from imperialism_remake.client.game.game_info_panel import GameInfoPanel
 from imperialism_remake.client.map.pixmaps.workforce_to_pixmap_mapper import WorkforceToTextureMapper
 from imperialism_remake.client.map.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import TerrainResourceType, TerrainType, WorkforceAction, WorkforceType
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import ScenarioData
+from imperialism_remake.domain.scenario_data import Nation, ScenarioData
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.lib.gui.blinking_animated_widget import BlinkingAnimatedWidget
@@ -50,7 +49,7 @@ def game(qtbot) -> types.SimpleNamespace:
     """
     scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
-    scenario_base.nations[NATION] = {enums.NationProperty.PROVINCES: []}
+    scenario_base.nations[NATION] = Nation('Nation')
     scenario = Scenario(scenario_base)
     scenario.create_empty_map(3, 1)
     for column in range(3):

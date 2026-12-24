@@ -29,7 +29,7 @@ from imperialism_remake.domain import enums, scenario_files
 from imperialism_remake.domain.enums import RawResourceType, StructureType, TerrainResourceType, TerrainType
 from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import Province, ScenarioData
+from imperialism_remake.domain.scenario_data import Nation, Province, ScenarioData
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
 
@@ -49,7 +49,7 @@ def _own_tiles_east_of_capital(scenario, nation) -> None:
     Add the tiles of the capital's row up to 8 columns east of it to the capital province.
     """
     column, row = scenario.get_capital_position(nation)
-    province = scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
+    province = scenario.nation(nation).capital_province
     for offset in range(1, 9):
         scenario.change_province_map_tile(province, [column + offset, row])
 
@@ -204,8 +204,7 @@ def border_scenario() -> Scenario:
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     for nation, columns, town in ((1, range(5), 0), (2, range(5, 10), 9)):
         scenario_base.provinces[nation] = Province('Border', [[column, 0] for column in columns], nation, [town, 0])
-        scenario_base.nations[nation] = {enums.NationProperty.PROVINCES: [nation],
-                                         enums.NationProperty.CAPITAL_PROVINCE: nation}
+        scenario_base.nations[nation] = Nation('Nation', provinces=[nation], capital_province=nation)
     scenario = Scenario(scenario_base)
     scenario.create_empty_map(10, 1)
     for column in range(10):

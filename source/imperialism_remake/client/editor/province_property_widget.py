@@ -24,7 +24,6 @@ from PySide6 import QtWidgets
 
 from imperialism_remake.client.editor import name_input
 from imperialism_remake.client.shell import icons
-from imperialism_remake.domain import enums
 from imperialism_remake.lib.common import sequences
 from imperialism_remake.lib.gui import layouts, widgets
 
@@ -74,7 +73,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         self.nation_combobox = QtWidgets.QComboBox()
         self.nation_combobox.setFixedWidth(200)
         self.nation_combobox.setPlaceholderText('None')
-        nations = [(self.editor_scenario.scenario.nation_property(nation, enums.NationProperty.NAME), nation)
+        nations = [(self.editor_scenario.scenario.nation(nation).name, nation)
                    for nation in self.editor_scenario.scenario.nations()]
         for name, nation in sorted(nations):  # by first element, which is the name
             self.nation_combobox.addItem(name, nation)

@@ -61,8 +61,22 @@ class ProvinceProperty(auto_enum.AutoNumberedEnum):
     TOWN_LOCATION = ()
 
 
+@enum.unique
+class NationProperty(auto_enum.AutoNumberedEnum):
+    """
+    Keys of the dictionaries that stood for nations. The numbers are stored in the pickles.
+    """
+    PROVINCES = ()
+    COLOR = ()
+    NAME = ()
+    DESCRIPTION = ()
+    CAPITAL_PROVINCE = ()
+    ASSETS = ()
+    PROSPECTOR_RESOURCE_STATE = ()
+
+
 #: classes in pickles that the game does not have anymore
-_FORMER_CLASSES = {'ProvinceProperty': ProvinceProperty}
+_FORMER_CLASSES = {'ProvinceProperty': ProvinceProperty, 'NationProperty': NationProperty}
 
 
 class _Unpickler(pickle.Unpickler):
@@ -113,7 +127,7 @@ def _attributes(properties: dict, keys: type[enum.Enum]) -> dict[str, typing.Any
     Convert a dictionary with enum keys to the attributes of the class that replaced it.
 
     Args:
-        properties: The unpickled properties of a province.
+        properties: The unpickled properties of a province or nation.
         keys: Enum of the allowed keys.
 
     Returns:
@@ -179,6 +193,24 @@ def _convert_nation_asset(nation_id: int, legacy) -> nation_asset.NationAsset:
     return asset
 
 
+def _convert_nation(nation_id: int, legacy: dict) -> scenario_data.Nation:
+    """
+    Convert a nation.
+
+    Args:
+        nation_id: Id of the nation.
+        legacy: The unpickled properties of the nation.
+
+    Returns:
+        The nation.
+    """
+    nation = scenario_data.Nation(**{'name': scenario_data.default_nation_name(nation_id),
+                                     **_attributes(legacy, NationProperty)})
+    if nation.assets is not None:
+        nation.assets = _convert_nation_asset(nation_id, nation.assets)
+    return nation
+
+
 def convert(input_file: pathlib.Path, output_file: pathlib.Path) -> None:
     """
     Convert one pickled scenario archive and check that the result reads back unchanged.
@@ -194,10 +226,7 @@ def convert(input_file: pathlib.Path, output_file: pathlib.Path) -> None:
         nations = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_NATIONS))
 
     provinces = {province_id: _convert_province(province_id, province) for province_id, province in provinces.items()}
-    for nation_id, nation in nations.items():
-        if enums.NationProperty.ASSETS in nation:
-            nation[enums.NationProperty.ASSETS] = _convert_nation_asset(nation_id,
-                                                                        nation[enums.NationProperty.ASSETS])
+    nations = {nation_id: _convert_nation(nation_id, nation) for nation_id, nation in nations.items()}
 
     content = scenario_archive.ScenarioArchive.from_runtime(properties, maps, provinces, nations)
     content.write(str(output_file))

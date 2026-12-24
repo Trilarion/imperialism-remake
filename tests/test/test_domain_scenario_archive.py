@@ -88,10 +88,10 @@ def test_nations_of_core_scenario_have_matching_capitals(name, capital) -> None:
     """
     scenario = scenario_files.load_scenario(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
     nation = next(nation for nation in scenario.nations() if
-                  scenario.nation_property(nation, enums.NationProperty.NAME) == name)
-    province = scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
+                  scenario.nation(nation).name == name)
+    province = scenario.nation(nation).capital_province
 
-    assert scenario.nation_property(nation, enums.NationProperty.DESCRIPTION) == name
+    assert scenario.nation(nation).description == name
     assert scenario.province(province).name == capital
 
 
@@ -279,7 +279,7 @@ def test_unfinished_scenario_is_loaded(tmp_path) -> None:
     """
     scenario = scenario_files.load_scenario(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
     scenario.remove_nation(0)
-    scenario.remove_province(scenario.nation_property(1, enums.NationProperty.CAPITAL_PROVINCE))
+    scenario.remove_province(scenario.nation(1).capital_province)
     scenario.add_nation()
     scenario.add_province()
     file_name = str(tmp_path / 'unfinished.scenario')

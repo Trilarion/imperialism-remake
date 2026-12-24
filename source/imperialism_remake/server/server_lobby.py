@@ -185,9 +185,9 @@ def scenario_preview(scenario, scenario_id: str | None = None,
     for nation_id in scenario.nations():
         nations.append(messages.PreviewNation(
             id=nation_id,
-            name=scenario.nation_property(nation_id, enums.NationProperty.NAME),
-            color=scenario.nation_property(nation_id, enums.NationProperty.COLOR),
-            description=scenario.nation_property(nation_id, enums.NationProperty.DESCRIPTION)))
+            name=scenario.nation(nation_id).name,
+            color=scenario.nation(nation_id).color,
+            description=scenario.nation(nation_id).description))
         for province in scenario.provinces_of_nation(nation_id):
             tiles = scenario.province(province).tiles
             for column, row in tiles:

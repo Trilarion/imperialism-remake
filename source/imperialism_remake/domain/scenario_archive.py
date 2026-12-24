@@ -19,8 +19,8 @@ Pydantic schemas for the JSON members of a zipped scenario archive and their con
 of ScenarioData.
 
 A scenario archive is a zip file with four JSON members (properties, maps, provinces, nations). The runtime data are
-the properties keyed by enums.ScenarioProperty, the Province objects and the nations keyed by enums.NationProperty,
-with NationAsset, Workforce and Structure objects inside. Enum values are stored as numbers, like in the rules file.
+the properties keyed by enums.ScenarioProperty and the Province and Nation objects, with NationAsset, Workforce and
+Structure objects inside. Enum values are stored as numbers, like in the rules file.
 """
 
 import contextlib
@@ -384,7 +384,7 @@ class ProspectorResourceStateRecord(_Record):
 
 class NationRecord(_Record):
     """
-    A nation (enums.NationProperty). Absent properties are None.
+    A nation (scenario_data.Nation). Absent properties are None, also those that have only their default value.
     """
 
     id: int
@@ -397,52 +397,45 @@ class NationRecord(_Record):
     prospector_resource_state: list[ProspectorResourceStateRecord] | None = None
 
     @classmethod
-    def from_runtime(cls, nation_id: int, nation: dict) -> 'NationRecord':
+    def from_runtime(cls, nation_id: int, nation: scenario_data.Nation) -> 'NationRecord':
         """
         Convert a runtime nation.
 
         Args:
             nation_id: Id of the nation.
-            nation: Properties keyed by enums.NationProperty.
+            nation: The nation.
 
         Returns:
             The record.
         """
-        values = {}
-        for key, value in nation.items():
-            name = _enum_key_name(key, enums.NationProperty)
-            if key == enums.NationProperty.ASSETS:
-                value = NationAssetRecord.from_runtime(value)
-            elif key == enums.NationProperty.PROSPECTOR_RESOURCE_STATE:
-                value = [ProspectorResourceStateRecord(row=row, column=column, terrain_resource=terrain_resource,
-                                                       state=state)
-                         for row, columns in value.items()
-                         for column, terrain_resources in columns.items()
-                         for terrain_resource, state in terrain_resources.items()]
-            values[name] = value
-        return cls.model_validate({'id': nation_id, **values})
+        states = [ProspectorResourceStateRecord(row=row, column=column, terrain_resource=terrain_resource, state=state)
+                  for row, columns in nation.prospector_resource_state.items()
+                  for column, terrain_resources in columns.items()
+                  for terrain_resource, state in terrain_resources.items()]
+        return cls(id=nation_id, provinces=nation.provinces,
+                   color=None if nation.color == scenario_data.DEFAULT_NATION_COLOR else nation.color,
+                   name=None if nation.name == scenario_data.default_nation_name(nation_id) else nation.name,
+                   description=nation.description or None, capital_province=nation.capital_province,
+                   assets=None if nation.assets is None else NationAssetRecord.from_runtime(nation.assets),
+                   prospector_resource_state=states or None)
 
-    def to_runtime(self) -> dict:
+    def to_runtime(self) -> scenario_data.Nation:
         """
         Convert to a runtime nation.
 
         Returns:
-            Properties keyed by enums.NationProperty, without the absent ones.
+            The nation.
         """
-        nation = {}
-        for key in enums.NationProperty:
-            value = getattr(self, key.name.lower())
-            if value is not None:
-                nation[key] = value
-        if self.assets is not None:
-            nation[enums.NationProperty.ASSETS] = self.assets.to_runtime(self.id)
-        if self.prospector_resource_state is not None:
-            states = {}
-            for record in self.prospector_resource_state:
-                states.setdefault(record.row, {}).setdefault(record.column, {})[record.terrain_resource] = \
-                    record.state
-            nation[enums.NationProperty.PROSPECTOR_RESOURCE_STATE] = states
-        return nation
+        states = {}
+        for record in self.prospector_resource_state or []:
+            states.setdefault(record.row, {}).setdefault(record.column, {})[record.terrain_resource] = record.state
+        return scenario_data.Nation(
+            name=scenario_data.default_nation_name(self.id) if self.name is None else self.name,
+            color=scenario_data.DEFAULT_NATION_COLOR if self.color is None else self.color,
+            description=self.description or '', provinces=list(self.provinces or []),
+            capital_province=self.capital_province,
+            assets=None if self.assets is None else self.assets.to_runtime(self.id),
+            prospector_resource_state=states)
 
 
 class ScenarioArchive(_Record):

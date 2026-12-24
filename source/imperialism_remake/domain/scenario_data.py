@@ -22,7 +22,11 @@ import dataclasses
 import typing
 
 from imperialism_remake.domain import enums
+from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.rules import ScenarioRules
+
+#: color of nations without one, differs from the light gray background of the political maps
+DEFAULT_NATION_COLOR = '#808080'
 
 
 def default_province_name(province_id: int) -> str:
@@ -53,13 +57,46 @@ class Province:
     town_location: list[int] | None = None
 
 
+def default_nation_name(nation_id: int) -> str:
+    """
+    Return the name of a nation that was not named.
+
+    Args:
+        nation_id: Id of the nation.
+
+    Returns:
+        The name.
+    """
+    return 'Nation {}'.format(nation_id)
+
+
+@dataclasses.dataclass(slots=True)
+class Nation:
+    """
+    A nation. Scenario changes what also concerns provinces or other nations, for example the list of provinces.
+    """
+
+    name: str
+    color: str = DEFAULT_NATION_COLOR
+    description: str = ''
+    #: ids of the provinces
+    provinces: list[int] = dataclasses.field(default_factory=list)
+    #: id of the capital province, None if the nation has none
+    capital_province: int | None = None
+    #: None if there are none yet or they are not known, clients do not get those of other nations
+    assets: NationAsset | None = None
+    #: what the prospectors found: states by terrain resource by column by row, clients get only those of their nation
+    prospector_resource_state: dict[int, dict[int, dict[int, enums.ProspectorResourceState]]] = \
+        dataclasses.field(default_factory=dict)
+
+
 @dataclasses.dataclass
 class ScenarioData:
     """
-    Has several dictionaries (properties, provinces, nations) and a list (map) defining everything.
+    Has several dictionaries (properties, provinces, nations, maps) defining everything.
 
     Notes:
-    * See also enums.ScenarioProperty, enums.NationProperty
+    * See also enums.ScenarioProperty
     * Each province has nation id stored.
     * Each nation has province ids stored.
     """
@@ -74,8 +111,8 @@ class ScenarioData:
     properties: dict = dataclasses.field(default_factory=lambda: {enums.ScenarioProperty.RIVERS: []})
     #: the provinces by their id
     provinces: dict[int, Province] = dataclasses.field(default_factory=dict)
-    #: properties (by enums.NationProperty) of the nations by their id
-    nations: dict = dataclasses.field(default_factory=dict)
+    #: the nations by their id
+    nations: dict[int, Nation] = dataclasses.field(default_factory=dict)
     #: the maps by their key; terrain and resource are linear lists, the map size is a scenario property
     maps: dict = dataclasses.field(default_factory=dict)
     #: the rules, None until they are set

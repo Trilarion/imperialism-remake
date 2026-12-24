@@ -154,7 +154,7 @@ class MiniMap(QtWidgets.QWidget):
             # for all nations
             for nation in self.generic_scenario.scenario.nations():
                 # get nation color
-                color_string = self.generic_scenario.scenario.nation_property(nation, enums.NationProperty.COLOR)
+                color_string = self.generic_scenario.scenario.nation(nation).color
                 color = QtGui.QColor(color_string)
                 # get all provinces
                 provinces = self.generic_scenario.scenario.provinces_of_nation(nation)

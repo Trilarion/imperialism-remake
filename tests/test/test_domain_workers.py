@@ -23,7 +23,6 @@ import uuid
 import pytest
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import (
     StructureType,
     TechnologyType,
@@ -36,7 +35,7 @@ from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import Province, ScenarioData
+from imperialism_remake.domain.scenario_data import Nation, Province, ScenarioData
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.domain.workforce import Workforce
@@ -56,8 +55,7 @@ def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resourc
     scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.rules.starting_technologies[:] = [technology]
-    scenario_base.nations[NATION] = {enums.NationProperty.ASSETS: NationAsset(NATION),
-                                     enums.NationProperty.PROVINCES: [PROVINCE]}
+    scenario_base.nations[NATION] = Nation('Nation', provinces=[PROVINCE], assets=NationAsset(NATION))
     scenario_base.provinces[PROVINCE] = Province('Home', [[0, 0], [1, 0], [2, 0]], NATION)
     scenario = Scenario(scenario_base)
     scenario.create_empty_map(3, 1)
@@ -86,8 +84,7 @@ def warehouse_scenario() -> Scenario:
     scenario.add_road((0, 0), (0, 1))
     scenario_base.provinces[PROVINCE] = Province('Home', [[0, 0], [1, 0], [2, 0]], NATION, [0, 0])
     for nation, provinces in ((NATION, [PROVINCE]), (OTHER_NATION, [])):
-        scenario_base.nations[nation] = {enums.NationProperty.ASSETS: NationAsset(nation),
-                                         enums.NationProperty.PROVINCES: provinces}
+        scenario_base.nations[nation] = Nation('Nation', provinces=provinces, assets=NationAsset(nation))
     return scenario
 
 
@@ -127,7 +124,7 @@ def test_no_warehouse_on_a_capital(warehouse_scenario, nation) -> None:
     """
     The capital of any nation does not get a warehouse, the tile next to it can.
     """
-    warehouse_scenario.set_nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE, PROVINCE)
+    warehouse_scenario.nation(nation).capital_province = PROVINCE
 
     assert not _can_build_warehouse(warehouse_scenario, 0, 0)
     assert _can_build_warehouse(warehouse_scenario, 0, 1)

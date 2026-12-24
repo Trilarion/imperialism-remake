@@ -71,7 +71,7 @@ def _land_tiles_near_capital(scenario: Scenario, nation: int, count: int) -> lis
         Up to count tiles (column, row), the closest first.
     """
     own_tiles = scenario.tiles_of_nation(nation)
-    town = tuple(scenario.town_location(scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)))
+    town = tuple(scenario.town_location(scenario.nation(nation).capital_province))
 
     found = []
     seen = {town}

@@ -22,8 +22,7 @@ import pytest
 import server_helpers
 
 from imperialism_remake.domain import enums
-from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR
-from imperialism_remake.domain.scenario_data import Province
+from imperialism_remake.domain.scenario_data import DEFAULT_NATION_COLOR, Nation, Province
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server import server_lobby
 from imperialism_remake.server.server_network_client import ServerNetworkClient
@@ -49,8 +48,8 @@ class _FakeScenario:
     def nations(self):
         return [0, 1]
 
-    def nation_property(self, nation, key):
-        return '{}-{}'.format(key.name, nation)
+    def nation(self, nation):
+        return Nation('NAME-{}'.format(nation))
 
     def check_capitals(self):
         pass

@@ -32,14 +32,17 @@ from imperialism_remake.domain.enums import (
 )
 from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario_data import Province, ScenarioData, default_province_name
+from imperialism_remake.domain.scenario_data import (
+    Nation,
+    Province,
+    ScenarioData,
+    default_nation_name,
+    default_province_name,
+)
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.lib.common import staggered_grid
 
 logger: logging.Logger = logging.getLogger(__name__)
-
-#: color of nations without one, differs from the light gray background of the political maps
-DEFAULT_NATION_COLOR = '#808080'
 
 #: first and last year of a game in scenarios that do not define them
 DEFAULT_GAME_YEAR_RANGE = (1814, 1914)
@@ -298,7 +301,7 @@ class Scenario:
 
     def get_nation_asset(self, nation) -> NationAsset:
         """
-        Return nation asset.
+        Return the assets of a nation. If it has none yet, they are created and stored.
 
         Args:
             nation: Value used for nation.
@@ -306,7 +309,10 @@ class Scenario:
         Returns:
             Result produced by this operation.
         """
-        return self.nation_property(nation, enums.NationProperty.ASSETS)
+        data = self.nation(nation)
+        if data.assets is None:
+            data.assets = NationAsset(nation)
+        return data.assets
 
     def set_nation_asset(self, nation, asset) -> None:
         """
@@ -316,7 +322,7 @@ class Scenario:
             nation: Nation whose asset value will be updated.
             asset: New asset value.
         """
-        return self.set_nation_property(nation, enums.NationProperty.ASSETS, asset)
+        self.nation(nation).assets = asset
 
     def set_terrain_at(self, column, row, terrain) -> None:
         """
@@ -412,14 +418,8 @@ class Scenario:
             terrain_resource: Value used for terrain resource.
             state: Value used for state.
         """
-        nation = self._scenario_base.nations[nation_key]
-        if enums.NationProperty.PROSPECTOR_RESOURCE_STATE not in nation:
-            nation[enums.NationProperty.PROSPECTOR_RESOURCE_STATE] = {}
-
-        if row not in nation[enums.NationProperty.PROSPECTOR_RESOURCE_STATE]:
-            nation[enums.NationProperty.PROSPECTOR_RESOURCE_STATE][row] = {}
-
-        nation[enums.NationProperty.PROSPECTOR_RESOURCE_STATE][row][column] = {terrain_resource: state}
+        states = self.nation(nation_key).prospector_resource_state
+        states.setdefault(row, {})[column] = {terrain_resource: state}
 
     def get_nation_prospector_resource_state(self, nation_key, row, column):
         """
@@ -433,14 +433,8 @@ class Scenario:
         Returns:
             Result produced by this operation.
         """
-        nation = self._scenario_base.nations[nation_key]
-        if enums.NationProperty.PROSPECTOR_RESOURCE_STATE not in nation:
-            return {0: ProspectorResourceState.HIDDEN}
-        if row not in nation[enums.NationProperty.PROSPECTOR_RESOURCE_STATE]:
-            return {0: ProspectorResourceState.HIDDEN}
-        if column not in nation[enums.NationProperty.PROSPECTOR_RESOURCE_STATE][row]:
-            return {0: ProspectorResourceState.HIDDEN}
-        return nation[enums.NationProperty.PROSPECTOR_RESOURCE_STATE][row][column]
+        states = self.nation(nation_key).prospector_resource_state
+        return states.get(row, {}).get(column, {0: ProspectorResourceState.HIDDEN})
 
     def _grid(self) -> staggered_grid.StaggeredGrid:
         """
@@ -604,10 +598,10 @@ class Scenario:
             province: Province
         """
         for nation in self._scenario_base.nations.values():
-            if province in nation[enums.NationProperty.PROVINCES]:
-                nation[enums.NationProperty.PROVINCES].remove(province)
-            if nation.get(enums.NationProperty.CAPITAL_PROVINCE) == province:
-                del nation[enums.NationProperty.CAPITAL_PROVINCE]
+            if province in nation.provinces:
+                nation.provinces.remove(province)
+            if nation.capital_province == province:
+                nation.capital_province = None
 
     def province(self, province_id: int) -> Province:
         """
@@ -728,10 +722,7 @@ class Scenario:
         """
         logger.debug('provinces_of_nation nation:%s', nation)
 
-        if nation in self._scenario_base.nations:
-            return self._scenario_base.nations[nation][enums.NationProperty.PROVINCES]
-        else:
-            raise RuntimeError('Unknown nation {}.'.format(nation))
+        return self.nation(nation).provinces
 
     def province_at(self, column, row):
         """
@@ -765,14 +756,12 @@ class Scenario:
         """
         logger.debug('transfer_province_to_nation province:%s, nation:%s', province, nation)
 
-        previous_nation = self.province(province).nation
-        if nation not in self._scenario_base.nations:
-            raise RuntimeError('Unknown nation {}.'.format(nation))
-        if previous_nation == nation:
+        new_provinces = self.nation(nation).provinces
+        if self.province(province).nation == nation:
             return
 
         self._remove_province_from_nations(province)
-        self._scenario_base.nations[nation][enums.NationProperty.PROVINCES].append(province)
+        new_provinces.append(province)
         self.province(province).nation = nation
 
     def nation_at(self, row, col):
@@ -815,6 +804,24 @@ class Scenario:
         """
         return self._scenario_base.nations.keys()
 
+    def nation(self, nation_id: int) -> Nation:
+        """
+        Return a nation.
+
+        Args:
+            nation_id: Id of the nation.
+
+        Returns:
+            The nation.
+
+        Raises:
+            RuntimeError: If there is no such nation.
+        """
+        try:
+            return self._scenario_base.nations[nation_id]
+        except KeyError:
+            raise RuntimeError('Unknown nation {}.'.format(nation_id)) from None
+
     def add_nation(self) -> int:
         """
         Add a new nation and returns it.
@@ -826,9 +833,7 @@ class Scenario:
 
         logger.debug('add_nation nation:%s', nation)
 
-        self._scenario_base.nations[nation] = {
-            enums.NationProperty.PROVINCES: [],
-        }
+        self._scenario_base.nations[nation] = Nation(default_nation_name(nation))
         return nation
 
     def remove_nation(self, nation) -> None:
@@ -844,11 +849,8 @@ class Scenario:
         """
         logger.debug('remove_nation nation:%s', nation)
 
-        if nation not in self._scenario_base.nations:
-            raise RuntimeError('Unknown nation {}.'.format(nation))
-
         # delete reference to nation in provinces
-        for province in self._scenario_base.nations[nation][enums.NationProperty.PROVINCES]:
+        for province in self.nation(nation).provinces:
             self.province(province).nation = None
 
         # delete nation
@@ -862,72 +864,6 @@ class Scenario:
         if self.get_player_nation() not in self._scenario_base.nations:
             self._scenario_base.properties.pop(enums.ScenarioProperty.PLAYER_NATION, None)
 
-    def set_nation_property(self, nation, key, value) -> None:
-        """
-        Set nation property.
-
-        Args:
-            nation: Value used for nation.
-            key: Value used for key.
-            value: Value used for value.
-
-        Returns:
-            Result produced by this operation.
-
-        Raises:
-            RuntimeError: Raised when the operation cannot complete.
-        """
-        logger.debug('set_nation_property nation:%s, key:%s, value:%s', nation, key, value)
-
-        if nation not in self._scenario_base.nations:
-            raise RuntimeError('Unknown nation {}.'.format(nation))
-        if key not in enums.NationProperty.__members__.values():
-            raise RuntimeError('Not a valid NationProperty: {}.'.format(key))
-
-        self._scenario_base.nations[nation][key] = value
-
-    def nation_property(self, nation_key, property_key):
-        """
-        Gets a nation property. Only for nations that exist. Absent properties have defaults, except for the provinces.
-
-        Args:
-            nation_key: Id of the nation.
-            property_key: The property (enums.NationProperty).
-
-        Returns:
-            The value or the default of an absent property. The capital province is None if the nation has none.
-
-        Raises:
-            RuntimeError: If the nation does not exist or the property is absent and has no default.
-        """
-        logger.debug('nation_property nation_key:%s, property_key:%s', nation_key, property_key)
-
-        try:
-            nation = self._scenario_base.nations[nation_key]
-        except KeyError:
-            raise RuntimeError('Unknown nation "{}" (known nations: {}).'
-                               .format(nation_key, ", ".join([str(key) for key in self._scenario_base.nations])))
-        # these properties can be absent: scenarios need not store them, new nations do not have them and clients do not
-        # get those of other nations
-        if enums.NationProperty.ASSETS not in nation:
-            nation[enums.NationProperty.ASSETS] = NationAsset(nation_key)
-        if enums.NationProperty.PROSPECTOR_RESOURCE_STATE not in nation:
-            nation[enums.NationProperty.PROSPECTOR_RESOURCE_STATE] = {}
-        if property_key in nation:
-            return nation[property_key]
-        # these defaults are not stored, so that saving a scenario does not add them
-        defaults = {
-            enums.NationProperty.COLOR: DEFAULT_NATION_COLOR,
-            enums.NationProperty.NAME: 'Nation {}'.format(nation_key),
-            enums.NationProperty.DESCRIPTION: '',
-            enums.NationProperty.CAPITAL_PROVINCE: None
-        }
-        try:
-            return defaults[property_key]
-        except KeyError:
-            raise RuntimeError('Unknown nation property "{}" (known properties: {}).'
-                               .format(property_key, ", ".join([str(key) for key in nation])))
-
     def nations_without_capital(self) -> list[int]:
         """
         Find the incomplete nations, that is those without a capital or whose capital has no town.
@@ -937,7 +873,7 @@ class Scenario:
         """
         nations = []
         for nation in self.nations():
-            capital = self.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
+            capital = self.nation(nation).capital_province
             if self.town_location(capital) is None:
                 nations.append(nation)
         return nations
@@ -952,7 +888,7 @@ class Scenario:
         """
         nations = self.nations_without_capital()
         if nations:
-            names = ['{} ({})'.format(self.nation_property(nation, enums.NationProperty.NAME), nation)
+            names = ['{} ({})'.format(self.nation(nation).name, nation)
                      for nation in nations]
             raise ValueError('Nations without a capital with a town: {}.'.format(', '.join(names)))
 
@@ -970,7 +906,7 @@ class Scenario:
             RuntimeError: If the nation does not exist or has no capital or the capital has no town.
         """
         logger.debug('get_capital_position nation_id:%s', nation_id)
-        province_id = self.nation_property(nation_id, enums.NationProperty.CAPITAL_PROVINCE)
+        province_id = self.nation(nation_id).capital_province
         if province_id is None:
             raise RuntimeError('Nation {} has no capital.'.format(nation_id))
         town = self.town_location(province_id)
@@ -992,7 +928,7 @@ class Scenario:
             Whether the tile is a capital.
         """
         for nation in self.nations():
-            town = self.town_location(self.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE))
+            town = self.town_location(self.nation(nation).capital_province)
             if town is not None and tuple(town) == (column, row):
                 return True
         return False

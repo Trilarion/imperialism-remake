@@ -36,7 +36,8 @@ starting (loading) a scenario, some parameters can be changed, but not all.
 A scenario archive is a zip file with four UTF-8 JSON members: `scenario-properties`, `maps`, `provinces` and
 `nations`. Their records are defined and validated with Pydantic models in
 `source/imperialism_remake/domain/scenario_archive.py`, which also converts them to and from the runtime
-data of `ScenarioData`: dictionaries keyed by `ScenarioProperty` and `NationProperty`, and `Province` objects.
+data of `ScenarioData`: a dictionary of general properties keyed by `ScenarioProperty`, and `Province` and `Nation`
+objects by id.
 `source/imperialism_remake/domain/scenario_files.py` loads and saves scenarios with them. `Scenario` itself, which reads
 and changes the data, does not know the file format.
 
@@ -52,12 +53,12 @@ and changes the data, does not know the file format.
   size, ids are unique, province tiles and towns are inside the map, no tile is used twice, provinces and nations
   refer to each other, and a capital belongs to its nation. Ids may have gaps. Provinces without a nation and nations
   without a capital are allowed, so the editor can open and complete such files.
-- Absent properties of a nation have defaults when they are read (`Scenario.nation_property`): a gray color, the
-  name `Nation <id>`, an empty description and no capital (`None`). An absent scenario description is empty, an
-  absent range of game years is 1814 to 1914. These defaults are never stored.
-- `Scenario.province` returns a province. Its name can be changed directly; use the methods of `Scenario` to change what
-  concerns other provinces or nations too, for example `transfer_province_to_nation`. A province without a name is
-  called `Province <id>`, which is never stored either.
+- `Scenario.nation` and `Scenario.province` return the objects. Names, colors, descriptions and capitals can be changed
+  directly; use the methods of `Scenario` to change what concerns other provinces or nations too, for example
+  `transfer_province_to_nation`.
+- Absent properties of a nation get defaults when a file is read: a gray color, the name `Nation <id>`, an empty
+  description and no capital (`None`). A province without a name is called `Province <id>`. An absent scenario
+  description is empty, an absent range of game years is 1814 to 1914. These defaults are never stored.
 - The editor detects unsaved changes by comparing the content that would be saved (`scenario_files.to_archive`) with
   the content after the last loading, creating or saving, so editing functions do not have to report changes.
 - Every nation needs a capital with a town, also those without a player (`Scenario.check_capitals`). Other

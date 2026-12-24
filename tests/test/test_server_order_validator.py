@@ -23,7 +23,6 @@ import uuid
 import pytest
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import (
     TechnologyType,
     TerrainResourceType,
@@ -34,7 +33,7 @@ from imperialism_remake.domain.enums import (
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import ScenarioData
+from imperialism_remake.domain.scenario_data import Nation, ScenarioData
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.server.turn_processing.order_validator import validate_orders
@@ -51,8 +50,8 @@ def scenario() -> Scenario:
     scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.rules.starting_technologies.clear()
-    scenario_base.nations[NATION] = {enums.NationProperty.PROVINCES: []}
-    scenario_base.nations[OTHER_NATION] = {enums.NationProperty.PROVINCES: []}
+    scenario_base.nations[NATION] = Nation('Nation')
+    scenario_base.nations[OTHER_NATION] = Nation('Nation')
     scenario = Scenario(scenario_base)
     scenario.create_empty_map(5, 2)
     for row in range(2):

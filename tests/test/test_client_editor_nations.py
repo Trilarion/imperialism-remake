@@ -27,9 +27,8 @@ from PySide6 import QtWidgets
 from imperialism_remake.client.editor.nation_properties_widget import NationPropertiesWidget
 from imperialism_remake.client.editor.province_property_widget import ProvincePropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
-from imperialism_remake.domain.enums import NationProperty
-from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR, Scenario
-from imperialism_remake.domain.scenario_data import ScenarioData
+from imperialism_remake.domain.scenario import Scenario
+from imperialism_remake.domain.scenario_data import DEFAULT_NATION_COLOR, ScenarioData
 
 # pytest-qt fails a test if a slot raises
 
@@ -45,9 +44,8 @@ def scenario() -> Scenario:
     scenario.province(province).name = 'Vienna'
     scenario.province(province).town_location = [0, 0]
     scenario.transfer_province_to_nation(province, nation)
-    for key, value in ((NationProperty.NAME, 'Austria'), (NationProperty.COLOR, '#ff0000'),
-                       (NationProperty.DESCRIPTION, 'An empire'), (NationProperty.CAPITAL_PROVINCE, province)):
-        scenario.set_nation_property(nation, key, value)
+    data = scenario.nation(nation)
+    data.name, data.color, data.description, data.capital_province = 'Austria', '#ff0000', 'An empire', province
     return scenario
 
 
@@ -118,7 +116,7 @@ def _add_nation(scenario, name: str, *provinces: str) -> int:
     Add a nation with provinces.
     """
     nation = scenario.add_nation()
-    scenario.set_nation_property(nation, NationProperty.NAME, name)
+    scenario.nation(nation).name = name
     for province_name in provinces:
         province = scenario.add_province()
         scenario.province(province).name = province_name
@@ -310,18 +308,18 @@ def test_edits_are_stored_for_selected_nation(qtbot, scenario) -> None:
     assert widget.capital_combobox.currentIndex() == -1
     widget.nation_combobox.setCurrentIndex(0)
     widget.nation_combobox.setCurrentIndex(1)
-    assert NationProperty.DESCRIPTION not in nations[prussia]
-    assert NationProperty.CAPITAL_PROVINCE not in nations[prussia]
+    assert nations[prussia].description == ''
+    assert nations[prussia].capital_province is None
 
     qtbot.keyClicks(widget.description_edit, 'A kingdom')
     widget.capital_combobox.setFocus()
     qtbot.keyClicks(widget.capital_combobox, 'Danzig')
 
-    assert nations[prussia][NationProperty.DESCRIPTION] == 'A kingdom'
-    assert nations[prussia][NationProperty.CAPITAL_PROVINCE] == 2
+    assert nations[prussia].description == 'A kingdom'
+    assert nations[prussia].capital_province == 2
     widget.nation_combobox.setCurrentIndex(0)
     assert (widget.description_edit.text(), widget.capital_combobox.currentText()) == ('An empire', 'Vienna')
-    assert nations[0][NationProperty.DESCRIPTION] == 'An empire'
-    assert nations[0][NationProperty.CAPITAL_PROVINCE] == 0
+    assert nations[0].description == 'An empire'
+    assert nations[0].capital_province == 0
     widget.nation_combobox.setCurrentIndex(1)
     assert (widget.description_edit.text(), widget.capital_combobox.currentText()) == ('A kingdom', 'Danzig (no town)')

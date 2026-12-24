@@ -30,6 +30,7 @@ import pytest
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums, scenario_archive, scenario_files
 from imperialism_remake.domain.enums import ProspectorResourceState, WorkforceAction, WorkforceType
+from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.protocol import identifiers, messages
@@ -135,13 +136,15 @@ def test_scenario_for_nation_hides_other_nations() -> None:
     scenario = scenario_files.load_scenario(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     own, other = list(scenario.nations())[:2]
     for nation in (own, other):
+        scenario.set_nation_asset(nation, NationAsset(nation))
         scenario.set_nation_prospector_resource_state(nation, 1, 2, 3, ProspectorResourceState.REVEALED)
 
     nations = nation_view.get_scenario_base_for_nation(scenario, own).nations
 
-    assert enums.NationProperty.PROSPECTOR_RESOURCE_STATE in nations[own]
-    assert enums.NationProperty.ASSETS not in nations[other]
-    assert enums.NationProperty.PROSPECTOR_RESOURCE_STATE not in nations[other]
+    assert nations[own].assets is not None
+    assert nations[own].prospector_resource_state == {1: {2: {3: ProspectorResourceState.REVEALED}}}
+    assert nations[other].assets is None
+    assert nations[other].prospector_resource_state == {}
 
 
 def test_turn_planned_transfer() -> None:

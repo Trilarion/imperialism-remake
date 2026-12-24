@@ -24,7 +24,7 @@ import pytest
 import server_helpers
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums, scenario_files
+from imperialism_remake.domain import scenario_files
 from imperialism_remake.domain.enums import TerrainType, WorkforceType
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workforce import Workforce
@@ -46,7 +46,7 @@ def _town(scenario, nation) -> tuple[int, int]:
     The tile (column, row) of the town of the capital.
     """
     return tuple(scenario.town_location(
-        scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)))
+        scenario.nation(nation).capital_province))
 
 
 def _own_tiles(scenario, nation) -> list[tuple[int, int]]:

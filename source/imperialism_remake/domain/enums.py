@@ -198,17 +198,3 @@ class ScenarioProperty(auto_enum.AutoNumberedEnum):
     PLAYER_NATION = ()
     #: True once the server has placed the starting workers of the rules
     STARTING_WORKFORCES_PLACED = ()
-
-
-@unique
-class NationProperty(auto_enum.AutoNumberedEnum):
-    """
-    Keys for nation properties of a scenario.
-    """
-    PROVINCES = ()
-    COLOR = ()
-    NAME = ()
-    DESCRIPTION = ()
-    CAPITAL_PROVINCE = ()
-    ASSETS = ()
-    PROSPECTOR_RESOURCE_STATE = ()

@@ -20,7 +20,6 @@ What a nation may know about a game.
 
 import copy
 
-from imperialism_remake.domain import enums
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_data import ScenarioData
 
@@ -40,8 +39,8 @@ def get_scenario_base_for_nation(scenario: Scenario, nation_id: int) -> Scenario
     # other nations' assets and prospector results are secret
     for key, nation in scenario_base.nations.items():
         if key != nation_id:
-            nation.pop(enums.NationProperty.ASSETS, None)
-            nation.pop(enums.NationProperty.PROSPECTOR_RESOURCE_STATE, None)
+            nation.assets = None
+            nation.prospector_resource_state = {}
 
     # make prospector resources invisible on map for a client
     invisible = {setting.id.value: setting.invisible for setting in scenario.rules.terrain_resources_settings}

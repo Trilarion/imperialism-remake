@@ -136,8 +136,8 @@ def test_editor_does_not_save_without_capitals(client, qtbot, monkeypatch) -> No
     screen = EditorScreen(client)
     qtbot.addWidget(screen)
     scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    scenario.set_nation_property(scenario.add_nation(), enums.NationProperty.NAME, 'Atlantis')
-    capital = scenario.nation_property(0, enums.NationProperty.CAPITAL_PROVINCE)
+    scenario.nation(scenario.add_nation()).name = 'Atlantis'
+    capital = scenario.nation(0).capital_province
     scenario.remove_province_map_tile(capital, scenario.town_location(capital))
     screen.editor_scenario.scenario = scenario
     monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName', lambda *args: pytest.fail('asked for a file'))
@@ -149,7 +149,7 @@ def test_editor_does_not_save_without_capitals(client, qtbot, monkeypatch) -> No
     assert lines[0] == 'The scenario cannot be saved yet.'
     assert 'Atlantis: no capital' in lines
     assert '{}: no town in the capital {}'.format(
-        scenario.nation_property(0, enums.NationProperty.NAME),
+        scenario.nation(0).name,
         scenario.province(capital).name) in lines
     assert len(lines) == 4
     assert client.notifications == []
