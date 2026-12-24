@@ -27,7 +27,8 @@ from remake.client.shell import icons
 from remake.config import paths
 from remake.protocol import identifiers
 
-SOURCE_FOLDER = pathlib.Path(identifiers.__file__).resolve().parents[1]
+#: contains the packages remake and lib, both refer to icons
+SOURCE_FOLDER = pathlib.Path(identifiers.__file__).resolve().parents[2]
 UI_FOLDER = pathlib.Path(paths.GRAPHICS_UI_FOLDER)
 ICON_REFERENCE = re.compile(r"(?:load_ui_icon|icon_provider)\('([^']+)'\)")
 
