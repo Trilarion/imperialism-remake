@@ -281,7 +281,8 @@ def convert(input_file: pathlib.Path, output_file: pathlib.Path) -> None:
 
     data = scenario_data.ScenarioData(
         properties=_convert_properties(properties), maps=_convert_maps(maps),
-        provinces={province_id: _convert_province(province_id, province) for province_id, province in provinces.items()},
+        provinces={province_id: _convert_province(province_id, province)
+                   for province_id, province in provinces.items()},
         nations={nation_id: _convert_nation(nation_id, nation) for nation_id, nation in nations.items()})
 
     content = scenario_archive.ScenarioArchive.from_runtime(data)
