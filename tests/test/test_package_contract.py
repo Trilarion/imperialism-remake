@@ -268,3 +268,14 @@ def test_domain_loads_no_qt() -> None:
     """
     assert not _loaded_qt_modules('domain.scenario')
     assert not _loaded_qt_modules('domain.workers.workforce_factory')
+
+
+def test_start_file_runs_without_search_path() -> None:
+    """
+    Ensure the file with the entry point can be run directly, it adds the source folder to the search path itself.
+    """
+    code = 'import runpy, sys; runpy.run_path(sys.argv[1])'
+    start_file = SOURCE_FOLDER / GAME_PACKAGE / 'start.py'
+    # isolated mode ignores PYTHONPATH and the current folder
+    result = subprocess.run([sys.executable, '-I', '-c', code, str(start_file)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr

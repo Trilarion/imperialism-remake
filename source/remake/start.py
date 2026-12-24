@@ -26,8 +26,6 @@ import multiprocessing
 import os
 import sys
 
-from remake.config import version
-
 
 def get_arguments() -> argparse.Namespace:
     """
@@ -36,6 +34,9 @@ def get_arguments() -> argparse.Namespace:
     Returns:
         Parsed command-line arguments.
     """
+    # not at the top of the file, main() must extend the search path first
+    from remake.config import version
+
     parser = argparse.ArgumentParser(prog=version.APPLICATION_NAME)
     parser.add_argument('--debug', dest='debug', action='store_true',
                         help='enable detailed debug logging')
@@ -65,7 +66,7 @@ def main() -> None:
         raise RuntimeError('PySide6 must be installed.')
 
     # add the parent directory of the package directory to Python's search path.
-    # this allows the import of the 'remake' modules.
+    # this allows the import of the 'remake' and 'lib' modules, so they must not be imported at the top of the file.
     # this is required at least for Linux distributions of Python3, since the current working
     # directory is not part of Python's search path by default.
     source_directory = os.path.realpath(os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir))
