@@ -28,6 +28,7 @@ from imperialism_remake.domain import enums, scenario_files
 from imperialism_remake.domain.enums import TerrainType, WorkforceType
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workforce import Workforce
+from imperialism_remake.server import starting_workers
 
 NATION = 6
 
@@ -69,7 +70,7 @@ def test_workers_start_on_own_free_land(scenario) -> None:
     """
     The workers of every nation stand on different land tiles of the nation, but not on the town.
     """
-    scenario.place_starting_workforces()
+    starting_workers.place_starting_workforces(scenario)
 
     for nation in scenario.nations():
         positions = _positions(scenario, nation)
@@ -85,7 +86,7 @@ def test_existing_workers_are_kept(scenario) -> None:
     workforce = Workforce(uuid.uuid4(), 13, 29, NATION, WorkforceType.MINER)
     scenario.get_nation_asset(NATION).add_or_update_workforce(workforce)
 
-    scenario.place_starting_workforces()
+    starting_workers.place_starting_workforces(scenario)
 
     assert list(scenario.get_nation_asset(NATION).get_workforces()) == [workforce.get_id()]
     assert len(_positions(scenario, 0)) == 6
@@ -102,6 +103,6 @@ def test_nation_with_little_land(scenario) -> None:
         if tile not in (town, island):
             scenario.set_terrain_at(*tile, TerrainType.SEA.value)
 
-    scenario.place_starting_workforces()
+    starting_workers.place_starting_workforces(scenario)
 
     assert _positions(scenario, NATION) == [island]

@@ -25,6 +25,7 @@ from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.domain.workforce import Workforce
+from imperialism_remake.server.turn_processing import nation_view
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ def validate_orders(server_scenario: Scenario, turn_planned: TurnPlanned) -> Tur
             validated.add_workforce(workforce)
 
     # decide on what the nation can see, like the client does: refusing must neither differ nor reveal hidden resources
-    nation_scenario = Scenario(server_scenario.get_scenario_base_for_nation(nation))
+    nation_scenario = Scenario(nation_view.get_scenario_base_for_nation(server_scenario, nation))
 
     # a worker that has to stay can block the target of another one, so repeat until all remaining orders are allowed
     refused = True

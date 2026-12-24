@@ -18,16 +18,12 @@
 A scenario: the map, the provinces, the nations and the rules. See scenario_files for loading and saving it.
 """
 
-import collections
-import copy
 import logging
 import os
 import typing
-import uuid
 
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import (
-    NationProperty,
     ProspectorResourceState,
     RawResourceType,
     TechnologyType,
@@ -38,7 +34,6 @@ from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario_data import ScenarioData
 from imperialism_remake.domain.structure import Structure
-from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.lib.common import staggered_grid
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -986,55 +981,6 @@ class Scenario:
                      for nation in nations]
             raise ValueError('Nations without a capital with a town: {}.'.format(', '.join(names)))
 
-    def place_starting_workforces(self) -> None:
-        """
-        Give every nation without workers the starting workers of the rules. They are placed on the land tiles of the
-        nation next to the town of its capital. This is done only once per game, so nations that lost all their workers
-        do not get new ones when a saved game is loaded. All nations need a capital with a town (see check_capitals).
-        """
-        if self._scenario_base.properties.get(enums.ScenarioProperty.STARTING_WORKFORCES_PLACED):
-            return
-        self._scenario_base.properties[enums.ScenarioProperty.STARTING_WORKFORCES_PLACED] = True
-
-        workforce_types = self.rules.starting_workforces
-        for nation in self.nations():
-            asset = self.get_nation_asset(nation)
-            if asset.get_workforces():
-                continue
-            tiles = self._land_tiles_near_capital(nation, len(workforce_types))
-            if len(tiles) < len(workforce_types):
-                logger.warning('nation %s has land for only %s of %s starting workers', nation, len(tiles),
-                               len(workforce_types))
-            for workforce_type, (column, row) in zip(workforce_types, tiles):
-                asset.add_or_update_workforce(Workforce(uuid.uuid4(), row, column, nation, workforce_type))
-
-    def _land_tiles_near_capital(self, nation, count: int) -> list[tuple[int, int]]:
-        """
-        Find the land tiles of a nation that are closest to the town of its capital, without the tile of the town.
-        Distances are measured across sea and other nations too, so land on other islands is found.
-
-        Args:
-            nation: The nation, it needs a capital with a town.
-            count: The maximal number of tiles.
-
-        Returns:
-            Up to count tiles (column, row), the closest first.
-        """
-        own_tiles = self.tiles_of_nation(nation)
-        town = tuple(self.town_location(self.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)))
-
-        found = []
-        seen = {town}
-        to_visit = collections.deque([town])
-        while to_visit and len(found) < count:
-            for neighbor in map(tuple, self.neighbored_tiles(*to_visit.popleft())):
-                if neighbor not in seen:
-                    seen.add(neighbor)
-                    to_visit.append(neighbor)
-                    if neighbor in own_tiles and self.is_land_at(*neighbor):
-                        found.append(neighbor)
-        return found[:count]
-
     def get_capital_position(self, nation_id):
         """
         Return capital position.
@@ -1072,28 +1018,3 @@ class Scenario:
             if town is not None and tuple(town) == (column, row):
                 return True
         return False
-
-    def get_scenario_base_for_nation(self, nation_id):
-        """
-        Return scenario base for nation.
-
-        Args:
-            nation_id: Value used for nation id.
-
-        Returns:
-            Result produced by this operation.
-        """
-        scenario_base_for_nation = copy.deepcopy(self.get_scenario_base())
-        # other nations' assets and prospector results are secret
-        for key, nation in scenario_base_for_nation.nations.items():
-            if key != nation_id:
-                nation.pop(NationProperty.ASSETS, None)
-                nation.pop(NationProperty.PROSPECTOR_RESOURCE_STATE, None)
-
-        # make prospector resources invisible on map for a client
-        invisible = {setting.id.value: setting.invisible for setting in self.rules.terrain_resources_settings}
-        resources = scenario_base_for_nation.maps[ScenarioData.RESOURCE]
-        for i, terrain_resource in enumerate(resources):
-            if terrain_resource != 0 and invisible[terrain_resource]:
-                resources[i] = 0
-        return scenario_base_for_nation

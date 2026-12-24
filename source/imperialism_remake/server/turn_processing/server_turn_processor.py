@@ -34,7 +34,7 @@ from imperialism_remake.domain.orders import TurnResult
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.domain.workers.workforce_price import WorkforcePrice
 from imperialism_remake.domain.workforce import Workforce
-from imperialism_remake.server.turn_processing import order_validator
+from imperialism_remake.server.turn_processing import nation_view, order_validator
 from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -184,7 +184,7 @@ class ServerTurnProcessor:
 
             self._process_personal_turn_result(client)
 
-            scenario_base_for_nation = self._server_scenario.get_scenario_base_for_nation(nation_id)
+            scenario_base_for_nation = nation_view.get_scenario_base_for_nation(self._server_scenario, nation_id)
             self._turn_processing_finished_event_handler(client, TurnResult(scenario_base_for_nation))
 
         self._clients_turn_planned = {}

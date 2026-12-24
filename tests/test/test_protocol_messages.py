@@ -33,6 +33,7 @@ from imperialism_remake.domain.enums import ProspectorResourceState, WorkforceAc
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.server.turn_processing import nation_view
 
 SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 _PACKAGE = pathlib.Path(messages.__file__).parent.parent
@@ -119,7 +120,7 @@ def test_scenario_state_transfer() -> None:
     """
     server_scenario = scenario_files.load_scenario(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
-    scenario_base = server_scenario.get_scenario_base_for_nation(nation)
+    scenario_base = nation_view.get_scenario_base_for_nation(server_scenario, nation)
 
     received = _over_the_wire(messages.ScenarioState.from_scenario_base(scenario_base)).to_scenario_base()
 
@@ -136,7 +137,7 @@ def test_scenario_for_nation_hides_other_nations() -> None:
     for nation in (own, other):
         server_scenario.set_nation_prospector_resource_state(nation, 1, 2, 3, ProspectorResourceState.REVEALED)
 
-    nations = server_scenario.get_scenario_base_for_nation(own).nations
+    nations = nation_view.get_scenario_base_for_nation(server_scenario, own).nations
 
     assert enums.NationProperty.PROSPECTOR_RESOURCE_STATE in nations[own]
     assert enums.NationProperty.ASSETS not in nations[other]

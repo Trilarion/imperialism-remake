@@ -24,8 +24,9 @@ from imperialism_remake.config import paths
 from imperialism_remake.domain import scenario_files
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.protocol import identifiers, messages
-from imperialism_remake.server import server_lobby
+from imperialism_remake.server import server_lobby, starting_workers
 from imperialism_remake.server.server_network_client import ServerNetworkClient
+from imperialism_remake.server.turn_processing import nation_view
 from imperialism_remake.server.turn_processing.server_turn_processor import ServerTurnProcessor
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -186,7 +187,7 @@ class GameReceiver:
             file_name = request.file_name
         server_scenario = scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER)
         server_scenario.check_capitals()
-        server_scenario.place_starting_workforces()
+        starting_workers.place_starting_workforces(server_scenario)
 
         nation = request.nation
         if nation is None:
@@ -196,6 +197,6 @@ class GameReceiver:
             raise ValueError('The scenario has no nation {!r}.'.format(nation))
         server_scenario.set_player_nation(nation)
 
-        scenario_base = server_scenario.get_scenario_base_for_nation(nation)
+        scenario_base = nation_view.get_scenario_base_for_nation(server_scenario, nation)
         return server_scenario, messages.GameLoadResponse(
             nation=nation, scenario=messages.ScenarioState.from_scenario_base(scenario_base))

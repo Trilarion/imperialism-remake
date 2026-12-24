@@ -82,7 +82,7 @@ saved games only name their ruleset, so changing it also affects existing saved 
 by `tools/create_default_scenario_ruleset.py`; change both together.
 
 `starting_workforces` in the ruleset lists the workers (`WorkforceType`) that all nations have from the start. The server
-places them when it loads a game (`Scenario.place_starting_workforces`), one per tile on the land of the nation
+places them when it loads a game (`server/starting_workers.py`), one per tile on the land of the nation
 closest to the town of its capital, leaving the tile of the town free. Nations that already have workers, for example from
 the editor, keep only those. The scenario property `starting_workforces_placed` is stored in saved games, so the workers
 are placed only once per game; scenarios and older saved games without it get them when they are loaded.

@@ -32,6 +32,7 @@ from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.config import paths
 from imperialism_remake.domain import scenario_files
 from imperialism_remake.lib.gui import widgets
+from imperialism_remake.server.turn_processing import nation_view
 
 
 @pytest.fixture
@@ -109,7 +110,7 @@ def test_game_help(client, qtbot) -> None:
     """
     scenario = scenario_files.load_scenario(server_helpers.CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
     scenario.set_player_nation(6)
-    screen = GameMainScreen(client, scenario.get_scenario_base_for_nation(6), 6)
+    screen = GameMainScreen(client, nation_view.get_scenario_base_for_nation(scenario, 6), 6)
     qtbot.addWidget(screen)
 
     _trigger(screen, 'Show help')

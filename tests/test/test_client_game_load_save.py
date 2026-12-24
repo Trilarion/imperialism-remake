@@ -39,6 +39,8 @@ from imperialism_remake.domain import enums, scenario_files
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.server import starting_workers
+from imperialism_remake.server.turn_processing import nation_view
 
 
 @pytest.fixture
@@ -197,8 +199,8 @@ def game(client, qtbot, monkeypatch) -> GameMainScreen:
     monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName', lambda *args: ('C:/saves/a.scenario', ''))
     scenario = scenario_files.load_scenario(server_helpers.CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
     scenario.set_player_nation(6)
-    scenario.place_starting_workforces()
-    client.game_widget = GameMainScreen(client, scenario.get_scenario_base_for_nation(6), 6)
+    starting_workers.place_starting_workforces(scenario)
+    client.game_widget = GameMainScreen(client, nation_view.get_scenario_base_for_nation(scenario, 6), 6)
     qtbot.addWidget(client.game_widget)
     return client.game_widget
 
@@ -289,7 +291,7 @@ def _load_response(client, qtbot) -> None:
     """
     scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
-    state = messages.ScenarioState.from_scenario_base(scenario.get_scenario_base_for_nation(nation))
+    state = messages.ScenarioState.from_scenario_base(nation_view.get_scenario_base_for_nation(scenario, nation))
     _receive(client, identifiers.M.GAME_LOAD_RESPONSE, messages.GameLoadResponse(nation=nation, scenario=state))
     qtbot.addWidget(client.switched[-1])
 
