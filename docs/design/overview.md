@@ -9,6 +9,8 @@ workflows belong in [the user manual](../manual/).
 
 - [Code and Documentation Style](style.md) defines repository documentation and Python conventions,
   including headings, wrapping, imports, docstrings, project organization, tests, and type checking.
+- [Architecture](architecture.md) is the contract for the packages: what each contains and which
+  other packages it may import.
 - [Artwork and Licenses](artwork.md) states which licenses new artwork must have, how to record
   its source and license, and lists the license files of the game and the prototypes.
 - [Open Questions](open_questions.md) collects things we want in the future but have not planned
