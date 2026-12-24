@@ -24,7 +24,7 @@ import pytest
 import server_helpers
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums
+from imperialism_remake.domain import enums, scenario_files
 from imperialism_remake.domain.enums import TerrainType, WorkforceType
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workforce import Workforce
@@ -37,7 +37,7 @@ def scenario() -> Scenario:
     """
     A scenario in which no starting workers are placed yet.
     """
-    return Scenario.from_file(server_helpers.CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
+    return scenario_files.load_scenario(server_helpers.CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
 
 
 def _town(scenario, nation) -> tuple[int, int]:

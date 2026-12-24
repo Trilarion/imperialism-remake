@@ -37,6 +37,8 @@ A scenario archive is a zip file with four UTF-8 JSON members: `scenario-propert
 `nations`. Their records are defined and validated with Pydantic models in
 `source/imperialism_remake/domain/scenario_archive.py`, which also converts them to and from the runtime
 dictionaries of `ScenarioData` (keyed by `ScenarioProperty`, `ProvinceProperty` and `NationProperty`).
+`source/imperialism_remake/domain/scenario_files.py` loads and saves scenarios with them. `Scenario` itself, which reads
+and changes the data, does not know the file format.
 
 - Properties are named fields such as `title` and `map_columns`, so the files do not depend on the numbering of the
   property enums. Other enum values (resources, structure and workforce types, workforce actions) are stored as
@@ -53,7 +55,7 @@ dictionaries of `ScenarioData` (keyed by `ScenarioProperty`, `ProvinceProperty` 
 - Absent properties of a nation have defaults when they are read (`Scenario.nation_property`): a gray color, the
   name `Nation <id>`, an empty description and no capital (`None`). An absent scenario description is empty, an
   absent range of game years is 1814 to 1914. These defaults are never stored.
-- The editor detects unsaved changes by comparing the content that would be saved (`Scenario.to_archive`) with
+- The editor detects unsaved changes by comparing the content that would be saved (`scenario_files.to_archive`) with
   the content after the last loading, creating or saving, so editing functions do not have to report changes.
 - Every nation needs a capital with a town, also those without a player (`Scenario.check_capitals`). Other
   scenarios cannot be saved, and the server refuses their previews and games. Scenarios without nations can be saved
@@ -70,7 +72,7 @@ saved games, to the JSON format.
 
 The standard ruleset is stored separately as JSON records in `data/scenarios/rules/standard.rules` and validated
 with Pydantic models. The validated object (`ScenarioRules`) is used unchanged while the game runs and is sent to the
-clients. The folder with the rulesets is an argument of `Scenario.from_file` and `Scenario.load_rules`,
+clients. The folder with the rulesets is an argument of `scenario_files.load_scenario` and `Scenario.load_rules`,
 because the package `domain` does not know where files are installed. `Scenario.rules` gives access to it, its methods look up records by enum member, for example
 `rules.terrain(TerrainType.SEA).name`.
 

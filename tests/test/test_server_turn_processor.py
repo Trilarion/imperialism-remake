@@ -25,6 +25,7 @@ import uuid
 import pytest
 
 from imperialism_remake.config import paths
+from imperialism_remake.domain import scenario_files
 from imperialism_remake.domain.enums import (
     RawResourceType,
     StructureType,
@@ -35,7 +36,6 @@ from imperialism_remake.domain.enums import (
     WorkforceType,
 )
 from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.server.turn_processing.server_turn_processor import ServerTurnProcessor
 
@@ -57,7 +57,7 @@ def processor():
     A turn processor with a saved game, recording which clients get a turn result.
     """
     processor = ServerTurnProcessor()
-    processor.set_scenario(Scenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER))
+    processor.set_scenario(scenario_files.load_scenario(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER))
     processor.results = []
     processor.set_turn_processing_finished_event_handler(
         lambda client, turn_result: processor.results.append(client.client_id))
@@ -160,7 +160,7 @@ def test_new_scenario_has_no_players(processor) -> None:
     alice = _Client('alice')
     processor.set_player(alice, 0)
 
-    processor.set_scenario(Scenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER))
+    processor.set_scenario(scenario_files.load_scenario(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER))
 
     assert processor.get_nation(alice) is None
     processor.client_turn_ended(alice, TurnPlanned(0))

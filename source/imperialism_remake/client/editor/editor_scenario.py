@@ -23,7 +23,7 @@ import logging
 
 from imperialism_remake.client.map.generic_scenario import GenericScenario
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums
+from imperialism_remake.domain import enums, scenario_files
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_archive import ScenarioArchive
 from imperialism_remake.domain.scenario_data import ScenarioData
@@ -58,7 +58,7 @@ class EditorScenario(GenericScenario):
         """
         logger.debug('load file_name:%s', file_name)
 
-        self.server_scenario = Scenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
+        self.server_scenario = scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER)
         self._unchanged_content = self._content()
 
         self._init()
@@ -75,7 +75,7 @@ class EditorScenario(GenericScenario):
 
         if self.server_scenario is None:
             raise ValueError('There is no scenario to save.')
-        self.server_scenario.save(file_name)
+        scenario_files.save_scenario(self.server_scenario, file_name)
         self._unchanged_content = self._content()
 
     def has_unsaved_changes(self) -> bool:
@@ -97,7 +97,7 @@ class EditorScenario(GenericScenario):
         # reading the assets of a nation adds empty ones if absent, which is no change of the user
         for nation in self.server_scenario.nations():
             self.server_scenario.get_nation_asset(nation)
-        return self.server_scenario.to_archive()
+        return scenario_files.to_archive(self.server_scenario)
 
     def create(self, properties) -> None:
         """

@@ -45,7 +45,7 @@ from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import WorkforceAction, WorkforceType
-from imperialism_remake.domain.scenario import SCENARIO_ERRORS
+from imperialism_remake.domain.scenario_files import SCENARIO_ERRORS
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.lib.gui import widgets

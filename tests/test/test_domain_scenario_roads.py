@@ -25,7 +25,7 @@ import uuid
 import pytest
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums
+from imperialism_remake.domain import enums, scenario_files
 from imperialism_remake.domain.enums import RawResourceType, StructureType, TerrainResourceType, TerrainType
 from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario import Scenario
@@ -125,7 +125,8 @@ def test_resource_calculation_with_editor_roads() -> None:
     """
     Roads added like the editor does (lists) can be used by the resource calculation, which uses tiles as keys.
     """
-    server_scenario = Scenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'), paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
+                                                   paths.SCENARIO_RULESET_FOLDER)
     nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
     column, row = server_scenario.get_capital_position(nation)
     server_scenario.add_road([row, column], [row, column + 1])
@@ -139,7 +140,8 @@ def test_warehouse_and_farm_on_the_same_tile() -> None:
     """
     The farm delivers even if the warehouse was built first on its tile, and surrounding resources count only once.
     """
-    server_scenario = Scenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'), paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
+                                                   paths.SCENARIO_RULESET_FOLDER)
     nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
     column, row = server_scenario.get_capital_position(nation)
     server_scenario.get_roads().clear()
@@ -171,7 +173,8 @@ def test_resource_tile_delivers_once(roads, warehouses, grain) -> None:
     A resource tile delivers once, whatever the direction of the roads and however many warehouses reach it. Positions
     are columns relative to the capital.
     """
-    server_scenario = Scenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'), paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
+                                                   paths.SCENARIO_RULESET_FOLDER)
     nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
     capital_column, row = server_scenario.get_capital_position(nation)
     server_scenario.get_roads().clear()

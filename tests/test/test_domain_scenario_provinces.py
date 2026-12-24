@@ -22,7 +22,7 @@ import pytest
 import server_helpers
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_archive
+from imperialism_remake.domain import scenario_archive, scenario_files
 from imperialism_remake.domain.enums import NationProperty, ProvinceProperty, ScenarioProperty
 from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR, Scenario
 from imperialism_remake.domain.scenario_data import ScenarioData
@@ -99,7 +99,7 @@ def test_unknown_player_nation_in_file_is_ignored(tmp_path) -> None:
     archive.properties.player_nation = 99
     archive.write(file_name)
 
-    assert Scenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER).get_player_nation() is None
+    assert scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER).get_player_nation() is None
 
 
 def test_remove_province_without_nation(server_scenario) -> None:

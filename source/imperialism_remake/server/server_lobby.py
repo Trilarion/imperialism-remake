@@ -26,8 +26,7 @@ import pathlib
 import time
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums, scenario_archive
-from imperialism_remake.domain.scenario import SCENARIO_ERRORS, Scenario
+from imperialism_remake.domain import enums, scenario_archive, scenario_files
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
@@ -82,7 +81,7 @@ class LobbyReceiver:
                 return
             try:
                 preview = self._scenario_preview(scenario=content.scenario, file_name=content.file_name)
-            except (*SCENARIO_ERRORS, RuntimeError) as error:
+            except (*scenario_files.SCENARIO_ERRORS, RuntimeError) as error:
                 # RuntimeError: the scenario lacks a property without default, for example the title
                 logger.warning('client %s: no preview, %r', client.client_id, error)
                 client.send(channel, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
@@ -115,7 +114,7 @@ class LobbyReceiver:
         t0 = time.perf_counter()
 
         file_path = core_scenario_file(scenario) if scenario is not None else file_name
-        server_scenario = Scenario.from_file(file_path, paths.SCENARIO_RULESET_FOLDER)
+        server_scenario = scenario_files.load_scenario(file_path, paths.SCENARIO_RULESET_FOLDER)
         logger.info('reading of the file took {}s'.format(time.perf_counter() - t0))
 
         preview = scenario_preview(server_scenario, scenario=scenario, file_name=file_name)

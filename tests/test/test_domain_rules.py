@@ -23,7 +23,7 @@ import pydantic
 import server_helpers
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums
+from imperialism_remake.domain import enums, scenario_files
 from imperialism_remake.domain.enums import (
     Goods,
     Materials,
@@ -86,7 +86,7 @@ def test_raw_resource_type_of_tile() -> None:
     """
     A tile yields the raw resource of its terrain resource, a tile without one yields nothing.
     """
-    server_scenario = Scenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     server_scenario.set_terrain_resource_at(1, 0, 0)
     server_scenario.set_terrain_resource_at(2, 0, TerrainResourceType.HORSE.value)
 
@@ -136,7 +136,7 @@ def test_available_technologies_follow_the_rules() -> None:
     """
     Only the starting technologies of the rules are available.
     """
-    server_scenario = Scenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     server_scenario.rules.starting_technologies[:] = [TechnologyType.ROAD_THROUGH_SWAMP]
 
     assert server_scenario.is_technology_available(TechnologyType.ROAD_THROUGH_SWAMP)

@@ -21,7 +21,8 @@ The running game on the server: starting, loading and saving it and processing t
 import logging
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain.scenario import SCENARIO_ERRORS, Scenario
+from imperialism_remake.domain import scenario_files
+from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server import server_lobby
 from imperialism_remake.server.server_network_client import ServerNetworkClient
@@ -135,8 +136,8 @@ class GameReceiver:
             scenario = self._server_turn_processor.get_scenario()
             if scenario is None:
                 raise ValueError('No game is running.')
-            scenario.save(file_name)
-        except SCENARIO_ERRORS as error:
+            scenario_files.save_scenario(scenario, file_name)
+        except scenario_files.SCENARIO_ERRORS as error:
             logger.warning('client %s: game not saved to %r, %r', client.client_id, file_name, error)
             client.send(channel, identifiers.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name=file_name))
             return
@@ -154,7 +155,7 @@ class GameReceiver:
         """
         try:
             server_scenario, response = self._prepare_game(request)
-        except SCENARIO_ERRORS as error:
+        except scenario_files.SCENARIO_ERRORS as error:
             logger.warning('client %s: game not loaded, %r', client.client_id, error)
             client.send(channel, identifiers.M.GAME_LOAD_REFUSED,
                         messages.GameLoadRefused(scenario=request.scenario, file_name=request.file_name))
@@ -183,7 +184,7 @@ class GameReceiver:
             file_name = server_lobby.core_scenario_file(request.scenario)
         else:
             file_name = request.file_name
-        server_scenario = Scenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
+        server_scenario = scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER)
         server_scenario.check_capitals()
         server_scenario.place_starting_workforces()
 

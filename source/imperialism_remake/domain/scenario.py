@@ -15,7 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-A scenario: the map, the provinces, the nations and the rules. It can be loaded and saved.
+A scenario: the map, the provinces, the nations and the rules. See scenario_files for loading and saving it.
 """
 
 import collections
@@ -24,10 +24,8 @@ import logging
 import os
 import typing
 import uuid
-import zipfile
-import zlib
 
-from imperialism_remake.domain import enums, scenario_archive
+from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import (
     NationProperty,
     ProspectorResourceState,
@@ -44,9 +42,6 @@ from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.lib.common import staggered_grid
 
 logger: logging.Logger = logging.getLogger(__name__)
-
-#: errors of an unknown scenario id, a file that cannot be read or written or is not a valid scenario archive
-SCENARIO_ERRORS = (ValueError, KeyError, IndexError, OSError, zipfile.BadZipFile, zlib.error)
 
 #: color of nations without one, differs from the light gray background of the political maps
 DEFAULT_NATION_COLOR = '#808080'
@@ -142,49 +137,6 @@ class Scenario:
             return self._scenario_base.properties[enums.ScenarioProperty.PLAYER_NATION]
         else:
             return None
-
-    @staticmethod
-    def from_file(file_path: str, rules_folder: str) -> 'Scenario':
-        """
-        Read a scenario or saved game and the rules it names.
-
-        Args:
-            file_path: The scenario file.
-            rules_folder: Folder with the rulesets.
-
-        Returns:
-            The scenario.
-
-        Raises:
-            SCENARIO_ERRORS: If the file cannot be read, is not a valid and consistent scenario archive or
-                names no rules.
-        """
-        logger.debug('from_file file: %s', file_path)
-
-        server_scenario = Scenario(ScenarioData())
-
-        archive = scenario_archive.ScenarioArchive.read(file_path)
-        archive.check_consistency()
-        properties, maps, provinces, nations = archive.to_runtime()
-        server_scenario.get_scenario_base().properties = properties
-        server_scenario.get_scenario_base().maps = maps
-        server_scenario.get_scenario_base().provinces = provinces
-        server_scenario.get_scenario_base().nations = nations
-        # files saved after their player nation was removed can still name it
-        server_scenario._forget_unknown_player_nation()
-
-        # read rule file
-        if enums.ScenarioProperty.RULES not in properties:
-            raise ValueError('The scenario {!r} names no rules.'.format(file_path))
-        server_scenario.load_rules(rules_folder)
-
-        if ScenarioData.ROAD not in server_scenario._scenario_base.maps:
-            server_scenario._scenario_base.maps[ScenarioData.ROAD] = []
-
-        if ScenarioData.STRUCTURE not in server_scenario._scenario_base.maps:
-            server_scenario._scenario_base.maps[ScenarioData.STRUCTURE] = {}
-
-        return server_scenario
 
     def create_empty_map(self, columns, rows) -> None:
         """
@@ -931,9 +883,9 @@ class Scenario:
 
         # delete nation
         del self._scenario_base.nations[nation]
-        self._forget_unknown_player_nation()
+        self.forget_unknown_player_nation()
 
-    def _forget_unknown_player_nation(self) -> None:
+    def forget_unknown_player_nation(self) -> None:
         """
         Remove the player nation if there is no such nation. Scenarios without a player nation are allowed.
         """
@@ -1120,34 +1072,6 @@ class Scenario:
             if town is not None and tuple(town) == (column, row):
                 return True
         return False
-
-    def save(self, file_name) -> None:
-        """
-        Saves/serializes all internal variables into a zipped archive. If that fails, an existing file is not changed.
-
-        Args:
-            file_name: Value used for file name.
-
-        Raises:
-            ValueError: If a nation has no capital or its capital has no town.
-            OSError: If the file cannot be written.
-        """
-        logger.debug('save file_name:%s', file_name)
-
-        self.check_capitals()
-
-        self.to_archive().write(file_name)
-
-    def to_archive(self) -> scenario_archive.ScenarioArchive:
-        """
-        Convert the scenario to the content of a scenario file. The rules are not part of it.
-
-        Returns:
-            The content, independent of later changes of the scenario.
-        """
-        return scenario_archive.ScenarioArchive.from_runtime(self._scenario_base.properties, self._scenario_base.maps,
-                                                             self._scenario_base.provinces,
-                                                             self._scenario_base.nations)
 
     def get_scenario_base_for_nation(self, nation_id):
         """
