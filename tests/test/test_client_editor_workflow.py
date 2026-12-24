@@ -24,6 +24,8 @@ import pytest
 import server_helpers
 from PySide6 import QtCore, QtWidgets
 
+from imperialism_remake.client.editor.change_terrain_resource_widget import ChangeTerrainResourceWidget
+from imperialism_remake.client.editor.change_terrain_widget import ChangeTerrainWidget
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.editor.nation_properties_widget import NationPropertiesWidget
 from imperialism_remake.client.editor.new_scenario_widget import NewScenarioWidget
@@ -302,6 +304,34 @@ def test_fish_is_added_and_removed(screen) -> None:
         assert scenario.terrain_resource_at(1, 1) == resource
         assert _top_pixmap(screen, 1, 1) == pixmap.cacheKey()
     assert 'Add fish' not in _menu(screen, 1, 1)
+
+
+@pytest.mark.parametrize('widget_class, types, value_at', [
+    (ChangeTerrainWidget, list(TerrainType), 'terrain_at'),
+    (ChangeTerrainResourceWidget, [kind for kind in TerrainResourceType if kind is not TerrainResourceType.FISH],
+     'terrain_resource_at'),
+])
+def test_every_kind_can_be_chosen(qtbot, screen, widget_class, types, value_at) -> None:
+    """
+    The dialogs for terrains and resources show a picture of each kind, a click sets it. Next to them nothing happens.
+    """
+    _create_scenario(screen)
+    scenario = screen.scenario.server_scenario
+    scenario.set_terrain_at(1, 1, TerrainType.PLAIN.value)
+    widget = widget_class(screen, 1, 1)
+    qtbot.addWidget(widget)
+    widget.resize(400, 300)
+    assert len(widget.scene().items()) == len(types)
+
+    chosen = []
+    rows = -(-len(types) // 4)
+    for index in range(len(types)):
+        widget.change_texture_tile(index % 4 * 100 + 50, (index // 4 + 0.5) * 300 / rows)
+        chosen.append(getattr(scenario, value_at)(1, 1))
+    assert chosen == sorted(kind.value for kind in types)
+
+    widget.change_texture_tile(350, 299)
+    assert getattr(scenario, value_at)(1, 1) == chosen[-1]
 
 
 def test_load_several_scenarios(screen) -> None:

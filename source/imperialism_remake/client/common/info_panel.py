@@ -145,7 +145,7 @@ class InfoPanel(QtWidgets.QWidget):
                         if resource_text == '':
                             resource_text = 'Resource: {}'.format(resource_name)
                         else:
-                            resource_text = ', {}'.format(resource_name)
+                            resource_text += ', {}'.format(resource_name)
 
             self.resource_label.setText(resource_text)
 
