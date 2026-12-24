@@ -275,9 +275,7 @@ def test_unfinished_scenario_is_loaded(tmp_path) -> None:
     scenario.add_nation()
     scenario.add_province()
     file_name = str(tmp_path / 'unfinished.scenario')
-    base = scenario.get_scenario_base()
-    scenario_archive.ScenarioArchive.from_runtime(base.properties, base.maps, base.provinces,
-                                                  base.nations).write(file_name)
+    scenario_files.to_archive(scenario).write(file_name)
 
     loaded = scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER)
     assert list(loaded.nations()) == list(scenario.nations())

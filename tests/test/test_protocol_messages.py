@@ -28,10 +28,11 @@ import pydantic
 import pytest
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_archive, scenario_files
+from imperialism_remake.domain import scenario_files
 from imperialism_remake.domain.enums import ProspectorResourceState, WorkforceAction, WorkforceType
 from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.orders import TurnPlanned
+from imperialism_remake.domain.scenario_archive import ScenarioArchive
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server.turn_processing import nation_view
@@ -54,14 +55,6 @@ def _over_the_wire(content: messages.Content) -> messages.Content:
     Send a content through JSON as the network does and validate it again.
     """
     return type(content).model_validate(json.loads(json.dumps(content.model_dump(mode='json'))))
-
-
-def _archive(scenario_base) -> scenario_archive.ScenarioArchive:
-    """
-    The archive records of a runtime scenario, for comparisons.
-    """
-    return scenario_archive.ScenarioArchive.from_runtime(scenario_base.properties, scenario_base.maps,
-                                                         scenario_base.provinces, scenario_base.nations)
 
 
 @pytest.mark.parametrize('package, registry', [('client', messages.TO_SERVER), ('server', messages.TO_CLIENT)])
@@ -125,7 +118,7 @@ def test_scenario_state_transfer() -> None:
 
     received = _over_the_wire(messages.ScenarioState.from_scenario_base(scenario_base)).to_scenario_base()
 
-    assert _archive(received) == _archive(scenario_base)
+    assert ScenarioArchive.from_runtime(received) == ScenarioArchive.from_runtime(scenario_base)
     assert received.rules == scenario_base.rules
 
 

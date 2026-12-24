@@ -279,12 +279,12 @@ def convert(input_file: pathlib.Path, output_file: pathlib.Path) -> None:
         provinces = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_PROVINCES))
         nations = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_NATIONS))
 
-    properties = _convert_properties(properties)
-    maps = _convert_maps(maps)
-    provinces = {province_id: _convert_province(province_id, province) for province_id, province in provinces.items()}
-    nations = {nation_id: _convert_nation(nation_id, nation) for nation_id, nation in nations.items()}
+    data = scenario_data.ScenarioData(
+        properties=_convert_properties(properties), maps=_convert_maps(maps),
+        provinces={province_id: _convert_province(province_id, province) for province_id, province in provinces.items()},
+        nations={nation_id: _convert_nation(nation_id, nation) for nation_id, nation in nations.items()})
 
-    content = scenario_archive.ScenarioArchive.from_runtime(properties, maps, provinces, nations)
+    content = scenario_archive.ScenarioArchive.from_runtime(data)
     content.write(str(output_file))
 
     if scenario_archive.ScenarioArchive.read(str(output_file)) != content:

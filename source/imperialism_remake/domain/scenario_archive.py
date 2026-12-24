@@ -444,35 +444,32 @@ class ScenarioArchive(_Record):
     nations: list[NationRecord]
 
     @classmethod
-    def from_runtime(cls, properties: scenario_data.ScenarioProperties, maps: scenario_data.ScenarioMaps,
-                     provinces: dict, nations: dict) -> 'ScenarioArchive':
+    def from_runtime(cls, data: scenario_data.ScenarioData) -> 'ScenarioArchive':
         """
-        Convert the runtime data of a scenario.
+        Convert the runtime data of a scenario. The rules are not part of the archive.
 
         Args:
-            properties: The general properties.
-            maps: The maps.
-            provinces: Provinces by id.
-            nations: Nations by id.
+            data: The scenario data.
 
         Returns:
             The archive content.
         """
-        return cls(properties=PropertiesRecord.from_runtime(properties),
-                   maps=MapsRecord.from_runtime(maps),
-                   provinces=[ProvinceRecord.from_runtime(key, value) for key, value in sorted(provinces.items())],
-                   nations=[NationRecord.from_runtime(key, value) for key, value in sorted(nations.items())])
+        return cls(properties=PropertiesRecord.from_runtime(data.properties),
+                   maps=MapsRecord.from_runtime(data.maps),
+                   provinces=[ProvinceRecord.from_runtime(key, value) for key, value in sorted(data.provinces.items())],
+                   nations=[NationRecord.from_runtime(key, value) for key, value in sorted(data.nations.items())])
 
-    def to_runtime(self) -> tuple[scenario_data.ScenarioProperties, scenario_data.ScenarioMaps, dict, dict]:
+    def to_runtime(self) -> scenario_data.ScenarioData:
         """
         Convert to the runtime data of a scenario.
 
         Returns:
-            Properties, maps, provinces by id and nations by id.
+            The scenario data, still without the rules.
         """
-        return (self.properties.to_runtime(), self.maps.to_runtime(),
-                {record.id: record.to_runtime() for record in self.provinces},
-                {record.id: record.to_runtime() for record in self.nations})
+        return scenario_data.ScenarioData(
+            properties=self.properties.to_runtime(), maps=self.maps.to_runtime(),
+            provinces={record.id: record.to_runtime() for record in self.provinces},
+            nations={record.id: record.to_runtime() for record in self.nations})
 
     def check_consistency(self) -> None:
         """

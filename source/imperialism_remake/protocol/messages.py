@@ -213,9 +213,7 @@ class ScenarioState(Content):
         Returns:
             The content.
         """
-        archive = scenario_archive.ScenarioArchive.from_runtime(scenario_base.properties, scenario_base.maps,
-                                                                scenario_base.provinces, scenario_base.nations)
-        return cls(archive=archive, rules=scenario_base.rules)
+        return cls(archive=scenario_archive.ScenarioArchive.from_runtime(scenario_base), rules=scenario_base.rules)
 
     def to_scenario_base(self) -> scenario_data.ScenarioData:
         """
@@ -224,9 +222,7 @@ class ScenarioState(Content):
         Returns:
             The scenario.
         """
-        scenario_base = scenario_data.ScenarioData()
-        (scenario_base.properties, scenario_base.maps, scenario_base.provinces,
-         scenario_base.nations) = self.archive.to_runtime()
+        scenario_base = self.archive.to_runtime()
         scenario_base.rules = self.rules
         return scenario_base
 

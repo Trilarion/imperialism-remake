@@ -24,7 +24,6 @@ import zlib
 
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_archive import ScenarioArchive
-from imperialism_remake.domain.scenario_data import ScenarioData
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -51,13 +50,13 @@ def load_scenario(file_path: str, rules_folder: str) -> Scenario:
 
     archive = ScenarioArchive.read(file_path)
     archive.check_consistency()
-    properties, maps, provinces, nations = archive.to_runtime()
-    scenario = Scenario(ScenarioData(properties=properties, maps=maps, provinces=provinces, nations=nations))
+    data = archive.to_runtime()
+    scenario = Scenario(data)
     # files saved after their player nation was removed can still name it
     scenario.forget_unknown_player_nation()
 
     # read rule file
-    if properties.rules_file is None:
+    if data.properties.rules_file is None:
         raise ValueError('The scenario {!r} names no rules.'.format(file_path))
     scenario.load_rules(rules_folder)
     return scenario
@@ -91,5 +90,4 @@ def to_archive(scenario: Scenario) -> ScenarioArchive:
     Returns:
         The content, independent of later changes of the scenario.
     """
-    data = scenario.get_scenario_base()
-    return ScenarioArchive.from_runtime(data.properties, data.maps, data.provinces, data.nations)
+    return ScenarioArchive.from_runtime(scenario.get_scenario_base())
