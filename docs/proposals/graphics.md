@@ -1,7 +1,8 @@
-# Open Questions
+# Graphics
 
-Things we want in the future but have not planned yet, with what is known about them so far. Move
-an entry into the design or the code once it is decided and implemented.
+Improvements of the graphics that we want in the future but have not planned yet, with what is known
+about them so far and the open questions. Remove an entry once it is implemented, and move what was
+decided into the specification or the development documents.
 
 ## Road graphics
 
@@ -19,7 +20,7 @@ Current state:
 
 Open questions:
 
-- Where the artwork comes from, and under which license (see [Artwork and Licenses](artwork.md)).
+- Where the artwork comes from, and under which license (see [Artwork and Licenses](../development/artwork.md)).
 - How roads are composed: one piece per direction from the tile center to the edge, combined for
   all connections of a tile, or whole-tile graphics for each combination of connections.
 - How roads look where they cross rivers, and whether railroads, which come later, use the same
@@ -39,8 +40,8 @@ Current state:
   middle of a tile cover it.
 - There is no river artwork (see the road graphics above for the removed unused overlays).
 - Rivers matter for the game: river ports and the port of the capital at a river mouth (see
-  [Infrastructure](definition/04-infrastructure.md)) and a defense bonus across rivers (see
-  [Combat](definition/09-combat.md)).
+  [Infrastructure](../specification/infrastructure.md)) and a defense bonus across rivers (see
+  [Combat](../specification/combat.md)).
 
 Open questions:
 

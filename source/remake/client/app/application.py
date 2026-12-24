@@ -175,7 +175,7 @@ class Client:
 
         def close_server_monitor(parent_widget) -> bool:
             # keep the reference to the dialog: if this closure held the last reference to the main window, deleting
-            # the dialog without it would crash PySide (see docs/design/pyside6_bugs.md)
+            # the dialog without it would crash PySide (see docs/development/pyside6_bugs.md)
             self.server_monitor_open = False
             return monitor_widget.cleanup(parent_widget)
 

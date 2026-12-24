@@ -4,6 +4,13 @@ This guide collects the code, documentation and development conventions used in 
 
 ## Documentation
 
+- Put every document into the folder for its purpose and list it in [the index](../README.md):
+  - `docs/specification` describes what the game should be. It contains only decided behavior and no
+    names of files or classes. Missing details are marked as TODO.
+  - `docs/development` describes how the game is built today and the rules for contributors. It links
+    to the specification for the rules of the game.
+  - `docs/proposals` collects ideas and open questions. An entry moves out once it is decided.
+  - `docs/manual` is the user manual, see below.
 - Use descriptive headings to organize documents and keep paragraphs concise.
 - Wrap prose at 100 characters where practical. Keep code, URLs and other unbreakable tokens intact.
 - Do not use Markdown tables or fixed-width diagrams. Present information in prose or lists instead.
@@ -12,8 +19,8 @@ This guide collects the code, documentation and development conventions used in 
 - Use relative links for files and directories within the repository.
 - The user manual in `docs/manual` is written in Markdown and processed by Sphinx with
   MyST, using default Sphinx settings. It is user-facing: it explains how to use the application
-  and leaves internal workings (modules, data model, implementation decisions) to the design
-  documents. Address the reader directly, name controls exactly as the UI labels them, and link
+  and leaves internal workings (modules, data model, implementation decisions) to the
+  development documents. Address the reader directly, name controls exactly as the UI labels them, and link
   between pages with relative Markdown links to `.md` files.
 
 ## Visual design

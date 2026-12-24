@@ -15,7 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests that the packages import each other and Qt only as described in docs/design/architecture.md.
+Tests that the packages import each other and Qt only as described in docs/development/architecture.md.
 """
 
 import ast
@@ -192,7 +192,8 @@ def test_packages_import_only_what_they_may() -> None:
                     and _entry(imported, ALLOWED_IMPORTS[package]) is None):
                 violations.add((module, imported))
 
-    assert not violations, 'imports against the contract in docs/design/architecture.md: {}'.format(sorted(violations))
+    assert not violations, (
+        'imports against the contract in docs/development/architecture.md: {}'.format(sorted(violations)))
 
 
 def test_packages_have_no_cycles() -> None:

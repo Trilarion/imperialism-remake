@@ -15,14 +15,14 @@ feedback.
 ## Repository overview
 
 - `source` holds the game and its assets (`remake`) and general code used by it (`lib`).
-- `documentation` holds the design documents (start with the
-  [overview](docs/design/overview.md)) and the user manual.
+- `docs` holds the specification of the game, the development documents, proposals (start with the
+  [index](docs/README.md)) and the user manual.
 - `tests` holds the test suite, `examples` small demonstrations, `prototypes` experiments and
   `tools` helper scripts for creating content files.
 
 ## Development
 
-- Follow the [code and documentation style](docs/design/style.md).
+- Follow the [code and documentation style](docs/development/style.md).
 - Use Python 3.11 or newer. Dependencies are declared in `pyproject.toml`.
 - Start the game with `source/remake/start.py`. Without options only errors are printed
   on the console; add `--debug` to log debug messages too and to print the whole log on the console.
@@ -39,10 +39,10 @@ The project is licensed under the GNU General Public License, version 3 or later
 [LICENSE](LICENSE) and the `licenses.info` files next to the artwork.
 
 Every Python file starts with the license header described in the
-[Python style guide](docs/design/style.md#license-header).
+[Python style guide](docs/development/style.md#license-header).
 
 New artwork (images, icons, sounds, music, fonts) is only accepted together with its source,
 creator and license in the matching `licenses.info`. The license must allow anyone to redistribute
 and modify the artwork and to distribute it with the game for any purpose, including commercially,
 so non-commercial, no-derivatives and personal-use-only licenses do not work. See
-[Artwork and Licenses](docs/design/artwork.md) for details.
+[Artwork and Licenses](docs/development/artwork.md) for details.

@@ -2,7 +2,9 @@
 
 ## Project context
 
-Use the project-specific conventions and architecture documented below and in `docs/design`.
+Use the project-specific conventions and architecture documented below and in `docs/development`.
+`docs/specification` describes the intended game and `docs/proposals` collects what is not decided
+yet; [the index](docs/README.md) lists all documents.
 
 ## Implementation scope
 
@@ -11,7 +13,7 @@ behavior and public API compatibility.
 
 ## General Style & Conventions
 
-See [General Style](docs/design/style.md) for:
+See [General Style](docs/development/style.md) for:
 - Naming conventions (PascalCase, snake_case, UPPER_SNAKE_CASE)
 - Docstring and comment standards
 - Import organization
@@ -30,7 +32,7 @@ the same operation as the architecture change.
 
 `docs/manual` holds the user-facing manual (Sphinx with MyST Markdown, default Sphinx
 settings). It covers every feature of the current application from the user's perspective;
-internal workings are out of scope and belong in `docs/design`. Update the manual in the
+internal workings are out of scope and belong in `docs/development`. Update the manual in the
 same operation as any user-visible change. `docs/manual/build.py` rebuilds it into
 `source/remake/data/manual` (generated, not version-controlled).
 
@@ -48,7 +50,7 @@ matching `licenses.info`, in the same change. The license must allow redistribut
 and distribution with the GPL-licensed game for any purpose, including commercial use; artwork of
 unknown origin, or under non-commercial, no-derivatives or personal-use-only terms, must not be
 added. Draw a placeholder instead. Details and the list of license files are in
-[Artwork and Licenses](docs/design/artwork.md).
+[Artwork and Licenses](docs/development/artwork.md).
 
 ## Text Encoding
 

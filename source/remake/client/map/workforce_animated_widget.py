@@ -63,7 +63,7 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         self._generic_scenario = main_map.generic_scenario
 
         # do not store the scene: a worker holding the scene that owns it can crash when both are garbage-collected,
-        # see docs/design/pyside6_bugs.md
+        # see docs/development/pyside6_bugs.md
         self._item = main_map.scene.addWidget(self)
         self._item.setZValue(10)
 
