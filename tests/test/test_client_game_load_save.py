@@ -150,7 +150,7 @@ def test_editor_does_not_save_without_capitals(client, qtbot, monkeypatch) -> No
     assert 'Atlantis: no capital' in lines
     assert '{}: no town in the capital {}'.format(
         scenario.nation_property(0, enums.NationProperty.NAME),
-        scenario.province_property(capital, enums.ProvinceProperty.NAME)) in lines
+        scenario.province(capital).name) in lines
     assert len(lines) == 4
     assert client.notifications == []
 

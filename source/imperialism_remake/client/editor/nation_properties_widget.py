@@ -174,7 +174,7 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         self.color_picker.setStyleSheet('QPushButton { background-color: ' + color_name + '; }')
 
         provinces = self.editor_scenario.scenario.nation_property(nation, enums.NationProperty.PROVINCES)
-        provinces_names = [self.editor_scenario.scenario.province_property(p, enums.ProvinceProperty.NAME)
+        provinces_names = [self.editor_scenario.scenario.province(p).name
                            for p in provinces]
         self.number_provinces_label.setText('Provinces ({})'.format(len(provinces)))
         self.provinces_combobox.clear()

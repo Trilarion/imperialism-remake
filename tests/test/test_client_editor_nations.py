@@ -27,7 +27,7 @@ from PySide6 import QtWidgets
 from imperialism_remake.client.editor.nation_properties_widget import NationPropertiesWidget
 from imperialism_remake.client.editor.province_property_widget import ProvincePropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
-from imperialism_remake.domain.enums import NationProperty, ProvinceProperty
+from imperialism_remake.domain.enums import NationProperty
 from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR, Scenario
 from imperialism_remake.domain.scenario_data import ScenarioData
 
@@ -42,8 +42,8 @@ def scenario() -> Scenario:
     scenario = Scenario(ScenarioData())
     nation = scenario.add_nation()
     province = scenario.add_province()
-    scenario.set_province_property(province, ProvinceProperty.NAME, 'Vienna')
-    scenario.set_province_property(province, ProvinceProperty.TOWN_LOCATION, [0, 0])
+    scenario.province(province).name = 'Vienna'
+    scenario.province(province).town_location = [0, 0]
     scenario.transfer_province_to_nation(province, nation)
     for key, value in ((NationProperty.NAME, 'Austria'), (NationProperty.COLOR, '#ff0000'),
                        (NationProperty.DESCRIPTION, 'An empire'), (NationProperty.CAPITAL_PROVINCE, province)):
@@ -121,7 +121,7 @@ def _add_nation(scenario, name: str, *provinces: str) -> int:
     scenario.set_nation_property(nation, NationProperty.NAME, name)
     for province_name in provinces:
         province = scenario.add_province()
-        scenario.set_province_property(province, ProvinceProperty.NAME, province_name)
+        scenario.province(province).name = province_name
         scenario.transfer_province_to_nation(province, nation)
     return nation
 
@@ -179,7 +179,7 @@ def test_province_dialog_assigns_nation(qtbot, scenario) -> None:
     """
     prussia = _add_nation(scenario, 'Prussia')
     berlin = scenario.add_province()
-    scenario.set_province_property(berlin, ProvinceProperty.NAME, 'Berlin')
+    scenario.province(berlin).name = 'Berlin'
     widget = ProvincePropertiesWidget(types.SimpleNamespace(scenario=scenario), 0)
     qtbot.addWidget(widget)
     assert (widget.provinces_combobox.currentText(), widget.nation_combobox.currentText()) == ('Vienna', 'Austria')

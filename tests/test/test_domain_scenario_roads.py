@@ -29,7 +29,7 @@ from imperialism_remake.domain import enums, scenario_files
 from imperialism_remake.domain.enums import RawResourceType, StructureType, TerrainResourceType, TerrainType
 from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import ScenarioData
+from imperialism_remake.domain.scenario_data import Province, ScenarioData
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
 
@@ -203,9 +203,7 @@ def border_scenario() -> Scenario:
     scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     for nation, columns, town in ((1, range(5), 0), (2, range(5, 10), 9)):
-        scenario_base.provinces[nation] = {enums.ProvinceProperty.NATION: nation,
-                                           enums.ProvinceProperty.TILES: [[column, 0] for column in columns],
-                                           enums.ProvinceProperty.TOWN_LOCATION: [town, 0]}
+        scenario_base.provinces[nation] = Province('Border', [[column, 0] for column in columns], nation, [town, 0])
         scenario_base.nations[nation] = {enums.NationProperty.PROVINCES: [nation],
                                          enums.NationProperty.CAPITAL_PROVINCE: nation}
     scenario = Scenario(scenario_base)

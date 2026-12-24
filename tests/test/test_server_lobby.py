@@ -23,6 +23,7 @@ import server_helpers
 
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR
+from imperialism_remake.domain.scenario_data import Province
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server import server_lobby
 from imperialism_remake.server.server_network_client import ServerNetworkClient
@@ -57,9 +58,8 @@ class _FakeScenario:
     def provinces_of_nation(self, nation):
         return self._provinces[nation]
 
-    def province_property(self, province, key):
-        assert key == enums.ProvinceProperty.TILES
-        return self._tiles[province]
+    def province(self, province):
+        return Province('Province', self._tiles[province])
 
 
 def test_scenario_preview() -> None:

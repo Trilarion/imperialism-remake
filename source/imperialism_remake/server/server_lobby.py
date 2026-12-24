@@ -189,7 +189,7 @@ def scenario_preview(scenario, scenario_id: str | None = None,
             color=scenario.nation_property(nation_id, enums.NationProperty.COLOR),
             description=scenario.nation_property(nation_id, enums.NationProperty.DESCRIPTION)))
         for province in scenario.provinces_of_nation(nation_id):
-            tiles = scenario.province_property(province, enums.ProvinceProperty.TILES)
+            tiles = scenario.province(province).tiles
             for column, row in tiles:
                 nations_map[row * columns + column] = nation_id
 

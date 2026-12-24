@@ -36,7 +36,7 @@ from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import ScenarioData
+from imperialism_remake.domain.scenario_data import Province, ScenarioData
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.domain.workforce import Workforce
@@ -58,8 +58,7 @@ def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resourc
     scenario_base.rules.starting_technologies[:] = [technology]
     scenario_base.nations[NATION] = {enums.NationProperty.ASSETS: NationAsset(NATION),
                                      enums.NationProperty.PROVINCES: [PROVINCE]}
-    scenario_base.provinces[PROVINCE] = {enums.ProvinceProperty.NATION: NATION,
-                                         enums.ProvinceProperty.TILES: [[0, 0], [1, 0], [2, 0]]}
+    scenario_base.provinces[PROVINCE] = Province('Home', [[0, 0], [1, 0], [2, 0]], NATION)
     scenario = Scenario(scenario_base)
     scenario.create_empty_map(3, 1)
     for column, resource in ((1, allowed_resource), (2, refused_resource)):
@@ -85,9 +84,7 @@ def warehouse_scenario() -> Scenario:
     for column in range(3):
         scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
     scenario.add_road((0, 0), (0, 1))
-    scenario_base.provinces[PROVINCE] = {enums.ProvinceProperty.NATION: NATION,
-                                         enums.ProvinceProperty.TILES: [[0, 0], [1, 0], [2, 0]],
-                                         enums.ProvinceProperty.TOWN_LOCATION: [0, 0]}
+    scenario_base.provinces[PROVINCE] = Province('Home', [[0, 0], [1, 0], [2, 0]], NATION, [0, 0])
     for nation, provinces in ((NATION, [PROVINCE]), (OTHER_NATION, [])):
         scenario_base.nations[nation] = {enums.NationProperty.ASSETS: NationAsset(nation),
                                          enums.NationProperty.PROVINCES: provinces}

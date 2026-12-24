@@ -23,8 +23,9 @@ import server_helpers
 
 from imperialism_remake.config import paths
 from imperialism_remake.domain import scenario_archive, scenario_files
-from imperialism_remake.domain.enums import NationProperty, ProvinceProperty, ScenarioProperty
+from imperialism_remake.domain.enums import NationProperty, ScenarioProperty
 from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR, Scenario
+from imperialism_remake.domain.scenario_archive import ProvinceRecord
 from imperialism_remake.domain.scenario_data import ScenarioData
 
 
@@ -54,12 +55,12 @@ def test_add_province_after_removal_keeps_existing_provinces(scenario) -> None:
     """
     A province added after another one was removed does not replace an existing province.
     """
-    scenario.set_province_property(2, ProvinceProperty.NAME, 'Crete')
+    scenario.province(2).name = 'Crete'
     scenario.remove_province(0)
 
     assert scenario.add_province() == 3
     assert list(scenario.provinces()) == [1, 2, 3]
-    assert scenario.province_property(2, ProvinceProperty.NAME) == 'Crete'
+    assert scenario.province(2).name == 'Crete'
     assert list(scenario.provinces_of_nation(1)) == [2]
 
 
@@ -104,16 +105,53 @@ def test_unknown_player_nation_in_file_is_ignored(tmp_path) -> None:
 
 def test_remove_province_without_nation(scenario) -> None:
     """
-    Provinces without a nation can be removed, whether the property is None or, as after loading, absent.
+    Provinces without a nation can be removed.
     """
     new_province = scenario.add_province()
+    assert scenario.province(new_province).nation is None
+
     scenario.remove_province(new_province)
 
-    del scenario.get_scenario_base().provinces[1][ProvinceProperty.NATION]
-    scenario.get_scenario_base().nations[0][NationProperty.PROVINCES].remove(1)
-    scenario.remove_province(1)
+    assert list(scenario.provinces()) == [0, 1, 2]
 
-    assert list(scenario.provinces()) == [0, 2]
+
+def test_unknown_province_is_an_error(scenario) -> None:
+    """
+    There is no province with an unknown id, but asking for its nation or town is allowed.
+    """
+    with pytest.raises(RuntimeError, match='Unknown province 9'):
+        scenario.province(9)
+    assert scenario.nation_of_province(9) is None
+    assert scenario.town_location(9) is None
+
+
+def test_mistyped_province_attribute_is_an_error(scenario) -> None:
+    """
+    Provinces have only the attributes of their class.
+    """
+    with pytest.raises(AttributeError):
+        scenario.province(0).town = [0, 0]
+
+
+def test_default_province_name_is_not_stored(scenario) -> None:
+    """
+    A province without a name has a default name, which is not written to files and is there again after reading them.
+    """
+    scenario.province(1).name = 'Crete'
+
+    records = [ProvinceRecord.from_runtime(province, scenario.province(province)) for province in (0, 1)]
+
+    assert scenario.province(0).name == 'Province 0'
+    assert [record.name for record in records] == [None, 'Crete']
+    assert [record.to_runtime().name for record in records] == ['Province 0', 'Crete']
+
+
+def test_capital_without_town_has_no_position(scenario) -> None:
+    """
+    The error names the reason.
+    """
+    with pytest.raises(RuntimeError, match='capital of nation 0 has no town'):
+        scenario.get_capital_position(0)
 
 
 def test_remove_province_removes_references(scenario) -> None:
@@ -147,7 +185,7 @@ def test_transfer_province_moves_it(scenario) -> None:
 
     assert scenario.provinces_of_nation(0) == [1]
     assert scenario.provinces_of_nation(1) == [2, 0]
-    assert scenario.province_property(0, ProvinceProperty.NATION) == 1
+    assert scenario.province(0).nation == 1
     assert NationProperty.CAPITAL_PROVINCE not in scenario.get_scenario_base().nations[0]
 
 
@@ -221,12 +259,12 @@ def test_nations_without_capital(scenario) -> None:
     """
     assert scenario.nations_without_capital() == [0, 1]
 
-    scenario.set_province_property(0, ProvinceProperty.TOWN_LOCATION, [0, 0])
+    scenario.province(0).town_location = [0, 0]
     assert scenario.nations_without_capital() == [1]
     with pytest.raises(ValueError, match=r'Nation 1 \(1\)'):
         scenario.check_capitals()
 
-    scenario.set_province_property(2, ProvinceProperty.TOWN_LOCATION, [1, 0])
+    scenario.province(2).town_location = [1, 0]
     scenario.set_nation_property(1, NationProperty.CAPITAL_PROVINCE, 2)
     assert scenario.nations_without_capital() == []
     scenario.check_capitals()

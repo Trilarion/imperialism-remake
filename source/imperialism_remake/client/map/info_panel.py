@@ -91,7 +91,7 @@ class InfoPanel(QtWidgets.QWidget):
 
             province = self.generic_scenario.scenario.province_at(column, row)
             if province is not None:
-                name = self.generic_scenario.scenario.province_property(province, enums.ProvinceProperty.NAME)
+                name = self.generic_scenario.scenario.province(province).name
                 text += '<br>Province: {}'.format(name)
 
         self._update_resource_info(column, row)

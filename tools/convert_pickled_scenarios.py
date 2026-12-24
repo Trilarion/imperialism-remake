@@ -25,6 +25,7 @@ without a nation gets the nation of its owner, and a workforce without a planned
 that the current format cannot hold stops the conversion with an error.
 """
 
+import enum
 import io
 import os
 import pathlib
@@ -42,9 +43,26 @@ from imperialism_remake.domain import (  # noqa: E402
     enums,
     nation_asset,
     scenario_archive,
+    scenario_data,
     structure,
     workforce as workforce_module,
 )
+from imperialism_remake.lib.common import auto_enum  # noqa: E402
+
+
+@enum.unique
+class ProvinceProperty(auto_enum.AutoNumberedEnum):
+    """
+    Keys of the dictionaries that stood for provinces. The numbers are stored in the pickles.
+    """
+    TILES = ()
+    NAME = ()
+    NATION = ()
+    TOWN_LOCATION = ()
+
+
+#: classes in pickles that the game does not have anymore
+_FORMER_CLASSES = {'ProvinceProperty': ProvinceProperty}
 
 
 class _Unpickler(pickle.Unpickler):
@@ -69,6 +87,8 @@ class _Unpickler(pickle.Unpickler):
         """
         if module_name.split('.')[0] != 'imperialism_remake':
             return super().find_class(module_name, global_name)
+        if global_name in _FORMER_CLASSES:
+            return _FORMER_CLASSES[global_name]
         for module in (enums, nation_asset, structure, workforce_module):
             if hasattr(module, global_name):
                 return getattr(module, global_name)
@@ -86,6 +106,41 @@ def _unpickle(data: bytes) -> typing.Any:
         The unpickled object.
     """
     return _Unpickler(io.BytesIO(data)).load()
+
+
+def _attributes(properties: dict, keys: type[enum.Enum]) -> dict[str, typing.Any]:
+    """
+    Convert a dictionary with enum keys to the attributes of the class that replaced it.
+
+    Args:
+        properties: The unpickled properties of a province.
+        keys: Enum of the allowed keys.
+
+    Returns:
+        Values by attribute name, without the absent ones.
+
+    Raises:
+        ValueError: If there is another key.
+    """
+    unknown = [key for key in properties if not isinstance(key, keys)]
+    if unknown:
+        raise ValueError('Unknown keys {}, expected {}.'.format(unknown, keys.__name__))
+    return {key.name.lower(): value for key, value in properties.items() if value is not None}
+
+
+def _convert_province(province_id: int, legacy: dict) -> scenario_data.Province:
+    """
+    Convert a province.
+
+    Args:
+        province_id: Id of the province.
+        legacy: The unpickled properties of the province.
+
+    Returns:
+        The province.
+    """
+    return scenario_data.Province(**{'name': scenario_data.default_province_name(province_id),
+                                     **_attributes(legacy, ProvinceProperty)})
 
 
 def _convert_nation_asset(nation_id: int, legacy) -> nation_asset.NationAsset:
@@ -138,6 +193,7 @@ def convert(input_file: pathlib.Path, output_file: pathlib.Path) -> None:
         provinces = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_PROVINCES))
         nations = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_NATIONS))
 
+    provinces = {province_id: _convert_province(province_id, province) for province_id, province in provinces.items()}
     for nation_id, nation in nations.items():
         if enums.NationProperty.ASSETS in nation:
             nation[enums.NationProperty.ASSETS] = _convert_nation_asset(nation_id,

@@ -212,14 +212,3 @@ class NationProperty(auto_enum.AutoNumberedEnum):
     CAPITAL_PROVINCE = ()
     ASSETS = ()
     PROSPECTOR_RESOURCE_STATE = ()
-
-
-@unique
-class ProvinceProperty(auto_enum.AutoNumberedEnum):
-    """
-    Keys for properties of provinces.
-    """
-    TILES = ()
-    NAME = ()
-    NATION = ()
-    TOWN_LOCATION = ()

@@ -319,8 +319,7 @@ class MainMap(QtWidgets.QGraphicsView):
                 # center city image on center of tile
                 self._towns.append(scene_utils.put_pixmap_in_tile_center(self.scene, city_pixmap, sx, sy, 6))
                 # display province name below
-                province_name = self.generic_scenario.scenario.province_property(province,
-                                                                                 enums.ProvinceProperty.NAME)
+                province_name = self.generic_scenario.scenario.province(province).name
                 item = self.scene.addSimpleText(province_name)
                 self._towns.append(item)
                 item.setPen(graphics_items.TRANSPARENT_PEN)
@@ -359,7 +358,7 @@ class MainMap(QtWidgets.QGraphicsView):
         owners = {}
         for province in scenario.provinces():
             nation = scenario.nation_of_province(province)
-            for column, row in scenario.province_property(province, enums.ProvinceProperty.TILES):
+            for column, row in scenario.province(province).tiles:
                 owners[(column, row)] = (province, nation)
 
         province_path = QtGui.QPainterPath()

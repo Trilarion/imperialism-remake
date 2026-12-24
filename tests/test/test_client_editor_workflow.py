@@ -34,7 +34,7 @@ from imperialism_remake.client.editor.scenario_properties_widget import Scenario
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
 from imperialism_remake.client.shell import display
 from imperialism_remake.client.shell.dialogs import GameDialog
-from imperialism_remake.domain import editing, enums
+from imperialism_remake.domain import editing
 from imperialism_remake.domain.enums import ScenarioProperty, TerrainResourceType, TerrainType
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.protocol import identifiers, messages
@@ -136,7 +136,7 @@ def test_create_complete_scenario(qtbot, screen, monkeypatch, tmp_path) -> None:
         widget = _open(screen, _menu(screen, column, row)['Set nation'].trigger, SetNationWidget)
         qtbot.keyClicks(widget.nation_combobox, 'Prussia')
         _close(qtbot, screen)
-    assert scenario.province_property(0, enums.ProvinceProperty.TILES) == [list(tile) for tile in tiles]
+    assert scenario.province(0).tiles == [list(tile) for tile in tiles]
 
     # both ids are 0
     menu = _menu(screen, 0, 0)

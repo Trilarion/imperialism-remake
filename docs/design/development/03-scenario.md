@@ -36,7 +36,7 @@ starting (loading) a scenario, some parameters can be changed, but not all.
 A scenario archive is a zip file with four UTF-8 JSON members: `scenario-properties`, `maps`, `provinces` and
 `nations`. Their records are defined and validated with Pydantic models in
 `source/imperialism_remake/domain/scenario_archive.py`, which also converts them to and from the runtime
-dictionaries of `ScenarioData` (keyed by `ScenarioProperty`, `ProvinceProperty` and `NationProperty`).
+data of `ScenarioData`: dictionaries keyed by `ScenarioProperty` and `NationProperty`, and `Province` objects.
 `source/imperialism_remake/domain/scenario_files.py` loads and saves scenarios with them. `Scenario` itself, which reads
 and changes the data, does not know the file format.
 
@@ -55,6 +55,9 @@ and changes the data, does not know the file format.
 - Absent properties of a nation have defaults when they are read (`Scenario.nation_property`): a gray color, the
   name `Nation <id>`, an empty description and no capital (`None`). An absent scenario description is empty, an
   absent range of game years is 1814 to 1914. These defaults are never stored.
+- `Scenario.province` returns a province. Its name can be changed directly; use the methods of `Scenario` to change what
+  concerns other provinces or nations too, for example `transfer_province_to_nation`. A province without a name is
+  called `Province <id>`, which is never stored either.
 - The editor detects unsaved changes by comparing the content that would be saved (`scenario_files.to_archive`) with
   the content after the last loading, creating or saving, so editing functions do not have to report changes.
 - Every nation needs a capital with a town, also those without a player (`Scenario.check_capitals`). Other

@@ -92,7 +92,7 @@ def test_nations_of_core_scenario_have_matching_capitals(name, capital) -> None:
     province = scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
 
     assert scenario.nation_property(nation, enums.NationProperty.DESCRIPTION) == name
-    assert scenario.province_property(province, enums.ProvinceProperty.NAME) == capital
+    assert scenario.province(province).name == capital
 
 
 def test_archive_members_are_json() -> None:

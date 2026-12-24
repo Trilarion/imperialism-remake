@@ -32,7 +32,7 @@ from imperialism_remake.domain.enums import (
 )
 from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario_data import ScenarioData
+from imperialism_remake.domain.scenario_data import Province, ScenarioData, default_province_name
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.lib.common import staggered_grid
 
@@ -547,7 +547,7 @@ class Scenario:
         return self._scenario_base.properties[key]
 
     @staticmethod
-    def _unused_id(elements: dict[int, dict]) -> int:
+    def _unused_id(elements: dict[int, typing.Any]) -> int:
         """
         Return an id for a new province or nation. The number of elements is not suitable, because removing elements
         leaves gaps in the ids.
@@ -571,10 +571,7 @@ class Scenario:
 
         logger.debug('add_province province:%s', province)
 
-        self._scenario_base.provinces[province] = {
-            enums.ProvinceProperty.TILES: [],
-            enums.ProvinceProperty.NATION: None
-        }
+        self._scenario_base.provinces[province] = Province(default_province_name(province))
         return province
 
     def remove_province(self, province) -> None:
@@ -612,43 +609,23 @@ class Scenario:
             if nation.get(enums.NationProperty.CAPITAL_PROVINCE) == province:
                 del nation[enums.NationProperty.CAPITAL_PROVINCE]
 
-    def set_province_property(self, province, key, value) -> None:
+    def province(self, province_id: int) -> Province:
         """
-        Sets a province property.
+        Return a province.
 
         Args:
-            province: Value used for province.
-            key: Value used for key.
-            value: Value used for value.
-
-        Raises:
-            RuntimeError: Raised when the operation cannot complete.
-        """
-        if province not in self._scenario_base.provinces:
-            raise RuntimeError('Unknown province {}.'.format(province))
-        if key not in enums.ProvinceProperty.__members__.values():
-            raise RuntimeError('Not a valid ProvinceProperty: {}.'.format(key))
-        self._scenario_base.provinces[province][key] = value
-
-    def province_property(self, province, key):
-        """
-        Gets a province property. One can only obtain properties that have been set before and only for provinces
-        that exist.
-
-        Args:
-            province: Value used for province.
-            key: Value used for key.
+            province_id: Id of the province.
 
         Returns:
-            Result produced by this operation.
+            The province.
 
         Raises:
-            RuntimeError: Raised when the operation cannot complete.
+            RuntimeError: If there is no such province.
         """
-        if province in self._scenario_base.provinces and key in self._scenario_base.provinces[province]:
-            return self._scenario_base.provinces[province][key]
-        else:
-            raise RuntimeError('Unknown province {} or property {}.'.format(province, key))
+        try:
+            return self._scenario_base.provinces[province_id]
+        except KeyError:
+            raise RuntimeError('Unknown province {}.'.format(province_id)) from None
 
     def change_province_map_tile(self, province, position) -> None:
         """
@@ -666,7 +643,7 @@ class Scenario:
             if previous_province == province:
                 return
             self.remove_province_map_tile(previous_province, position)
-            self._scenario_base.provinces[province][enums.ProvinceProperty.TILES].append(position)
+            self.province(province).tiles.append(position)
 
     def remove_province_map_tile(self, province, position) -> None:
         """
@@ -678,11 +655,10 @@ class Scenario:
         """
         logger.debug('remove_province_map_tile province:%s, position:%s', province, position)
 
-        if province in self._scenario_base.provinces and position in self._scenario_base.provinces[province][
-            enums.ProvinceProperty.TILES]:
-            self._scenario_base.provinces[province][enums.ProvinceProperty.TILES].remove(position)
+        if province in self._scenario_base.provinces and position in self.province(province).tiles:
+            self.province(province).tiles.remove(position)
             if self.town_location(province) == position:
-                del self._scenario_base.provinces[province][enums.ProvinceProperty.TOWN_LOCATION]
+                self.province(province).town_location = None
 
     def nation_of_province(self, province) -> int | None:
         """
@@ -694,7 +670,7 @@ class Scenario:
         Returns:
             The nation, None if the province does not exist or belongs to no nation.
         """
-        return self._scenario_base.provinces.get(province, {}).get(enums.ProvinceProperty.NATION)
+        return self.province(province).nation if province in self._scenario_base.provinces else None
 
     def town_location(self, province) -> list[int] | None:
         """
@@ -706,7 +682,7 @@ class Scenario:
         Returns:
             The tile [column, row], None if the province does not exist or has no town.
         """
-        return self._scenario_base.provinces.get(province, {}).get(enums.ProvinceProperty.TOWN_LOCATION)
+        return self.province(province).town_location if province in self._scenario_base.provinces else None
 
     def set_town(self, province, column: int, row: int) -> None:
         """
@@ -722,11 +698,11 @@ class Scenario:
             ValueError: If the tile does not belong to the province or is sea.
         """
         position = [column, row]
-        if position not in self.province_property(province, enums.ProvinceProperty.TILES):
+        if position not in self.province(province).tiles:
             raise ValueError('Tile {} does not belong to province {}.'.format(position, province))
         if self.terrain_at(column, row) == TerrainType.SEA.value:
             raise ValueError('Tile {} is sea.'.format(position))
-        self.set_province_property(province, enums.ProvinceProperty.TOWN_LOCATION, position)
+        self.province(province).town_location = position
 
     def provinces(self):
         """
@@ -770,9 +746,9 @@ class Scenario:
         """
         # linear search over all provinces, a tile to province index would be faster but must follow every tile change
         position = [column, row]
-        for province in self._scenario_base.provinces:
-            if position in self._scenario_base.provinces[province][enums.ProvinceProperty.TILES]:
-                return province
+        for province_id, province in self._scenario_base.provinces.items():
+            if position in province.tiles:
+                return province_id
         return None
 
     def transfer_province_to_nation(self, province, nation) -> None:
@@ -789,16 +765,15 @@ class Scenario:
         """
         logger.debug('transfer_province_to_nation province:%s, nation:%s', province, nation)
 
-        if province not in self._scenario_base.provinces:
-            raise RuntimeError('Unknown province {}.'.format(province))
+        previous_nation = self.province(province).nation
         if nation not in self._scenario_base.nations:
             raise RuntimeError('Unknown nation {}.'.format(nation))
-        if self._scenario_base.provinces[province].get(enums.ProvinceProperty.NATION) == nation:
+        if previous_nation == nation:
             return
 
         self._remove_province_from_nations(province)
         self._scenario_base.nations[nation][enums.NationProperty.PROVINCES].append(province)
-        self._scenario_base.provinces[province][enums.ProvinceProperty.NATION] = nation
+        self.province(province).nation = nation
 
     def nation_at(self, row, col):
         """
@@ -814,7 +789,7 @@ class Scenario:
         for nation in self.nations():
             provinces = self.provinces_of_nation(nation)
             for province in provinces:
-                if [col, row] in self.province_property(province, enums.ProvinceProperty.TILES):
+                if [col, row] in self.province(province).tiles:
                     return nation
         return None
 
@@ -829,7 +804,7 @@ class Scenario:
             Tiles (column, row) of all provinces of the nation.
         """
         return {tuple(tile) for province in self.provinces_of_nation(nation)
-                for tile in self.province_property(province, enums.ProvinceProperty.TILES)}
+                for tile in self.province(province).tiles}
 
     def nations(self):
         """
@@ -874,7 +849,7 @@ class Scenario:
 
         # delete reference to nation in provinces
         for province in self._scenario_base.nations[nation][enums.NationProperty.PROVINCES]:
-            self.set_province_property(province, enums.ProvinceProperty.NATION, None)
+            self.province(province).nation = None
 
         # delete nation
         del self._scenario_base.nations[nation]
@@ -998,7 +973,10 @@ class Scenario:
         province_id = self.nation_property(nation_id, enums.NationProperty.CAPITAL_PROVINCE)
         if province_id is None:
             raise RuntimeError('Nation {} has no capital.'.format(nation_id))
-        column, row = self.province_property(province_id, enums.ProvinceProperty.TOWN_LOCATION)
+        town = self.town_location(province_id)
+        if town is None:
+            raise RuntimeError('The capital of nation {} has no town.'.format(nation_id))
+        column, row = town
         logger.debug('get_capital_position column:%s, row:%s', column, row)
         return column, row
 

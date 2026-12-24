@@ -54,7 +54,7 @@ def _own_tiles(scenario, nation) -> list[tuple[int, int]]:
     The tiles (column, row) of a nation.
     """
     return [tuple(tile) for province in scenario.provinces_of_nation(nation)
-            for tile in scenario.province_property(province, enums.ProvinceProperty.TILES)]
+            for tile in scenario.province(province).tiles]
 
 
 def _positions(scenario, nation) -> list[tuple[int, int]]:

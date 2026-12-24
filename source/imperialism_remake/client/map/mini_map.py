@@ -161,8 +161,7 @@ class MiniMap(QtWidgets.QWidget):
                 tiles = []
                 # get all tiles
                 for province in provinces:
-                    tiles.extend(self.generic_scenario.scenario.province_property(province,
-                                                                                  enums.ProvinceProperty.TILES))
+                    tiles.extend(self.generic_scenario.scenario.province(province).tiles)
                 # get rectangular path for each tile, in tile units where shared edges of neighbours are exactly equal
                 path = QtGui.QPainterPath()
                 for tile in tiles:

@@ -46,7 +46,7 @@ if __name__ == '__main__':
     for nation in scenario.nations():
         provinces = scenario.provinces_of_nation(nation)
         for province in provinces:
-            tiles = scenario.province_property(province, 'tiles')
+            tiles = scenario.province(province).tiles
             for column, row in tiles:
                 map[row * columns + column] = nation
 

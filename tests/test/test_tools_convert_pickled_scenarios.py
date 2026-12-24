@@ -25,6 +25,7 @@ import pickle
 import pytest
 
 from imperialism_remake.domain import enums
+from imperialism_remake.domain.scenario_data import Province
 
 TOOL = pathlib.Path(__file__).resolve().parents[2] / 'tools' / 'convert_pickled_scenarios.py'
 
@@ -56,6 +57,27 @@ def test_classes_are_found_at_their_former_location(converter, module, member) -
     The converter reads files that name the modules of earlier versions.
     """
     assert converter._unpickle(_pickled_enum_member(module, type(member).__name__, member.value)) is member
+
+
+def test_former_enums_are_found(converter) -> None:
+    """
+    The converter knows the keys of provinces, which the game does not have anymore.
+    """
+    pickled = _pickled_enum_member('imperialism_remake.base.constants', 'ProvinceProperty', 4)
+
+    assert converter._unpickle(pickled) is converter.ProvinceProperty.TOWN_LOCATION
+
+
+def test_province_is_converted(converter) -> None:
+    """
+    A dictionary becomes a province, absent properties get their defaults, unknown keys are an error.
+    """
+    keys = converter.ProvinceProperty
+
+    assert converter._convert_province(3, {keys.TILES: [[1, 2]], keys.NATION: None}) == \
+        Province('Province 3', [[1, 2]])
+    with pytest.raises(ValueError, match='Unknown keys'):
+        converter._convert_province(3, {'tiles': []})
 
 
 def test_unknown_class_is_an_error(converter) -> None:

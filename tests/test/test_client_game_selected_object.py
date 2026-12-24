@@ -210,7 +210,7 @@ def test_cursor_shows_what_the_selected_worker_can_do(game) -> None:
     worker = game.workers[0]
     scenario = game.main_map.generic_scenario.scenario
     province = scenario.add_province()
-    scenario.set_province_property(province, enums.ProvinceProperty.TILES, [[0, 0], [1, 0], [2, 0]])
+    scenario.province(province).tiles = [[0, 0], [1, 0], [2, 0]]
     scenario.transfer_province_to_nation(province, NATION)
     worker.event_widget_selected.emit(worker)
     cursors = worker._workforce_to_action_icon_mapper

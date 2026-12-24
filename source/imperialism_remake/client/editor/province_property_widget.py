@@ -106,7 +106,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         provinces = self.editor_scenario.scenario.provinces()
         # get names for all provinces
         name_of_province = [
-            (self.editor_scenario.scenario.province_property(province, enums.ProvinceProperty.NAME), province)
+            (self.editor_scenario.scenario.province(province).name, province)
             for province in provinces]
         if name_of_province:
             name_of_province = sorted(name_of_province)  # by first element, which is the name
@@ -150,12 +150,12 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         logger.debug('add_province')
 
         scenario = self.editor_scenario.scenario
-        existing_names = [scenario.province_property(province, enums.ProvinceProperty.NAME)
+        existing_names = [scenario.province(province).name
                           for province in scenario.provinces()]
         name = name_input.ask_for_new_name(self, 'Add Province', existing_names)
         if name is not None:
             province = scenario.add_province()
-            scenario.set_province_property(province, enums.ProvinceProperty.NAME, name)
+            scenario.province(province).name = name
 
             # reset content
             self.reset_content()

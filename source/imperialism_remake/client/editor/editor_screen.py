@@ -229,7 +229,7 @@ class EditorScreen(GenericScreen):
             if capital is None:
                 lines.append('{}: no capital'.format(name))
             else:
-                capital_name = scenario.province_property(capital, enums.ProvinceProperty.NAME)
+                capital_name = scenario.province(capital).name
                 lines.append('{}: no town in the capital {}'.format(name, capital_name))
         return sorted(lines)
 

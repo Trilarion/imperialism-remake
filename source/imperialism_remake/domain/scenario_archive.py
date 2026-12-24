@@ -19,8 +19,8 @@ Pydantic schemas for the JSON members of a zipped scenario archive and their con
 of ScenarioData.
 
 A scenario archive is a zip file with four JSON members (properties, maps, provinces, nations). The runtime data are
-the dictionaries keyed by enums.ScenarioProperty, enums.ProvinceProperty and enums.NationProperty, with
-NationAsset, Workforce and Structure objects inside. Enum values are stored as numbers, like in the rules file.
+the properties keyed by enums.ScenarioProperty, the Province objects and the nations keyed by enums.NationProperty,
+with NationAsset, Workforce and Structure objects inside. Enum values are stored as numbers, like in the rules file.
 """
 
 import contextlib
@@ -30,7 +30,13 @@ import uuid
 
 import pydantic
 
-from imperialism_remake.domain import enums, nation_asset, structure as structure_module, workforce as workforce_module
+from imperialism_remake.domain import (
+    enums,
+    nation_asset,
+    scenario_data,
+    structure as structure_module,
+    workforce as workforce_module,
+)
 from imperialism_remake.lib.common import zip_archives
 
 #: version of the archive format, increase it when the format changes incompatibly
@@ -208,7 +214,7 @@ class MapsRecord(_Record):
 
 class ProvinceRecord(_Record):
     """
-    A province (enums.ProvinceProperty). Absent properties are None.
+    A province (scenario_data.Province). Absent properties are None, also a name that is only the default.
     """
 
     id: int
@@ -218,37 +224,32 @@ class ProvinceRecord(_Record):
     town_location: Position | None = None
 
     @classmethod
-    def from_runtime(cls, province_id: int, province: dict) -> 'ProvinceRecord':
+    def from_runtime(cls, province_id: int, province: scenario_data.Province) -> 'ProvinceRecord':
         """
         Convert a runtime province.
 
         Args:
             province_id: Id of the province.
-            province: Properties keyed by enums.ProvinceProperty.
+            province: The province.
 
         Returns:
             The record.
         """
-        values = {_enum_key_name(key, enums.ProvinceProperty): value for key, value in province.items()}
-        return cls.model_validate({'id': province_id, **values})
+        name = None if province.name == scenario_data.default_province_name(province_id) else province.name
+        return cls(id=province_id, tiles=province.tiles, name=name, nation=province.nation,
+                   town_location=province.town_location)
 
-    def to_runtime(self) -> dict:
+    def to_runtime(self) -> scenario_data.Province:
         """
         Convert to a runtime province.
 
         Returns:
-            Properties keyed by enums.ProvinceProperty, without the absent ones.
+            The province.
         """
-        province = {}
-        if self.tiles is not None:
-            province[enums.ProvinceProperty.TILES] = [list(tile) for tile in self.tiles]
-        if self.name is not None:
-            province[enums.ProvinceProperty.NAME] = self.name
-        if self.nation is not None:
-            province[enums.ProvinceProperty.NATION] = self.nation
-        if self.town_location is not None:
-            province[enums.ProvinceProperty.TOWN_LOCATION] = list(self.town_location)
-        return province
+        name = scenario_data.default_province_name(self.id) if self.name is None else self.name
+        town_location = None if self.town_location is None else list(self.town_location)
+        return scenario_data.Province(name=name, tiles=[list(tile) for tile in self.tiles or []], nation=self.nation,
+                                      town_location=town_location)
 
 
 class WorkforceRecord(_Record):
