@@ -43,8 +43,8 @@ The rules are not part of the archive.
 `Scenario` itself, which reads and changes the data, does not know the file format.
 
 - Properties are named fields such as `title` and `map_columns`, without numbers standing for them. Enum values (resources, structure and workforce types, workforce actions) are stored as
-  numbers, as in the rules file. `ScenarioMaps.terrain` contains `TerrainType` members; a file with an unknown number is
-  rejected when it is loaded.
+  numbers, as in the rules file. `ScenarioMaps` contains `TerrainType` and `TerrainResourceType` members, and `None` for
+  no resource, which is 0 in the file. A file with an unknown number is rejected when it is loaded.
 - Provinces and nations are lists of records with their id. Structures, workforces, resource amounts and prospector
   results are lists of records with their position or type inside, not nested dictionaries.
 - Workforce locations of a nation are not stored; they are rebuilt from the workforces on load.

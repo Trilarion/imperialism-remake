@@ -57,7 +57,7 @@ def set_terrain(scenario: Scenario, column: int, row: int, terrain: TerrainType)
         if province is not None:
             scenario.remove_province_map_tile(province, [column, row])
     elif has_fish(scenario, column, row):
-        scenario.set_terrain_resource_at(column, row, 0)
+        scenario.set_terrain_resource_at(column, row, None)
 
 
 def set_resource(scenario: Scenario, column: int, row: int, resource: TerrainResourceType) -> None:
@@ -76,7 +76,7 @@ def set_resource(scenario: Scenario, column: int, row: int, resource: TerrainRes
     terrain = TERRAIN_OF_RESOURCE.get(resource)
     if terrain is None:
         raise ValueError('The resource {} is not found on land.'.format(resource))
-    scenario.set_terrain_resource_at(column, row, resource.value)
+    scenario.set_terrain_resource_at(column, row, resource)
     scenario.set_terrain_at(column, row, terrain)
 
 
@@ -92,7 +92,7 @@ def has_fish(scenario: Scenario, column: int, row: int) -> bool:
     Returns:
         Whether it has fish.
     """
-    return scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value
+    return scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH
 
 
 def set_fish(scenario: Scenario, column: int, row: int, fish: bool) -> None:
@@ -110,7 +110,7 @@ def set_fish(scenario: Scenario, column: int, row: int, fish: bool) -> None:
     """
     if scenario.is_land_at(column, row):
         raise ValueError('There is no fish on land.')
-    scenario.set_terrain_resource_at(column, row, TerrainResourceType.FISH.value if fish else 0)
+    scenario.set_terrain_resource_at(column, row, TerrainResourceType.FISH if fish else None)
 
 
 def river_starting_at(scenario: Scenario, column: int, row: int) -> River | None:

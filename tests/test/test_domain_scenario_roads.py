@@ -182,8 +182,8 @@ def test_resource_tile_delivers_once(roads, warehouses, grain) -> None:
     _own_tiles_east_of_capital(scenario, nation)
     for tile_column in range(scenario.properties.map_columns):
         for tile_row in range(scenario.properties.map_rows):
-            scenario.set_terrain_resource_at(tile_column, tile_row, 0)
-    scenario.set_terrain_resource_at(capital_column + grain, row, TerrainResourceType.GRAIN.value)
+            scenario.set_terrain_resource_at(tile_column, tile_row, None)
+    scenario.set_terrain_resource_at(capital_column + grain, row, TerrainResourceType.GRAIN)
     for start, stop in roads:
         scenario.add_road((row, capital_column + start), (row, capital_column + stop))
     for warehouse in warehouses:
@@ -209,7 +209,7 @@ def border_scenario() -> Scenario:
     scenario.create_empty_map(10, 1)
     for column in range(10):
         scenario.set_terrain_at(column, 0, TerrainType.PLAIN)
-        scenario.set_terrain_resource_at(column, 0, 0)
+        scenario.set_terrain_resource_at(column, 0, None)
     scenario.add_road((0, 0), (0, 4))
     scenario.add_road((0, 9), (0, 5))
     for column in (4, 5):
@@ -228,7 +228,7 @@ def test_border_tiles_deliver_to_their_owner_only(border_scenario) -> None:
     """
     A warehouse does not collect the resource and the farm of a neighboring foreign tile.
     """
-    border_scenario.set_terrain_resource_at(5, 0, TerrainResourceType.GRAIN.value)
+    border_scenario.set_terrain_resource_at(5, 0, TerrainResourceType.GRAIN)
     _add_structure(border_scenario, 5, StructureType.FARM_ELEVATOR, RawResourceType.WHEAT)
 
     assert _produced(border_scenario, 1) == {}
@@ -242,7 +242,7 @@ def test_capital_does_not_collect_foreign_tiles(border_scenario) -> None:
     border_scenario.get_structures().clear()
     border_scenario.set_town(1, 4, 0)
     for column in (3, 5):
-        border_scenario.set_terrain_resource_at(column, 0, TerrainResourceType.GRAIN.value)
+        border_scenario.set_terrain_resource_at(column, 0, TerrainResourceType.GRAIN)
 
     assert _produced(border_scenario, 1) == {RawResourceType.WHEAT: 1}
 
@@ -257,7 +257,7 @@ def test_only_fish_is_collected_from_unowned_sea(border_scenario, terrain, resou
     """
     border_scenario.remove_province_map_tile(2, [5, 0])
     border_scenario.set_terrain_at(5, 0, terrain)
-    border_scenario.set_terrain_resource_at(5, 0, resource.value)
+    border_scenario.set_terrain_resource_at(5, 0, resource)
 
     assert _produced(border_scenario, 1) == expected
 
@@ -269,7 +269,7 @@ def test_roads_across_a_border_do_not_connect(border_scenario) -> None:
     border_scenario.change_province_map_tile(1, [7, 0])
     _add_structure(border_scenario, 7, StructureType.WAREHOUSE, None)
     for column in (6, 7):
-        border_scenario.set_terrain_resource_at(column, 0, TerrainResourceType.GRAIN.value)
+        border_scenario.set_terrain_resource_at(column, 0, TerrainResourceType.GRAIN)
     border_scenario.add_road((0, 4), (0, 5))
     border_scenario.add_road((0, 5), (0, 7))
 

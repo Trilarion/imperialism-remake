@@ -79,11 +79,10 @@ class WorkforceImprover(WorkforceCommon):
                 break
 
         resource = self._known_resource(row, column)
-        # 0 for no resource
-        technologies = self._improvement.technologies.get(TerrainResourceType(resource), ()) if resource else ()
+        technologies = self._improvement.technologies.get(resource, ())
         return level < len(technologies) and self._is_tech_allowed_on_map(technologies[level])
 
-    def _known_resource(self, row: int, column: int) -> int:
+    def _known_resource(self, row: int, column: int) -> TerrainResourceType | None:
         """
         Return the terrain resource of a tile, as far as the nation needs to know it for this work.
 
@@ -92,10 +91,10 @@ class WorkforceImprover(WorkforceCommon):
             column: Column of the tile.
 
         Returns:
-            The value of the TerrainResourceType, 0 if there is none or it was not found yet.
+            The terrain resource, None if there is none or it was not found yet.
         """
         if not self._improvement.needs_prospecting:
             return self._scenario.terrain_resource_at(column, row)
         # a tile has one prospected resource at most
         return next(iter(self._scenario.get_nation_prospector_resource_state(
-            self._workforce.get_nation(), row, column)))
+            self._workforce.get_nation(), row, column)), None)

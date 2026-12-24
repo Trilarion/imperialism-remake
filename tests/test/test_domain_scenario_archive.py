@@ -70,7 +70,7 @@ def test_fish_of_core_scenario_is_collectable_but_not_at_capitals() -> None:
     columns = scenario.properties.map_columns
     rows = scenario.properties.map_rows
     fishing_grounds = [(column, row) for column in range(columns) for row in range(rows) if
-                       scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value]
+                       scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH]
 
     assert fishing_grounds
     for column, row in fishing_grounds:
@@ -236,7 +236,7 @@ def test_lobby_lists_and_previews_core_scenario() -> None:
     (lambda archive: setattr(archive.properties, 'map_rows', None), 'Invalid map size'),
     (lambda archive: setattr(archive.properties, 'map_columns', 0), 'Invalid map size'),
     (lambda archive: archive.maps.terrain.pop(), 'Map terrain has'),
-    (lambda archive: archive.maps.resource.append(0), 'Map resource has'),
+    (lambda archive: archive.maps.resource.append(None), 'Map resource has'),
     (lambda archive: archive.provinces.append(archive.provinces[0]), 'provinces have the same id'),
     (lambda archive: archive.nations.append(archive.nations[0]), 'nations have the same id'),
     (lambda archive: archive.provinces[0].tiles.append((100, 0)), 'outside the map'),
@@ -264,16 +264,20 @@ def test_inconsistent_scenario_is_not_loaded(tmp_path, change, message) -> None:
         scenario_files.load_scenario(file_name, paths.SCENARIO_RULESET_FOLDER)
 
 
-def test_unknown_terrain_is_an_error() -> None:
+def test_terrain_and_resource_are_numbers_in_the_file() -> None:
     """
-    Terrains are numbers in the file, members of TerrainType in the record, and other numbers are refused.
+    The records contain enum members, None for no resource, which is 0 in the file. Unknown numbers are refused.
     """
-    record = scenario_archive.MapsRecord.model_validate({'terrain': [0, 6], 'resource': [0, 0]})
+    record = scenario_archive.MapsRecord.model_validate({'terrain': [0, 6], 'resource': [0, 12]})
     assert record.terrain == [TerrainType.SEA, TerrainType.DESERT]
-    assert record.model_dump(mode='json')['terrain'] == [0, 6]
+    assert record.resource == [None, TerrainResourceType.FISH]
+    content = record.model_dump(mode='json')
+    assert (content['terrain'], content['resource']) == ([0, 6], [0, 12])
 
     with pytest.raises(ValueError, match='terrain.1'):
         scenario_archive.MapsRecord.model_validate({'terrain': [0, 7], 'resource': [0, 0]})
+    with pytest.raises(ValueError, match='resource.1'):
+        scenario_archive.MapsRecord.model_validate({'terrain': [0, 0], 'resource': [0, 13]})
 
 
 def test_unfinished_scenario_is_loaded(tmp_path) -> None:

@@ -90,12 +90,14 @@ def test_maps_are_converted(converter) -> None:
     road = ((0, 0), (0, 1))
 
     assert converter._convert_maps({'terrain': [1, 2], 'resource': [0, 3]}) == \
-        ScenarioMaps([enums.TerrainType.PLAIN, enums.TerrainType.HILLS], [0, 3])
+        ScenarioMaps([enums.TerrainType.PLAIN, enums.TerrainType.HILLS], [None, enums.TerrainResourceType.BUFFALO])
     assert converter._convert_maps({'terrain': [], 'resource': [], 'road': [road]}) == ScenarioMaps(roads=[road])
     with pytest.raises(ValueError, match='Unknown maps'):
         converter._convert_maps({'terrain': [], 'resource': [], 'height': []})
     with pytest.raises(ValueError, match='not a valid TerrainType'):
         converter._convert_maps({'terrain': [7], 'resource': [0]})
+    with pytest.raises(ValueError, match='not a valid TerrainResourceType'):
+        converter._convert_maps({'terrain': [0], 'resource': [13]})
 
 
 def test_province_is_converted(converter) -> None:
@@ -116,10 +118,14 @@ def test_nation_is_converted(converter) -> None:
     """
     keys = converter.NationProperty
 
-    nation = converter._convert_nation(3, {keys.PROVINCES: [1], keys.ASSETS: NationAsset(3)})
+    revealed = enums.ProspectorResourceState.REVEALED
+
+    nation = converter._convert_nation(3, {keys.PROVINCES: [1], keys.ASSETS: NationAsset(3),
+                                           keys.PROSPECTOR_RESOURCE_STATE: {5: {6: {9: revealed}}}})
 
     assert (nation.name, nation.provinces, nation.capital_province) == ('Nation 3', [1], None)
     assert nation.assets.get_nation_id() == 3
+    assert nation.prospector_resource_state == {5: {6: {enums.TerrainResourceType.COAL: revealed}}}
 
 
 def test_unknown_class_is_an_error(converter) -> None:

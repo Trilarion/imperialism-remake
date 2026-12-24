@@ -43,9 +43,9 @@ def get_scenario_base_for_nation(scenario: Scenario, nation_id: int) -> Scenario
             nation.prospector_resource_state = {}
 
     # make prospector resources invisible on map for a client
-    invisible = {setting.id.value: setting.invisible for setting in scenario.rules.terrain_resources_settings}
+    invisible = {setting.id: setting.invisible for setting in scenario.rules.terrain_resources_settings}
     resources = scenario_base.maps.resource
     for i, terrain_resource in enumerate(resources):
-        if terrain_resource != 0 and invisible[terrain_resource]:
-            resources[i] = 0
+        if terrain_resource is not None and invisible[terrain_resource]:
+            resources[i] = None
     return scenario_base

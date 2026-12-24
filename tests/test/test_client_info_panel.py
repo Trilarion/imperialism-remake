@@ -40,8 +40,8 @@ def test_prospected_resource_is_shown(qtbot, player_nation: int) -> None:
     column, row = 0, 0
     scenario.set_terrain_at(column, row, TerrainType.HILLS)
     # clients do not get hidden resources with the map
-    scenario.set_terrain_resource_at(column, row, 0)
-    scenario.set_nation_prospector_resource_state(player_nation, row, column, TerrainResourceType.COAL.value,
+    scenario.set_terrain_resource_at(column, row, None)
+    scenario.set_nation_prospector_resource_state(player_nation, row, column, TerrainResourceType.COAL,
                                                   ProspectorResourceState.REVEALED)
     panel = InfoPanel(types.SimpleNamespace(scenario=scenario))
     qtbot.addWidget(panel)
@@ -56,7 +56,7 @@ def test_resource_at_sea_is_shown(qtbot) -> None:
     Fish is shown, and the resource of the previous tile is not kept when the next one has none.
     """
     scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    for column, resource in ((0, TerrainResourceType.FISH.value), (1, 0)):
+    for column, resource in ((0, TerrainResourceType.FISH), (1, None)):
         scenario.set_terrain_at(column, 0, TerrainType.SEA)
         scenario.set_terrain_resource_at(column, 0, resource)
     panel = InfoPanel(types.SimpleNamespace(scenario=scenario))
@@ -98,7 +98,7 @@ def test_tile_info_after_player_nation_was_removed(qtbot, player_nation: int) ->
     scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     scenario.set_player_nation(player_nation)
     scenario.set_terrain_at(0, 0, TerrainType.HILLS)
-    scenario.set_terrain_resource_at(0, 0, 0)
+    scenario.set_terrain_resource_at(0, 0, None)
     panel = InfoPanel(types.SimpleNamespace(scenario=scenario))
     qtbot.addWidget(panel)
 

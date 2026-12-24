@@ -156,7 +156,8 @@ class Scenario:
         self.properties.map_columns = columns
         self.properties.map_rows = rows
         number_tiles = columns * rows
-        self._scenario_base.maps = ScenarioMaps(terrain=[TerrainType.SEA] * number_tiles, resource=[0] * number_tiles)
+        self._scenario_base.maps = ScenarioMaps(terrain=[TerrainType.SEA] * number_tiles,
+                                                resource=[None] * number_tiles)
 
     def add_river(self, name: str, tiles: list[list[int]]) -> None:
         """
@@ -356,28 +357,28 @@ class Scenario:
             return False
         return self.terrain_at(column, row) != TerrainType.SEA
 
-    def set_terrain_resource_at(self, column, row, resource) -> None:
+    def set_terrain_resource_at(self, column, row, resource: TerrainResourceType | None) -> None:
         """
-        Sets the resource value at a given position. No check is performed for valid resources.
+        Sets the resource at a given position.
 
         Args:
             column: Column position
             row: Row position
-            resource: Resource value
+            resource: The resource, None for none
         """
         logger.debug('set_resource_at column:%s, row:%s, resource:%s', column, row, resource)
         self._scenario_base.maps.resource[self._map_index(column, row)] = resource
 
-    def terrain_resource_at(self, column, row):
+    def terrain_resource_at(self, column, row) -> TerrainResourceType | None:
         """
-        Returns the resource value at a given position of the map.
+        Returns the resource at a given position of the map.
 
         Args:
             column: Column position
             row: Row position
 
         Returns:
-            Resource value
+            The resource, None if there is none
         """
         return self._scenario_base.maps.resource[self._map_index(column, row)]
 
@@ -393,11 +394,11 @@ class Scenario:
             The raw resource, None if the tile has no terrain resource.
         """
         terrain_resource = self.terrain_resource_at(column, row)
-        if terrain_resource == 0:
+        if terrain_resource is None:
             return None
-        return self.rules.terrain_resource(TerrainResourceType(terrain_resource)).raw_resource_type
+        return self.rules.terrain_resource(terrain_resource).raw_resource_type
 
-    def set_nation_prospector_resource_state(self, nation_key, row, column, terrain_resource,
+    def set_nation_prospector_resource_state(self, nation_key, row, column, terrain_resource: TerrainResourceType,
                                              state: ProspectorResourceState) -> None:
         """
         Set nation prospector resource state.
@@ -406,15 +407,16 @@ class Scenario:
             nation_key: Value used for nation key.
             row: Value used for row.
             column: Value used for column.
-            terrain_resource: Value used for terrain resource.
+            terrain_resource: The terrain resource.
             state: Value used for state.
         """
         states = self.nation(nation_key).prospector_resource_state
         states.setdefault(row, {})[column] = {terrain_resource: state}
 
-    def get_nation_prospector_resource_state(self, nation_key, row, column):
+    def get_nation_prospector_resource_state(self, nation_key, row, column) \
+            -> dict[TerrainResourceType, ProspectorResourceState]:
         """
-        Return nation prospector resource state.
+        Return what the prospectors of a nation found out about a tile.
 
         Args:
             nation_key: Value used for nation key.
@@ -422,10 +424,10 @@ class Scenario:
             column: Value used for column.
 
         Returns:
-            Result produced by this operation.
+            States by terrain resource, empty if nothing was found.
         """
         states = self.nation(nation_key).prospector_resource_state
-        return states.get(row, {}).get(column, {0: ProspectorResourceState.HIDDEN})
+        return states.get(row, {}).get(column, {})
 
     def _grid(self) -> staggered_grid.StaggeredGrid:
         """

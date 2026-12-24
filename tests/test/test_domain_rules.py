@@ -87,8 +87,8 @@ def test_raw_resource_type_of_tile() -> None:
     A tile yields the raw resource of its terrain resource, a tile without one yields nothing.
     """
     scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    scenario.set_terrain_resource_at(1, 0, 0)
-    scenario.set_terrain_resource_at(2, 0, TerrainResourceType.HORSE.value)
+    scenario.set_terrain_resource_at(1, 0, None)
+    scenario.set_terrain_resource_at(2, 0, TerrainResourceType.HORSE)
 
     assert scenario.get_raw_resource_type(0, 1) is None
     assert scenario.get_raw_resource_type(0, 2) is RawResourceType.MEAT

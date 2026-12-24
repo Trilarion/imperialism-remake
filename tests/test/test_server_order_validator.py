@@ -106,7 +106,7 @@ def test_work_needs_the_technology(scenario) -> None:
     """
     A worker can only work if the technology is available.
     """
-    scenario.set_terrain_resource_at(1, 0, TerrainResourceType.GRAIN.value)
+    scenario.set_terrain_resource_at(1, 0, TerrainResourceType.GRAIN)
     worker = _add_worker(scenario, 0, 0)
     order = _order(worker, (0, 0), (0, 1), WorkforceAction.DUTY_ACTION)
 
@@ -149,7 +149,7 @@ def test_targets_must_be_own_land(scenario, owner, action) -> None:
     """
     scenario.rules.starting_technologies.append(TechnologyType.FARMER_GRAIN_LEVEL1)
     for column in (1, 2):
-        scenario.set_terrain_resource_at(column, 0, TerrainResourceType.GRAIN.value)
+        scenario.set_terrain_resource_at(column, 0, TerrainResourceType.GRAIN)
     _give_tiles(scenario, owner, (0, 1))
     worker = _add_worker(scenario, 0, 0)
 
@@ -162,7 +162,7 @@ def test_worker_on_foreign_land_can_leave(scenario) -> None:
     A worker that is already on foreign land cannot work there, but it can rest, be disbanded and return.
     """
     scenario.rules.starting_technologies.append(TechnologyType.FARMER_GRAIN_LEVEL1)
-    scenario.set_terrain_resource_at(0, 0, TerrainResourceType.GRAIN.value)
+    scenario.set_terrain_resource_at(0, 0, TerrainResourceType.GRAIN)
     _give_tiles(scenario, OTHER_NATION, (0, 0))
     worker = _add_worker(scenario, 0, 0)
 
@@ -257,7 +257,7 @@ def test_prospecting_does_not_reveal_hidden_oil(scenario) -> None:
     """
     scenario.rules.starting_technologies.append(TechnologyType.PROSPECTOR_WORK_HILLS)
     scenario.set_terrain_at(1, 0, TerrainType.HILLS)
-    scenario.set_terrain_resource_at(1, 0, TerrainResourceType.OIL.value)
+    scenario.set_terrain_resource_at(1, 0, TerrainResourceType.OIL)
     worker = _add_worker(scenario, 0, 0, WorkforceType.PROSPECTOR)
 
     assert _validate(scenario, _order(worker, (0, 0), (0, 1), WorkforceAction.DUTY_ACTION)) == {

@@ -221,6 +221,6 @@ def test_cursor_shows_what_the_selected_worker_can_do(game) -> None:
     assert game.selection.get_workforce_to_action_cursor(0, 2) is cursors.get_cursor_of_type(
         farmer, WorkforceAction.MOVE)
 
-    scenario.set_terrain_resource_at(2, 0, TerrainResourceType.ORCHARD.value)
+    scenario.set_terrain_resource_at(2, 0, TerrainResourceType.ORCHARD)
     assert game.selection.get_workforce_to_action_cursor(0, 2) is cursors.get_cursor_of_type(
         farmer, WorkforceAction.DUTY_ACTION)

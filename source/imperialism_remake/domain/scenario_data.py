@@ -122,7 +122,7 @@ class Nation:
     #: None if there are none yet or they are not known, clients do not get those of other nations
     assets: NationAsset | None = None
     #: what the prospectors found: states by terrain resource by column by row, clients get only those of their nation
-    prospector_resource_state: dict[int, dict[int, dict[int, enums.ProspectorResourceState]]] = \
+    prospector_resource_state: dict[int, dict[int, dict[enums.TerrainResourceType, enums.ProspectorResourceState]]] = \
         dataclasses.field(default_factory=dict)
 
 
@@ -134,8 +134,8 @@ class ScenarioMaps:
 
     #: one per tile, row by row
     terrain: list[enums.TerrainType] = dataclasses.field(default_factory=list)
-    #: enums.TerrainResourceType values, one per tile, row by row, 0 for tiles without a resource
-    resource: list[int] = dataclasses.field(default_factory=list)
+    #: one per tile, row by row, None for tiles without a resource
+    resource: list[enums.TerrainResourceType | None] = dataclasses.field(default_factory=list)
     #: road sections, each a pair of tiles (row, column)
     roads: list[tuple[tuple[int, int], tuple[int, int]]] = dataclasses.field(default_factory=list)
     #: structures by row and column

@@ -64,13 +64,13 @@ if __name__ == '__main__':
 
     # terrain names
     terrain_settings = {
-        TerrainType.SEA: {'name': 'Sea'},
-        TerrainType.PLAIN: {'name': 'Plain'},
-        TerrainType.HILLS: {'name': 'Hills'},
-        TerrainType.MOUNTAINS: {'name': 'Mountains'},
-        TerrainType.TUNDRA: {'name': 'Tundra'},
-        TerrainType.SWAMP: {'name': 'Swamp'},
-        TerrainType.DESERT: {'name': 'Desert'}
+        TerrainType.SEA.value: {'name': 'Sea'},
+        TerrainType.PLAIN.value: {'name': 'Plain'},
+        TerrainType.HILLS.value: {'name': 'Hills'},
+        TerrainType.MOUNTAINS.value: {'name': 'Mountains'},
+        TerrainType.TUNDRA.value: {'name': 'Tundra'},
+        TerrainType.SWAMP.value: {'name': 'Swamp'},
+        TerrainType.DESERT.value: {'name': 'Desert'}
     }
     terrain_resources_settings = {
         TerrainResourceType.BUFFALO.value: {'name': 'Buffalo',

@@ -188,13 +188,14 @@ def _convert_maps(legacy: dict) -> scenario_data.ScenarioMaps:
         The maps.
 
     Raises:
-        ValueError: If there is an unknown map or terrain.
+        ValueError: If there is an unknown map, terrain or resource.
     """
     unknown = set(legacy) - set(_MAPS)
     if unknown:
         raise ValueError('Unknown maps {}.'.format(sorted(unknown)))
     maps = scenario_data.ScenarioMaps(**{_MAPS[key]: value for key, value in legacy.items()})
     maps.terrain = [enums.TerrainType(value) for value in maps.terrain]
+    maps.resource = [enums.TerrainResourceType(value) if value != 0 else None for value in maps.resource]
     return maps
 
 
@@ -264,6 +265,10 @@ def _convert_nation(nation_id: int, legacy: dict) -> scenario_data.Nation:
                                      **_attributes(legacy, NationProperty)})
     if nation.assets is not None:
         nation.assets = _convert_nation_asset(nation_id, nation.assets)
+    nation.prospector_resource_state = {
+        row: {column: {enums.TerrainResourceType(resource): state for resource, state in states.items()}
+              for column, states in columns.items()}
+        for row, columns in nation.prospector_resource_state.items()}
     return nation
 
 

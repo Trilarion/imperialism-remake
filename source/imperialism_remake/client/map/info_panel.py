@@ -23,7 +23,7 @@ import logging
 from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.client.map.generic_scenario import GenericScenario
-from imperialism_remake.domain.enums import ProspectorResourceState, TerrainResourceType, TerrainType
+from imperialism_remake.domain.enums import ProspectorResourceState, TerrainType
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -106,9 +106,8 @@ class InfoPanel(QtWidgets.QWidget):
             row: Value used for row.
         """
         resource = self.generic_scenario.scenario.terrain_resource_at(column, row)
-        if resource > 0:
-            resource_name = self.generic_scenario.scenario.rules.terrain_resource(
-                TerrainResourceType(resource)).name
+        if resource is not None:
+            resource_name = self.generic_scenario.scenario.rules.terrain_resource(resource).name
             resource_text = 'Resource: {}'.format(resource_name)
             self.resource_label.setText(resource_text)
         else:
@@ -116,11 +115,11 @@ class InfoPanel(QtWidgets.QWidget):
             player_nation = self.generic_scenario.scenario.get_player_nation()
             # 0 is a valid nation id
             if player_nation is not None:
-                for prospector_resource_id, prospector_resource_state in self.generic_scenario.scenario.get_nation_prospector_resource_state(
+                for prospector_resource, prospector_resource_state in self.generic_scenario.scenario.get_nation_prospector_resource_state(
                         player_nation, row, column).items():
                     if prospector_resource_state == ProspectorResourceState.REVEALED or prospector_resource_state == ProspectorResourceState.PROCESSED:
                         resource_name = self.generic_scenario.scenario.rules.terrain_resource(
-                            TerrainResourceType(prospector_resource_id)).name
+                            prospector_resource).name
                         if resource_text == '':
                             resource_text = 'Resource: {}'.format(resource_name)
                         else:

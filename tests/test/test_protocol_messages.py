@@ -29,7 +29,7 @@ import pytest
 
 from imperialism_remake.config import paths
 from imperialism_remake.domain import scenario_files
-from imperialism_remake.domain.enums import ProspectorResourceState, WorkforceAction, WorkforceType
+from imperialism_remake.domain.enums import ProspectorResourceState, TerrainResourceType, WorkforceAction, WorkforceType
 from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.scenario_archive import ScenarioArchive
@@ -130,12 +130,14 @@ def test_scenario_for_nation_hides_other_nations() -> None:
     own, other = list(scenario.nations())[:2]
     for nation in (own, other):
         scenario.set_nation_asset(nation, NationAsset(nation))
-        scenario.set_nation_prospector_resource_state(nation, 1, 2, 3, ProspectorResourceState.REVEALED)
+        scenario.set_nation_prospector_resource_state(nation, 1, 2, TerrainResourceType.BUFFALO,
+                                                      ProspectorResourceState.REVEALED)
 
     nations = nation_view.get_scenario_base_for_nation(scenario, own).nations
 
     assert nations[own].assets is not None
-    assert nations[own].prospector_resource_state == {1: {2: {3: ProspectorResourceState.REVEALED}}}
+    assert nations[own].prospector_resource_state == {
+        1: {2: {TerrainResourceType.BUFFALO: ProspectorResourceState.REVEALED}}}
     assert nations[other].assets is None
     assert nations[other].prospector_resource_state == {}
 

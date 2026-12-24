@@ -53,6 +53,12 @@ SCENARIO_FILE_NATIONS = 'nations'
 
 Position = tuple[int, int]
 
+#: terrain resource of a tile, None for none, which is 0 in the file
+TileResource = typing.Annotated[
+    enums.TerrainResourceType | None,
+    pydantic.BeforeValidator(lambda value: None if value == 0 else value),
+    pydantic.PlainSerializer(lambda resource: 0 if resource is None else resource.value, return_type=int)]
+
 
 class _Record(pydantic.BaseModel):
     """
@@ -172,7 +178,7 @@ class MapsRecord(_Record):
     """
 
     terrain: list[enums.TerrainType]
-    resource: list[int]
+    resource: list[TileResource]
     roads: list[tuple[Position, Position]] = []
     structures: list[StructureRecord] = []
 
@@ -373,7 +379,7 @@ class ProspectorResourceStateRecord(_Record):
 
     row: int
     column: int
-    terrain_resource: int
+    terrain_resource: enums.TerrainResourceType
     state: enums.ProspectorResourceState
 
 

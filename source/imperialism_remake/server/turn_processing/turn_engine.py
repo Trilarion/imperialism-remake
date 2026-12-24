@@ -194,6 +194,6 @@ class TurnEngine:
         """
         logger.debug('_process_prospector c:%s, r:%s', c, r)
         terrain_resource = self._scenario.terrain_resource_at(c, r)
-        if terrain_resource > 0:
+        if terrain_resource is not None:
             self._scenario.set_nation_prospector_resource_state(nation_id, r, c, terrain_resource,
                                                                 ProspectorResourceState.REVEALED)

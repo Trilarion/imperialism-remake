@@ -310,17 +310,17 @@ def test_fish_is_added_and_removed(screen) -> None:
     fish = resources.get_pixmap_of_type(TerrainResourceType.FISH)
 
     _menu(screen, 1, 1)['Add fish'].trigger()
-    assert scenario.terrain_resource_at(1, 1) == TerrainResourceType.FISH.value
+    assert scenario.terrain_resource_at(1, 1) == TerrainResourceType.FISH
     assert _top_pixmap(screen, 1, 1) == fish.cacheKey()
     assert screen.editor_scenario.has_unsaved_changes()
 
     _menu(screen, 1, 1)['Remove fish'].trigger()
-    assert scenario.terrain_resource_at(1, 1) == 0
+    assert scenario.terrain_resource_at(1, 1) is None
     assert _top_pixmap(screen, 1, 1) == terrains.get_pixmap_of_type(TerrainType.SEA).cacheKey()
 
     _menu(screen, 1, 1)['Add fish'].trigger()
-    for terrain, resource, pixmap in ((TerrainType.SEA, TerrainResourceType.FISH.value, fish),
-                                      (TerrainType.PLAIN, 0, terrains.get_pixmap_of_type(TerrainType.PLAIN))):
+    for terrain, resource, pixmap in ((TerrainType.SEA, TerrainResourceType.FISH, fish),
+                                      (TerrainType.PLAIN, None, terrains.get_pixmap_of_type(TerrainType.PLAIN))):
         editing.set_terrain(scenario, 1, 1, terrain)
         screen.main_map.fill_texture(1, 1, terrains, terrain)
         screen.main_map.change_texture_tile(1, 1)
@@ -351,8 +351,7 @@ def test_every_kind_can_be_chosen(qtbot, screen, widget_class, types, value_at) 
     for index in range(len(types)):
         widget.change_texture_tile(index % 4 * 100 + 50, (index // 4 + 0.5) * 300 / rows)
         chosen.append(getattr(scenario, value_at)(1, 1))
-    # resources are still numbers in the scenario
-    assert [getattr(value, 'value', value) for value in chosen] == sorted(kind.value for kind in types)
+    assert chosen == sorted(types, key=lambda kind: kind.value)
 
     widget.change_texture_tile(350, 299)
     assert getattr(scenario, value_at)(1, 1) == chosen[-1]

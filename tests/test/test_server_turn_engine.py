@@ -81,9 +81,9 @@ def test_complete_turn_of_two_nations(scenario) -> None:
     mountain, road_start, disbanded = _land_next_to_capital(scenario, second)[:3]
     capital_column, capital_row = scenario.get_capital_position(second)
     for (row, column), resource in ((farm, TerrainResourceType.GRAIN), (forest, TerrainResourceType.FOREST)):
-        scenario.set_terrain_resource_at(column, row, resource.value)
+        scenario.set_terrain_resource_at(column, row, resource)
     scenario.set_terrain_at(mountain[1], mountain[0], TerrainType.MOUNTAINS)
-    scenario.set_terrain_resource_at(mountain[1], mountain[0], TerrainResourceType.COAL.value)
+    scenario.set_terrain_resource_at(mountain[1], mountain[0], TerrainResourceType.COAL)
 
     orders = {nation: TurnPlanned(nation) for nation in (first, second)}
     duty = WorkforceAction.DUTY_ACTION
@@ -113,9 +113,9 @@ def test_complete_turn_of_two_nations(scenario) -> None:
     assert assets[second].get_raw_resources()[RawResourceType.MONEY] == before[second][0][RawResourceType.MONEY] + 500
     assert assets[second].get_materials()[Materials.PAPER] == before[second][1][Materials.PAPER] + 2
     assert scenario.get_nation_prospector_resource_state(second, *mountain) == {
-        TerrainResourceType.COAL.value: ProspectorResourceState.REVEALED}
+        TerrainResourceType.COAL: ProspectorResourceState.REVEALED}
     # only the nation of the prospector knows
-    assert TerrainResourceType.COAL.value not in scenario.get_nation_prospector_resource_state(first, *mountain)
+    assert TerrainResourceType.COAL not in scenario.get_nation_prospector_resource_state(first, *mountain)
 
     wheat = [before[first][0][RawResourceType.WHEAT], assets[first].get_raw_resources()[RawResourceType.WHEAT]]
     for _ in range(2):

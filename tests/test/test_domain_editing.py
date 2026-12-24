@@ -26,7 +26,7 @@ from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_data import ScenarioData
 
 SEA, PLAIN = TerrainType.SEA, TerrainType.PLAIN
-FISH = TerrainResourceType.FISH.value
+FISH = TerrainResourceType.FISH
 
 
 @pytest.fixture
@@ -71,7 +71,7 @@ def test_fish_is_only_at_sea(scenario) -> None:
     editing.set_terrain(scenario, 4, 1, SEA)
     assert editing.has_fish(scenario, 4, 1)
     editing.set_terrain(scenario, 4, 1, PLAIN)
-    assert scenario.terrain_resource_at(4, 1) == 0
+    assert scenario.terrain_resource_at(4, 1) is None
 
     editing.set_fish(scenario, 3, 1, True)
     editing.set_fish(scenario, 3, 1, False)
@@ -81,21 +81,21 @@ def test_fish_is_only_at_sea(scenario) -> None:
         editing.set_fish(scenario, 0, 0, True)
     editing.set_resource(scenario, 0, 0, TerrainResourceType.GRAIN)
     editing.set_terrain(scenario, 0, 0, TerrainType.HILLS)
-    assert scenario.terrain_resource_at(0, 0) == TerrainResourceType.GRAIN.value
+    assert scenario.terrain_resource_at(0, 0) == TerrainResourceType.GRAIN
 
 
-@pytest.mark.parametrize('resource', [resource for resource in TerrainResourceType if resource.value != FISH])
+@pytest.mark.parametrize('resource', [resource for resource in TerrainResourceType if resource != FISH])
 def test_resource_brings_its_terrain(scenario, resource) -> None:
     """
     Every resource except fish can be set on land, and the tile gets a terrain other than sea.
     """
     editing.set_resource(scenario, 1, 1, resource)
 
-    assert scenario.terrain_resource_at(1, 1) == resource.value
+    assert scenario.terrain_resource_at(1, 1) == resource
     assert scenario.terrain_at(1, 1) == editing.TERRAIN_OF_RESOURCE[resource] != SEA
 
 
-@pytest.mark.parametrize('resource', [TerrainResourceType.FISH, None])
+@pytest.mark.parametrize('resource', [FISH, None])
 def test_refused_resource_changes_nothing(scenario, resource) -> None:
     """
     Fish and no resource are refused.
@@ -103,7 +103,7 @@ def test_refused_resource_changes_nothing(scenario, resource) -> None:
     with pytest.raises(ValueError):
         editing.set_resource(scenario, 1, 1, resource)
 
-    assert (scenario.terrain_at(1, 1), scenario.terrain_resource_at(1, 1)) == (PLAIN, 0)
+    assert (scenario.terrain_at(1, 1), scenario.terrain_resource_at(1, 1)) == (PLAIN, None)
 
 
 def test_river_grows_and_shrinks_at_its_first_tile(scenario) -> None:
