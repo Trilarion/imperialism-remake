@@ -21,8 +21,8 @@ Tests the chat on the server: subscriptions, distribution of messages and the ch
 import pytest
 import server_helpers
 
-from imperialism_remake.protocol import identifiers, messages
-from imperialism_remake.server import server_chat
+from remake.protocol import identifiers, messages
+from remake.server import server_chat
 
 
 @pytest.fixture

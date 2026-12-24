@@ -21,12 +21,12 @@ Tests opening the preferences widget and saving changed preferences.
 import pytest
 from PySide6 import QtCore, QtNetwork, QtWidgets
 
-from imperialism_remake.client import preferences
-from imperialism_remake.client.shell import audio, options
-from imperialism_remake.client.shell.connection import ClientNetworkConnection
-from imperialism_remake.lib.net import addresses
-from imperialism_remake.protocol import messages
-from imperialism_remake.protocol.network_client import NetworkClient
+from remake.client import preferences
+from remake.client.shell import audio, options
+from remake.client.shell.connection import ClientNetworkConnection
+from lib.net import addresses
+from remake.protocol import messages
+from remake.protocol.network_client import NetworkClient
 
 
 class _Reply:

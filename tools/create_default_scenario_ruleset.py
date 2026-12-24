@@ -22,7 +22,7 @@ import enum
 import os
 import sys
 
-from imperialism_remake.domain.enums import (
+from remake.domain.enums import (
     Goods,
     Materials,
     RawResourceType,
@@ -41,9 +41,9 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.config import paths
-    from imperialism_remake.domain.rules import ScenarioRules
-    from imperialism_remake.lib.common import json_files
+    from remake.config import paths
+    from remake.domain.rules import ScenarioRules
+    from lib.common import json_files
 
     def as_records(
         settings: dict[enum.Enum | int, dict[str, object]],

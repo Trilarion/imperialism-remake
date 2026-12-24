@@ -24,14 +24,14 @@ import gc
 import pytest
 from PySide6 import QtWidgets
 
-from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
-from imperialism_remake.client.lobby.single_player_scenario_preview import SinglePlayerScenarioPreview
-from imperialism_remake.client.lobby.single_player_scenario_title_selection import SinglePlayerScenarioTitleSelection
-from imperialism_remake.client.shell import options
-from imperialism_remake.client.shell.connection import ClientNetworkConnection
-from imperialism_remake.lib.gui.hover_path_item import HoverPathItem
-from imperialism_remake.protocol import identifiers, messages
-from imperialism_remake.protocol.network_client import NetworkClient
+from remake.client.lobby.game_lobby_widget import GameLobbyWidget
+from remake.client.lobby.single_player_scenario_preview import SinglePlayerScenarioPreview
+from remake.client.lobby.single_player_scenario_title_selection import SinglePlayerScenarioTitleSelection
+from remake.client.shell import options
+from remake.client.shell.connection import ClientNetworkConnection
+from lib.gui.hover_path_item import HoverPathItem
+from remake.protocol import identifiers, messages
+from remake.protocol.network_client import NetworkClient
 
 SCENARIO_LIST = messages.ScenarioList(scenarios=[
     messages.ScenarioEntry(title='Africa', scenario='a.scenario'),

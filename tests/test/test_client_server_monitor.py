@@ -23,12 +23,12 @@ from types import SimpleNamespace
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.client import server_monitor
-from imperialism_remake.client.app.application import Client
-from imperialism_remake.client.shell.connection import ClientNetworkConnection
-from imperialism_remake.client.shell.dialogs import GameDialog
-from imperialism_remake.protocol import identifiers, messages
-from imperialism_remake.protocol.network_client import NetworkClient
+from remake.client import server_monitor
+from remake.client.app.application import Client
+from remake.client.shell.connection import ClientNetworkConnection
+from remake.client.shell.dialogs import GameDialog
+from remake.protocol import identifiers, messages
+from remake.protocol.network_client import NetworkClient
 
 
 def test_closing_monitor_keeps_game_start_receiver(qapp, monkeypatch) -> None:

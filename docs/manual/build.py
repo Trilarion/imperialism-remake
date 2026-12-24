@@ -35,7 +35,7 @@ def build_manual() -> None:
     manual_directory = pathlib.Path(__file__).resolve().parent
     repository_directory = manual_directory.parent.parent
     build_directory = manual_directory / '_build' / 'html'
-    data_directory = repository_directory / 'source' / 'imperialism_remake' / 'data' / 'manual'
+    data_directory = repository_directory / 'source' / 'remake' / 'data' / 'manual'
 
     return_code = build_main(
         argv=[

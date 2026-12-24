@@ -23,9 +23,9 @@ import uuid
 import pytest
 import server_helpers
 
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_files
-from imperialism_remake.domain.enums import (
+from remake.config import paths
+from remake.domain import scenario_files
+from remake.domain.enums import (
     Materials,
     ProspectorResourceState,
     RawResourceType,
@@ -35,10 +35,10 @@ from imperialism_remake.domain.enums import (
     WorkforceAction,
     WorkforceType,
 )
-from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.workforce import Workforce
-from imperialism_remake.server.turn_processing.turn_engine import TurnEngine
+from remake.domain.orders import TurnPlanned
+from remake.domain.scenario import Scenario
+from remake.domain.workforce import Workforce
+from remake.server.turn_processing.turn_engine import TurnEngine
 
 
 @pytest.fixture

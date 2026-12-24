@@ -24,8 +24,8 @@ import pytest
 from PySide6 import QtCore
 import pydantic
 
-from imperialism_remake.client.shell import options
-from imperialism_remake.lib.common import json_files
+from remake.client.shell import options
+from lib.common import json_files
 
 
 def test_load_and_save_application_preferences(tmp_path) -> None:

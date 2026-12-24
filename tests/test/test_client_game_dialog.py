@@ -20,7 +20,7 @@ Tests the size of game dialogs relative to their parent window.
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.client.shell.dialogs import GameDialog
+from remake.client.shell.dialogs import GameDialog
 
 
 def _content(width: int, height: int) -> QtWidgets.QWidget:

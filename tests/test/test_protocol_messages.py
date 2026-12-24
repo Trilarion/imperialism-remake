@@ -27,15 +27,15 @@ import uuid
 import pydantic
 import pytest
 
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_files
-from imperialism_remake.domain.enums import ProspectorResourceState, TerrainResourceType, WorkforceAction, WorkforceType
-from imperialism_remake.domain.nation_asset import NationAsset
-from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.scenario_archive import ScenarioArchive
-from imperialism_remake.domain.workforce import Workforce
-from imperialism_remake.protocol import identifiers, messages
-from imperialism_remake.server.turn_processing import nation_view
+from remake.config import paths
+from remake.domain import scenario_files
+from remake.domain.enums import ProspectorResourceState, TerrainResourceType, WorkforceAction, WorkforceType
+from remake.domain.nation_asset import NationAsset
+from remake.domain.orders import TurnPlanned
+from remake.domain.scenario_archive import ScenarioArchive
+from remake.domain.workforce import Workforce
+from remake.protocol import identifiers, messages
+from remake.server.turn_processing import nation_view
 
 SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 _PACKAGE = pathlib.Path(messages.__file__).parent.parent

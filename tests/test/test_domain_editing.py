@@ -20,10 +20,10 @@ Tests the rules for changing the map of a scenario by hand.
 
 import pytest
 
-from imperialism_remake.domain import editing
-from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import ScenarioData
+from remake.domain import editing
+from remake.domain.enums import TerrainResourceType, TerrainType
+from remake.domain.scenario import Scenario
+from remake.domain.scenario_data import ScenarioData
 
 SEA, PLAIN = TerrainType.SEA, TerrainType.PLAIN
 FISH = TerrainResourceType.FISH

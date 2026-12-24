@@ -31,9 +31,9 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.config import paths
-    from imperialism_remake.domain import scenario_files
-    from imperialism_remake.lib.common import staggered_grid
+    from remake.config import paths
+    from remake.domain import scenario_files
+    from lib.common import staggered_grid
 
     # load scenario
     scenario = scenario_files.load_scenario(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'),

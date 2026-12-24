@@ -89,7 +89,7 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.config import paths
+    from remake.config import paths
 
     ui_folder = pathlib.Path(paths.GRAPHICS_UI_FOLDER)
 

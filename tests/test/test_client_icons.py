@@ -23,9 +23,9 @@ import re
 
 import pytest
 
-from imperialism_remake.client.shell import icons
-from imperialism_remake.config import paths
-from imperialism_remake.protocol import identifiers
+from remake.client.shell import icons
+from remake.config import paths
+from remake.protocol import identifiers
 
 SOURCE_FOLDER = pathlib.Path(identifiers.__file__).resolve().parents[1]
 UI_FOLDER = pathlib.Path(paths.GRAPHICS_UI_FOLDER)

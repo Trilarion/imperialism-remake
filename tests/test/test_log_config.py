@@ -24,11 +24,11 @@ import sys
 
 import pytest
 
-from imperialism_remake import start
-from imperialism_remake.config import user_directory
-from imperialism_remake.lib.common import logging_setup
-from imperialism_remake.server import server_process
-from imperialism_remake.server.server_process import ServerProcess
+from remake import start
+from remake.config import user_directory
+from lib.common import logging_setup
+from remake.server import server_process
+from remake.server.server_process import ServerProcess
 
 
 @pytest.mark.parametrize('file_names', [
@@ -78,7 +78,7 @@ def test_debug_mode_is_off_by_default(monkeypatch, arguments, debug) -> None:
     """
     Debug mode is off unless the command-line option --debug turns it on.
     """
-    monkeypatch.setattr(sys, 'argv', ['imperialism_remake', *arguments])
+    monkeypatch.setattr(sys, 'argv', ['remake', *arguments])
 
     assert start.get_arguments().debug is debug
 

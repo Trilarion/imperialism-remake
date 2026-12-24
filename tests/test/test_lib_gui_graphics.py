@@ -21,7 +21,7 @@ Tests zooming, dragging and stacking in graphics scenes.
 import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.lib.gui import graphics_items, graphics_views
+from lib.gui import graphics_items, graphics_views
 
 
 @pytest.fixture

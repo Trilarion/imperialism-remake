@@ -23,12 +23,12 @@ import uuid
 import pytest
 import server_helpers
 
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_files
-from imperialism_remake.domain.enums import TerrainType, WorkforceType
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.workforce import Workforce
-from imperialism_remake.server import starting_workers
+from remake.config import paths
+from remake.domain import scenario_files
+from remake.domain.enums import TerrainType, WorkforceType
+from remake.domain.scenario import Scenario
+from remake.domain.workforce import Workforce
+from remake.server import starting_workers
 
 NATION = 6
 

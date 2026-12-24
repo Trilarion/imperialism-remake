@@ -24,14 +24,14 @@ import uuid
 
 import pytest
 
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_files
-from imperialism_remake.domain.enums import RawResourceType, StructureType, TerrainResourceType, TerrainType
-from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import Nation, Province, ScenarioData
-from imperialism_remake.domain.structure import Structure
-from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
+from remake.config import paths
+from remake.domain import scenario_files
+from remake.domain.enums import RawResourceType, StructureType, TerrainResourceType, TerrainType
+from remake.domain.rules import ScenarioRules
+from remake.domain.scenario import Scenario
+from remake.domain.scenario_data import Nation, Province, ScenarioData
+from remake.domain.structure import Structure
+from remake.server.turn_processing.resource_calculator import ResourceCalculator
 
 
 @pytest.fixture

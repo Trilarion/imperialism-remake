@@ -24,9 +24,9 @@ import uuid
 
 import pytest
 
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_files
-from imperialism_remake.domain.enums import (
+from remake.config import paths
+from remake.domain import scenario_files
+from remake.domain.enums import (
     RawResourceType,
     StructureType,
     TechnologyType,
@@ -35,10 +35,10 @@ from imperialism_remake.domain.enums import (
     WorkforceAction,
     WorkforceType,
 )
-from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.workforce import Workforce
-from imperialism_remake.protocol import identifiers
-from imperialism_remake.server.game_session import GameSession
+from remake.domain.orders import TurnPlanned
+from remake.domain.workforce import Workforce
+from remake.protocol import identifiers
+from remake.server.game_session import GameSession
 
 SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 

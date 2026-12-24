@@ -23,13 +23,13 @@ from types import SimpleNamespace
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.client import server_monitor
-from imperialism_remake.client.app.application import Client
-from imperialism_remake.client.app.main_window import MainWindow
-from imperialism_remake.client.shell import audio, options
-from imperialism_remake.client.shell.connection import ClientNetworkConnection
-from imperialism_remake.protocol import messages
-from imperialism_remake.protocol.network_client import NetworkClient
+from remake.client import server_monitor
+from remake.client.app.application import Client
+from remake.client.app.main_window import MainWindow
+from remake.client.shell import audio, options
+from remake.client.shell.connection import ClientNetworkConnection
+from remake.protocol import messages
+from remake.protocol.network_client import NetworkClient
 
 
 class _RefuseClose(QtCore.QObject):

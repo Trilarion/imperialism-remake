@@ -1,0 +1,54 @@
+# Imperialism remake
+# Copyright (c) 2026 The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+Map structure types to their graphics.
+"""
+
+import logging
+
+from PySide6 import QtCore, QtGui
+
+from remake.client.map.pixmaps import textures
+from remake.client.map.pixmaps.terrain_to_pixmap_mapper import TerrainToPixmapMapper
+from remake.client.shell import display
+from remake.config import paths
+
+logger: logging.Logger = logging.getLogger(__name__)
+
+
+class StructureTypeToPixmapMapper(TerrainToPixmapMapper):
+    """
+    Represent structure type to pixmap mapper.
+    """
+    def __init__(self) -> None:
+        """
+        Initialize the instance.
+        """
+        super().__init__(textures.STRUCTURES, paths.GRAPHICS_STRUCTURE_FOLDER)
+
+    def _scaled(self, pixmap: QtGui.QPixmap) -> QtGui.QPixmap:
+        """
+        Scale a structure graphic to fit into a tile, without distorting it.
+
+        Args:
+            pixmap: The graphic as loaded.
+
+        Returns:
+            The graphic, as large as fits into a tile.
+        """
+        return pixmap.scaled(display.TILE_SIZE, display.TILE_SIZE, QtCore.Qt.AspectRatioMode.KeepAspectRatio,
+                             QtCore.Qt.TransformationMode.SmoothTransformation)

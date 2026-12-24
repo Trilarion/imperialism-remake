@@ -208,8 +208,8 @@ def create_worker_images(clothing: str, hat: str, brim: int, tool: str) -> tuple
     Returns:
         The standing image and the working animation with the frames side by side.
     """
-    from imperialism_remake.client.shell import display
-    from imperialism_remake.config import paths
+    from remake.client.shell import display
+    from remake.config import paths
 
     width, height = display.WORKFORCE_SIZE
     stand = _empty_image(width, height)
@@ -456,8 +456,8 @@ def create_resource_image(terrain_file_name: str, draw) -> QtGui.QImage:
     Raises:
         RuntimeError: Raised when the terrain texture cannot be loaded.
     """
-    from imperialism_remake.client.shell import display
-    from imperialism_remake.config import paths
+    from remake.client.shell import display
+    from remake.config import paths
 
     file_name = paths.extend(paths.GRAPHICS_TERRAINS_FOLDER, terrain_file_name)
     image = QtGui.QImage(file_name)
@@ -493,8 +493,8 @@ def create_sea_texture() -> QtGui.QImage:
     Returns:
         The texture, in the size of a tile.
     """
-    from imperialism_remake.client.shell import display
-    from imperialism_remake.config import paths
+    from remake.client.shell import display
+    from remake.config import paths
 
     size = display.TILE_SIZE
     image = _empty_image(size, size)
@@ -658,8 +658,8 @@ def run() -> None:
     Raises:
         RuntimeError: Raised when an image cannot be written.
     """
-    from imperialism_remake.client.shell import display
-    from imperialism_remake.config import paths
+    from remake.client.shell import display
+    from remake.config import paths
 
     def save(image: QtGui.QImage, folder: str, name: str) -> None:
         """

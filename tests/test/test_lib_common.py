@@ -22,7 +22,7 @@ import os
 import tempfile
 import unittest
 
-from imperialism_remake.lib.common import json_files
+from lib.common import json_files
 
 
 class TestJSON(unittest.TestCase):

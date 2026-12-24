@@ -25,8 +25,10 @@ import subprocess
 import sys
 
 SOURCE_FOLDER = pathlib.Path(__file__).resolve().parents[2] / 'source'
-ROOT_PACKAGE = 'imperialism_remake'
-PACKAGE_FOLDER = SOURCE_FOLDER / ROOT_PACKAGE
+#: the package with the game; its modules are named relative to it, for example `client.map`
+GAME_PACKAGE = 'remake'
+#: the package with the general code; its modules have their full names, for example `lib.common`
+LIBRARY_PACKAGE = 'lib'
 
 #: every package with the packages it may import, including their subpackages; a module belongs to the longest
 #: matching entry, imports inside an entry are always allowed
@@ -65,19 +67,38 @@ ALLOWED_QT_MODULES: dict[str, set[str]] = {
 }
 
 
+def _contract_name(name: str) -> str | None:
+    """
+    Convert a full dotted name to the name used in the contract.
+
+    Args:
+        name: Full name of a module or of a member of a module.
+
+    Returns:
+        The name without the game package or the full name in the library package, None for all other packages.
+    """
+    root = name.split('.')[0]
+    if root == GAME_PACKAGE:
+        return name.removeprefix(GAME_PACKAGE).removeprefix('.')
+    return name if root == LIBRARY_PACKAGE else None
+
+
 def _modules() -> dict[str, pathlib.Path]:
     """
     Find all modules of the application.
 
     Returns:
-        The files by module name relative to the root package; a package has the name of its folder.
+        The files by module name as used in the contract; a package has the name of its folder.
     """
     modules = {}
-    for path in sorted(PACKAGE_FOLDER.rglob('*.py')):
-        parts = path.relative_to(PACKAGE_FOLDER).with_suffix('').parts
-        if parts[-1] == '__init__':
-            parts = parts[:-1]
-        modules['.'.join(parts)] = path
+    for package in (GAME_PACKAGE, LIBRARY_PACKAGE):
+        for path in sorted((SOURCE_FOLDER / package).rglob('*.py')):
+            parts = path.relative_to(SOURCE_FOLDER).with_suffix('').parts
+            if parts[-1] == '__init__':
+                parts = parts[:-1]
+            name = _contract_name('.'.join(parts))
+            assert name not in modules, '{} exists in both packages'.format(name)
+            modules[name] = path
     return modules
 
 
@@ -110,13 +131,13 @@ def _imported_modules(path: pathlib.Path, modules: dict[str, pathlib.Path]) -> s
         modules: All modules of the application.
 
     Returns:
-        Module names relative to the root package.
+        Module names as used in the contract.
     """
     imported = set()
-    for name in _imported_names(path):
-        if name.split('.')[0] != ROOT_PACKAGE:
+    for full_name in _imported_names(path):
+        name = _contract_name(full_name)
+        if name is None:
             continue
-        name = name.removeprefix(ROOT_PACKAGE).removeprefix('.')
         # the last part may be a member of the module
         imported.add(name if name in modules else name.rpartition('.')[0])
     return imported
@@ -127,7 +148,7 @@ def _entry(module: str, entries) -> str | None:
     Find the longest entry that is the module itself or one of the packages containing it.
 
     Args:
-        module: Module name relative to the root package.
+        module: Module name as used in the contract.
         entries: Names of packages or modules.
 
     Returns:
@@ -139,6 +160,14 @@ def _entry(module: str, entries) -> str | None:
         if name in entries:
             return name
     return None
+
+
+def test_source_contains_only_the_two_packages() -> None:
+    """
+    Ensure no Python files are outside the packages that the other tests check.
+    """
+    roots = {path.relative_to(SOURCE_FOLDER).parts[0] for path in SOURCE_FOLDER.rglob('*.py')}
+    assert roots == {GAME_PACKAGE, LIBRARY_PACKAGE}
 
 
 def test_every_module_belongs_to_the_contract() -> None:
@@ -205,8 +234,8 @@ def test_every_package_has_an_init_file() -> None:
     """
     Ensure every folder with Python files is a regular package.
     """
-    folders = {path.parent for path in PACKAGE_FOLDER.rglob('*.py')}
-    missing = sorted(str(folder.relative_to(PACKAGE_FOLDER)) for folder in folders
+    folders = {path.parent for path in _modules().values()}
+    missing = sorted(str(folder.relative_to(SOURCE_FOLDER)) for folder in folders
                      if not (folder / '__init__.py').is_file())
     assert not missing
 
@@ -216,12 +245,12 @@ def _loaded_qt_modules(module: str) -> set[str]:
     Import a module in a new process and look which PySide6 modules this loads, also indirectly.
 
     Args:
-        module: Module name relative to the root package.
+        module: Module name relative to the game package.
 
     Returns:
         Names of the loaded Qt modules, for example `QtCore`.
     """
-    code = 'import sys; sys.path.insert(0, sys.argv[1]); import {}.{}; print(*sys.modules)'.format(ROOT_PACKAGE, module)
+    code = 'import sys; sys.path.insert(0, sys.argv[1]); import {}.{}; print(*sys.modules)'.format(GAME_PACKAGE, module)
     result = subprocess.run([sys.executable, '-c', code, str(SOURCE_FOLDER)], capture_output=True, text=True, check=True)
     return {name.split('.')[1] for name in result.stdout.split() if name.startswith('PySide6.Qt')}
 

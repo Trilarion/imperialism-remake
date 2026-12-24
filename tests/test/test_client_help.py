@@ -25,14 +25,14 @@ import pytest
 import server_helpers
 from PySide6 import QtGui, QtWidgets
 
-from imperialism_remake.client.app.application import Client
-from imperialism_remake.client.editor.editor_screen import EditorScreen
-from imperialism_remake.client.game.game_main_screen import GameMainScreen
-from imperialism_remake.client.shell.dialogs import GameDialog
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_files
-from imperialism_remake.lib.gui import widgets
-from imperialism_remake.server.turn_processing import nation_view
+from remake.client.app.application import Client
+from remake.client.editor.editor_screen import EditorScreen
+from remake.client.game.game_main_screen import GameMainScreen
+from remake.client.shell.dialogs import GameDialog
+from remake.config import paths
+from remake.domain import scenario_files
+from lib.gui import widgets
+from remake.server.turn_processing import nation_view
 
 
 @pytest.fixture

@@ -20,7 +20,7 @@ Tests for the staggered grid and the outlines of regions on it.
 
 import pytest
 
-from imperialism_remake.lib.common import outlines, staggered_grid
+from lib.common import outlines, staggered_grid
 
 D = staggered_grid.TileDirections
 

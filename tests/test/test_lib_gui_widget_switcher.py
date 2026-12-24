@@ -22,7 +22,7 @@ import pytest
 import shiboken6
 from PySide6 import QtWidgets
 
-from imperialism_remake.lib.gui import widgets
+from lib.gui import widgets
 
 
 @pytest.fixture

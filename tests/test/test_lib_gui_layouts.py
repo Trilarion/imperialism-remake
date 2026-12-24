@@ -22,7 +22,7 @@ import unittest
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.lib.gui import layouts
+from lib.gui import layouts
 
 
 class TestRelativeLayout(unittest.TestCase):

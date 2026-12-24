@@ -23,7 +23,7 @@ import sys
 
 from PySide6 import QtCore
 
-import imperialism_remake.server.server_manager
+import remake.server.server_manager
 
 
 def clients_connect() -> None:
@@ -94,11 +94,11 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.protocol import identifiers, messages, network_client
+    from remake.protocol import identifiers, messages, network_client
 
     app = QtCore.QCoreApplication([])
 
-    server_manager = imperialism_remake.server.server_manager.ServerManager()
+    server_manager = remake.server.server_manager.ServerManager()
     client_a = network_client.NetworkClient(messages.TO_CLIENT)
     client_b = network_client.NetworkClient(messages.TO_CLIENT)
 

@@ -146,7 +146,7 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.lib.net import tcp
+    from lib.net import tcp
 
     app = QtCore.QCoreApplication([])
 

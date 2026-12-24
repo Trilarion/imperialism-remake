@@ -22,8 +22,8 @@ import uuid
 
 import pytest
 
-from imperialism_remake.config import paths
-from imperialism_remake.domain.enums import (
+from remake.config import paths
+from remake.domain.enums import (
     StructureType,
     TechnologyType,
     TerrainResourceType,
@@ -31,14 +31,14 @@ from imperialism_remake.domain.enums import (
     WorkforceAction,
     WorkforceType,
 )
-from imperialism_remake.domain.nation_asset import NationAsset
-from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import Nation, Province, ScenarioData
-from imperialism_remake.domain.structure import Structure
-from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
-from imperialism_remake.domain.workforce import Workforce
+from remake.domain.nation_asset import NationAsset
+from remake.domain.orders import TurnPlanned
+from remake.domain.rules import ScenarioRules
+from remake.domain.scenario import Scenario
+from remake.domain.scenario_data import Nation, Province, ScenarioData
+from remake.domain.structure import Structure
+from remake.domain.workers.workforce_factory import WorkforceFactory
+from remake.domain.workforce import Workforce
 
 NATION = 1
 OTHER_NATION = 2

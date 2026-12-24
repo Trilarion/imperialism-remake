@@ -23,7 +23,7 @@ import unittest
 
 from PySide6 import QtCore, QtMultimedia
 
-from imperialism_remake.lib.gui.music_player import Playlist, PlaylistPlayer
+from lib.gui.music_player import Playlist, PlaylistPlayer
 
 
 class TestPlaylist(unittest.TestCase):

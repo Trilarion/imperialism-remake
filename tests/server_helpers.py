@@ -24,10 +24,10 @@ import zipfile
 
 from PySide6 import QtNetwork
 
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_archive
-from imperialism_remake.protocol import identifiers
-from imperialism_remake.server.server_network_client import ServerNetworkClient
+from remake.config import paths
+from remake.domain import scenario_archive
+from remake.protocol import identifiers
+from remake.server.server_network_client import ServerNetworkClient
 
 SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 #: a scenario without workers

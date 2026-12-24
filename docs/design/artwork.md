@@ -33,9 +33,9 @@ the Imperialism Remake team for generated placeholders, unless its entry says ot
 
 Licenses are recorded in `licenses.info` files alongside or above the affected assets:
 
-- `source/imperialism_remake/data/artwork/graphics/ui/licenses.info`
-- `source/imperialism_remake/data/artwork/graphics/map/licenses.info`
-- `source/imperialism_remake/data/artwork/music/soundtrack/licenses.info`
+- `source/remake/data/artwork/graphics/ui/licenses.info`
+- `source/remake/data/artwork/graphics/map/licenses.info`
+- `source/remake/data/artwork/music/soundtrack/licenses.info`
 - `prototypes/battle/data/graphics/ui/licenses.info`
 - `prototypes/battle/data/graphics/unit/licenses.info`
 

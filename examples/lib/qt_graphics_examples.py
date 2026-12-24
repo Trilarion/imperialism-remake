@@ -76,7 +76,7 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.lib.gui import animations, layouts
+    from lib.gui import animations, layouts
 
     app = QtWidgets.QApplication([])
 

@@ -32,7 +32,7 @@ the same operation as the architecture change.
 settings). It covers every feature of the current application from the user's perspective;
 internal workings are out of scope and belong in `docs/design`. Update the manual in the
 same operation as any user-visible change. `docs/manual/build.py` rebuilds it into
-`source/imperialism_remake/data/manual` (generated, not version-controlled).
+`source/remake/data/manual` (generated, not version-controlled).
 
 ## Dependency Policy
 

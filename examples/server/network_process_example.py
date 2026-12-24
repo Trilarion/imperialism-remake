@@ -68,8 +68,8 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.protocol import identifiers, messages, network_client
-    from imperialism_remake.server import server_process
+    from remake.protocol import identifiers, messages, network_client
+    from remake.server import server_process
 
     # create server process and start it, in debug mode so that its log is printed on the console
     server_process = server_process.ServerProcess(debug=True)

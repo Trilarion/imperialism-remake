@@ -34,5 +34,5 @@ Please post feedback on the forum and/or follow the [contribution guidelines](ht
 
 ## License
 
-See [License](LICENSE) and licenses.info files in the source/imperialism-remake/data folders.
+See [License](LICENSE) and licenses.info files in the source/remake/data folders.
 

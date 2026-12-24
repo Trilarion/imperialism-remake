@@ -1,12 +1,18 @@
 # Architecture
 
-The code in `source/imperialism_remake` is divided into packages with one-way dependencies. This
-page is the contract for them: what each package contains and what it may import. The test
-`tests/test/test_package_contract.py` checks the contract, including imports inside functions.
+The folder `source` contains two packages: `lib` with general code and `remake` with the game. `remake`
+uses `lib`, but `lib` must never import anything from `remake`. Code is imported with the full name, for
+example `from lib.gui import widgets` and `from remake.config import paths`.
+
+Both are divided into packages with one-way dependencies. This page is the contract for them: what each
+package contains and what it may import. The test `tests/test/test_package_contract.py` checks the
+contract, including imports inside functions. Here and in the test, the packages in `remake` are named
+without it: `client.map` is `remake.client.map`.
 
 ## Packages
 
-- `lib` is general code that knows nothing about the game. It could be used by another project.
+- `lib` (in `source/lib`, all others are in `source/remake`) is general code that knows nothing about
+  the game. It could be used by another project.
   - `lib.common` needs neither Qt nor any other package: files, enums, sequences, logging,
     the geometry of a staggered grid and outlines of regions.
   - `lib.net` contains network connections, messages on channels and IP addresses.
@@ -59,7 +65,7 @@ opens the screens in `client.game.order_screens`, so these must not import anyth
 ## Changing the contract
 
 Every folder with Python files is a regular package with an `__init__.py`. A new package on the top
-level needs an entry in the test and a description here, in the same change. Changing the direction
+level of `remake` or `lib` needs an entry in the test and a description here, in the same change. Changing the direction
 of a dependency is an architecture change and needs approval (see [AGENTS.md](../../AGENTS.md)).
 
 Tools, examples and tests are outside the contract and may import everything.

@@ -78,7 +78,7 @@ game code sees them; Python objects are never deserialized from the network.
 * Every new connection is assigned a temporary status.A validation message is sent (regularly) which invalidates the state. If correct return comes, status is kept valid.
 * Client should send ID (for re-connecting) or request to get new ID.
 
-The messages are handled by these classes in `source/imperialism_remake/server`:
+The messages are handled by these classes in `source/remake/server`:
 
 - `ServerManager` (`server_manager.py`): connections, the list of connected clients, client names, shutdown and the
   server monitor. It connects the other receivers to a client once the client has a name.

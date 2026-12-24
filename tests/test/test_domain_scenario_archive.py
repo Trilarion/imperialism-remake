@@ -26,12 +26,12 @@ import zipfile
 import pydantic
 import pytest
 
-from imperialism_remake.config import paths
-from imperialism_remake.domain import enums, scenario_archive, scenario_files, structure as structure_module
-from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.lib.common import zip_archives
-from imperialism_remake.server import server_lobby
+from remake.config import paths
+from remake.domain import enums, scenario_archive, scenario_files, structure as structure_module
+from remake.domain.enums import TerrainResourceType, TerrainType
+from remake.domain.scenario import Scenario
+from lib.common import zip_archives
+from remake.server import server_lobby
 
 CORE_SCENARIO = os.path.join(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario')
 #: saved game with structures and workforces

@@ -31,8 +31,8 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.client.shell import icons
-    from imperialism_remake.lib.gui import web_browser
+    from remake.client.shell import icons
+    from lib.gui import web_browser
 
     app = QtWidgets.QApplication([])
 

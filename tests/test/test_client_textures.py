@@ -21,9 +21,9 @@ Tests that everything on the map has a picture.
 import pytest
 from PySide6 import QtGui
 
-from imperialism_remake.client.map.pixmaps import textures
-from imperialism_remake.config import paths
-from imperialism_remake.domain.rules import ScenarioRules
+from remake.client.map.pixmaps import textures
+from remake.config import paths
+from remake.domain.rules import ScenarioRules
 
 
 @pytest.mark.parametrize('settings, file_names, folder', [

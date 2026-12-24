@@ -23,12 +23,12 @@ import types
 import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.map.mini_map import MAXIMAL_HEIGHT, MiniMap
-from imperialism_remake.client.shell import display
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_files
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import ScenarioData
+from remake.client.map.mini_map import MAXIMAL_HEIGHT, MiniMap
+from remake.client.shell import display
+from remake.config import paths
+from remake.domain import scenario_files
+from remake.domain.scenario import Scenario
+from remake.domain.scenario_data import ScenarioData
 
 
 def _mini_map(qtbot, columns: int, rows: int) -> MiniMap:

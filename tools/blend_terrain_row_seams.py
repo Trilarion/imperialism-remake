@@ -107,7 +107,7 @@ def run() -> None:
     Raises:
         RuntimeError: Raised when a tile cannot be read or written.
     """
-    from imperialism_remake.config import paths
+    from remake.config import paths
 
     files = [paths.extend(paths.GRAPHICS_TERRAINS_FOLDER, name) for name in TERRAINS]
     files += [paths.extend(paths.GRAPHICS_TERRAIN_RESOURCES_FOLDER, name) for name in RESOURCES]

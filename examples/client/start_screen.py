@@ -32,10 +32,10 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     # imperialism remake imports
-    from imperialism_remake.client import start_screen
-    from imperialism_remake.client.shell import display, icons, options
-    from imperialism_remake.config import paths, user_directory
-    from imperialism_remake.lib.gui import widgets
+    from remake.client import start_screen
+    from remake.client.shell import display, icons, options
+    from remake.config import paths, user_directory
+    from lib.gui import widgets
 
 
     # get user folder

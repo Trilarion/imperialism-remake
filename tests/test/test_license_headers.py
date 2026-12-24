@@ -101,7 +101,7 @@ def test_python_files_are_discovered():
     Ensure the search finds the application entry point, so the check cannot pass vacuously.
     """
     files = _python_files(REPOSITORY_ROOT)
-    assert REPOSITORY_ROOT / 'source' / 'imperialism_remake' / 'start.py' in files
+    assert REPOSITORY_ROOT / 'source' / 'remake' / 'start.py' in files
 
 
 def test_every_python_file_has_license_header():

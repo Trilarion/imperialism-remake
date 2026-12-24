@@ -21,12 +21,12 @@ Tests the game messages on the server: loading, saving and turns.
 import pytest
 import server_helpers
 
-from imperialism_remake.domain import scenario_archive
-from imperialism_remake.domain.enums import WorkforceAction, WorkforceType
-from imperialism_remake.domain.workforce import Workforce
-from imperialism_remake.protocol import identifiers, messages
-from imperialism_remake.server.server_game import GameReceiver
-from imperialism_remake.server.server_network_client import ServerNetworkClient
+from remake.domain import scenario_archive
+from remake.domain.enums import WorkforceAction, WorkforceType
+from remake.domain.workforce import Workforce
+from remake.protocol import identifiers, messages
+from remake.server.server_game import GameReceiver
+from remake.server.server_network_client import ServerNetworkClient
 
 
 @pytest.fixture

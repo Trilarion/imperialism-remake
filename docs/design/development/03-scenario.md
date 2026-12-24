@@ -35,11 +35,11 @@ starting (loading) a scenario, some parameters can be changed, but not all.
 
 A scenario archive is a zip file with four UTF-8 JSON members: `scenario-properties`, `maps`, `provinces` and
 `nations`. Their records are defined and validated with Pydantic models in
-`source/imperialism_remake/domain/scenario_archive.py`, which also converts them to and from the runtime
+`source/remake/domain/scenario_archive.py`, which also converts them to and from the runtime
 data of `ScenarioData`: a `ScenarioProperties` object, which contains the `River` objects, a
 `ScenarioMaps` object with terrain, resources, roads and structures, and `Province` and `Nation` objects by id.
 The rules are not part of the archive.
-`source/imperialism_remake/domain/scenario_files.py` loads and saves scenarios and loads their rules.
+`source/remake/domain/scenario_files.py` loads and saves scenarios and loads their rules.
 `Scenario` itself, which reads and changes the data, does not know the file format.
 
 - Properties are named fields such as `title` and `map_columns`, without numbers standing for them. Enum values (resources, structure and workforce types, workforce actions) are stored as

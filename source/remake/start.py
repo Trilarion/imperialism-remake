@@ -1,0 +1,137 @@
+# Imperialism remake
+# Copyright (c) 2026 The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+Starts the application (a client and a server).
+Start in project root folder and with '--debug' as parameter if wished.
+"""
+
+import argparse
+import logging
+import logging.config
+import multiprocessing
+import os
+import sys
+
+from remake.config import version
+
+
+def get_arguments() -> argparse.Namespace:
+    """
+    Parse the command-line options supported by the application.
+
+    Returns:
+        Parsed command-line arguments.
+    """
+    parser = argparse.ArgumentParser(prog=version.APPLICATION_NAME)
+    parser.add_argument('--debug', dest='debug', action='store_true',
+                        help='enable detailed debug logging')
+    return parser.parse_args()
+
+
+def main() -> None:
+    """
+    Main entry point. Called from the console script generated from pyproject.toml and called when running this module with python.
+
+    Raises:
+        RuntimeError: Raised when the operation cannot complete.
+    """
+
+    # guidelines at https://docs.python.org/3/library/multiprocessing.html#programming-guidelines
+    multiprocessing.set_start_method('spawn')
+
+    # test for minimal supported Python version (3.11)
+    required_version = (3, 11)
+    if sys.version_info < required_version:
+        raise RuntimeError('Python version must be {}.{} at least.'.format(*required_version))
+
+    # test for existence of PySide6
+    try:
+        from PySide6 import QtCore  # noqa: F401
+    except ImportError:
+        raise RuntimeError('PySide6 must be installed.')
+
+    # add the parent directory of the package directory to Python's search path.
+    # this allows the import of the 'remake' modules.
+    # this is required at least for Linux distributions of Python3, since the current working
+    # directory is not part of Python's search path by default.
+    source_directory = os.path.realpath(os.path.join(os.path.abspath(os.path.dirname(__file__)), os.path.pardir))
+    if source_directory not in sys.path:
+        sys.path.insert(0, source_directory)
+
+    # import imperialism remake modules
+    from remake.client.shell import options
+    from remake.config import user_directory
+    from lib.common import logging_setup
+
+    # user folder
+    user_folder = user_directory.get_user_directory()
+
+    # if the user folder does not exist yet, copy the one of earlier versions (if any), then create it
+    migrated_from = user_directory.migrate_legacy_user_directory(user_folder)
+    os.makedirs(user_folder, exist_ok=True)
+
+    # determine debug mode from runtime arguments and configure logging before the first message
+    # DEBUG ON (True): logs also debug messages, prints all log messages also on the console
+    # DEBUG OFF (False): logs information messages and above, prints only errors on the console
+    # the server process is started with spawn and shares nothing with this one, so it gets the value as an argument
+    debug = get_arguments().debug
+    log_file = os.path.join(user_folder, 'remake_client.log')
+    logging.config.dictConfig(logging_setup.log_config(debug, log_file))
+    logger = logging.getLogger()
+
+    logger.info('user data stored in: {}'.format(user_folder))
+    if migrated_from is not None:
+        logger.info('user data copied from former folder: {}'.format(migrated_from))
+
+    # search for existing options file, if not existing, save it once (should just save an empty dictionary)
+    options_file = os.path.join(user_folder, 'options.json')
+    if not os.path.exists(options_file):
+        options.save_options(options_file)
+
+    # create single options object, load options and send a log message
+    options.load_options(options_file)
+    logger.info('options loaded from user folder (%s)', user_folder)
+
+    # full screen once failed on Linux desktops (Ubuntu, Xfce, GNOME), likely dialogs behind the window: see git history
+
+    # start server
+    from remake.server.server_process import ServerProcess
+
+    server_process = ServerProcess(debug=debug)
+    server_process.start()
+
+    logger.info('server process started (%s)', server_process.pid)
+
+    # start client, we will return when the client finishes
+    from remake.client.app.startup import start_client
+    start_client()
+
+    logger.info('client started')
+
+    # wait for server process to stop
+    server_process.join()
+
+    # save options
+    options.save_options(options_file)
+    logger.info('options saved to file %s', options_file)
+
+    # good bye message and shutdown logger
+    logger.info('will exit soon - good bye')
+
+
+if __name__ == '__main__':
+    main()

@@ -39,7 +39,7 @@ _SOURCE_DIRECTORY = os.path.realpath(os.path.join(os.path.abspath(os.path.dirnam
 if _SOURCE_DIRECTORY not in sys.path:
     sys.path.insert(0, _SOURCE_DIRECTORY)
 
-from imperialism_remake.domain import (  # noqa: E402
+from remake.domain import (  # noqa: E402
     enums,
     nation_asset,
     scenario_archive,
@@ -47,7 +47,7 @@ from imperialism_remake.domain import (  # noqa: E402
     structure,
     workforce as workforce_module,
 )
-from imperialism_remake.lib.common import auto_enum  # noqa: E402
+from lib.common import auto_enum  # noqa: E402
 
 
 @enum.unique

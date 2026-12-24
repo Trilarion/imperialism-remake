@@ -21,13 +21,13 @@ Tests the server manager: client names, which channels a client gets, the system
 import pytest
 import server_helpers
 
-from imperialism_remake.client.shell import options
-from imperialism_remake.client.shell.connection import ClientNetworkConnection
-from imperialism_remake.domain.enums import TerrainType
-from imperialism_remake.protocol import identifiers, messages
-from imperialism_remake.protocol.network_client import NetworkClient
-from imperialism_remake.server.server_manager import ServerManager
-from imperialism_remake.server.server_network_client import ServerNetworkClient
+from remake.client.shell import options
+from remake.client.shell.connection import ClientNetworkConnection
+from remake.domain.enums import TerrainType
+from remake.protocol import identifiers, messages
+from remake.protocol.network_client import NetworkClient
+from remake.server.server_manager import ServerManager
+from remake.server.server_network_client import ServerNetworkClient
 
 
 @pytest.fixture

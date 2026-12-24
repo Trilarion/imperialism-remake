@@ -1,0 +1,887 @@
+# Imperialism remake
+# Copyright (c) 2026 The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+A scenario: the map, the provinces, the nations and the rules. See scenario_files for loading and saving it.
+"""
+
+import logging
+import os
+import typing
+
+from remake.domain.enums import (
+    ProspectorResourceState,
+    RawResourceType,
+    TechnologyType,
+    TerrainResourceType,
+    TerrainType,
+)
+from remake.domain.nation_asset import NationAsset
+from remake.domain.rules import ScenarioRules
+from remake.domain.scenario_data import (
+    Nation,
+    Province,
+    River,
+    ScenarioData,
+    ScenarioMaps,
+    ScenarioProperties,
+    default_nation_name,
+    default_province_name,
+)
+from remake.domain.structure import Structure
+from lib.common import staggered_grid
+
+logger: logging.Logger = logging.getLogger(__name__)
+
+
+# rivers are a plain list of tile lists that is searched linearly, which is fast enough for the few rivers of a map
+
+class Scenario:
+    """
+    Reads and changes the data of a scenario (scenario_data.ScenarioData) and keeps them consistent.
+    """
+
+    def __init__(self, scenario_base: ScenarioData) -> None:
+        """
+        Initialize the instance.
+
+        Args:
+            scenario_base: The data of the scenario.
+        """
+        logger.debug("__init__")
+        self._scenario_base = scenario_base
+
+    def get_scenario_base(self):
+        """
+        Return scenario base.
+
+        Returns:
+            Result produced by this operation.
+        """
+        return self._scenario_base
+
+    @property
+    def properties(self) -> ScenarioProperties:
+        """
+        Return the general properties.
+
+        Returns:
+            The properties, changing them changes the scenario.
+        """
+        return self._scenario_base.properties
+
+    @property
+    def rules(self) -> ScenarioRules | None:
+        """
+        Return the rules of the game.
+
+        Returns:
+            The rules, None if the scenario has none yet.
+        """
+        return self._scenario_base.rules
+
+    def load_rules(self, rules_folder: str) -> None:
+        """
+        Load the ruleset that the scenario names (ScenarioProperties.rules_file) from a folder.
+
+        Args:
+            rules_folder: Folder with the rulesets.
+        """
+        rule_file = os.path.join(rules_folder, self.properties.rules_file)
+        self._scenario_base.rules = ScenarioRules.from_file(rule_file)
+
+    def update_scenario_base(self, scenario_base) -> None:
+        """
+        Update scenario base.
+
+        Args:
+            scenario_base: Value used for scenario base.
+        """
+        self._scenario_base = scenario_base
+
+    def is_technology_available(self, tech_type: TechnologyType) -> bool:
+        """
+        Return whether a technology is available. All nations have the starting technologies of the rules.
+
+        Args:
+            tech_type: The technology.
+
+        Returns:
+            True if it is available.
+        """
+        return tech_type in self.rules.starting_technologies
+
+    def set_player_nation(self, player_nation) -> None:
+        """
+        Set player nation.
+
+        Args:
+            player_nation: Value used for player nation.
+        """
+        self.properties.player_nation = player_nation
+
+    def get_player_nation(self):
+        """
+        Return player nation.
+
+        Returns:
+            Result produced by this operation.
+        """
+        return self.properties.player_nation
+
+    def create_empty_map(self, columns, rows) -> None:
+        """
+        Create the map with a given size. All tiles are sea without resources.
+
+        Args:
+            columns: Number of columns.
+            rows: Number of rows.
+        """
+
+        logger.debug('create_empty_map columns:%s, rows:%s', columns, rows)
+
+        self.properties.map_columns = columns
+        self.properties.map_rows = rows
+        number_tiles = columns * rows
+        self._scenario_base.maps = ScenarioMaps(terrain=[TerrainType.SEA] * number_tiles,
+                                                resource=[None] * number_tiles)
+
+    def add_river(self, name: str, tiles: list[list[int]]) -> None:
+        """
+        Add a named river composed of map tile coordinates.
+
+        Args:
+            name: River name.
+            tiles: Ordered tile coordinates, each stored as a column and row.
+        """
+        logger.debug('add_river name:%s, tiles:%s', name, tiles)
+
+        self.properties.rivers.append(River(name, tiles))
+
+    def get_rivers(self) -> list[River]:
+        """
+        Return rivers.
+
+        Returns:
+            River entries with a name and a sequence of tile coordinates.
+        """
+        return self.properties.rivers
+
+    def add_road(self, start: typing.Sequence[int], stop: typing.Sequence[int]) -> None:
+        """
+        Add a road section unless the same section already exists in either direction.
+
+        Road sections are stored as tuples, so that equal sections compare equal and their tiles can be used as
+        dictionary keys, whatever sequence type the caller passes.
+
+        Args:
+            start: Starting tile (row, column).
+            stop: Ending tile (row, column).
+        """
+        start, stop = tuple(start), tuple(stop)
+        roads = self._scenario_base.maps.roads
+        if (start, stop) not in roads and (stop, start) not in roads:
+            logger.debug('add_road section start:%s, stop:%s', start, stop)
+            roads.append((start, stop))
+        else:
+            logger.debug('add_road section start:%s, stop:%s already in roads. Skip.', start, stop)
+
+    def remove_road(self, start: typing.Sequence[int], stop: typing.Sequence[int]) -> bool:
+        """
+        Remove a road section, in whichever direction it is stored.
+
+        Args:
+            start: One tile (row, column) of the section.
+            stop: The other tile (row, column) of the section.
+
+        Returns:
+            Whether a section was removed.
+        """
+        start, stop = tuple(start), tuple(stop)
+        roads = self._scenario_base.maps.roads
+        for section in ((start, stop), (stop, start)):
+            if section in roads:
+                roads.remove(section)
+                logger.debug('remove_road section start:%s, stop:%s', start, stop)
+                return True
+        return False
+
+    def has_road(self, start: typing.Sequence[int], stop: typing.Sequence[int]) -> bool:
+        """
+        Return whether a road section connects two tiles, in whichever direction it is stored.
+
+        Args:
+            start: One tile (row, column) of the section.
+            stop: The other tile (row, column) of the section.
+
+        Returns:
+            Whether the section exists.
+        """
+        start, stop = tuple(start), tuple(stop)
+        roads = self._scenario_base.maps.roads
+        return (start, stop) in roads or (stop, start) in roads
+
+    def is_on_road(self, row: int, column: int) -> bool:
+        """
+        Return whether a tile is the start or end of any road section.
+
+        Args:
+            row: Row of the tile.
+            column: Column of the tile.
+
+        Returns:
+            Whether the tile is on a road.
+        """
+        tile = (row, column)
+        return any(tile in section for section in self._scenario_base.maps.roads)
+
+    def get_roads(self) -> list[tuple[tuple[int, int], tuple[int, int]]]:
+        """
+        Return roads.
+
+        Returns:
+            Road sections, each a pair of tiles (row, column).
+        """
+        return self._scenario_base.maps.roads
+
+    def add_structure(self, row: int, col: int, structure: Structure) -> None:
+        """
+        Adds structure
+
+        Args:
+            row: Value used for row.
+            col: Value used for col.
+            structure: Value used for structure.
+        """
+        logger.debug('add_structure r:%s, c:%s', row, col)
+        self._scenario_base.maps.structures.setdefault(row, {}).setdefault(col, []).append(structure)
+
+    def get_structures_at(self, row: int, col: int) -> list[Structure] | None:
+        """
+        Return the structures at a map coordinate, if any are present.
+
+        Args:
+            row: Tile row.
+            col: Tile column.
+
+        Returns:
+            Structures at the coordinate, or ``None`` if it has no entry.
+        """
+        return self._scenario_base.maps.structures.get(row, {}).get(col)
+
+    def get_structures(self) -> dict[int, dict[int, list[Structure]]]:
+        """
+        Return structures grouped by row and column.
+
+        Returns:
+            Structure lists indexed by tile row and column.
+        """
+        return self._scenario_base.maps.structures
+
+    def get_nation_asset(self, nation) -> NationAsset:
+        """
+        Return the assets of a nation. If it has none yet, they are created and stored.
+
+        Args:
+            nation: Value used for nation.
+
+        Returns:
+            Result produced by this operation.
+        """
+        data = self.nation(nation)
+        if data.assets is None:
+            data.assets = NationAsset(nation)
+        return data.assets
+
+    def set_nation_asset(self, nation, asset) -> None:
+        """
+        Set the asset value stored in a nation's properties.
+
+        Args:
+            nation: Nation whose asset value will be updated.
+            asset: New asset value.
+        """
+        self.nation(nation).assets = asset
+
+    def set_terrain_at(self, column, row, terrain: TerrainType) -> None:
+        """
+        Sets the terrain at a given position.
+
+        Args:
+            column: Column position
+            row: Row position
+            terrain: The terrain
+        """
+        logger.debug('set_terrain_at column:%s, row:%s, terrain:%s', column, row, terrain)
+
+        self._scenario_base.maps.terrain[self._map_index(column, row)] = terrain
+
+    def terrain_at(self, column, row) -> TerrainType:
+        """
+        Returns the terrain at a given position of the map.
+
+        Args:
+            column: Column position
+            row: Row position
+
+        Returns:
+            The terrain
+        """
+        return self._scenario_base.maps.terrain[self._map_index(column, row)]
+
+    def is_land_at(self, column, row) -> bool:
+        """
+        Return whether a position is a land tile of the map.
+
+        Args:
+            column: Column position
+            row: Row position
+
+        Returns:
+            True for land, False for sea and positions outside of the map.
+        """
+        if not self._grid().contains(column, row):
+            return False
+        return self.terrain_at(column, row) != TerrainType.SEA
+
+    def set_terrain_resource_at(self, column, row, resource: TerrainResourceType | None) -> None:
+        """
+        Sets the resource at a given position.
+
+        Args:
+            column: Column position
+            row: Row position
+            resource: The resource, None for none
+        """
+        logger.debug('set_resource_at column:%s, row:%s, resource:%s', column, row, resource)
+        self._scenario_base.maps.resource[self._map_index(column, row)] = resource
+
+    def terrain_resource_at(self, column, row) -> TerrainResourceType | None:
+        """
+        Returns the resource at a given position of the map.
+
+        Args:
+            column: Column position
+            row: Row position
+
+        Returns:
+            The resource, None if there is none
+        """
+        return self._scenario_base.maps.resource[self._map_index(column, row)]
+
+    def get_raw_resource_type(self, row, column) -> RawResourceType | None:
+        """
+        Return the raw resource that the terrain resource of a tile yields.
+
+        Args:
+            row: Row of the tile.
+            column: Column of the tile.
+
+        Returns:
+            The raw resource, None if the tile has no terrain resource.
+        """
+        terrain_resource = self.terrain_resource_at(column, row)
+        if terrain_resource is None:
+            return None
+        return self.rules.terrain_resource(terrain_resource).raw_resource_type
+
+    def set_nation_prospector_resource_state(self, nation_key, row, column, terrain_resource: TerrainResourceType,
+                                             state: ProspectorResourceState) -> None:
+        """
+        Set nation prospector resource state.
+
+        Args:
+            nation_key: Value used for nation key.
+            row: Value used for row.
+            column: Value used for column.
+            terrain_resource: The terrain resource.
+            state: Value used for state.
+        """
+        states = self.nation(nation_key).prospector_resource_state
+        states.setdefault(row, {})[column] = {terrain_resource: state}
+
+    def get_nation_prospector_resource_state(self, nation_key, row, column) \
+            -> dict[TerrainResourceType, ProspectorResourceState]:
+        """
+        Return what the prospectors of a nation found out about a tile.
+
+        Args:
+            nation_key: Value used for nation key.
+            row: Value used for row.
+            column: Value used for column.
+
+        Returns:
+            States by terrain resource, empty if nothing was found.
+        """
+        states = self.nation(nation_key).prospector_resource_state
+        return states.get(row, {}).get(column, {})
+
+    def _grid(self) -> staggered_grid.StaggeredGrid:
+        """
+        The geometry of the map.
+
+        Returns:
+            A grid with the current size of the map.
+        """
+        return staggered_grid.StaggeredGrid(self.properties.map_columns, self.properties.map_rows)
+
+    def map_position(self, x, y) -> tuple[int, int]:
+        """
+        Converts a scene position to a map position (see staggered_grid.StaggeredGrid).
+
+        Args:
+            x: Horizontal position in the scene, normalized by the tile size.
+            y: Vertical position in the scene, normalized by the tile size.
+
+        Returns:
+            Column and row of the tile there, (-1, -1) outside of the map.
+        """
+        return self._grid().map_position(x, y)
+
+    def _map_index(self, column, row):
+        """
+        Internal function. Calculates the index in the linear map for a given 2D position (first row, then column)?
+
+        Args:
+            column: Value used for column.
+            row: Value used for row.
+
+        Returns:
+            Result produced by this operation.
+        """
+        index = row * self.properties.map_columns + column
+        return index
+
+    def neighbor_position(self, column, row, direction) -> list[int] | None:
+        """
+        Return the position of the next tile in a direction (see staggered_grid.TileDirections).
+
+        Args:
+            column: Column of the tile.
+            row: Row of the tile.
+            direction: Direction of the neighbor.
+
+        Returns:
+            Position [column, row] of the neighbor or None if it would be outside of the map.
+        """
+        return self._grid().neighbor_position(column, row, direction)
+
+    def neighbored_tiles(self, column, row) -> list[list[int]]:
+        """
+        Return the neighbored tiles in all directions (see neighbor_position()). Tiles at the edge of the map have fewer
+        neighbors.
+
+        Args:
+            column: Column of the tile.
+            row: Row of the tile.
+
+        Returns:
+            Neighbored tiles [column, row] inside the map.
+        """
+        return self._grid().neighbored_tiles(column, row)
+
+    @staticmethod
+    def _unused_id(elements: dict[int, typing.Any]) -> int:
+        """
+        Return an id for a new province or nation. The number of elements is not suitable, because removing elements
+        leaves gaps in the ids.
+
+        Args:
+            elements: The existing provinces or nations by id.
+
+        Returns:
+            The id after the highest existing one.
+        """
+        return max(elements, default=-1) + 1
+
+    def add_province(self) -> int:
+        """
+        Creates a new (nation-less) province and returns the id of it.
+
+        Returns:
+            Result produced by this operation.
+        """
+        province = self._unused_id(self._scenario_base.provinces)
+
+        logger.debug('add_province province:%s', province)
+
+        self._scenario_base.provinces[province] = Province(default_province_name(province))
+        return province
+
+    def remove_province(self, province) -> None:
+        """
+        Removes a province. Call from editor. This has irreversible and very far reaching consequences. If it was the
+        capital province of a nation, the nation has no capital province afterwards.
+
+        Args:
+            province: Province
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
+        """
+        logger.debug('remove_province province:%s', province)
+
+        if province not in self._scenario_base.provinces:
+            raise RuntimeError('Unknown province {}.'.format(province))
+
+        self._remove_province_from_nations(province)
+
+        # delete province
+        del self._scenario_base.provinces[province]
+
+    def _remove_province_from_nations(self, province) -> None:
+        """
+        Remove all references of nations to a province, including as their capital. A province without a nation has
+        none.
+
+        Args:
+            province: Province
+        """
+        for nation in self._scenario_base.nations.values():
+            if province in nation.provinces:
+                nation.provinces.remove(province)
+            if nation.capital_province == province:
+                nation.capital_province = None
+
+    def province(self, province_id: int) -> Province:
+        """
+        Return a province.
+
+        Args:
+            province_id: Id of the province.
+
+        Returns:
+            The province.
+
+        Raises:
+            RuntimeError: If there is no such province.
+        """
+        try:
+            return self._scenario_base.provinces[province_id]
+        except KeyError:
+            raise RuntimeError('Unknown province {}.'.format(province_id)) from None
+
+    def change_province_map_tile(self, province, position) -> None:
+        """
+        Moves a tile to a province. If the town of its previous province was there, that province has no town
+        afterwards. Nothing changes if the tile already belongs to the province or the province does not exist.
+
+        Args:
+            province: The new province.
+            position: The tile [column, row].
+        """
+        logger.debug('add_province_map_tile province:%s, position:%s', province, position)
+
+        if province in self._scenario_base.provinces:
+            previous_province = self.province_at(position[0], position[1])
+            if previous_province == province:
+                return
+            self.remove_province_map_tile(previous_province, position)
+            self.province(province).tiles.append(position)
+
+    def remove_province_map_tile(self, province, position) -> None:
+        """
+        Removes a tile from a province. If its town was there, the province has no town afterwards.
+
+        Args:
+            province: The province.
+            position: The tile [column, row].
+        """
+        logger.debug('remove_province_map_tile province:%s, position:%s', province, position)
+
+        if province in self._scenario_base.provinces and position in self.province(province).tiles:
+            self.province(province).tiles.remove(position)
+            if self.town_location(province) == position:
+                self.province(province).town_location = None
+
+    def nation_of_province(self, province) -> int | None:
+        """
+        Return the nation a province belongs to.
+
+        Args:
+            province: The province.
+
+        Returns:
+            The nation, None if the province does not exist or belongs to no nation.
+        """
+        return self.province(province).nation if province in self._scenario_base.provinces else None
+
+    def town_location(self, province) -> list[int] | None:
+        """
+        Return where the town of a province is.
+
+        Args:
+            province: The province.
+
+        Returns:
+            The tile [column, row], None if the province does not exist or has no town.
+        """
+        return self.province(province).town_location if province in self._scenario_base.provinces else None
+
+    def set_town(self, province, column: int, row: int) -> None:
+        """
+        Place the town of a province. It replaces the previous town, each province has only one.
+
+        Args:
+            province: The province.
+            column: Column of the tile.
+            row: Row of the tile.
+
+        Raises:
+            RuntimeError: If the province does not exist.
+            ValueError: If the tile does not belong to the province or is sea.
+        """
+        position = [column, row]
+        if position not in self.province(province).tiles:
+            raise ValueError('Tile {} does not belong to province {}.'.format(position, province))
+        if self.terrain_at(column, row) == TerrainType.SEA:
+            raise ValueError('Tile {} is sea.'.format(position))
+        self.province(province).town_location = position
+
+    def provinces(self):
+        """
+        Return a list of ids for all provinces. A province is just an id for us.
+
+        Returns:
+            Result produced by this operation.
+        """
+        return self._scenario_base.provinces.keys()
+
+    def provinces_of_nation(self, nation):
+        """
+        Return ids for all provinces in a nation.
+
+        Args:
+            nation: Value used for nation.
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
+        """
+        logger.debug('provinces_of_nation nation:%s', nation)
+
+        return self.nation(nation).provinces
+
+    def province_at(self, column, row):
+        """
+        Given a position (column, row) returns the province.
+
+        Args:
+            column: Map column
+            row: Map row
+
+        Returns:
+            Province
+        """
+        # linear search over all provinces, a tile to province index would be faster but must follow every tile change
+        position = [column, row]
+        for province_id, province in self._scenario_base.provinces.items():
+            if position in province.tiles:
+                return province_id
+        return None
+
+    def transfer_province_to_nation(self, province, nation) -> None:
+        """
+        Moves a province to a nation. If it was the capital province of its previous nation, that nation has no capital
+        province afterwards. Nothing changes if the province already belongs to the nation.
+
+        Args:
+            province: Value used for province.
+            nation: Value used for nation.
+
+        Raises:
+            RuntimeError: If the province or the nation does not exist.
+        """
+        logger.debug('transfer_province_to_nation province:%s, nation:%s', province, nation)
+
+        new_provinces = self.nation(nation).provinces
+        if self.province(province).nation == nation:
+            return
+
+        self._remove_province_from_nations(province)
+        new_provinces.append(province)
+        self.province(province).nation = nation
+
+    def nation_at(self, row, col):
+        """
+        Perform the nation at operation.
+
+        Args:
+            row: Value used for row.
+            col: Value used for col.
+
+        Returns:
+            Result produced by this operation.
+        """
+        for nation in self.nations():
+            provinces = self.provinces_of_nation(nation)
+            for province in provinces:
+                if [col, row] in self.province(province).tiles:
+                    return nation
+        return None
+
+    def tiles_of_nation(self, nation) -> set[tuple[int, int]]:
+        """
+        Return all tiles of a nation. To check many tiles this is faster than nation_at.
+
+        Args:
+            nation: The nation.
+
+        Returns:
+            Tiles (column, row) of all provinces of the nation.
+        """
+        return {tuple(tile) for province in self.provinces_of_nation(nation)
+                for tile in self.province(province).tiles}
+
+    def nations(self):
+        """
+        Return a list of ids for all nations. A nation is just an id for us.
+
+        Returns:
+            Result produced by this operation.
+        """
+        return self._scenario_base.nations.keys()
+
+    def nation(self, nation_id: int) -> Nation:
+        """
+        Return a nation.
+
+        Args:
+            nation_id: Id of the nation.
+
+        Returns:
+            The nation.
+
+        Raises:
+            RuntimeError: If there is no such nation.
+        """
+        try:
+            return self._scenario_base.nations[nation_id]
+        except KeyError:
+            raise RuntimeError('Unknown nation {}.'.format(nation_id)) from None
+
+    def add_nation(self) -> int:
+        """
+        Add a new nation and returns it.
+
+        Returns:
+            Result produced by this operation.
+        """
+        nation = self._unused_id(self._scenario_base.nations)
+
+        logger.debug('add_nation nation:%s', nation)
+
+        self._scenario_base.nations[nation] = Nation(default_nation_name(nation))
+        return nation
+
+    def remove_nation(self, nation) -> None:
+        """
+        Removes a nation. Call from editor. This has irreversible and very far reaching consequences. If it was the
+        nation of the player, the scenario has no player nation afterwards.
+
+        Args:
+            nation: Nation
+
+        Raises:
+            RuntimeError: Raised when the operation cannot complete.
+        """
+        logger.debug('remove_nation nation:%s', nation)
+
+        # delete reference to nation in provinces
+        for province in self.nation(nation).provinces:
+            self.province(province).nation = None
+
+        # delete nation
+        del self._scenario_base.nations[nation]
+        self.forget_unknown_player_nation()
+
+    def forget_unknown_player_nation(self) -> None:
+        """
+        Remove the player nation if there is no such nation. Scenarios without a player nation are allowed.
+        """
+        if self.get_player_nation() not in self._scenario_base.nations:
+            self.properties.player_nation = None
+
+    def nations_without_capital(self) -> list[int]:
+        """
+        Find the incomplete nations, that is those without a capital or whose capital has no town.
+
+        Returns:
+            Ids of the nations.
+        """
+        nations = []
+        for nation in self.nations():
+            capital = self.nation(nation).capital_province
+            if self.town_location(capital) is None:
+                nations.append(nation)
+        return nations
+
+    def check_capitals(self) -> None:
+        """
+        Check that every nation has a capital with a town. Only then the scenario can be saved and played, also if
+        players choose other nations.
+
+        Raises:
+            ValueError: If a nation has no capital or its capital has no town.
+        """
+        nations = self.nations_without_capital()
+        if nations:
+            names = ['{} ({})'.format(self.nation(nation).name, nation)
+                     for nation in nations]
+            raise ValueError('Nations without a capital with a town: {}.'.format(', '.join(names)))
+
+    def get_capital_position(self, nation_id):
+        """
+        Return capital position.
+
+        Args:
+            nation_id: Value used for nation id.
+
+        Returns:
+            Result produced by this operation.
+
+        Raises:
+            RuntimeError: If the nation does not exist or has no capital or the capital has no town.
+        """
+        logger.debug('get_capital_position nation_id:%s', nation_id)
+        province_id = self.nation(nation_id).capital_province
+        if province_id is None:
+            raise RuntimeError('Nation {} has no capital.'.format(nation_id))
+        town = self.town_location(province_id)
+        if town is None:
+            raise RuntimeError('The capital of nation {} has no town.'.format(nation_id))
+        column, row = town
+        logger.debug('get_capital_position column:%s, row:%s', column, row)
+        return column, row
+
+    def is_capital_at(self, row: int, column: int) -> bool:
+        """
+        Return whether the town of the capital of any nation is on a tile.
+
+        Args:
+            row: Row of the tile.
+            column: Column of the tile.
+
+        Returns:
+            Whether the tile is a capital.
+        """
+        for nation in self.nations():
+            town = self.town_location(self.nation(nation).capital_province)
+            if town is not None and tuple(town) == (column, row):
+                return True
+        return False

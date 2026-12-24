@@ -22,9 +22,9 @@ import pytest
 import pydantic
 import server_helpers
 
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_files
-from imperialism_remake.domain.enums import (
+from remake.config import paths
+from remake.domain import scenario_files
+from remake.domain.enums import (
     Goods,
     Materials,
     RawResourceType,
@@ -33,10 +33,10 @@ from imperialism_remake.domain.enums import (
     TerrainType,
     WorkforceType,
 )
-from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import ScenarioData
-from imperialism_remake.lib.common import json_files
+from remake.domain.rules import ScenarioRules
+from remake.domain.scenario import Scenario
+from remake.domain.scenario_data import ScenarioData
+from lib.common import json_files
 
 
 @pytest.fixture

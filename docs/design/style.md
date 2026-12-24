@@ -72,8 +72,8 @@ This guide collects the code, documentation and development conventions used in 
   `QtWebEngineWidgets` from the package, and qualify their members (for example,
   `QtWidgets.QWidget` and `QtCore.Signal`).
 - For project modules, import the module and qualify its members, as with
-  `from imperialism_remake.config import version` and `version.APPLICATION_NAME`. Do not import
-  individual names such as `from imperialism_remake.config.version import APPLICATION_NAME`.
+  `from remake.config import version` and `version.APPLICATION_NAME`. Do not import
+  individual names such as `from remake.config.version import APPLICATION_NAME`.
 - Prefer absolute imports for clarity. Use `from __future__ import annotations` where needed, and
   use module-qualified imports for typing and libraries as described above.
 - Add or change dependencies only as described in the Dependency Policy in
@@ -115,7 +115,7 @@ This guide collects the code, documentation and development conventions used in 
 - In tools and scripts (`tools/`, `examples/`, `prototypes/`), do not use `argparse` or another
   CLI argument-parsing library. Configure runs with plain variables declared directly above the
   `run` method or equivalent entry point, with a short comment above each explaining its purpose.
-- The application entry point (`source/imperialism_remake/start.py`) is exempt and may parse
+- The application entry point (`source/remake/start.py`) is exempt and may parse
   command-line options such as `--debug`.
 
 ## Project organization and quality
@@ -165,7 +165,7 @@ from __future__ import annotations
 
 import pathlib
 
-from imperialism_remake.config import paths
+from remake.config import paths
 
 
 class MyClass:

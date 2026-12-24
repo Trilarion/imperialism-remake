@@ -27,20 +27,20 @@ import pytest
 import server_helpers
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.client.app.application import Client
-from imperialism_remake.client.editor.editor_screen import EditorScreen
-from imperialism_remake.client.game.game_main_screen import GameMainScreen
-from imperialism_remake.client.game.order_buttons_widget import OrderButtonsWidget
-from imperialism_remake.client.game.order_screens.game_generic_order_screen import GameGenericOrderScreen
-from imperialism_remake.client.game.order_screens.game_left_info_panel_order_screen import GameLeftInfoPanel
-from imperialism_remake.client.shell import display
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_files
-from imperialism_remake.lib.common import staggered_grid
-from imperialism_remake.lib.gui import widgets
-from imperialism_remake.protocol import identifiers, messages
-from imperialism_remake.server import starting_workers
-from imperialism_remake.server.turn_processing import nation_view
+from remake.client.app.application import Client
+from remake.client.editor.editor_screen import EditorScreen
+from remake.client.game.game_main_screen import GameMainScreen
+from remake.client.game.order_buttons_widget import OrderButtonsWidget
+from remake.client.game.order_screens.game_generic_order_screen import GameGenericOrderScreen
+from remake.client.game.order_screens.game_left_info_panel_order_screen import GameLeftInfoPanel
+from remake.client.shell import display
+from remake.config import paths
+from remake.domain import scenario_files
+from lib.common import staggered_grid
+from lib.gui import widgets
+from remake.protocol import identifiers, messages
+from remake.server import starting_workers
+from remake.server.turn_processing import nation_view
 
 
 @pytest.fixture

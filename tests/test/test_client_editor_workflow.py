@@ -24,22 +24,22 @@ import pytest
 import server_helpers
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.client.editor.change_terrain_resource_widget import ChangeTerrainResourceWidget
-from imperialism_remake.client.editor.change_terrain_widget import ChangeTerrainWidget
-from imperialism_remake.client.editor.editor_screen import EditorScreen
-from imperialism_remake.client.editor.nation_properties_widget import NationPropertiesWidget
-from imperialism_remake.client.editor.new_scenario_widget import NewScenarioWidget
-from imperialism_remake.client.editor.province_property_widget import ProvincePropertiesWidget
-from imperialism_remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
-from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
-from imperialism_remake.client.shell import display
-from imperialism_remake.client.shell.dialogs import GameDialog
-from imperialism_remake.domain import editing
-from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
-from imperialism_remake.lib.common.staggered_grid import scene_position
-from imperialism_remake.protocol import identifiers, messages
-from imperialism_remake.server.server_game import GameReceiver
-from imperialism_remake.server.server_lobby import LobbyReceiver
+from remake.client.editor.change_terrain_resource_widget import ChangeTerrainResourceWidget
+from remake.client.editor.change_terrain_widget import ChangeTerrainWidget
+from remake.client.editor.editor_screen import EditorScreen
+from remake.client.editor.nation_properties_widget import NationPropertiesWidget
+from remake.client.editor.new_scenario_widget import NewScenarioWidget
+from remake.client.editor.province_property_widget import ProvincePropertiesWidget
+from remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
+from remake.client.editor.set_nation_widget import SetNationWidget
+from remake.client.shell import display
+from remake.client.shell.dialogs import GameDialog
+from remake.domain import editing
+from remake.domain.enums import TerrainResourceType, TerrainType
+from lib.common.staggered_grid import scene_position
+from remake.protocol import identifiers, messages
+from remake.server.server_game import GameReceiver
+from remake.server.server_lobby import LobbyReceiver
 
 Button = QtWidgets.QMessageBox.StandardButton
 

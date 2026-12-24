@@ -21,10 +21,10 @@ Tests the lobby data assembled by the server and the lobby messages.
 import pytest
 import server_helpers
 
-from imperialism_remake.domain.scenario_data import DEFAULT_NATION_COLOR, Nation, Province, ScenarioProperties
-from imperialism_remake.protocol import identifiers, messages
-from imperialism_remake.server import server_lobby
-from imperialism_remake.server.server_network_client import ServerNetworkClient
+from remake.domain.scenario_data import DEFAULT_NATION_COLOR, Nation, Province, ScenarioProperties
+from remake.protocol import identifiers, messages
+from remake.server import server_lobby
+from remake.server.server_network_client import ServerNetworkClient
 
 
 class _FakeScenario:

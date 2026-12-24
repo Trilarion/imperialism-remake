@@ -24,18 +24,18 @@ import uuid
 import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.map.main_map import MainMap, _level_badge
-from imperialism_remake.client.map.pixmaps import textures
-from imperialism_remake.client.map.pixmaps.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
-from imperialism_remake.client.map.scene_utils import outline_path, tile_edge
-from imperialism_remake.client.shell import display
-from imperialism_remake.config import paths
-from imperialism_remake.domain.enums import StructureType
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import River, ScenarioData
-from imperialism_remake.domain.structure import Structure
-from imperialism_remake.lib.common import staggered_grid
-from imperialism_remake.lib.common.staggered_grid import scene_position
+from remake.client.map.main_map import MainMap, _level_badge
+from remake.client.map.pixmaps import textures
+from remake.client.map.pixmaps.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
+from remake.client.map.scene_utils import outline_path, tile_edge
+from remake.client.shell import display
+from remake.config import paths
+from remake.domain.enums import StructureType
+from remake.domain.scenario import Scenario
+from remake.domain.scenario_data import River, ScenarioData
+from remake.domain.structure import Structure
+from lib.common import staggered_grid
+from lib.common.staggered_grid import scene_position
 
 T = display.TILE_SIZE
 D = staggered_grid.TileDirections

@@ -25,10 +25,10 @@ import zlib
 import pytest
 from PySide6 import QtNetwork
 
-from imperialism_remake.client.shell.connection import ClientNetworkConnection
-from imperialism_remake.lib.net import tcp
-from imperialism_remake.protocol import messages
-from imperialism_remake.protocol.network_client import NetworkClient
+from remake.client.shell.connection import ClientNetworkConnection
+from lib.net import tcp
+from remake.protocol import messages
+from remake.protocol.network_client import NetworkClient
 
 
 @pytest.fixture
@@ -211,7 +211,7 @@ def test_local_network_connect_reports_failure(qapp, monkeypatch) -> None:
     """
     from PySide6 import QtWidgets
 
-    from imperialism_remake.client.app import startup
+    from remake.client.app import startup
 
     shown = []
     quit_calls = []

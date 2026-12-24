@@ -29,9 +29,9 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.client.start_screen import StartScreenAction, StartScreenMap
-    from imperialism_remake.config import paths
-    from imperialism_remake.lib.common import json_files
+    from remake.client.start_screen import StartScreenAction, StartScreenMap
+    from remake.config import paths
+    from lib.common import json_files
 
     hot_areas = StartScreenMap.model_validate({
         'exit': StartScreenAction(

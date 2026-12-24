@@ -20,10 +20,10 @@ Tests the description of start screen map items and the subtitle of the start sc
 
 from PySide6 import QtGui, QtWidgets
 
-from imperialism_remake.client import start_screen
-from imperialism_remake.config import paths
-from imperialism_remake.lib.common import json_files
-from imperialism_remake.lib.gui.described_pixmap_item import DescribedPixmapItem
+from remake.client import start_screen
+from remake.config import paths
+from lib.common import json_files
+from lib.gui.described_pixmap_item import DescribedPixmapItem
 
 
 def test_description_change_announces_and_clears_description(qapp) -> None:

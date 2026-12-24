@@ -117,7 +117,7 @@ Connecting to `functools.partial(Parent.slot, parent)` crashes like the lambda.
 
 Connect signals of child objects to bound methods of the parent instead of lambdas or partials that
 hold the parent. The game lobby
-([game_lobby_widget.py](../../source/imperialism_remake/client/lobby/game_lobby_widget.py)) does
+([game_lobby_widget.py](../../source/remake/client/lobby/game_lobby_widget.py)) does
 this, and `test_destroying_lobby_with_replaced_page` in
 [test_client_game_lobby.py](../../tests/test/test_client_game_lobby.py) guards it.
 
@@ -244,7 +244,7 @@ attribute, crashes in the same way. Calling `gc.collect()` before the deletion d
 
 Keep another reference to the parent window, or to the child, for as long as the child can be
 deleted. The client holds its main window. It also keeps its reference to the server monitor dialog
-([application.py](../../source/imperialism_remake/client/app/application.py)) after the dialog closes,
+([application.py](../../source/remake/client/app/application.py)) after the dialog closes,
 instead of clearing it in the close callback. Without that, the close callback, a closure that held
 the client, crashed `test_second_show_reuses_open_monitor` in
 [test_client_server_monitor.py](../../tests/test/test_client_server_monitor.py), where only that
@@ -252,7 +252,7 @@ closure held the stand-in for the client and pytest-qt holds widgets added with 
 only weakly.
 
 An object owned by a graphics scene must not hold the scene either. The workers on the map
-([workforce_animated_widget.py](../../source/imperialism_remake/client/map/workforce_animated_widget.py))
+([workforce_animated_widget.py](../../source/remake/client/map/workforce_animated_widget.py))
 store only their graphics item and ask it for its scene. When they also stored the scene, the garbage
 collector could crash after a map was given up, depending on the order in which it cleared the
 objects. `test_workers_can_be_collected_with_their_scene` in
@@ -350,6 +350,6 @@ be unrelated.
 Avoid wrong argument types in overrides of virtual methods, such as event handlers, and test the
 overrides, because a mistake there crashes the application without a traceback. Run tests with
 `python -X faulthandler` to see at least the line of the crash. The mini map
-([mini_map.py](../../source/imperialism_remake/client/map/mini_map.py)) converts the click
+([mini_map.py](../../source/remake/client/map/mini_map.py)) converts the click
 position with `toPoint()` in `mousePressEvent`, because `QGraphicsView.mapToScene` accepts no
 `QPointF`. Without that conversion, a click crashed the tests in this way.

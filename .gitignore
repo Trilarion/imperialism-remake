@@ -12,7 +12,7 @@ __pycache__
 _build
 
 # own
-source/imperialism_remake/data/manual
+source/remake/data/manual
 /build
 /dist
 

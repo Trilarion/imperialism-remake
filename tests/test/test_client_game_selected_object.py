@@ -25,19 +25,19 @@ import uuid
 import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.game.game_selected_object import GameSelectedObject
-from imperialism_remake.client.game.game_info_panel import GameInfoPanel
-from imperialism_remake.client.map.pixmaps.workforce_to_pixmap_mapper import WorkforceToTextureMapper
-from imperialism_remake.client.map.workforce_animated_widget import WorkforceAnimatedWidget
-from imperialism_remake.config import paths
-from imperialism_remake.domain.enums import TerrainResourceType, TerrainType, WorkforceAction, WorkforceType
-from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import Nation, ScenarioData
-from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
-from imperialism_remake.domain.workforce import Workforce
-from imperialism_remake.lib.gui.blinking_animated_widget import BlinkingAnimatedWidget
+from remake.client.game.game_selected_object import GameSelectedObject
+from remake.client.game.game_info_panel import GameInfoPanel
+from remake.client.map.pixmaps.workforce_to_pixmap_mapper import WorkforceToTextureMapper
+from remake.client.map.workforce_animated_widget import WorkforceAnimatedWidget
+from remake.config import paths
+from remake.domain.enums import TerrainResourceType, TerrainType, WorkforceAction, WorkforceType
+from remake.domain.orders import TurnPlanned
+from remake.domain.rules import ScenarioRules
+from remake.domain.scenario import Scenario
+from remake.domain.scenario_data import Nation, ScenarioData
+from remake.domain.workers.workforce_factory import WorkforceFactory
+from remake.domain.workforce import Workforce
+from lib.gui.blinking_animated_widget import BlinkingAnimatedWidget
 
 NATION = 1
 

@@ -23,7 +23,7 @@ import pathlib
 
 import pytest
 
-from imperialism_remake.config import user_directory, version
+from remake.config import user_directory, version
 
 
 def test_user_directory_is_named_after_application() -> None:

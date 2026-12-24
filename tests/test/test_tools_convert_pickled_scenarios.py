@@ -24,9 +24,9 @@ import pickle
 
 import pytest
 
-from imperialism_remake.domain import enums
-from imperialism_remake.domain.nation_asset import NationAsset
-from imperialism_remake.domain.scenario_data import Province, River, ScenarioMaps, ScenarioProperties
+from remake.domain import enums
+from remake.domain.nation_asset import NationAsset
+from remake.domain.scenario_data import Province, River, ScenarioMaps, ScenarioProperties
 
 TOOL = pathlib.Path(__file__).resolve().parents[2] / 'tools' / 'convert_pickled_scenarios.py'
 

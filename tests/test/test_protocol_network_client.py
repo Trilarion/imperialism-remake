@@ -20,7 +20,7 @@ Tests the message envelope of the network client: validation of incoming message
 
 import pytest
 
-from imperialism_remake.protocol import identifiers, messages, network_client
+from remake.protocol import identifiers, messages, network_client
 
 
 @pytest.fixture

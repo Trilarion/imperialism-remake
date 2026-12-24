@@ -23,11 +23,11 @@ import types
 import pytest
 import server_helpers
 
-from imperialism_remake.client.game.game_info_panel import GameInfoPanel
-from imperialism_remake.client.map.info_panel import InfoPanel
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_files
-from imperialism_remake.domain.enums import ProspectorResourceState, RawResourceType, TerrainResourceType, TerrainType
+from remake.client.game.game_info_panel import GameInfoPanel
+from remake.client.map.info_panel import InfoPanel
+from remake.config import paths
+from remake.domain import scenario_files
+from remake.domain.enums import ProspectorResourceState, RawResourceType, TerrainResourceType, TerrainType
 
 
 @pytest.mark.parametrize('player_nation', [0, 6])

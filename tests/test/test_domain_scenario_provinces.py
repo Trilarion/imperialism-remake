@@ -21,12 +21,12 @@ Tests adding, removing and transferring provinces and nations of a scenario.
 import pytest
 import server_helpers
 
-from imperialism_remake.config import paths
-from imperialism_remake.domain import scenario_archive, scenario_files
-from imperialism_remake.domain.enums import TerrainType
-from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_archive import NationRecord, PropertiesRecord, ProvinceRecord
-from imperialism_remake.domain.scenario_data import DEFAULT_NATION_COLOR, ScenarioData
+from remake.config import paths
+from remake.domain import scenario_archive, scenario_files
+from remake.domain.enums import TerrainType
+from remake.domain.scenario import Scenario
+from remake.domain.scenario_archive import NationRecord, PropertiesRecord, ProvinceRecord
+from remake.domain.scenario_data import DEFAULT_NATION_COLOR, ScenarioData
 
 
 @pytest.fixture
