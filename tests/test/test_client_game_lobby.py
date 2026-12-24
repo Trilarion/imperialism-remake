@@ -24,14 +24,13 @@ import gc
 import pytest
 from PySide6 import QtWidgets
 
-from imperialism_remake.base import constants
-from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.client import client_network_connection
 from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.lobby.single_player_scenario_preview import SinglePlayerScenarioPreview
 from imperialism_remake.client.lobby.single_player_scenario_title_selection import SinglePlayerScenarioTitleSelection
 from imperialism_remake.lib.gui.hover_path_item import HoverPathItem
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.protocol.network_client import NetworkClient
 
 SCENARIO_LIST = messages.ScenarioList(scenarios=[
     messages.ScenarioEntry(title='Africa', scenario='a.scenario'),
@@ -51,11 +50,11 @@ def make_preview(**source) -> messages.ScenarioPreview:
                  messages.PreviewNation(id=2, name='France', color='#ff0000', description='About France')])
 
 
-def receive(lobby, action: constants.M, content) -> None:
+def receive(lobby, action: identifiers.M, content) -> None:
     """
     Deliver a message on the lobby channel directly to the lobby.
     """
-    lobby._receive_lobby_messages(None, constants.C.LOBBY, action, content)
+    lobby._receive_lobby_messages(None, identifiers.C.LOBBY, action, content)
 
 
 @pytest.fixture
@@ -79,11 +78,11 @@ def test_new_game_uses_scenario_id(lobby) -> None:
     A scenario selected from the list is previewed and started by its id.
     """
     lobby.toggled_single_player_scenario_selection(True)
-    receive(lobby, constants.M.LOBBY_SCENARIO_CORE_LIST, SCENARIO_LIST)
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_CORE_LIST, SCENARIO_LIST)
     lobby.content.list.setCurrentRow(1)
 
     assert lobby.preview_requests == [messages.ScenarioPreviewRequest(scenario='Europe1814.scenario')]
-    receive(lobby, constants.M.LOBBY_SCENARIO_PREVIEW, make_preview(scenario='Europe1814.scenario'))
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW, make_preview(scenario='Europe1814.scenario'))
     assert isinstance(lobby.content, SinglePlayerScenarioPreview)
     lobby.content.nations_list.setCurrentRow(1)
     lobby.content.start_scenario_clicked()
@@ -99,7 +98,7 @@ def test_continue_saved_game_uses_file_name(lobby, monkeypatch) -> None:
     lobby.toggled_single_player_load_scenario(True)
 
     assert lobby.preview_requests == [messages.ScenarioPreviewRequest(file_name='C:/saves/game.scenario')]
-    receive(lobby, constants.M.LOBBY_SCENARIO_PREVIEW, make_preview(file_name='C:/saves/game.scenario'))
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW, make_preview(file_name='C:/saves/game.scenario'))
     lobby.content.nations_list.setCurrentRow(0)
     lobby.content.start_scenario_clicked()
     assert lobby.started == [messages.GameLoadRequest(file_name='C:/saves/game.scenario', nation=2)]
@@ -113,11 +112,11 @@ def test_title_selection_ignores_other_replies(lobby) -> None:
     lobby.toggled_single_player_scenario_selection(True)
     loading = lobby.content
 
-    receive(lobby, constants.M.LOBBY_CONNECTED_CLIENTS, messages.ClientNames(names=['Alice']))
-    receive(lobby, constants.M.LOBBY_SCENARIO_PREVIEW, make_preview(scenario='a.scenario'))
+    receive(lobby, identifiers.M.LOBBY_CONNECTED_CLIENTS, messages.ClientNames(names=['Alice']))
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW, make_preview(scenario='a.scenario'))
     assert lobby.content is loading
 
-    receive(lobby, constants.M.LOBBY_SCENARIO_CORE_LIST, SCENARIO_LIST)
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_CORE_LIST, SCENARIO_LIST)
     assert isinstance(lobby.content, SinglePlayerScenarioTitleSelection)
 
 
@@ -147,11 +146,11 @@ def test_preview_of_other_request_is_ignored(lobby) -> None:
     lobby.single_player_scenario_selection_preview(messages.ScenarioPreviewRequest(file_name='b.scenario'))
     loading = lobby.content
 
-    receive(lobby, constants.M.LOBBY_SCENARIO_PREVIEW, make_preview(scenario='a.scenario'))
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW, make_preview(scenario='a.scenario'))
     assert lobby.content is loading
 
     preview = make_preview(file_name='b.scenario')
-    receive(lobby, constants.M.LOBBY_SCENARIO_PREVIEW, preview)
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW, preview)
     assert lobby.content.preview is preview
 
 
@@ -167,13 +166,13 @@ def test_refused_scenario_leads_back_to_list(lobby) -> None:
     If a scenario is not available, the user is told so and can return to the scenario list.
     """
     lobby.single_player_scenario_selection_preview(messages.ScenarioPreviewRequest(scenario='a.scenario'))
-    receive(lobby, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED, messages.ScenarioPreviewRefused(scenario='a.scenario'))
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED, messages.ScenarioPreviewRefused(scenario='a.scenario'))
 
     text, button = _label_and_button(lobby.content)
     assert text == 'This scenario is not available.'
     assert button.text() == 'Back to scenario list'
     button.click()
-    receive(lobby, constants.M.LOBBY_SCENARIO_CORE_LIST, SCENARIO_LIST)
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_CORE_LIST, SCENARIO_LIST)
     assert isinstance(lobby.content, SinglePlayerScenarioTitleSelection)
 
 
@@ -183,7 +182,7 @@ def test_refused_saved_game_offers_another_file(lobby, monkeypatch) -> None:
     keeps the message.
     """
     lobby.single_player_scenario_selection_preview(messages.ScenarioPreviewRequest(file_name='bad.scenario'))
-    receive(lobby, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
             messages.ScenarioPreviewRefused(file_name='bad.scenario'))
 
     refused = lobby.content
@@ -208,12 +207,12 @@ def test_late_refusal_is_ignored(lobby) -> None:
     lobby.single_player_scenario_selection_preview(messages.ScenarioPreviewRequest(scenario='a.scenario'))
     lobby.single_player_scenario_selection_preview(messages.ScenarioPreviewRequest(scenario='b.scenario'))
     loading = lobby.content
-    receive(lobby, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
     assert lobby.content is loading
 
     lobby.toggled_single_player_scenario_selection(True)
     loading = lobby.content
-    receive(lobby, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
     assert lobby.content is loading
 
 
@@ -228,7 +227,7 @@ def test_destroying_lobby_with_replaced_page(qtbot, monkeypatch) -> None:
     lobby = GameLobbyWidget()
     request = messages.ScenarioPreviewRequest(scenario='a.scenario')
     lobby.single_player_scenario_selection_preview(request)
-    receive(lobby, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED, messages.ScenarioPreviewRefused(scenario='a.scenario'))
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED, messages.ScenarioPreviewRefused(scenario='a.scenario'))
     lobby.single_player_scenario_selection_preview(request)
 
     del lobby
@@ -260,7 +259,7 @@ def test_title_selection_fits_into_lobby(lobby, qtbot, count) -> None:
     lobby.setFixedSize(900, 700)  # like the lobby dialog
     lobby.show()
     lobby.toggled_single_player_scenario_selection(True)
-    receive(lobby, constants.M.LOBBY_SCENARIO_CORE_LIST, scenario_list)
+    receive(lobby, identifiers.M.LOBBY_SCENARIO_CORE_LIST, scenario_list)
     title_list = lobby.content.list
     qtbot.waitUntil(title_list.isVisible)
     qtbot.wait(10)
@@ -318,13 +317,13 @@ def test_leaving_server_lobby_ends_chat(network_lobby) -> None:
     """
     network_client = network_lobby.network_client
     network_lobby.toggled_server_lobby(True)
-    assert constants.M.CHAT_SUBSCRIBE in network_client.sent
+    assert identifiers.M.CHAT_SUBSCRIBE in network_client.sent
 
     network_lobby.toggled_single_player_scenario_selection(True)
 
-    assert constants.M.CHAT_UNSUBSCRIBE in network_client.sent
-    assert constants.C.CHAT not in network_client.channels
-    assert network_client.channels[constants.C.LOBBY].callbacks == [network_lobby._receive_lobby_messages]
+    assert identifiers.M.CHAT_UNSUBSCRIBE in network_client.sent
+    assert identifiers.C.CHAT not in network_client.channels
+    assert network_client.channels[identifiers.C.LOBBY].callbacks == [network_lobby._receive_lobby_messages]
 
 
 def test_server_lobby_shows_chat_log(network_lobby) -> None:
@@ -333,13 +332,13 @@ def test_server_lobby_shows_chat_log(network_lobby) -> None:
     """
     network_client = network_lobby.network_client
     network_lobby.toggled_server_lobby(True)
-    assert network_client.sent.index(constants.M.CHAT_SUBSCRIBE) < network_client.sent.index(constants.M.CHAT_LOG)
-    channel = network_client.channels[constants.C.CHAT]
+    assert network_client.sent.index(identifiers.M.CHAT_SUBSCRIBE) < network_client.sent.index(identifiers.M.CHAT_LOG)
+    channel = network_client.channels[identifiers.C.CHAT]
 
-    for action, content in [(constants.M.CHAT_MESSAGE, messages.ChatText(text='second')),
-                            (constants.M.CHAT_LOG, messages.ChatLog(messages=['first', 'second'])),
-                            (constants.M.CHAT_MESSAGE, messages.ChatText(text='<b>third</b>'))]:
-        channel.received.emit(network_client, constants.C.CHAT, action, content)
+    for action, content in [(identifiers.M.CHAT_MESSAGE, messages.ChatText(text='second')),
+                            (identifiers.M.CHAT_LOG, messages.ChatLog(messages=['first', 'second'])),
+                            (identifiers.M.CHAT_MESSAGE, messages.ChatText(text='<b>third</b>'))]:
+        channel.received.emit(network_client, identifiers.C.CHAT, action, content)
 
     assert network_lobby.content.chat_log_text_edit.toPlainText() == 'first\nsecond\n<b>third</b>'
 
@@ -356,7 +355,7 @@ def test_blank_client_name_is_replaced(monkeypatch, option, name) -> None:
 
     client_network_connection.ClientNetworkConnection(network_client).send_client_name()
 
-    assert sent == [(constants.M.GENERAL_NAME, messages.ClientName(name=name))]
+    assert sent == [(identifiers.M.GENERAL_NAME, messages.ClientName(name=name))]
 
 
 def test_late_reply_does_not_replace_server_lobby(network_lobby) -> None:
@@ -366,11 +365,11 @@ def test_late_reply_does_not_replace_server_lobby(network_lobby) -> None:
     network_lobby.toggled_single_player_scenario_selection(True)
     network_lobby.toggled_server_lobby(True)
     server_lobby = network_lobby.content
-    channel = network_lobby.network_client.channels[constants.C.LOBBY]
+    channel = network_lobby.network_client.channels[identifiers.C.LOBBY]
 
-    for action, content in [(constants.M.LOBBY_SCENARIO_CORE_LIST, SCENARIO_LIST),
-                            (constants.M.LOBBY_CONNECTED_CLIENTS, messages.ClientNames(names=['Alice']))]:
-        channel.received.emit(network_lobby.network_client, constants.C.LOBBY, action, content)
+    for action, content in [(identifiers.M.LOBBY_SCENARIO_CORE_LIST, SCENARIO_LIST),
+                            (identifiers.M.LOBBY_CONNECTED_CLIENTS, messages.ClientNames(names=['Alice']))]:
+        channel.received.emit(network_lobby.network_client, identifiers.C.LOBBY, action, content)
 
     assert network_lobby.content is server_lobby
     assert server_lobby.client_list_widget.count() == 1
@@ -385,7 +384,7 @@ def test_closing_lobby_stops_its_content(network_lobby) -> None:
 
     assert network_lobby.cleanup(None) is True
 
-    assert constants.M.CHAT_UNSUBSCRIBE in network_client.sent
+    assert identifiers.M.CHAT_UNSUBSCRIBE in network_client.sent
     assert network_client.channels == {}
 
 
@@ -409,5 +408,5 @@ def test_stopping_twice_is_harmless(network_lobby) -> None:
     network_lobby.content.stop()
 
     channels = network_lobby.network_client.channels
-    assert list(channels) == [constants.C.LOBBY]
-    assert channels[constants.C.LOBBY].callbacks == [network_lobby._receive_lobby_messages]
+    assert list(channels) == [identifiers.C.LOBBY]
+    assert channels[identifiers.C.LOBBY].callbacks == [network_lobby._receive_lobby_messages]

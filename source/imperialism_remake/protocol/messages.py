@@ -18,7 +18,7 @@
 Content models of the network messages between client and server.
 
 Every action has one Pydantic content model per direction it is sent in. TO_SERVER and TO_CLIENT map the actions to
-these models; base.network.NetworkClient validates incoming messages against them. Scenarios are transferred with
+these models; network_client.NetworkClient validates incoming messages against them. Scenarios are transferred with
 the records of the scenario archive plus the rules.
 """
 
@@ -26,10 +26,10 @@ import typing
 
 import pydantic
 
-from imperialism_remake.base import constants
 from imperialism_remake.domain import orders, rules as rules_module, scenario_archive, scenario_data
+from imperialism_remake.protocol import identifiers
 
-M = constants.M
+M = identifiers.M
 
 
 class Content(pydantic.BaseModel):
@@ -297,7 +297,7 @@ class TurnResultContent(Content):
 
 
 #: content models of the messages a client sends to the server
-TO_SERVER: typing.Mapping[constants.M, type[Content]] = {
+TO_SERVER: typing.Mapping[identifiers.M, type[Content]] = {
     M.GENERAL_NAME: ClientName,
     M.CHAT_SUBSCRIBE: Empty,
     M.CHAT_UNSUBSCRIBE: Empty,
@@ -314,7 +314,7 @@ TO_SERVER: typing.Mapping[constants.M, type[Content]] = {
 }
 
 #: content models of the messages the server sends to a client
-TO_CLIENT: typing.Mapping[constants.M, type[Content]] = {
+TO_CLIENT: typing.Mapping[identifiers.M, type[Content]] = {
     M.CHAT_LOG: ChatLog,
     M.CHAT_MESSAGE: ChatText,
     M.LOBBY_SCENARIO_CORE_LIST: ScenarioList,

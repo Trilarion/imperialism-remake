@@ -22,12 +22,12 @@ import logging
 
 from PySide6 import QtCore, QtGui, QtNetwork, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client import audio
 from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.client.shell import icons, options
 from imperialism_remake.lib.gui import layouts, widgets
 from imperialism_remake.lib.net import addresses
+from imperialism_remake.protocol import identifiers
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -225,7 +225,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         self._public_address_label = QtWidgets.QLabel('Public IP address: not looked up')
         self._public_address_label.setToolTip(
             'Players on the internet can only connect if port {} is forwarded to this computer.'
-            .format(constants.NETWORK_PORT))
+            .format(identifiers.NETWORK_PORT))
         self._public_address_button = QtWidgets.QPushButton('Look up')
         self._public_address_button.setToolTip('Asks {} for the public IP address.'.format(PUBLIC_ADDRESS_URL))
         self._public_address_button.clicked.connect(self._look_up_public_address)

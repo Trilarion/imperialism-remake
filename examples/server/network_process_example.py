@@ -15,7 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Examples for base.network and server.network using ServerProcess
+Examples for the network client and the server using ServerProcess
 """
 
 import os
@@ -28,15 +28,15 @@ def client_connect() -> None:
     """
     Client tries to connect.
     """
-    client.connect_to_host(constants.NETWORK_PORT)
+    client.connect_to_host(identifiers.NETWORK_PORT)
 
 
 def send() -> None:
     """
     Client sends a message.
     """
-    client.connect_to_channel(constants.C.LOBBY, receive)
-    client.send(constants.C.LOBBY, constants.M.LOBBY_SCENARIO_CORE_LIST)
+    client.connect_to_channel(identifiers.C.LOBBY, receive)
+    client.send(identifiers.C.LOBBY, identifiers.M.LOBBY_SCENARIO_CORE_LIST)
 
 
 def receive(client, channel, action, content) -> None:
@@ -57,7 +57,7 @@ def send_shutdown() -> None:
     """
     Send shutdown message.
     """
-    client.send(constants.C.SYSTEM, constants.M.SYSTEM_SHUTDOWN)
+    client.send(identifiers.C.SYSTEM, identifiers.M.SYSTEM_SHUTDOWN)
 
 
 if __name__ == '__main__':
@@ -68,8 +68,8 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.base import constants, network as base_network
-    from imperialism_remake.server import messages, server_process
+    from imperialism_remake.protocol import identifiers, messages, network_client
+    from imperialism_remake.server import server_process
 
     # create server process and start it, in debug mode so that its log is printed on the console
     server_process = server_process.ServerProcess(debug=True)
@@ -78,7 +78,7 @@ if __name__ == '__main__':
     # create app in this process
     app = QtCore.QCoreApplication([])
 
-    client = base_network.NetworkClient(messages.TO_CLIENT)
+    client = network_client.NetworkClient(messages.TO_CLIENT)
 
     # actions
     QtCore.QTimer.singleShot(100, client_connect)

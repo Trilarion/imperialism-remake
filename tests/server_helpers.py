@@ -24,9 +24,9 @@ import zipfile
 
 from PySide6 import QtNetwork
 
-from imperialism_remake.base import constants
 from imperialism_remake.config import paths
 from imperialism_remake.domain import scenario_archive
+from imperialism_remake.protocol import identifiers
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
 SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
@@ -63,7 +63,7 @@ class FakeSocket(QtNetwork.QTcpSocket):
         return self._address
 
 
-def deliver(client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+def deliver(client: ServerNetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
     """
     Deliver a message of a client to the receivers of the channel.
     """

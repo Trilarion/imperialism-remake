@@ -15,7 +15,5 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Package base
-
-Very basic functions needed from packages client and server. May only rely on package lib.
+What client and server say to each other: channels, actions, the contents of the messages and the network client.
 """

@@ -15,15 +15,18 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Identifiers shared by client and server: network port, channels and message types, and the keys of a scenario.
+Identifiers shared by client and server: the network port, the protocol version, channels and message types.
 """
 
 from enum import unique
 
 from imperialism_remake.lib.common import auto_enum
 
-#: network communication
+#: port the server listens on
 NETWORK_PORT = 42932
+
+#: version of the message protocol, increase it when messages change incompatibly
+PROTOCOL_VERSION = 2
 
 
 @unique

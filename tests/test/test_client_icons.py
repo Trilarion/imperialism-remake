@@ -23,11 +23,11 @@ import re
 
 import pytest
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.shell import icons
 from imperialism_remake.config import paths
+from imperialism_remake.protocol import identifiers
 
-SOURCE_FOLDER = pathlib.Path(constants.__file__).resolve().parents[1]
+SOURCE_FOLDER = pathlib.Path(identifiers.__file__).resolve().parents[1]
 UI_FOLDER = pathlib.Path(paths.GRAPHICS_UI_FOLDER)
 ICON_REFERENCE = re.compile(r"(?:load_ui_icon|icon_provider)\('([^']+)'\)")
 

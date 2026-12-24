@@ -24,7 +24,6 @@ import pytest
 import server_helpers
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.editor.nation_properties_widget import NationPropertiesWidget
 from imperialism_remake.client.editor.new_scenario_widget import NewScenarioWidget
@@ -36,7 +35,7 @@ from imperialism_remake.client.shell import display
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import ScenarioProperty, TerrainResourceType, TerrainType
 from imperialism_remake.lib.common.staggered_grid import scene_position
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server.server_game import GameReceiver
 from imperialism_remake.server.server_lobby import LobbyReceiver
 
@@ -162,15 +161,15 @@ def test_create_complete_scenario(qtbot, screen, monkeypatch, tmp_path) -> None:
     receivers = [LobbyReceiver([]), GameReceiver()]
     for receiver in receivers:
         receiver.connect(client)
-    server_helpers.deliver(client, constants.C.LOBBY, constants.M.LOBBY_SCENARIO_PREVIEW,
+    server_helpers.deliver(client, identifiers.C.LOBBY, identifiers.M.LOBBY_SCENARIO_PREVIEW,
                            messages.ScenarioPreviewRequest(file_name=file_name))
-    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST,
+    server_helpers.deliver(client, identifiers.C.SYSTEM, identifiers.M.GAME_LOAD_REQUEST,
                            messages.GameLoadRequest(file_name=file_name, nation=0))
     # the capital is at the edge of the map
-    server_helpers.deliver(client, constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST,
+    server_helpers.deliver(client, identifiers.C.GAME, identifiers.M.GAME_TURN_PROCESS_REQUEST,
                            messages.TurnPlannedContent(nation=0, workforces=[]))
     assert [action for action, _ in client.sent] == [
-        constants.M.LOBBY_SCENARIO_PREVIEW, constants.M.GAME_LOAD_RESPONSE, constants.M.GAME_TURN_PROCESS_RESPONSE]
+        identifiers.M.LOBBY_SCENARIO_PREVIEW, identifiers.M.GAME_LOAD_RESPONSE, identifiers.M.GAME_TURN_PROCESS_RESPONSE]
 
 
 def test_context_menu_of_every_tile(screen) -> None:

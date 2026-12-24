@@ -20,10 +20,10 @@ The running game on the server: starting, loading and saving it and processing t
 
 import logging
 
-from imperialism_remake.base import constants
 from imperialism_remake.config import paths
 from imperialism_remake.domain.scenario import SCENARIO_ERRORS, ServerScenario
-from imperialism_remake.server import messages, server_lobby
+from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.server import server_lobby
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 from imperialism_remake.server.turn_processing.server_turn_processor import ServerTurnProcessor
 
@@ -51,9 +51,9 @@ class GameReceiver:
         Args:
             client: The client.
         """
-        client.connect_to_channel(constants.C.GAME, self._game_message_received)
+        client.connect_to_channel(identifiers.C.GAME, self._game_message_received)
         if client.is_local:
-            client.connect_to_channel(constants.C.SYSTEM, self._system_messages)
+            client.connect_to_channel(identifiers.C.SYSTEM, self._system_messages)
 
     def remove_client(self, client: ServerNetworkClient) -> None:
         """
@@ -82,9 +82,9 @@ class GameReceiver:
                      turn_result)
         content = messages.TurnResultContent(
             scenario=messages.ScenarioState.from_scenario_base(turn_result.get_server_scenario_base()))
-        client.send(constants.C.GAME, constants.M.GAME_TURN_PROCESS_RESPONSE, content)
+        client.send(identifiers.C.GAME, identifiers.M.GAME_TURN_PROCESS_RESPONSE, content)
 
-    def _game_message_received(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+    def _game_message_received(self, client: ServerNetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
         Handles the orders of a player.
 
@@ -95,7 +95,7 @@ class GameReceiver:
             content: The orders.
         """
         logger.debug('_game_message_received action: %s, content:%s', action, content)
-        if action == constants.M.GAME_TURN_PROCESS_REQUEST:
+        if action == identifiers.M.GAME_TURN_PROCESS_REQUEST:
             nation = self._server_turn_processor.get_nation(client)
             if nation is None:
                 logger.warning('client %s does not play a nation, ignoring its orders', client.client_id)
@@ -105,7 +105,7 @@ class GameReceiver:
                                nation, content.nation, nation)
             self._server_turn_processor.client_turn_ended(client, content.to_runtime(nation))
 
-    def _system_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+    def _system_messages(self, client: ServerNetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
         Handles the requests of a local client to save or load a game. The server manager handles the other system
         messages.
@@ -116,13 +116,13 @@ class GameReceiver:
             action: The action.
             content: The request.
         """
-        if action == constants.M.GAME_SAVE_REQUEST:
+        if action == identifiers.M.GAME_SAVE_REQUEST:
             self._save_game(client, channel, content.file_name)
 
-        elif action == constants.M.GAME_LOAD_REQUEST:
+        elif action == identifiers.M.GAME_LOAD_REQUEST:
             self._load_game(client, channel, content)
 
-    def _save_game(self, client: ServerNetworkClient, channel: constants.C, file_name: str) -> None:
+    def _save_game(self, client: ServerNetworkClient, channel: identifiers.C, file_name: str) -> None:
         """
         Save the running game and tell the client whether that worked.
 
@@ -138,11 +138,11 @@ class GameReceiver:
             scenario.save(file_name)
         except SCENARIO_ERRORS as error:
             logger.warning('client %s: game not saved to %r, %r', client.client_id, file_name, error)
-            client.send(channel, constants.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name=file_name))
+            client.send(channel, identifiers.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name=file_name))
             return
-        client.send(channel, constants.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name=file_name))
+        client.send(channel, identifiers.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name=file_name))
 
-    def _load_game(self, client: ServerNetworkClient, channel: constants.C, request: messages.GameLoadRequest) -> None:
+    def _load_game(self, client: ServerNetworkClient, channel: identifiers.C, request: messages.GameLoadRequest) -> None:
         """
         Start a scenario or saved game with the client as its player. The running game is only replaced once the new
         one is completely prepared; if that fails, the request is refused and the running game goes on.
@@ -156,13 +156,13 @@ class GameReceiver:
             server_scenario, response = self._prepare_game(request)
         except SCENARIO_ERRORS as error:
             logger.warning('client %s: game not loaded, %r', client.client_id, error)
-            client.send(channel, constants.M.GAME_LOAD_REFUSED,
+            client.send(channel, identifiers.M.GAME_LOAD_REFUSED,
                         messages.GameLoadRefused(scenario=request.scenario, file_name=request.file_name))
             return
 
         self._server_turn_processor.set_scenario(server_scenario)
         self._server_turn_processor.set_player(client, response.nation)
-        client.send(channel, constants.M.GAME_LOAD_RESPONSE, response)
+        client.send(channel, identifiers.M.GAME_LOAD_RESPONSE, response)
 
     @staticmethod
     def _prepare_game(request: messages.GameLoadRequest) -> tuple[ServerScenario, messages.GameLoadResponse]:

@@ -21,10 +21,10 @@ Tests the lobby data assembled by the server and the lobby messages.
 import pytest
 import server_helpers
 
-from imperialism_remake.base import constants
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR
-from imperialism_remake.server import messages, server_lobby
+from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.server import server_lobby
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
 
@@ -129,9 +129,9 @@ def test_lobby_lists_scenarios_by_id(client) -> None:
     """
     The lobby offers the core scenario by title and id, not by path.
     """
-    server_helpers.deliver(client, constants.C.LOBBY, constants.M.LOBBY_SCENARIO_CORE_LIST, messages.Empty())
+    server_helpers.deliver(client, identifiers.C.LOBBY, identifiers.M.LOBBY_SCENARIO_CORE_LIST, messages.Empty())
 
-    assert client.sent == [(constants.M.LOBBY_SCENARIO_CORE_LIST, messages.ScenarioList(
+    assert client.sent == [(identifiers.M.LOBBY_SCENARIO_CORE_LIST, messages.ScenarioList(
         scenarios=[messages.ScenarioEntry(title='Europe 1814', scenario='Europe1814.scenario')]))]
 
 
@@ -140,9 +140,9 @@ def test_lobby_preview_of_unknown_scenario_is_refused(client) -> None:
     A preview request for a scenario the lobby does not offer, for example a path, is refused.
     """
     request = messages.ScenarioPreviewRequest(scenario='../../secret.scenario')
-    server_helpers.deliver(client, constants.C.LOBBY, constants.M.LOBBY_SCENARIO_PREVIEW, request)
+    server_helpers.deliver(client, identifiers.C.LOBBY, identifiers.M.LOBBY_SCENARIO_PREVIEW, request)
 
-    assert client.sent == [(constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
+    assert client.sent == [(identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
                             messages.ScenarioPreviewRefused(scenario='../../secret.scenario'))]
 
 
@@ -150,7 +150,7 @@ def _preview(client: ServerNetworkClient, **source) -> None:
     """
     The client asks for the preview of a scenario or saved game.
     """
-    server_helpers.deliver(client, constants.C.LOBBY, constants.M.LOBBY_SCENARIO_PREVIEW,
+    server_helpers.deliver(client, identifiers.C.LOBBY, identifiers.M.LOBBY_SCENARIO_PREVIEW,
                            messages.ScenarioPreviewRequest(**source))
 
 
@@ -162,7 +162,7 @@ def test_local_client_previews_saved_game(client) -> None:
     _preview(client, file_name=server_helpers.SAVED_GAME)
 
     [(action, preview)] = client.sent
-    assert action == constants.M.LOBBY_SCENARIO_PREVIEW
+    assert action == identifiers.M.LOBBY_SCENARIO_PREVIEW
     assert preview.file_name == server_helpers.SAVED_GAME
     assert preview.scenario is None
     assert preview.title == 'Europe 1814'
@@ -178,7 +178,7 @@ def test_preview_of_scenario_with_missing_properties(client, tmp_path) -> None:
     _preview(client, file_name=file_name)
 
     [(action, preview)] = client.sent
-    assert action == constants.M.LOBBY_SCENARIO_PREVIEW
+    assert action == identifiers.M.LOBBY_SCENARIO_PREVIEW
     assert preview.description == ''
     nation = preview.nations[0]
     assert (nation.name, nation.color, nation.description) == ('Nation {}'.format(nation.id), DEFAULT_NATION_COLOR, '')
@@ -190,7 +190,7 @@ def test_remote_client_cannot_preview_files(client) -> None:
     """
     _preview(client, file_name=server_helpers.SAVED_GAME)
 
-    assert client.sent == [(constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
+    assert client.sent == [(identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
                             messages.ScenarioPreviewRefused(file_name=server_helpers.SAVED_GAME))]
 
 
@@ -202,7 +202,7 @@ def test_preview_of_broken_file_is_refused(client, file_name) -> None:
     client.is_local = True
     _preview(client, file_name=file_name)
 
-    assert client.sent == [(constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
+    assert client.sent == [(identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
                             messages.ScenarioPreviewRefused(file_name=file_name))]
 
 
@@ -219,7 +219,7 @@ def test_preview_of_damaged_scenario_is_refused(client, tmp_path, write_file) ->
     client.is_local = True
     _preview(client, file_name=file_name)
 
-    assert client.sent == [(constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
+    assert client.sent == [(identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED,
                             messages.ScenarioPreviewRefused(file_name=file_name))]
 
 
@@ -231,6 +231,6 @@ def test_connected_clients_have_a_name(qapp) -> None:
     receiver = server_lobby.LobbyReceiver(clients)
     receiver.connect(clients[0])
 
-    server_helpers.deliver(clients[0], constants.C.LOBBY, constants.M.LOBBY_CONNECTED_CLIENTS, messages.Empty())
+    server_helpers.deliver(clients[0], identifiers.C.LOBBY, identifiers.M.LOBBY_CONNECTED_CLIENTS, messages.Empty())
 
-    assert clients[0].sent == [(constants.M.LOBBY_CONNECTED_CLIENTS, messages.ClientNames(names=['Alice', 'Bob']))]
+    assert clients[0].sent == [(identifiers.M.LOBBY_CONNECTED_CLIENTS, messages.ClientNames(names=['Alice', 'Bob']))]

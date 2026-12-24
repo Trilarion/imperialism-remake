@@ -25,11 +25,10 @@ import logging
 import pathlib
 import time
 
-from imperialism_remake.base import constants
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums, scenario_archive
 from imperialism_remake.domain.scenario import SCENARIO_ERRORS, ServerScenario
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -54,9 +53,9 @@ class LobbyReceiver:
         Args:
             client: The client.
         """
-        client.connect_to_channel(constants.C.LOBBY, self._lobby_messages)
+        client.connect_to_channel(identifiers.C.LOBBY, self._lobby_messages)
 
-    def _lobby_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+    def _lobby_messages(self, client: ServerNetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
         Handles the requests for scenarios, previews and the connected clients.
 
@@ -68,29 +67,29 @@ class LobbyReceiver:
         """
         logger.debug('_lobby_messages action: %s', action)
 
-        if action == constants.M.LOBBY_SCENARIO_CORE_LIST:
+        if action == identifiers.M.LOBBY_SCENARIO_CORE_LIST:
             # get list of scenarios and send it back
             scenarios = [messages.ScenarioEntry(title=title, scenario=scenario_id)
                          for title, scenario_id in scenario_core_titles()]
             client.send(channel, action, messages.ScenarioList(scenarios=scenarios))
 
-        elif action == constants.M.LOBBY_SCENARIO_PREVIEW:
+        elif action == identifiers.M.LOBBY_SCENARIO_PREVIEW:
             # get preview and send it back, saved games only for the client on the hosting computer
             refused = messages.ScenarioPreviewRefused(scenario=content.scenario, file_name=content.file_name)
             if content.file_name is not None and not client.is_local:
                 logger.warning('client %s is not local, no preview of file %r', client.client_id, content.file_name)
-                client.send(channel, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
+                client.send(channel, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
                 return
             try:
                 preview = self._scenario_preview(scenario=content.scenario, file_name=content.file_name)
             except (*SCENARIO_ERRORS, RuntimeError) as error:
                 # RuntimeError: the scenario lacks a property without default, for example the title
                 logger.warning('client %s: no preview, %r', client.client_id, error)
-                client.send(channel, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
+                client.send(channel, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
                 return
             client.send(channel, action, preview)
 
-        elif action == constants.M.LOBBY_CONNECTED_CLIENTS:
+        elif action == identifiers.M.LOBBY_CONNECTED_CLIENTS:
             # get list of connected clients and send it back, clients without a name are not in the lobby yet
             connected_clients = [c.name for c in self._clients if c.name]
             client.send(channel, action, messages.ClientNames(names=connected_clients))

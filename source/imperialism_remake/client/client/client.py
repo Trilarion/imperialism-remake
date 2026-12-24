@@ -25,7 +25,6 @@ from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client import audio
 from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.client.config import configuration
@@ -40,8 +39,8 @@ from imperialism_remake.config import paths, version
 from imperialism_remake.lib.common import json_files
 from imperialism_remake.lib.gui import animations, layouts, widgets
 from imperialism_remake.lib.gui.described_pixmap_item import DescribedPixmapItem
-from imperialism_remake.server import messages
-from imperialism_remake.server.server_network_client import ServerNetworkClient
+from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.protocol.network_client import NetworkClient
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -367,7 +366,7 @@ class Client:
             close_callback=preferences_widget.close_request)
         dialog.show()
 
-    def _system_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+    def _system_messages(self, client: NetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
         Perform the system messages operation.
 
@@ -377,7 +376,7 @@ class Client:
             action: Value used for action.
             content: Value used for content.
         """
-        if action == constants.M.GAME_LOAD_RESPONSE:
+        if action == identifiers.M.GAME_LOAD_RESPONSE:
             logger.debug("_system_messages message action:%s, scenario:%s", action, content)
             server_scenario_base = content.scenario.to_scenario_base()
             selected_nation = content.nation
@@ -388,18 +387,18 @@ class Client:
                 self.schedule_notification('Loaded {}'.format(os.path.basename(self.loading_file_name)))
             self.loading_file_name = None
 
-        elif action == constants.M.GAME_LOAD_REFUSED:
+        elif action == identifiers.M.GAME_LOAD_REFUSED:
             self.loading_file_name = None
             if content.file_name is not None:
                 self.show_warning('This saved game could not be loaded.')
             else:
                 self.show_warning('This scenario could not be started.')
 
-        elif action == constants.M.GAME_SAVE_RESPONSE:
+        elif action == identifiers.M.GAME_SAVE_RESPONSE:
             self.schedule_notification('Saved to {}'.format(os.path.basename(content.file_name)))
             self.game_widget.saving_finished(content.file_name, True)
 
-        elif action == constants.M.GAME_SAVE_REFUSED:
+        elif action == identifiers.M.GAME_SAVE_REFUSED:
             self.show_warning('The game could not be saved to {}.\nAn existing file with this name was not changed.'
                               .format(os.path.basename(content.file_name)))
             self.game_widget.saving_finished(content.file_name, False)

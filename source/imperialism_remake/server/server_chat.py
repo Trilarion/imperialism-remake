@@ -22,8 +22,7 @@ import collections
 import logging
 from datetime import datetime
 
-from imperialism_remake.base import constants
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -56,9 +55,9 @@ class ChatReceiver:
         Args:
             client: The client.
         """
-        client.connect_to_channel(constants.C.CHAT, self._chat_messages)
+        client.connect_to_channel(identifiers.C.CHAT, self._chat_messages)
 
-    def _chat_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+    def _chat_messages(self, client: ServerNetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
         Handles subscriptions, requests for the chat log and new chat messages.
 
@@ -70,19 +69,19 @@ class ChatReceiver:
         """
         logger.debug('_chat_messages action: %s', action)
 
-        if action == constants.M.CHAT_SUBSCRIBE:
+        if action == identifiers.M.CHAT_SUBSCRIBE:
             # this client is notified of new chat messages
             client.subscribed_to_chat = True
 
-        elif action == constants.M.CHAT_UNSUBSCRIBE:
+        elif action == identifiers.M.CHAT_UNSUBSCRIBE:
             # this client is not notified of new chat messages anymore
             client.subscribed_to_chat = False
 
-        elif action == constants.M.CHAT_LOG:
+        elif action == identifiers.M.CHAT_LOG:
             # send the last chat messages
             client.send(channel, action, messages.ChatLog(messages=list(self._chat_log)))
 
-        elif action == constants.M.CHAT_MESSAGE:
+        elif action == identifiers.M.CHAT_MESSAGE:
             # new chat message from this client, log and distribute
             now = datetime.now().strftime('%H:%M:%S')
             chat_message = '{}: {} - {}'.format(now, client.name, content.text)[:MAX_MESSAGE_LENGTH]
@@ -90,4 +89,4 @@ class ChatReceiver:
 
             for receiver in self._clients:
                 if receiver.subscribed_to_chat:
-                    receiver.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, messages.ChatText(text=chat_message))
+                    receiver.send(identifiers.C.CHAT, identifiers.M.CHAT_MESSAGE, messages.ChatText(text=chat_message))

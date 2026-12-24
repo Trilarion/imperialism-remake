@@ -20,8 +20,7 @@ Tests the message envelope of the network client: validation of incoming message
 
 import pytest
 
-from imperialism_remake.base import constants, network as base_network
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages, network_client
 
 
 @pytest.fixture
@@ -29,10 +28,10 @@ def client(qapp, monkeypatch):
     """
     An unconnected network client accepting chat messages, recording what it delivers and rejects.
     """
-    client = base_network.NetworkClient({constants.M.CHAT_MESSAGE: messages.ChatText})
+    client = network_client.NetworkClient({identifiers.M.CHAT_MESSAGE: messages.ChatText})
     client.delivered = []
     client.rejected = []
-    client.connect_to_channel(constants.C.CHAT, lambda *letter: client.delivered.append(letter[2:]))
+    client.connect_to_channel(identifiers.C.CHAT, lambda *letter: client.delivered.append(letter[2:]))
     monkeypatch.setattr(client, 'reject', client.rejected.append)
     return client
 
@@ -41,7 +40,7 @@ def _letter(**changes) -> dict:
     """
     A valid chat message envelope, with some entries changed.
     """
-    letter = {'protocol_version': base_network.PROTOCOL_VERSION, 'channel': 'CHAT', 'action': 'CHAT_MESSAGE',
+    letter = {'protocol_version': identifiers.PROTOCOL_VERSION, 'channel': 'CHAT', 'action': 'CHAT_MESSAGE',
               'content': {'text': 'Hello'}}
     letter.update(changes)
     return letter
@@ -53,14 +52,14 @@ def test_valid_message_is_delivered_as_model(client) -> None:
     """
     client._process(_letter())
 
-    assert client.delivered == [(constants.M.CHAT_MESSAGE, messages.ChatText(text='Hello'))]
+    assert client.delivered == [(identifiers.M.CHAT_MESSAGE, messages.ChatText(text='Hello'))]
     assert client.rejected == []
 
 
 @pytest.mark.parametrize('letter', [
     ['not', 'an', 'envelope'],
     {'channel': 'CHAT', 'action': 'CHAT_MESSAGE', 'content': {'text': 'Hello'}},
-    _letter(protocol_version=base_network.PROTOCOL_VERSION + 1),
+    _letter(protocol_version=identifiers.PROTOCOL_VERSION + 1),
     _letter(channel='NO_SUCH_CHANNEL'),
     _letter(action='NO_SUCH_ACTION'),
     _letter(action='SYSTEM_SHUTDOWN'),
@@ -82,7 +81,7 @@ def test_message_for_channel_without_receivers_is_dropped(qapp, monkeypatch) -> 
     """
     A valid message for a channel nobody listens to is dropped without closing the connection.
     """
-    client = base_network.NetworkClient({constants.M.CHAT_MESSAGE: messages.ChatText})
+    client = network_client.NetworkClient({identifiers.M.CHAT_MESSAGE: messages.ChatText})
     rejected = []
     monkeypatch.setattr(client, 'reject', rejected.append)
 
@@ -96,12 +95,12 @@ def shared(qapp):
     """
     An unconnected network client with two receivers on the system channel, recording what each receives.
     """
-    client = base_network.NetworkClient({constants.M.GAME_SAVE_RESPONSE: messages.Empty})
+    client = network_client.NetworkClient({identifiers.M.GAME_SAVE_RESPONSE: messages.Empty})
     client.first, client.second = [], []
     client.first_callback = lambda *letter: client.first.append(letter[2])
     client.second_callback = lambda *letter: client.second.append(letter[2])
-    client.connect_to_channel(constants.C.SYSTEM, client.first_callback)
-    client.connect_to_channel(constants.C.SYSTEM, client.second_callback)
+    client.connect_to_channel(identifiers.C.SYSTEM, client.first_callback)
+    client.connect_to_channel(identifiers.C.SYSTEM, client.second_callback)
     return client
 
 
@@ -109,7 +108,7 @@ def _system_letter() -> dict:
     """
     A valid message on the system channel.
     """
-    return {'protocol_version': base_network.PROTOCOL_VERSION, 'channel': 'SYSTEM', 'action': 'GAME_SAVE_RESPONSE',
+    return {'protocol_version': identifiers.PROTOCOL_VERSION, 'channel': 'SYSTEM', 'action': 'GAME_SAVE_RESPONSE',
             'content': {}}
 
 
@@ -117,32 +116,32 @@ def test_disconnect_keeps_other_receivers(shared) -> None:
     """
     Disconnecting one receiver leaves the other receivers of the channel connected.
     """
-    shared.disconnect_from_channel(constants.C.SYSTEM, shared.first_callback)
+    shared.disconnect_from_channel(identifiers.C.SYSTEM, shared.first_callback)
     shared._process(_system_letter())
 
     assert shared.first == []
-    assert shared.second == [constants.M.GAME_SAVE_RESPONSE]
+    assert shared.second == [identifiers.M.GAME_SAVE_RESPONSE]
 
 
 def test_channel_is_removed_with_its_last_receiver(shared) -> None:
     """
     A channel exists as long as it has receivers.
     """
-    shared.disconnect_from_channel(constants.C.SYSTEM, shared.first_callback)
-    assert constants.C.SYSTEM in shared.channels
-    shared.disconnect_from_channel(constants.C.SYSTEM, shared.second_callback)
-    assert constants.C.SYSTEM not in shared.channels
+    shared.disconnect_from_channel(identifiers.C.SYSTEM, shared.first_callback)
+    assert identifiers.C.SYSTEM in shared.channels
+    shared.disconnect_from_channel(identifiers.C.SYSTEM, shared.second_callback)
+    assert identifiers.C.SYSTEM not in shared.channels
 
 
-@pytest.mark.parametrize('channel', [constants.C.SYSTEM, constants.C.CHAT])
+@pytest.mark.parametrize('channel', [identifiers.C.SYSTEM, identifiers.C.CHAT])
 def test_disconnecting_unknown_callback_changes_nothing(shared, channel) -> None:
     """
     Disconnecting a callback that is not connected (or from an unknown channel) neither raises nor removes the
     receivers that are connected.
     """
     shared.disconnect_from_channel(channel, lambda *letter: None)
-    shared.disconnect_from_channel(constants.C.SYSTEM, shared.first_callback)
-    shared.disconnect_from_channel(constants.C.SYSTEM, shared.first_callback)
+    shared.disconnect_from_channel(identifiers.C.SYSTEM, shared.first_callback)
+    shared.disconnect_from_channel(identifiers.C.SYSTEM, shared.first_callback)
     shared._process(_system_letter())
 
-    assert shared.second == [constants.M.GAME_SAVE_RESPONSE]
+    assert shared.second == [identifiers.M.GAME_SAVE_RESPONSE]

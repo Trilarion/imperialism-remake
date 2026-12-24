@@ -20,11 +20,10 @@ Provide server network client functionality.
 
 from PySide6 import QtNetwork
 
-from imperialism_remake.base import network as base_network
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import messages, network_client
 
 
-class ServerNetworkClient(base_network.NetworkClient):
+class ServerNetworkClient(network_client.NetworkClient):
     """
     Server side of a connection to a client. Accepts the messages clients send to the server.
     """

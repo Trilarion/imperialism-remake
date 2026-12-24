@@ -16,8 +16,10 @@ page is the contract for them: what each package contains and what it may import
   of the application, the paths of its files and the user directory.
 - `domain` contains the game itself: scenarios and their files, rules, orders and what the workers may
   do. It does not know the network, the user interface or where files are installed.
-- `base` contains network identifiers and the message envelope shared by client and server.
-- `server` contains the server process, the running game and the processing of turns.
+- `protocol` contains what client and server say to each other: the identifiers of channels and
+  actions, the contents of the messages and the network client that checks them.
+- `server` contains the server process, the running game and the lobby.
+  - `server.turn_processing` checks the orders of the players and calculates the turns.
 - `client` contains everything the player sees, the scenario editor and the connection to the server.
   - `client.shell` contains what the whole client uses: options, icons, sizes and display modes.
 - `start` is the entry point. It starts the server process and the client.
@@ -29,15 +31,15 @@ page is the contract for them: what each package contains and what it may import
   `lib.gui` may import `lib.common` and use all Qt modules.
 - `config` may import `lib.common` and uses only `QtCore`.
 - `domain` may import only `lib.common`. It does not use Qt, also not indirectly.
-- `base` may import `lib`.
-- `server` may import `domain`, `base`, `config` and `lib`. It uses only the Qt modules `QtCore` and `QtNetwork`, also
-  indirectly.
-- `client` may import `domain`, `base`, `config` and `lib`. `client.shell` may import only `config` and `lib`.
+- `protocol` may import `domain`, `lib.common` and `lib.net`.
+- `server` may import `protocol`, `domain`, `config`, `lib.common` and `lib.net`. It uses
+  only the Qt modules `QtCore` and `QtNetwork`, also indirectly.
+- `client` may import `protocol`, `domain`, `config` and `lib`. `client.shell` may import only
+  `config` and `lib`.
 - `start` may import everything.
 
-The client and the server must not import each other. The imports that still break this rule are
-listed as known violations in the test. New ones must not be added, and fixed ones have to be
-removed from the list.
+The client and the server must not import each other. They share only `protocol`, `domain`, `config`
+and `lib`.
 
 ## Changing the contract
 

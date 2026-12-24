@@ -27,7 +27,6 @@ import pytest
 import server_helpers
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.client.client import Client
 from imperialism_remake.client.common.generic_screen import GenericScreen
 from imperialism_remake.client.editor.editor_screen import EditorScreen
@@ -39,7 +38,7 @@ from imperialism_remake.domain import enums
 from imperialism_remake.domain.scenario import ServerScenario
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.gui import widgets
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
 
 
 @pytest.fixture
@@ -64,19 +63,19 @@ def client(qtbot, monkeypatch) -> collections.abc.Iterator[types.SimpleNamespace
         box.close()
 
 
-def _receive(client, action: constants.M, content: messages.Content) -> None:
+def _receive(client, action: identifiers.M, content: messages.Content) -> None:
     """
     Deliver a message on the system channel to the client.
     """
-    Client._system_messages(client, None, constants.C.SYSTEM, action, content)
+    Client._system_messages(client, None, identifiers.C.SYSTEM, action, content)
 
 
 @pytest.mark.parametrize('action, content, text', [
-    (constants.M.GAME_LOAD_REFUSED, messages.GameLoadRefused(scenario='a.scenario'),
+    (identifiers.M.GAME_LOAD_REFUSED, messages.GameLoadRefused(scenario='a.scenario'),
      'This scenario could not be started.'),
-    (constants.M.GAME_LOAD_REFUSED, messages.GameLoadRefused(file_name='C:/saves/a.scenario'),
+    (identifiers.M.GAME_LOAD_REFUSED, messages.GameLoadRefused(file_name='C:/saves/a.scenario'),
      'This saved game could not be loaded.'),
-    (constants.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name='C:/saves/a.scenario'),
+    (identifiers.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name='C:/saves/a.scenario'),
      'The game could not be saved to a.scenario.\nAn existing file with this name was not changed.'),
 ])
 def test_refusal_shows_warning(qtbot, client, action, content, text) -> None:
@@ -108,7 +107,7 @@ def test_game_save_is_reported_when_confirmed(client, monkeypatch) -> None:
     assert requests == ['C:/saves/a.scenario']
     assert client.notifications == []
 
-    _receive(client, constants.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name='C:/saves/a.scenario'))
+    _receive(client, identifiers.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name='C:/saves/a.scenario'))
     assert client.notifications == ['Saved to a.scenario']
 
 
@@ -250,7 +249,7 @@ def test_leave_game_after_saving(client, game, monkeypatch) -> None:
     assert client.requests == ['C:/saves/a.scenario']
     assert client.left == []
 
-    _receive(client, constants.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name='C:/saves/a.scenario'))
+    _receive(client, identifiers.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name='C:/saves/a.scenario'))
     assert client.left == [True]
     assert client.notifications == ['Saved to a.scenario']
 
@@ -260,11 +259,11 @@ def test_stay_in_game_if_not_saved(client, game, monkeypatch) -> None:
     If the game cannot be saved or no file is chosen, the player stays. Saving later does not leave the game.
     """
     _leave(game, monkeypatch, QtWidgets.QMessageBox.StandardButton.Save)
-    _receive(client, constants.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name='C:/saves/a.scenario'))
+    _receive(client, identifiers.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name='C:/saves/a.scenario'))
     assert client.main_window.findChild(QtWidgets.QMessageBox).text().startswith('The game could not be saved')
 
     game.save_scenario_dialog()
-    _receive(client, constants.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name='C:/saves/a.scenario'))
+    _receive(client, identifiers.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name='C:/saves/a.scenario'))
     assert client.requests == ['C:/saves/a.scenario'] * 2
 
     monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName', lambda *args: ('', ''))
@@ -280,7 +279,7 @@ def _load_response(client, qtbot) -> None:
     scenario = ServerScenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
     state = messages.ScenarioState.from_scenario_base(scenario.get_scenario_base_for_nation(nation))
-    _receive(client, constants.M.GAME_LOAD_RESPONSE, messages.GameLoadResponse(nation=nation, scenario=state))
+    _receive(client, identifiers.M.GAME_LOAD_RESPONSE, messages.GameLoadResponse(nation=nation, scenario=state))
     qtbot.addWidget(client.switched[-1])
 
 
@@ -306,7 +305,7 @@ def test_game_load_is_reported_when_confirmed(client, game, qtbot, monkeypatch) 
     assert client.notifications == [loaded]
 
     game.load_scenario_dialog()
-    _receive(client, constants.M.GAME_LOAD_REFUSED, messages.GameLoadRefused(file_name=server_helpers.SAVED_GAME))
+    _receive(client, identifiers.M.GAME_LOAD_REFUSED, messages.GameLoadRefused(file_name=server_helpers.SAVED_GAME))
     client.main_window.findChild(QtWidgets.QMessageBox).close()
     _load_response(client, qtbot)
     assert client.notifications == [loaded]

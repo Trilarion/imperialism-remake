@@ -27,7 +27,7 @@ from imperialism_remake.client.shell import icons
 from imperialism_remake.lib.common import sequences
 from imperialism_remake.lib.gui import graphics_items, graphics_views, layouts, widgets
 from imperialism_remake.lib.gui.hover_path_item import HoverPathItem
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import messages
 
 logger: logging.Logger = logging.getLogger(__name__)
 

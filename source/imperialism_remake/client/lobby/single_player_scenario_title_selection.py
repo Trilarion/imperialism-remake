@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import messages
 
 logger: logging.Logger = logging.getLogger(__name__)
 

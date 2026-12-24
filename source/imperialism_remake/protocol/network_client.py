@@ -20,11 +20,8 @@ The network client with the channels, actions and the protocol version of the ga
 
 from PySide6 import QtNetwork
 
-from imperialism_remake.base import constants
 from imperialism_remake.lib.net import messaging
-
-#: version of the message protocol, increase it when messages change incompatibly
-PROTOCOL_VERSION = 2
+from imperialism_remake.protocol import identifiers
 
 
 class NetworkClient(messaging.MessageClient):
@@ -40,4 +37,4 @@ class NetworkClient(messaging.MessageClient):
             incoming_contents: Content model for each action this client accepts.
             socket: A socket if there is one existing already.
         """
-        super().__init__(PROTOCOL_VERSION, constants.C, constants.M, incoming_contents, socket)
+        super().__init__(identifiers.PROTOCOL_VERSION, identifiers.C, identifiers.M, incoming_contents, socket)

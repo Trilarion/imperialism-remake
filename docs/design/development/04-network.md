@@ -16,11 +16,11 @@ game code sees them; Python objects are never deserialized from the network.
   completely. Frames larger than 16 MiB, messages that decompress to more than 64 MiB and data that is not valid
   JSON close the connection.
 - Envelope (`lib/net/messaging.py`, with the channels, actions and version of the game in
-  `base/network.py`): every message is a JSON object with `protocol_version`, `channel` and `action` (the
-  names of the `constants.C` and `constants.M` members) and `content`. Increase `PROTOCOL_VERSION` for
+  `protocol/identifiers.py`): every message is a JSON object with `protocol_version`, `channel` and `action` (the
+  names of the `identifiers.C` and `identifiers.M` members) and `content`. Increase `PROTOCOL_VERSION` for
   incompatible message changes; a message with another version closes the connection.
-- Content (`server/messages.py`): every action has one Pydantic content model per direction, registered in
-  `TO_SERVER` and `TO_CLIENT`. A network client is created with the registry of the messages it receives and
+- Content (`protocol/messages.py`): every action has one Pydantic content model per direction, registered in
+  `TO_SERVER` and `TO_CLIENT`. A network client (`protocol/network_client.py`) is created with the registry of the messages it receives and
   validates incoming content against it; unknown actions, invalid content and unknown fields close the connection.
   Channel receivers get the validated content model. A channel can have any number of receivers; disconnecting
   removes only that receiver, and the channel is removed with its last receiver. Messages on a channel without

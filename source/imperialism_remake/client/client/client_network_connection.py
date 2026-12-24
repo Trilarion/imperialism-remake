@@ -20,11 +20,10 @@ Manage network connections between the client and server.
 
 import logging
 
-from imperialism_remake.base import constants
-from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.shell import options
 from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.protocol.network_client import NetworkClient
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -50,14 +49,14 @@ class ClientNetworkConnection:
             callback: Value used for callback.
         """
         logger.debug('connect_to_system')
-        self._network_client.connect_to_channel(constants.C.SYSTEM, callback)
+        self._network_client.connect_to_channel(identifiers.C.SYSTEM, callback)
 
     def request_monitor_update_from_system(self) -> None:
         """
         Sends a request for an update of the system monitor.
         """
         logger.debug('request_monitor_update_from_system')
-        self._network_client.send(constants.C.SYSTEM, constants.M.SYSTEM_MONITOR_UPDATE)
+        self._network_client.send(identifiers.C.SYSTEM, identifiers.M.SYSTEM_MONITOR_UPDATE)
 
     def disconnect_from_system(self, callback) -> None:
         """
@@ -67,7 +66,7 @@ class ClientNetworkConnection:
             callback: Value used for callback.
         """
         logger.debug('disconnect_from_system')
-        self._network_client.disconnect_from_channel(constants.C.SYSTEM, callback)
+        self._network_client.disconnect_from_channel(identifiers.C.SYSTEM, callback)
 
     def stop(self) -> None:
         """
@@ -77,7 +76,7 @@ class ClientNetworkConnection:
         if not self._network_client.is_connected():
             logger.warning('stop: not connected, cannot send shutdown to server')
             return
-        self._network_client.send(constants.C.SYSTEM, constants.M.SYSTEM_SHUTDOWN)
+        self._network_client.send(identifiers.C.SYSTEM, identifiers.M.SYSTEM_SHUTDOWN)
         # the application exits right after this, so make sure the message is actually written
         self._network_client.flush()
 
@@ -87,7 +86,7 @@ class ClientNetworkConnection:
         """
         logger.debug('start')
         # retries internally and raises RuntimeError if the server cannot be reached
-        self._network_client.connect_to_host(constants.NETWORK_PORT)
+        self._network_client.connect_to_host(identifiers.NETWORK_PORT)
 
     def connect_to_lobby(self, callback) -> None:
         """
@@ -97,14 +96,14 @@ class ClientNetworkConnection:
             callback: Value used for callback.
         """
         logger.debug('connect_to_lobby')
-        self._network_client.connect_to_channel(constants.C.LOBBY, callback)
+        self._network_client.connect_to_channel(identifiers.C.LOBBY, callback)
 
     def request_scenario_list_from_lobby(self) -> None:
         """
         Perform the request scenario list from lobby operation.
         """
         logger.debug('request_scenario_list_from_lobby')
-        self._network_client.send(constants.C.LOBBY, constants.M.LOBBY_SCENARIO_CORE_LIST)
+        self._network_client.send(identifiers.C.LOBBY, identifiers.M.LOBBY_SCENARIO_CORE_LIST)
 
     def request_scenario_preview_from_lobby(self, request: messages.ScenarioPreviewRequest) -> None:
         """
@@ -114,7 +113,7 @@ class ClientNetworkConnection:
             request: The scenario or saved game.
         """
         logger.debug('request_scenario_preview_from_lobby')
-        self._network_client.send(constants.C.LOBBY, constants.M.LOBBY_SCENARIO_PREVIEW, request)
+        self._network_client.send(identifiers.C.LOBBY, identifiers.M.LOBBY_SCENARIO_PREVIEW, request)
 
     def disconnect_from_lobby(self, callback) -> None:
         """
@@ -124,7 +123,7 @@ class ClientNetworkConnection:
             callback: Value used for callback.
         """
         logger.debug('disconnect_from_lobby')
-        self._network_client.disconnect_from_channel(constants.C.LOBBY, callback)
+        self._network_client.disconnect_from_channel(identifiers.C.LOBBY, callback)
 
     def connect_to_game(self, callback) -> None:
         """
@@ -134,7 +133,7 @@ class ClientNetworkConnection:
             callback: Value used for callback.
         """
         logger.debug('connect_to_game')
-        self._network_client.connect_to_channel(constants.C.GAME, callback)
+        self._network_client.connect_to_channel(identifiers.C.GAME, callback)
 
     def request_turn_process_for_game(self, turn_planned: TurnPlanned) -> None:
         """
@@ -144,7 +143,7 @@ class ClientNetworkConnection:
             turn_planned: The planned turn.
         """
         logger.debug('request_turn_process_for_game')
-        self._network_client.send(constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST,
+        self._network_client.send(identifiers.C.GAME, identifiers.M.GAME_TURN_PROCESS_REQUEST,
                                   messages.TurnPlannedContent.from_runtime(turn_planned))
 
     def request_game_to_save(self, file_name) -> None:
@@ -155,7 +154,7 @@ class ClientNetworkConnection:
             file_name: Value used for file name.
         """
         logger.debug('request_game_to_save:%s', file_name)
-        self._network_client.send(constants.C.SYSTEM, constants.M.GAME_SAVE_REQUEST,
+        self._network_client.send(identifiers.C.SYSTEM, identifiers.M.GAME_SAVE_REQUEST,
                                   messages.GameSaveRequest(file_name=file_name))
 
     def send_game_to_load(self, scenario: str | None = None, file_name: str | None = None,
@@ -178,7 +177,7 @@ class ClientNetworkConnection:
             request: The scenario or saved game and the nation of the player.
         """
         logger.debug('send_game_load_request')
-        self._network_client.send(constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST, request)
+        self._network_client.send(identifiers.C.SYSTEM, identifiers.M.GAME_LOAD_REQUEST, request)
 
     def disconnect_from_game(self, callback) -> None:
         """
@@ -188,7 +187,7 @@ class ClientNetworkConnection:
             callback: Value used for callback.
         """
         logger.debug('disconnect_from_game')
-        self._network_client.disconnect_from_channel(constants.C.GAME, callback)
+        self._network_client.disconnect_from_channel(identifiers.C.GAME, callback)
 
     def connect_to_chat(self, callback) -> None:
         """
@@ -198,15 +197,15 @@ class ClientNetworkConnection:
             callback: Value used for callback.
         """
         logger.debug('connect_to_chat')
-        self._network_client.connect_to_channel(constants.C.CHAT, callback)
-        self._network_client.send(constants.C.CHAT, constants.M.CHAT_SUBSCRIBE)
+        self._network_client.connect_to_channel(identifiers.C.CHAT, callback)
+        self._network_client.send(identifiers.C.CHAT, identifiers.M.CHAT_SUBSCRIBE)
 
     def request_chat_log(self) -> None:
         """
         Sends a request for the last chat messages.
         """
         logger.debug('request_chat_log')
-        self._network_client.send(constants.C.CHAT, constants.M.CHAT_LOG)
+        self._network_client.send(identifiers.C.CHAT, identifiers.M.CHAT_LOG)
 
     def send_message_to_chat(self, chat_message) -> None:
         """
@@ -216,14 +215,14 @@ class ClientNetworkConnection:
             chat_message: Value used for chat message.
         """
         logger.debug('send_message_to_chat:%s', chat_message)
-        self._network_client.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, messages.ChatText(text=chat_message))
+        self._network_client.send(identifiers.C.CHAT, identifiers.M.CHAT_MESSAGE, messages.ChatText(text=chat_message))
 
     def request_client_list_for_chat(self) -> None:
         """
         Sends a request to get an updated connected client list.
         """
         logger.debug('request_client_list_for_chat')
-        self._network_client.send(constants.C.LOBBY, constants.M.LOBBY_CONNECTED_CLIENTS)
+        self._network_client.send(identifiers.C.LOBBY, identifiers.M.LOBBY_CONNECTED_CLIENTS)
 
     def disconnect_from_chat(self, callback) -> None:
         """
@@ -235,8 +234,8 @@ class ClientNetworkConnection:
         logger.debug('disconnect_from_chat')
         # without a connection there is no subscription left to end
         if self._network_client.is_connected():
-            self._network_client.send(constants.C.CHAT, constants.M.CHAT_UNSUBSCRIBE)
-        self._network_client.disconnect_from_channel(constants.C.CHAT, callback)
+            self._network_client.send(identifiers.C.CHAT, identifiers.M.CHAT_UNSUBSCRIBE)
+        self._network_client.disconnect_from_channel(identifiers.C.CHAT, callback)
 
     def is_connected(self):
         """
@@ -265,7 +264,7 @@ class ClientNetworkConnection:
         name = options.get_option(options.Option.LOCALCLIENT_NAME)
         if not name.strip():
             name = options.Option.LOCALCLIENT_NAME.default
-        self._network_client.send(constants.C.GENERAL, constants.M.GENERAL_NAME, messages.ClientName(name=name))
+        self._network_client.send(identifiers.C.GENERAL, identifiers.M.GENERAL_NAME, messages.ClientName(name=name))
 
 
 network_connection = ClientNetworkConnection(NetworkClient(messages.TO_CLIENT))

@@ -21,8 +21,8 @@ Tests the chat on the server: subscriptions, distribution of messages and the ch
 import pytest
 import server_helpers
 
-from imperialism_remake.base import constants
-from imperialism_remake.server import messages, server_chat
+from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.server import server_chat
 
 
 @pytest.fixture
@@ -37,18 +37,18 @@ def clients(qapp) -> list[server_helpers.RecordingClient]:
     return clients
 
 
-def _deliver(client: server_helpers.RecordingClient, action: constants.M, content=None) -> None:
+def _deliver(client: server_helpers.RecordingClient, action: identifiers.M, content=None) -> None:
     """
     Deliver a chat message of a client.
     """
-    server_helpers.deliver(client, constants.C.CHAT, action, content or messages.Empty())
+    server_helpers.deliver(client, identifiers.C.CHAT, action, content or messages.Empty())
 
 
 def _say(client: server_helpers.RecordingClient, text: str) -> None:
     """
     A client says something.
     """
-    _deliver(client, constants.M.CHAT_MESSAGE, messages.ChatText(text=text))
+    _deliver(client, identifiers.M.CHAT_MESSAGE, messages.ChatText(text=text))
 
 
 def _log(client: server_helpers.RecordingClient) -> list[str]:
@@ -56,9 +56,9 @@ def _log(client: server_helpers.RecordingClient) -> list[str]:
     Request the chat log and return its messages.
     """
     client.sent.clear()
-    _deliver(client, constants.M.CHAT_LOG)
+    _deliver(client, identifiers.M.CHAT_LOG)
     [(action, content)] = client.sent
-    assert action == constants.M.CHAT_LOG
+    assert action == identifiers.M.CHAT_LOG
     return content.messages
 
 
@@ -67,14 +67,14 @@ def test_only_subscribed_clients_get_messages(clients) -> None:
     A message is sent with the name of its author to all clients that are subscribed at that time.
     """
     alice, bob = clients
-    _deliver(bob, constants.M.CHAT_SUBSCRIBE)
+    _deliver(bob, identifiers.M.CHAT_SUBSCRIBE)
     _say(alice, 'Hello')
-    _deliver(bob, constants.M.CHAT_UNSUBSCRIBE)
+    _deliver(bob, identifiers.M.CHAT_UNSUBSCRIBE)
     _say(alice, 'Anybody here?')
 
     assert alice.sent == []
     [(action, content)] = bob.sent
-    assert action == constants.M.CHAT_MESSAGE
+    assert action == identifiers.M.CHAT_MESSAGE
     assert content.text.endswith(': Alice - Hello')
 
 
@@ -108,7 +108,7 @@ def test_long_messages_are_cut(clients) -> None:
     A long message is cut for the subscribers and in the chat log.
     """
     alice, bob = clients
-    _deliver(bob, constants.M.CHAT_SUBSCRIBE)
+    _deliver(bob, identifiers.M.CHAT_SUBSCRIBE)
     _say(alice, 'x' * 2 * server_chat.MAX_MESSAGE_LENGTH)
 
     [(_, content)] = bob.sent

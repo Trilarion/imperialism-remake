@@ -25,9 +25,8 @@ from functools import partial
 
 from PySide6 import QtCore, QtNetwork
 
-from imperialism_remake.base import constants
 from imperialism_remake.lib.net import tcp
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server.server_chat import ChatReceiver
 from imperialism_remake.server.server_game import GameReceiver
 from imperialism_remake.server.server_lobby import LobbyReceiver
@@ -66,7 +65,7 @@ class ServerManager(QtCore.QObject):
         Start the extended TCP server with a local scope.
         """
         logger.info('server starts (pid=%d)', os.getpid())
-        self.server.start(constants.NETWORK_PORT)
+        self.server.start(identifiers.NETWORK_PORT)
 
     def _new_client(self, socket: QtNetwork.QTcpSocket) -> None:
         """
@@ -95,11 +94,11 @@ class ServerManager(QtCore.QObject):
         # system messages of other clients are dropped; shutting down must work even if the client never gets a name
         client.is_local = socket.peerAddress().isLoopback()
         if client.is_local:
-            client.connect_to_channel(constants.C.SYSTEM, self._system_messages)
+            client.connect_to_channel(identifiers.C.SYSTEM, self._system_messages)
         else:
             logger.info('client %s is not local, no system channel', new_id)
 
-        client.connect_to_channel(constants.C.GENERAL, self._general_messages)
+        client.connect_to_channel(identifiers.C.GENERAL, self._general_messages)
 
         client.disconnected.connect(partial(self._client_disconnected, client))
 
@@ -120,7 +119,7 @@ class ServerManager(QtCore.QObject):
             self.server_clients.remove(client)
         self._game_receiver.remove_client(client)
 
-    def _system_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+    def _system_messages(self, client: ServerNetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
         Handles system messages of a local client to its local server, except for saving and loading games, which the
         game receiver handles. Not intended for outside use.
@@ -133,13 +132,13 @@ class ServerManager(QtCore.QObject):
         """
         logger.debug('_system_messages action: %s', action)
 
-        if action == constants.M.SYSTEM_SHUTDOWN:
+        if action == identifiers.M.SYSTEM_SHUTDOWN:
             self._shut_down()
 
-        elif action == constants.M.SYSTEM_MONITOR_UPDATE:
+        elif action == identifiers.M.SYSTEM_MONITOR_UPDATE:
 
             update = messages.MonitorUpdate(number_connected_clients=len(self.server_clients))
-            client.send(constants.C.SYSTEM, constants.M.SYSTEM_MONITOR_UPDATE, update)
+            client.send(identifiers.C.SYSTEM, identifiers.M.SYSTEM_MONITOR_UPDATE, update)
 
     def _shut_down(self) -> None:
         """
@@ -155,7 +154,7 @@ class ServerManager(QtCore.QObject):
             client.disconnect_from_host()
         self.shutdown.emit()
 
-    def _general_messages(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+    def _general_messages(self, client: ServerNetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
         Handles the name of a client. Once it has one, the client can use the game, the lobby and the chat; until then
         its messages on these channels are dropped.
@@ -167,7 +166,7 @@ class ServerManager(QtCore.QObject):
             content: Value used for content.
         """
         logger.debug('_general_messages action: %s', action)
-        if action == constants.M.GENERAL_NAME:
+        if action == identifiers.M.GENERAL_NAME:
             # a client names itself only once per session; later or invalid names are ignored
             name = content.name.strip()
             if client.name:

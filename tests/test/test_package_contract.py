@@ -36,9 +36,10 @@ ALLOWED_IMPORTS: dict[str, set[str]] = {
     'lib.gui': {'lib.common'},
     'config': {'lib.common'},
     'domain': {'lib.common'},
-    'base': {'lib'},
-    'server': {'base', 'config', 'domain', 'lib'},
-    'client': {'base', 'client.shell', 'config', 'domain', 'lib'},
+    'protocol': {'domain', 'lib.common', 'lib.net'},
+    'server': {'config', 'domain', 'lib.common', 'lib.net', 'protocol', 'server.turn_processing'},
+    'server.turn_processing': {'domain', 'lib.common'},
+    'client': {'client.shell', 'config', 'domain', 'lib', 'protocol'},
     'client.shell': {'config', 'lib'},
     'start': {'client', 'config', 'lib', 'server'},
 }
@@ -49,18 +50,8 @@ ALLOWED_QT_MODULES: dict[str, set[str]] = {
     'lib.net': {'QtCore', 'QtNetwork'},
     'config': {'QtCore'},
     'domain': set(),
+    'protocol': {'QtCore', 'QtNetwork'},
     'server': {'QtCore', 'QtNetwork'},
-}
-
-#: imports that still break the contract; remove entries when they are fixed, never add new ones
-KNOWN_VIOLATIONS: set[tuple[str, str]] = {
-    ('client.client.client', 'server.messages'),
-    ('client.client.client', 'server.server_network_client'),
-    ('client.client.client_network_connection', 'server.messages'),
-    ('client.game.turn_manager', 'server.server_network_client'),
-    ('client.lobby.game_lobby_widget', 'server.messages'),
-    ('client.lobby.single_player_scenario_preview', 'server.messages'),
-    ('client.lobby.single_player_scenario_title_selection', 'server.messages'),
 }
 
 
@@ -151,7 +142,7 @@ def test_every_module_belongs_to_the_contract() -> None:
 
 def test_packages_import_only_what_they_may() -> None:
     """
-    Ensure there are no imports against the contract, except the known ones, and that the known ones still exist.
+    Ensure there are no imports against the contract.
     """
     modules = _modules()
     violations = set()
@@ -162,10 +153,7 @@ def test_packages_import_only_what_they_may() -> None:
                     and _entry(imported, ALLOWED_IMPORTS[package]) is None):
                 violations.add((module, imported))
 
-    new = sorted(violations - KNOWN_VIOLATIONS)
-    assert not new, 'imports against the contract in docs/design/architecture.md: {}'.format(new)
-    fixed = sorted(KNOWN_VIOLATIONS - violations)
-    assert not fixed, 'remove from the known violations: {}'.format(fixed)
+    assert not violations, 'imports against the contract in docs/design/architecture.md: {}'.format(sorted(violations))
 
 
 def test_packages_use_only_their_qt_modules() -> None:

@@ -21,12 +21,11 @@ Tests the server manager: client names, which channels a client gets, the system
 import pytest
 import server_helpers
 
-from imperialism_remake.base import constants
-from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
 from imperialism_remake.client.shell import options
 from imperialism_remake.domain.enums import TerrainType
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.protocol.network_client import NetworkClient
 from imperialism_remake.server.server_manager import ServerManager
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
@@ -56,14 +55,14 @@ def _send_name(client: ServerNetworkClient, name: str) -> None:
     """
     Deliver a GENERAL_NAME message from the client to the manager.
     """
-    server_helpers.deliver(client, constants.C.GENERAL, constants.M.GENERAL_NAME, messages.ClientName(name=name))
+    server_helpers.deliver(client, identifiers.C.GENERAL, identifiers.M.GENERAL_NAME, messages.ClientName(name=name))
 
 
 def _load_game(client: ServerNetworkClient, nation: int) -> None:
     """
     The client starts the core scenario with a nation.
     """
-    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST,
+    server_helpers.deliver(client, identifiers.C.SYSTEM, identifiers.M.GAME_LOAD_REQUEST,
                            messages.GameLoadRequest(scenario='Europe1814.scenario', nation=nation))
 
 
@@ -82,7 +81,7 @@ def test_name_cannot_be_changed(manager) -> None:
     _send_name(client, 'Mallory')
 
     assert client.name == 'Bob'
-    assert len(client.channels[constants.C.LOBBY].callbacks) == 1
+    assert len(client.channels[identifiers.C.LOBBY].callbacks) == 1
 
 
 @pytest.mark.parametrize('name', ['', '   '])
@@ -92,10 +91,10 @@ def test_empty_name_is_ignored(manager, name) -> None:
     """
     client = _connect(manager, name=name)
     assert client.name == ''
-    assert constants.C.LOBBY not in client.channels
+    assert identifiers.C.LOBBY not in client.channels
     _send_name(client, 'Bob')
     assert client.name == 'Bob'
-    assert constants.C.LOBBY in client.channels
+    assert identifiers.C.LOBBY in client.channels
 
 
 def test_channels_wait_for_the_name(manager) -> None:
@@ -103,15 +102,15 @@ def test_channels_wait_for_the_name(manager) -> None:
     Before a client has a name it cannot use the chat, the lobby and the game, nor load or save.
     """
     client = _connect(manager)
-    assert set(client.channels) == {constants.C.GENERAL, constants.C.SYSTEM}
+    assert set(client.channels) == {identifiers.C.GENERAL, identifiers.C.SYSTEM}
     _load_game(client, 3)
     assert client.sent == []
 
     _send_name(client, 'Bob')
 
-    assert set(client.channels) == set(constants.C)
+    assert set(client.channels) == set(identifiers.C)
     _load_game(client, 3)
-    assert [action for action, _ in client.sent] == [constants.M.GAME_LOAD_RESPONSE]
+    assert [action for action, _ in client.sent] == [identifiers.M.GAME_LOAD_RESPONSE]
 
 
 @pytest.mark.parametrize('address, has_system_channel', [('127.0.0.1', True), ('::1', True),
@@ -121,13 +120,13 @@ def test_system_channel_only_for_local_clients(manager, address, has_system_chan
     Only a client on the same computer may shut down the server or save and load games, also after it has a name.
     """
     client = _connect(manager, address)
-    assert (constants.C.SYSTEM in client.channels) == has_system_channel
+    assert (identifiers.C.SYSTEM in client.channels) == has_system_channel
 
     _send_name(client, 'Bob')
 
     assert client.is_local == has_system_channel
-    assert (constants.C.SYSTEM in client.channels) == has_system_channel
-    assert constants.C.LOBBY in client.channels
+    assert (identifiers.C.SYSTEM in client.channels) == has_system_channel
+    assert identifiers.C.LOBBY in client.channels
 
 
 def test_monitor_counts_all_clients(manager) -> None:
@@ -137,9 +136,9 @@ def test_monitor_counts_all_clients(manager) -> None:
     client = _connect(manager, name='Bob')
     _connect(manager)
 
-    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.SYSTEM_MONITOR_UPDATE, messages.Empty())
+    server_helpers.deliver(client, identifiers.C.SYSTEM, identifiers.M.SYSTEM_MONITOR_UPDATE, messages.Empty())
 
-    assert client.sent == [(constants.M.SYSTEM_MONITOR_UPDATE, messages.MonitorUpdate(number_connected_clients=2))]
+    assert client.sent == [(identifiers.M.SYSTEM_MONITOR_UPDATE, messages.MonitorUpdate(number_connected_clients=2))]
 
 
 def test_game_load_over_the_network(qtbot, manager, monkeypatch) -> None:
@@ -151,7 +150,7 @@ def test_game_load_over_the_network(qtbot, manager, monkeypatch) -> None:
     network_client = NetworkClient(messages.TO_CLIENT)
     network_client.connect_to_host(manager.server.tcp_server.serverPort())
     received = []
-    network_client.connect_to_channel(constants.C.SYSTEM, lambda *letter: received.append(letter))
+    network_client.connect_to_channel(identifiers.C.SYSTEM, lambda *letter: received.append(letter))
 
     connection = ClientNetworkConnection(network_client)
     connection.send_client_name()
@@ -159,7 +158,7 @@ def test_game_load_over_the_network(qtbot, manager, monkeypatch) -> None:
 
     qtbot.waitUntil(lambda: len(received) == 1, timeout=10000)
     _, channel, action, content = received[0]
-    assert action == constants.M.GAME_LOAD_RESPONSE
+    assert action == identifiers.M.GAME_LOAD_RESPONSE
     base = content.scenario.to_scenario_base()
     assert len(base.provinces) == 213
     assert base.rules.terrain(TerrainType.SEA).name == 'Sea'
@@ -192,7 +191,7 @@ def test_preview_does_not_replace_the_running_game(manager) -> None:
     turn_processor = manager._game_receiver._server_turn_processor
     game = turn_processor.get_scenario()
 
-    server_helpers.deliver(_connect(manager, name='Alice'), constants.C.LOBBY, constants.M.LOBBY_SCENARIO_PREVIEW,
+    server_helpers.deliver(_connect(manager, name='Alice'), identifiers.C.LOBBY, identifiers.M.LOBBY_SCENARIO_PREVIEW,
                            messages.ScenarioPreviewRequest(scenario='Europe1814.scenario'))
 
     assert turn_processor.get_scenario() is game
@@ -225,14 +224,14 @@ def test_shutdown_processes_no_turn(manager, monkeypatch) -> None:
     clients = [_connect(manager, name=name) for name in ('Alice', 'Bob')]
     _load_game(clients[0], 3)
     manager._game_receiver._server_turn_processor.set_player(clients[1], 5)
-    server_helpers.deliver(clients[1], constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST,
+    server_helpers.deliver(clients[1], identifiers.C.GAME, identifiers.M.GAME_TURN_PROCESS_REQUEST,
                            messages.TurnPlannedContent(nation=5, workforces=[]))
     for client in clients:
         client.sent.clear()
         # the fake sockets have no connection that could end
         monkeypatch.setattr(client, 'disconnect_from_host', client.disconnected.emit)
 
-    server_helpers.deliver(clients[0], constants.C.SYSTEM, constants.M.SYSTEM_SHUTDOWN, messages.Empty())
+    server_helpers.deliver(clients[0], identifiers.C.SYSTEM, identifiers.M.SYSTEM_SHUTDOWN, messages.Empty())
 
     assert manager.server_clients == []
     assert [client.sent for client in clients] == [[], []]

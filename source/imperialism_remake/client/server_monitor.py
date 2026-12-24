@@ -22,8 +22,8 @@ from datetime import datetime
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.base import constants, network as base_network
 from imperialism_remake.client.client.client_network_connection import network_connection
+from imperialism_remake.protocol import identifiers, network_client
 
 #: Text of the status line, with the time of the last update and the number of connected clients.
 STATUS_TEXT = 'Last update: {} - {} connected clients'
@@ -70,8 +70,8 @@ class ServerMonitorWidget(QtWidgets.QWidget):
         """
         network_connection.request_monitor_update_from_system()
 
-    def update_monitor(self, client: base_network.NetworkClient, channel: constants.C,
-                       action: constants.M, content) -> None:
+    def update_monitor(self, client: network_client.NetworkClient, channel: identifiers.C,
+                       action: identifiers.M, content) -> None:
         """
         Regular updates of the server stats
 
@@ -82,7 +82,7 @@ class ServerMonitorWidget(QtWidgets.QWidget):
             content: Value used for content.
         """
         # the system channel carries other messages too
-        if action != constants.M.SYSTEM_MONITOR_UPDATE:
+        if action != identifiers.M.SYSTEM_MONITOR_UPDATE:
             return
 
         # get time and format it

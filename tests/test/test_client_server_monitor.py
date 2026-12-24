@@ -23,13 +23,12 @@ from types import SimpleNamespace
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.base import constants
-from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client import server_monitor
 from imperialism_remake.client.client.client import Client
 from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
 from imperialism_remake.client.graphics.game_dialog import GameDialog
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
+from imperialism_remake.protocol.network_client import NetworkClient
 
 
 def test_closing_monitor_keeps_game_start_receiver(qapp, monkeypatch) -> None:
@@ -56,7 +55,7 @@ def test_closing_monitor_keeps_game_start_receiver(qapp, monkeypatch) -> None:
     dialog.close()
 
     assert not monitor.timer.isActive()
-    assert network_client.channels[constants.C.SYSTEM].callbacks == [game_start_receiver]
+    assert network_client.channels[identifiers.C.SYSTEM].callbacks == [game_start_receiver]
 
 
 def test_status_line_fits_from_the_start(qtbot, monkeypatch) -> None:
@@ -70,7 +69,7 @@ def test_status_line_fits_from_the_start(qtbot, monkeypatch) -> None:
     qtbot.addWidget(monitor)
     width = monitor.status.minimumWidth()
 
-    monitor.update_monitor(None, constants.C.SYSTEM, constants.M.SYSTEM_MONITOR_UPDATE,
+    monitor.update_monitor(None, identifiers.C.SYSTEM, identifiers.M.SYSTEM_MONITOR_UPDATE,
                            messages.MonitorUpdate(number_connected_clients=12))
     monitor.cleanup(None)
 

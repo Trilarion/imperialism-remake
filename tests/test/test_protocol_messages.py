@@ -27,25 +27,24 @@ import uuid
 import pydantic
 import pytest
 
-from imperialism_remake.base import constants
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums, scenario_archive
 from imperialism_remake.domain.enums import ProspectorResourceState, WorkforceAction, WorkforceType
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.scenario import ServerScenario
 from imperialism_remake.domain.workforce import Workforce
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
 
 SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 _PACKAGE = pathlib.Path(messages.__file__).parent.parent
-_SEND = re.compile(r'\.send\(\s*[\w.]+,\s*constants\.M\.(\w+)')
+_SEND = re.compile(r'\.send\(\s*[\w.]+,\s*identifiers\.M\.(\w+)')
 
 
-def _sent_actions(package: str) -> set[constants.M]:
+def _sent_actions(package: str) -> set[identifiers.M]:
     """
     The actions named in send calls in the modules of a package.
     """
-    return {constants.M[name] for path in (_PACKAGE / package).rglob('*.py')
+    return {identifiers.M[name] for path in (_PACKAGE / package).rglob('*.py')
             for name in _SEND.findall(path.read_text(encoding='utf-8'))}
 
 

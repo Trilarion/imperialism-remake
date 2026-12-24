@@ -15,7 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Examples for base.network and server.network using chat
+Examples for the network client and the server using chat
 """
 
 import os
@@ -30,32 +30,32 @@ def clients_connect() -> None:
     """
     Clients try to connect.
     """
-    client_a.connect_to_host(constants.NETWORK_PORT)
-    client_b.connect_to_host(constants.NETWORK_PORT)
+    client_a.connect_to_host(identifiers.NETWORK_PORT)
+    client_b.connect_to_host(identifiers.NETWORK_PORT)
 
 
 def clients_send_names() -> None:
     """
     Clients send their names.
     """
-    client_a.send(constants.C.GENERAL, constants.M.GENERAL_NAME, messages.ClientName(name='Alice'))
-    client_b.send(constants.C.GENERAL, constants.M.GENERAL_NAME, messages.ClientName(name='Bob'))
+    client_a.send(identifiers.C.GENERAL, identifiers.M.GENERAL_NAME, messages.ClientName(name='Alice'))
+    client_b.send(identifiers.C.GENERAL, identifiers.M.GENERAL_NAME, messages.ClientName(name='Bob'))
 
 
 def client_a_subscribes() -> None:
     """
     Client A subscribes to chat messages.
     """
-    client_a.connect_to_channel(constants.C.CHAT, receives_chat)
-    client_a.send(constants.C.CHAT, constants.M.CHAT_SUBSCRIBE)
+    client_a.connect_to_channel(identifiers.C.CHAT, receives_chat)
+    client_a.send(identifiers.C.CHAT, identifiers.M.CHAT_SUBSCRIBE)
 
 
 def client_b_subscribes() -> None:
     """
     Client B subscribes to chat messages.
     """
-    client_b.connect_to_channel(constants.C.CHAT, receives_chat)
-    client_b.send(constants.C.CHAT, constants.M.CHAT_SUBSCRIBE)
+    client_b.connect_to_channel(identifiers.C.CHAT, receives_chat)
+    client_b.send(identifiers.C.CHAT, identifiers.M.CHAT_SUBSCRIBE)
 
 
 def receives_chat(client, channel, action, message) -> None:
@@ -68,7 +68,7 @@ def receives_chat(client, channel, action, message) -> None:
         action: Value used for action.
         message: Value used for message.
     """
-    if action == constants.M.CHAT_MESSAGE:
+    if action == identifiers.M.CHAT_MESSAGE:
         print('client {} received chat {}'.format(client, message.text))
 
 
@@ -76,14 +76,14 @@ def client_a_chats() -> None:
     """
     Client A chats.
     """
-    client_a.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, messages.ChatText(text="I'm fine Bob, and you?"))
+    client_a.send(identifiers.C.CHAT, identifiers.M.CHAT_MESSAGE, messages.ChatText(text="I'm fine Bob, and you?"))
 
 
 def client_b_chats() -> None:
     """
     Client B chats.
     """
-    client_b.send(constants.C.CHAT, constants.M.CHAT_MESSAGE, messages.ChatText(text='Hi Alice, how are you?'))
+    client_b.send(identifiers.C.CHAT, identifiers.M.CHAT_MESSAGE, messages.ChatText(text='Hi Alice, how are you?'))
 
 
 if __name__ == '__main__':
@@ -94,14 +94,13 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.base import constants, network as base_network
-    from imperialism_remake.server import messages
+    from imperialism_remake.protocol import identifiers, messages, network_client
 
     app = QtCore.QCoreApplication([])
 
     server_manager = imperialism_remake.server.server_manager.ServerManager()
-    client_a = base_network.NetworkClient(messages.TO_CLIENT)
-    client_b = base_network.NetworkClient(messages.TO_CLIENT)
+    client_a = network_client.NetworkClient(messages.TO_CLIENT)
+    client_b = network_client.NetworkClient(messages.TO_CLIENT)
 
     # actions
     QtCore.QTimer.singleShot(0, server_manager.start)

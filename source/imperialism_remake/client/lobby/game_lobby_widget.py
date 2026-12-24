@@ -22,7 +22,6 @@ import logging
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.client.lobby.server_lobby import ServerLobby
 from imperialism_remake.client.lobby.single_player_scenario_preview import SinglePlayerScenarioPreview
@@ -30,7 +29,7 @@ from imperialism_remake.client.lobby.single_player_scenario_title_selection impo
 from imperialism_remake.client.shell import icons
 from imperialism_remake.config import paths
 from imperialism_remake.lib.gui import widgets
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -178,7 +177,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
             request: The scenario or saved game.
         """
         self._show_loading()
-        self._awaited_actions = (constants.M.LOBBY_SCENARIO_PREVIEW, constants.M.LOBBY_SCENARIO_PREVIEW_REFUSED)
+        self._awaited_actions = (identifiers.M.LOBBY_SCENARIO_PREVIEW, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED)
         self._preview_request = request
         network_connection.request_scenario_preview_from_lobby(request)
 
@@ -197,7 +196,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
         network_connection.disconnect_from_lobby(self._receive_lobby_messages)
         return True
 
-    def _receive_lobby_messages(self, client, channel: constants.C, action: constants.M, content) -> None:
+    def _receive_lobby_messages(self, client, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
         Show the page the lobby waits for. Other messages on the lobby channel are ignored, they are meant for
         the server lobby or belong to a page that was left already.
@@ -210,7 +209,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
         """
         if action not in self._awaited_actions:
             return
-        if action == constants.M.LOBBY_SCENARIO_CORE_LIST:
+        if action == identifiers.M.LOBBY_SCENARIO_CORE_LIST:
             self._show_title_selection(content)
             return
 
@@ -218,7 +217,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
         request = self._preview_request
         if (content.scenario, content.file_name) != (request.scenario, request.file_name):
             return
-        if action == constants.M.LOBBY_SCENARIO_PREVIEW:
+        if action == identifiers.M.LOBBY_SCENARIO_PREVIEW:
             self._show_preview(content)
         else:
             self._show_preview_refused(request)
@@ -228,7 +227,7 @@ class GameLobbyWidget(QtWidgets.QWidget):
         Request the scenarios the server offers.
         """
         self._show_loading()
-        self._awaited_actions = (constants.M.LOBBY_SCENARIO_CORE_LIST,)
+        self._awaited_actions = (identifiers.M.LOBBY_SCENARIO_CORE_LIST,)
         network_connection.request_scenario_list_from_lobby()
 
     def _choose_saved_game(self) -> None:

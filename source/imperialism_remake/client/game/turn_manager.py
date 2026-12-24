@@ -22,10 +22,10 @@ import logging
 
 from PySide6 import QtCore
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.domain.orders import TurnPlanned, TurnResult
-from imperialism_remake.server.server_network_client import ServerNetworkClient
+from imperialism_remake.protocol import identifiers
+from imperialism_remake.protocol.network_client import NetworkClient
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -108,7 +108,7 @@ class TurnManager(QtCore.QObject):
 
         network_connection.request_turn_process_for_game(turn_planned)
 
-    def _game_message_received(self, client: ServerNetworkClient, channel: constants.C, action: constants.M, content) -> None:
+    def _game_message_received(self, client: NetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
         Perform the game message received operation.
 
@@ -119,7 +119,7 @@ class TurnManager(QtCore.QObject):
             content: Value used for content.
         """
         logger.debug("_game_message_received message action:%s, content:%s", action, content)
-        if action == constants.M.GAME_TURN_PROCESS_RESPONSE:
+        if action == identifiers.M.GAME_TURN_PROCESS_RESPONSE:
             self._process_turn_result(content)
 
     def destroy(self) -> None:

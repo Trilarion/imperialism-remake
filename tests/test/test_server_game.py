@@ -21,11 +21,10 @@ Tests the game messages on the server: loading, saving and turns.
 import pytest
 import server_helpers
 
-from imperialism_remake.base import constants
 from imperialism_remake.domain import scenario_archive
 from imperialism_remake.domain.enums import WorkforceAction, WorkforceType
 from imperialism_remake.domain.workforce import Workforce
-from imperialism_remake.server import messages
+from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server.server_game import GameReceiver
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
@@ -53,10 +52,10 @@ def test_game_load_of_core_scenario(client) -> None:
     Starting a core scenario answers with the scenario for the chosen nation.
     """
     request = messages.GameLoadRequest(scenario='Europe1814.scenario', nation=3)
-    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST, request)
+    server_helpers.deliver(client, identifiers.C.SYSTEM, identifiers.M.GAME_LOAD_REQUEST, request)
 
     [(action, response)] = client.sent
-    assert action == constants.M.GAME_LOAD_RESPONSE
+    assert action == identifiers.M.GAME_LOAD_RESPONSE
     assert response.nation == 3
     assert response.scenario.archive.properties.title == 'Europe 1814'
 
@@ -66,7 +65,7 @@ def _load_game(client: ServerNetworkClient, nation: int = 3) -> None:
     The client starts the core scenario with a nation.
     """
     request = messages.GameLoadRequest(scenario='Europe1814.scenario', nation=nation)
-    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST, request)
+    server_helpers.deliver(client, identifiers.C.SYSTEM, identifiers.M.GAME_LOAD_REQUEST, request)
 
 
 def _workforces(receiver, nation: int) -> dict:
@@ -101,18 +100,18 @@ def test_turn_orders_apply_to_the_assigned_nation(receiver, client) -> None:
     _load_game(client, 3)
     worker = next(iter(_workforces(receiver, 3).values()))
 
-    server_helpers.deliver(client, constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST, _turn_request(5, worker))
+    server_helpers.deliver(client, identifiers.C.GAME, identifiers.M.GAME_TURN_PROCESS_REQUEST, _turn_request(5, worker))
 
     assert len(_workforces(receiver, 3)) == 5
     assert len(_workforces(receiver, 5)) == 6
-    assert client.sent[-1][0] == constants.M.GAME_TURN_PROCESS_RESPONSE
+    assert client.sent[-1][0] == identifiers.M.GAME_TURN_PROCESS_RESPONSE
 
 
 def test_turn_request_without_game_is_ignored(client) -> None:
     """
     A client that does not play a nation cannot give orders.
     """
-    server_helpers.deliver(client, constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST, _turn_request(3))
+    server_helpers.deliver(client, identifiers.C.GAME, identifiers.M.GAME_TURN_PROCESS_REQUEST, _turn_request(3))
 
     assert client.sent == []
 
@@ -122,10 +121,10 @@ def test_saved_game_started_by_file_name(receiver, client) -> None:
     Continuing a saved game by file name starts it for the chosen nation.
     """
     request = messages.GameLoadRequest(file_name=server_helpers.SAVED_GAME, nation=2)
-    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST, request)
+    server_helpers.deliver(client, identifiers.C.SYSTEM, identifiers.M.GAME_LOAD_REQUEST, request)
 
     [(action, response)] = client.sent
-    assert action == constants.M.GAME_LOAD_RESPONSE
+    assert action == identifiers.M.GAME_LOAD_RESPONSE
     assert response.nation == 2
     assert receiver._server_turn_processor.get_nation(client) == 2
 
@@ -149,11 +148,11 @@ def _assert_load_refused(receiver, client, **request) -> None:
     game = receiver._server_turn_processor.get_scenario()
     client.sent.clear()
 
-    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST,
+    server_helpers.deliver(client, identifiers.C.SYSTEM, identifiers.M.GAME_LOAD_REQUEST,
                            messages.GameLoadRequest(**request))
 
     refused = messages.GameLoadRefused(scenario=request.get('scenario'), file_name=request.get('file_name'))
-    assert client.sent == [(constants.M.GAME_LOAD_REFUSED, refused)]
+    assert client.sent == [(identifiers.M.GAME_LOAD_REFUSED, refused)]
     assert receiver._server_turn_processor.get_scenario() is game
     assert receiver._server_turn_processor.get_nation(client) == 3
     assert receiver._server_turn_processor.get_nation(other) == 5
@@ -192,7 +191,7 @@ def _save(client, file_name: str) -> None:
     The client asks to save the running game.
     """
     client.sent.clear()
-    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_SAVE_REQUEST,
+    server_helpers.deliver(client, identifiers.C.SYSTEM, identifiers.M.GAME_SAVE_REQUEST,
                            messages.GameSaveRequest(file_name=file_name))
 
 
@@ -204,7 +203,7 @@ def test_game_save_is_confirmed(client, tmp_path) -> None:
     _load_game(client, 3)
     _save(client, file_name)
 
-    assert client.sent == [(constants.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name=file_name))]
+    assert client.sent == [(identifiers.M.GAME_SAVE_RESPONSE, messages.GameSaveResponse(file_name=file_name))]
     assert scenario_archive.ScenarioArchive.read(file_name).properties.player_nation == 3
 
 
@@ -215,7 +214,7 @@ def test_failed_game_save_is_refused(client, tmp_path) -> None:
     _load_game(client, 3)
     for file_name in [str(tmp_path / 'missing' / 'saved.scenario'), str(tmp_path)]:
         _save(client, file_name)
-        assert client.sent == [(constants.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name=file_name))]
+        assert client.sent == [(identifiers.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name=file_name))]
 
 
 def test_game_save_without_game_is_refused(client, tmp_path) -> None:
@@ -225,7 +224,7 @@ def test_game_save_without_game_is_refused(client, tmp_path) -> None:
     file_name = tmp_path / 'saved.scenario'
     _save(client, str(file_name))
 
-    assert client.sent == [(constants.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name=str(file_name)))]
+    assert client.sent == [(identifiers.M.GAME_SAVE_REFUSED, messages.GameSaveRefused(file_name=str(file_name)))]
     assert not file_name.exists()
 
 
@@ -249,15 +248,15 @@ def test_saved_game_gets_no_new_workers(receiver, client, tmp_path) -> None:
     Loading a saved game keeps its workers, a nation that disbanded all of them does not get new ones.
     """
     _load_game(client, 3)
-    server_helpers.deliver(client, constants.C.GAME, constants.M.GAME_TURN_PROCESS_REQUEST,
+    server_helpers.deliver(client, identifiers.C.GAME, identifiers.M.GAME_TURN_PROCESS_REQUEST,
                            _turn_request(3, *_workforces(receiver, 3).values()))
     others = set(_workforces(receiver, 5))
     file_name = str(tmp_path / 'saved.scenario')
     _save(client, file_name)
 
-    server_helpers.deliver(client, constants.C.SYSTEM, constants.M.GAME_LOAD_REQUEST,
+    server_helpers.deliver(client, identifiers.C.SYSTEM, identifiers.M.GAME_LOAD_REQUEST,
                            messages.GameLoadRequest(file_name=file_name))
 
-    assert client.sent[-1][0] == constants.M.GAME_LOAD_RESPONSE
+    assert client.sent[-1][0] == identifiers.M.GAME_LOAD_RESPONSE
     assert _workforces(receiver, 3) == {}
     assert set(_workforces(receiver, 5)) == others
