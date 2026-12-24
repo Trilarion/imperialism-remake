@@ -407,7 +407,7 @@ class MainMap(QtWidgets.QGraphicsView):
         river_pen.setWidth(5)
         for river in self.generic_scenario.scenario.get_rivers():
             path = QtGui.QPainterPath()
-            for index, tile in enumerate(river['tiles']):
+            for index, tile in enumerate(river.tiles):
                 sx, sy = scene_position(tile[0], tile[1])
                 x = (sx + 0.5) * display.TILE_SIZE
                 y = (sy + 0.5) * display.TILE_SIZE

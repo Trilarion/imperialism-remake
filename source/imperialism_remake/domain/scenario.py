@@ -34,6 +34,7 @@ from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario_data import (
     Nation,
     Province,
+    River,
     ScenarioData,
     ScenarioProperties,
     default_nation_name,
@@ -170,10 +171,9 @@ class Scenario:
         """
         logger.debug('add_river name:%s, tiles:%s', name, tiles)
 
-        river = {'name': name, 'tiles': tiles}
-        self.properties.rivers.append(river)
+        self.properties.rivers.append(River(name, tiles))
 
-    def get_rivers(self) -> list[dict[str, str | list[list[int]]]]:
+    def get_rivers(self) -> list[River]:
         """
         Return rivers.
 

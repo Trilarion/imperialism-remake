@@ -26,7 +26,7 @@ import pytest
 
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.nation_asset import NationAsset
-from imperialism_remake.domain.scenario_data import Province, ScenarioProperties
+from imperialism_remake.domain.scenario_data import Province, River, ScenarioProperties
 
 TOOL = pathlib.Path(__file__).resolve().parents[2] / 'tools' / 'convert_pickled_scenarios.py'
 
@@ -77,9 +77,10 @@ def test_properties_are_converted(converter) -> None:
     """
     keys = converter.ScenarioProperty
 
-    properties = converter._convert_properties({keys.TITLE: 'Old', keys.RULES: 'standard.rules'})
+    properties = converter._convert_properties({keys.TITLE: 'Old', keys.RULES: 'standard.rules',
+                                                  keys.RIVERS: [{'name': 'Rhine', 'tiles': [[1, 2]]}]})
 
-    assert properties == ScenarioProperties(title='Old', rules_file='standard.rules')
+    assert properties == ScenarioProperties(title='Old', rules_file='standard.rules', rivers=[River('Rhine', [[1, 2]])])
 
 
 def test_province_is_converted(converter) -> None:

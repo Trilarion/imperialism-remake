@@ -219,13 +219,13 @@ def test_river_is_started_extended_and_removed(screen) -> None:
     _menu(screen, 2, 1)['Start river from Sea (random tail)'].trigger()
     _menu(screen, 1, 1)['Add river'].trigger()
     river, = scenario.get_rivers()
-    assert river['tiles'][:2] == [[1, 1], [2, 1]]
+    assert river.tiles[:2] == [[1, 1], [2, 1]]
     assert not [text for text in _menu(screen, 2, 1) if 'river' in text]
     assert screen.main_map._rivers
 
     _menu(screen, 1, 1)['Remove river'].trigger()
     _menu(screen, 2, 1)['Remove river'].trigger()
-    assert river['tiles'] == []
+    assert river.tiles == []
 
 
 def _road_entries(screen, column: int, row: int) -> set:

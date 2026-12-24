@@ -23,6 +23,7 @@ import random
 
 from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
 from imperialism_remake.domain.scenario import Scenario
+from imperialism_remake.domain.scenario_data import River
 
 #: the terrain on which each resource is found, fish is only found at sea (see set_fish)
 TERRAIN_OF_RESOURCE: dict[TerrainResourceType, TerrainType] = {
@@ -112,7 +113,7 @@ def set_fish(scenario: Scenario, column: int, row: int, fish: bool) -> None:
     scenario.set_terrain_resource_at(column, row, TerrainResourceType.FISH.value if fish else 0)
 
 
-def river_starting_at(scenario: Scenario, column: int, row: int) -> dict | None:
+def river_starting_at(scenario: Scenario, column: int, row: int) -> River | None:
     """
     Return the river that starts on a tile. Only there it can be shortened.
 
@@ -124,10 +125,10 @@ def river_starting_at(scenario: Scenario, column: int, row: int) -> dict | None:
     Returns:
         The river (see Scenario.get_rivers), None if there is none.
     """
-    return next((river for river in scenario.get_rivers() if river['tiles'][:1] == [[column, row]]), None)
+    return next((river for river in scenario.get_rivers() if river.tiles[:1] == [[column, row]]), None)
 
 
-def river_to_extend(scenario: Scenario, column: int, row: int) -> dict | None:
+def river_to_extend(scenario: Scenario, column: int, row: int) -> River | None:
     """
     Return the river that can be extended to a tile: it starts on a neighbor and no river is on the tile.
 
@@ -142,7 +143,7 @@ def river_to_extend(scenario: Scenario, column: int, row: int) -> dict | None:
     if _is_on_river(scenario, column, row):
         return None
     neighbors = scenario.neighbored_tiles(column, row)
-    return next((river for river in scenario.get_rivers() if river['tiles'] and river['tiles'][0] in neighbors), None)
+    return next((river for river in scenario.get_rivers() if river.tiles and river.tiles[0] in neighbors), None)
 
 
 def can_start_river(scenario: Scenario, column: int, row: int) -> bool:
@@ -172,7 +173,7 @@ def start_river(scenario: Scenario, column: int, row: int) -> None:
     scenario.add_river('Unknown', [[column, row], random.choice(_neighbored_sea_tiles(scenario, column, row))])
 
 
-def extend_river(river: dict, column: int, row: int) -> None:
+def extend_river(river: River, column: int, row: int) -> None:
     """
     Let a river start on another tile.
 
@@ -181,20 +182,20 @@ def extend_river(river: dict, column: int, row: int) -> None:
         column: Column of the new first tile.
         row: Row of the new first tile.
     """
-    river['tiles'].insert(0, [column, row])
+    river.tiles.insert(0, [column, row])
 
 
-def shorten_river(river: dict) -> None:
+def shorten_river(river: River) -> None:
     """
     Remove the first tile of a river. A river needs two tiles, so nothing remains of a river with only two.
 
     Args:
         river: The river.
     """
-    if len(river['tiles']) > 2:
-        del river['tiles'][0]
+    if len(river.tiles) > 2:
+        del river.tiles[0]
     else:
-        river['tiles'].clear()
+        river.tiles.clear()
 
 
 def can_connect_road(scenario: Scenario, column: int, row: int) -> bool:
@@ -226,7 +227,7 @@ def _is_on_river(scenario: Scenario, column: int, row: int) -> bool:
     Returns:
         Whether there is one.
     """
-    return any([column, row] in river['tiles'] for river in scenario.get_rivers())
+    return any([column, row] in river.tiles for river in scenario.get_rivers())
 
 
 def _neighbored_sea_tiles(scenario: Scenario, column: int, row: int) -> list[list[int]]:

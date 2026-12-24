@@ -116,7 +116,7 @@ def test_river_grows_and_shrinks_at_its_first_tile(scenario) -> None:
 
     editing.start_river(scenario, 2, 1)
     river, = scenario.get_rivers()
-    first, mouth = river['tiles']
+    first, mouth = river.tiles
     assert first == [2, 1]
     assert mouth in scenario.neighbored_tiles(2, 1)
     assert not scenario.is_land_at(*mouth)
@@ -125,14 +125,14 @@ def test_river_grows_and_shrinks_at_its_first_tile(scenario) -> None:
     assert editing.river_to_extend(scenario, 1, 1) is river
     assert editing.river_to_extend(scenario, 2, 1) is None
     editing.extend_river(river, 1, 1)
-    assert river['tiles'] == [[1, 1], [2, 1], mouth]
+    assert river.tiles == [[1, 1], [2, 1], mouth]
     assert editing.river_starting_at(scenario, 1, 1) is river
     assert editing.river_starting_at(scenario, 2, 1) is None
 
     editing.shorten_river(river)
-    assert river['tiles'] == [[2, 1], mouth]
+    assert river.tiles == [[2, 1], mouth]
     editing.shorten_river(river)
-    assert river['tiles'] == []
+    assert river.tiles == []
     assert editing.can_start_river(scenario, 2, 1)
 
 

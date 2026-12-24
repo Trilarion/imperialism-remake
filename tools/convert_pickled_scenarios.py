@@ -169,7 +169,8 @@ def _convert_properties(legacy: dict) -> scenario_data.ScenarioProperties:
         The properties.
     """
     attributes = _attributes(legacy, ScenarioProperty)
-    return scenario_data.ScenarioProperties(rules_file=attributes.pop('rules', None), **attributes)
+    rivers = [scenario_data.River(**river) for river in attributes.pop('rivers', [])]
+    return scenario_data.ScenarioProperties(rivers=rivers, rules_file=attributes.pop('rules', None), **attributes)
 
 
 def _convert_province(province_id: int, legacy: dict) -> scenario_data.Province:

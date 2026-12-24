@@ -33,6 +33,17 @@ DEFAULT_GAME_YEAR_RANGE = (1814, 1914)
 
 
 @dataclasses.dataclass(slots=True)
+class River:
+    """
+    A river.
+    """
+
+    name: str
+    #: the tiles [column, row] in the order in which the river flows through them, none if it was removed
+    tiles: list[list[int]]
+
+
+@dataclasses.dataclass(slots=True)
 class ScenarioProperties:
     """
     The general properties of a scenario.
@@ -43,8 +54,7 @@ class ScenarioProperties:
     #: size of the map, 0 before it is created
     map_columns: int = 0
     map_rows: int = 0
-    #: name and tiles of the rivers
-    rivers: list[dict[str, str | list[list[int]]]] = dataclasses.field(default_factory=list)
+    rivers: list[River] = dataclasses.field(default_factory=list)
     #: file name of the ruleset, ScenarioData.rules are the rules themselves
     rules_file: str | None = None
     #: first and last year of a game

@@ -32,7 +32,7 @@ from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
 from imperialism_remake.domain.enums import StructureType
 from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_data import ScenarioData
+from imperialism_remake.domain.scenario_data import River, ScenarioData
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.common.staggered_grid import scene_position
@@ -148,7 +148,7 @@ def test_structure_graphics_keep_their_aspect_ratio(qapp) -> None:
 
 
 def test_river_through_its_first_tile_again_stays_connected(qapp) -> None:
-    rivers = [{'name': 'loop', 'tiles': [[1, 1], [2, 1], [1, 1], [1, 2]]}]
+    rivers = [River('loop', [[1, 1], [2, 1], [1, 1], [1, 2]])]
     main_map = _main_map(rivers=rivers)
 
     main_map._draw_rivers()

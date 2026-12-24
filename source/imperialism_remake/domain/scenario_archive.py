@@ -107,7 +107,8 @@ class PropertiesRecord(_Record):
         """
         game_year_range = tuple(properties.game_year_range)
         return cls(title=properties.title, description=properties.description or None,
-                   map_columns=properties.map_columns, map_rows=properties.map_rows, rivers=properties.rivers,
+                   map_columns=properties.map_columns, map_rows=properties.map_rows,
+                   rivers=[RiverRecord(name=river.name, tiles=river.tiles) for river in properties.rivers],
                    rules=properties.rules_file,
                    game_year_range=None if game_year_range == scenario_data.DEFAULT_GAME_YEAR_RANGE else game_year_range,
                    player_nation=properties.player_nation,
@@ -123,7 +124,7 @@ class PropertiesRecord(_Record):
         return scenario_data.ScenarioProperties(
             title=self.title, description=self.description or '', map_columns=self.map_columns or 0,
             map_rows=self.map_rows or 0,
-            rivers=[{'name': river.name, 'tiles': [list(tile) for tile in river.tiles]} for river in self.rivers or []],
+            rivers=[scenario_data.River(river.name, [list(tile) for tile in river.tiles]) for river in self.rivers or []],
             rules_file=self.rules,
             game_year_range=self.game_year_range or scenario_data.DEFAULT_GAME_YEAR_RANGE,
             player_nation=self.player_nation, starting_workforces_placed=bool(self.starting_workforces_placed))
