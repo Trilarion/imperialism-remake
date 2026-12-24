@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtCore
 
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import animations, graphics_items
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -49,8 +49,8 @@ class MapItem(QtCore.QObject):
         self.description = description
 
         # create clickable pixmap item and create fade animation
-        self.item = qt.ClickablePixmapItem(pixmap)
-        self.fade = qt.FadeAnimation(self.item)
+        self.item = graphics_items.ClickablePixmapItem(pixmap)
+        self.fade = animations.FadeAnimation(self.item)
         self.fade.set_duration(300)
 
         # wire to fade in/out

@@ -23,8 +23,8 @@ import logging
 from PySide6 import QtWidgets
 
 from imperialism_remake.base import constants
-from imperialism_remake.lib import qt
 from imperialism_remake.lib.common import sequences
+from imperialism_remake.lib.gui import layouts
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -65,7 +65,7 @@ class SetNationWidget(QtWidgets.QWidget):
         self.nation_combobox.setPlaceholderText('None')
         # only emitted for user input, opening the dialog does not change the tile
         self.nation_combobox.activated.connect(self.nation_chosen)
-        widget_layout.addWidget(qt.wrap_in_groupbox(qt.wrap_in_boxlayout((label, self.nation_combobox)), 'Nations'))
+        widget_layout.addWidget(layouts.wrap_in_groupbox(layouts.wrap_in_boxlayout((label, self.nation_combobox)), 'Nations'))
 
         # nation info panel
         layout = QtWidgets.QVBoxLayout()
@@ -73,16 +73,16 @@ class SetNationWidget(QtWidgets.QWidget):
         # color
         self.color_picker = QtWidgets.QPushButton()
         self.color_picker.setFixedSize(24, 24)
-        layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Color'), self.color_picker)))
+        layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Color'), self.color_picker)))
 
         # all provinces
         self.provinces_combobox = QtWidgets.QComboBox()
         self.provinces_combobox.setFixedWidth(300)
         self.provinces_combobox.activated.connect(self.province_chosen)
         self.number_provinces_label = QtWidgets.QLabel()
-        layout.addLayout(qt.wrap_in_boxlayout((self.number_provinces_label, self.provinces_combobox)))
+        layout.addLayout(layouts.wrap_in_boxlayout((self.number_provinces_label, self.provinces_combobox)))
 
-        widget_layout.addWidget(qt.wrap_in_groupbox(layout, 'Info'))
+        widget_layout.addWidget(layouts.wrap_in_groupbox(layout, 'Info'))
 
         # vertical stretch
         widget_layout.addStretch()

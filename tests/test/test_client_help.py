@@ -29,7 +29,7 @@ from imperialism_remake.client.client.client import Client
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
 from imperialism_remake.client.graphics.game_dialog import GameDialog
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import widgets
 from imperialism_remake.server.server_scenario import ServerScenario
 
 
@@ -63,11 +63,11 @@ def test_local_url_with_section() -> None:
     """
     A section becomes the fragment of the URL and is not escaped into the path.
     """
-    url = qt.local_url(constants.DOCUMENTATION_TUTORIAL_FILE, 'using-the-editor')
+    url = widgets.local_url(constants.DOCUMENTATION_TUTORIAL_FILE, 'using-the-editor')
     assert url.isLocalFile()
     assert url.fragment() == 'using-the-editor'
     assert url.toLocalFile().endswith('tutorial.html')
-    assert not qt.local_url(constants.DOCUMENTATION_TUTORIAL_FILE).hasFragment()
+    assert not widgets.local_url(constants.DOCUMENTATION_TUTORIAL_FILE).hasFragment()
 
 
 def test_show_help_browser_opens_section(monkeypatch) -> None:

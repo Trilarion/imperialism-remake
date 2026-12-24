@@ -26,7 +26,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from imperialism_remake.base import constants
 from imperialism_remake.client.utils import scene_utils
 from imperialism_remake.client.utils.scene_utils import outline_path, scene_position, tile_edge
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import graphics_items
 from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -263,10 +263,10 @@ class MainMap(QtWidgets.QGraphicsView):
             if row % 2 == 0:
                 item = self.scene.addRect(columns * constants.TILE_SIZE, row * constants.TILE_SIZE,
                                           constants.TILE_SIZE / 2,
-                                          constants.TILE_SIZE, pen=qt.TRANSPARENT_PEN)
+                                          constants.TILE_SIZE, pen=graphics_items.TRANSPARENT_PEN)
             else:
                 item = self.scene.addRect(0, row * constants.TILE_SIZE, constants.TILE_SIZE / 2, constants.TILE_SIZE,
-                                          pen=qt.TRANSPARENT_PEN)
+                                          pen=graphics_items.TRANSPARENT_PEN)
             item.setBrush(brush)
             item.setZValue(1)
 
@@ -318,7 +318,7 @@ class MainMap(QtWidgets.QGraphicsView):
                                                                                 constants.ProvinceProperty.NAME)
                 item = self.scene.addSimpleText(province_name)
                 self._towns.append(item)
-                item.setPen(qt.TRANSPARENT_PEN)
+                item.setPen(graphics_items.TRANSPARENT_PEN)
                 item.setBrush(QtGui.QBrush(QtCore.Qt.GlobalColor.darkRed))
                 x = (sx + 0.5) * constants.TILE_SIZE - item.boundingRect().width() / 2
                 y = (sy + 1) * constants.TILE_SIZE - item.boundingRect().height()
@@ -332,7 +332,7 @@ class MainMap(QtWidgets.QGraphicsView):
                                            item.boundingRect().height() + 2 * by)
                 path = QtGui.QPainterPath()
                 path.addRoundedRect(background, 50, 50)
-                item = self.scene.addPath(path, pen=qt.TRANSPARENT_PEN,
+                item = self.scene.addPath(path, pen=graphics_items.TRANSPARENT_PEN,
                                           brush=QtGui.QBrush(QtGui.QColor(128, 128, 255, 64)))
                 self._towns.append(item)
                 item.setZValue(5)

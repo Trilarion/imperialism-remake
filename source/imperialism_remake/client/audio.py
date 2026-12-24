@@ -25,8 +25,8 @@ from PySide6 import QtCore, QtMultimedia
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.config.configuration import SoundtrackConfiguration
-from imperialism_remake.lib import qt
 from imperialism_remake.lib.common import json_files
+from imperialism_remake.lib.gui import widgets
 
 
 class SoundtrackPlaylist(QtCore.QObject):
@@ -127,7 +127,7 @@ def load_soundtrack_playlist() -> None:
 
     for entry in data.tracks:
         file = constants.extend(constants.SOUNDTRACK_FOLDER, entry.filename)
-        soundtrack_playlist.add_track(qt.local_url(file))
+        soundtrack_playlist.add_track(widgets.local_url(file))
 
 
 def setup_soundtrack_player() -> None:

@@ -25,8 +25,8 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import tools
 from imperialism_remake.client.graphics.minimap_nation_item import MiniMapNationItem
-from imperialism_remake.lib import qt
 from imperialism_remake.lib.common import sequences
+from imperialism_remake.lib.gui import graphics_items, graphics_views, layouts, widgets
 from imperialism_remake.server import messages
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -73,14 +73,14 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
                                                                  None, self.nations_list)
         self.nations_list.setFixedWidth(self.nations_list.sizeHintForColumn(0) +
                                         2 * self.nations_list.frameWidth() + scroll_bar_width + 10)
-        layout.addWidget(qt.wrap_in_groupbox(self.nations_list, 'Nations'), 0, 0)
+        layout.addWidget(layouts.wrap_in_groupbox(self.nations_list, 'Nations'), 0, 0)
 
         # map view (no scroll bars)
         self.map_scene = QtWidgets.QGraphicsScene()
-        self.map_view = qt.FitSceneInViewGraphicsView(self.map_scene)
+        self.map_view = graphics_views.FitSceneInViewGraphicsView(self.map_scene)
         self.map_view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.map_view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        layout.addWidget(qt.wrap_in_groupbox(self.map_view, 'Map'), 0, 1)
+        layout.addWidget(layouts.wrap_in_groupbox(self.map_view, 'Map'), 0, 1)
 
         # scenario description
         self.description = QtWidgets.QPlainTextEdit()
@@ -90,7 +90,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         self.description.setPlainText(preview.description)
         height = self.description.fontMetrics().lineSpacing() * 4  # 4 lines high
         self.description.setFixedHeight(height)
-        layout.addWidget(qt.wrap_in_groupbox(self.description, 'Description'), 1, 0, 1, 2)  # goes over two columns
+        layout.addWidget(layouts.wrap_in_groupbox(self.description, 'Description'), 1, 0, 1, 2)  # goes over two columns
 
         # nation description
         self.nation_info = QtWidgets.QPlainTextEdit()
@@ -99,7 +99,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         self.nation_info.setReadOnly(True)
         height = self.nation_info.fontMetrics().lineSpacing() * 6  # 6 lines high
         self.nation_info.setFixedHeight(height)
-        layout.addWidget(qt.wrap_in_groupbox(self.nation_info, 'Nation Info'), 2, 0, 1, 2)
+        layout.addWidget(layouts.wrap_in_groupbox(self.nation_info, 'Nation Info'), 2, 0, 1, 2)
 
         # stretching of the elements
         layout.setRowStretch(0, 1)  # nation list and map get all the available height
@@ -107,7 +107,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
 
         # add the start button
         toolbar = QtWidgets.QToolBar()
-        toolbar.addAction(qt.create_action(tools.load_ui_icon('icon.confirm.svg'), 'Start selected scenario', toolbar,
+        toolbar.addAction(widgets.create_action(tools.load_ui_icon('icon.confirm.svg'), 'Start selected scenario', toolbar,
                                            trigger_connection=self.start_scenario_clicked))
         layout.addWidget(toolbar, 3, 0, 1, 2, alignment=QtCore.Qt.AlignmentFlag.AlignRight)
 
@@ -119,7 +119,7 @@ class SinglePlayerScenarioPreview(QtWidgets.QWidget):
         # fill the ground layer with a neutral color
         item = self.map_scene.addRect(0, 0, columns, rows)
         item.setBrush(QtCore.Qt.GlobalColor.lightGray)
-        item.setPen(qt.TRANSPARENT_PEN)
+        item.setPen(graphics_items.TRANSPARENT_PEN)
         item.setZValue(0)
 
         # collect the tiles of all nations in a single pass over the map (-1 means no nation)

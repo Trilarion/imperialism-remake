@@ -25,7 +25,7 @@ from PySide6 import QtCore, QtGui, QtNetwork, QtWidgets
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio
 from imperialism_remake.client.client.client_network_connection import network_connection
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import layouts, widgets
 from imperialism_remake.lib.net import addresses
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -57,25 +57,25 @@ class PreferencesWidget(QtWidgets.QWidget):
         action_group = QtGui.QActionGroup(toolbar)
 
         # general preferences
-        action_general = qt.create_action(tools.load_ui_icon('icon.preferences.general.svg'),
+        action_general = widgets.create_action(tools.load_ui_icon('icon.preferences.general.svg'),
                                           'Show general preferences', action_group,
                                           toggle_connection=self._toggled_action_preferences_general, checkable=True)
         toolbar.addAction(action_general)
 
         # network preferences
-        a = qt.create_action(tools.load_ui_icon('icon.preferences.network.svg'),
+        a = widgets.create_action(tools.load_ui_icon('icon.preferences.network.svg'),
                              'Show network preferences', action_group,
                              toggle_connection=self._toggled_action_preferences_network, checkable=True)
         toolbar.addAction(a)
 
         # graphics preferences
-        a = qt.create_action(tools.load_ui_icon('icon.preferences.graphics.svg'),
+        a = widgets.create_action(tools.load_ui_icon('icon.preferences.graphics.svg'),
                              'Show graphics preferences', action_group,
                              toggle_connection=self._toggled_action_preferences_graphics, checkable=True)
         toolbar.addAction(a)
 
         # music preferences
-        a = qt.create_action(tools.load_ui_icon('icon.preferences.music.svg'),
+        a = widgets.create_action(tools.load_ui_icon('icon.preferences.music.svg'),
                              'Show music preferences', action_group,
                              toggle_connection=self._toggled_action_preferences_music, checkable=True)
         toolbar.addAction(a)
@@ -144,7 +144,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         # language
         label = QtWidgets.QLabel('Choose')
         combobox = QtWidgets.QComboBox()
-        tab_layout.addWidget(qt.wrap_in_groupbox(qt.wrap_in_boxlayout((label, combobox)), 'User Interface Language'))
+        tab_layout.addWidget(layouts.wrap_in_groupbox(layouts.wrap_in_boxlayout((label, combobox)), 'User Interface Language'))
 
         # vertical stretch
         tab_layout.addStretch()
@@ -208,13 +208,13 @@ class PreferencesWidget(QtWidgets.QWidget):
         else:
             status = 'Disconnected'
         layout.addWidget(QtWidgets.QLabel(status))
-        tab_layout.addWidget(qt.wrap_in_groupbox(layout, 'Client'))
+        tab_layout.addWidget(layouts.wrap_in_groupbox(layout, 'Client'))
         # alias name edit box
         label = QtWidgets.QLabel('Alias')
         edit = QtWidgets.QLineEdit()
         edit.setFixedWidth(300)
         self._register_line_edit(edit, constants.Option.LOCALCLIENT_NAME)
-        layout.addLayout(qt.wrap_in_boxlayout((label, edit)))
+        layout.addLayout(layouts.wrap_in_boxlayout((label, edit)))
 
         # local server group box
         layout = QtWidgets.QVBoxLayout()
@@ -228,7 +228,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         self._public_address_button = QtWidgets.QPushButton('Look up')
         self._public_address_button.setToolTip('Asks {} for the public IP address.'.format(PUBLIC_ADDRESS_URL))
         self._public_address_button.clicked.connect(self._look_up_public_address)
-        layout.addLayout(qt.wrap_in_boxlayout((self._public_address_label, self._public_address_button)))
+        layout.addLayout(layouts.wrap_in_boxlayout((self._public_address_label, self._public_address_button)))
         # accepts incoming connections checkbox
         checkbox = QtWidgets.QCheckBox('Accepts incoming connections')
         self._register_check_box(checkbox, constants.Option.LOCALSERVER_OPEN)
@@ -238,15 +238,15 @@ class PreferencesWidget(QtWidgets.QWidget):
         edit = QtWidgets.QLineEdit()
         edit.setFixedWidth(300)
         self._register_line_edit(edit, constants.Option.LOCALSERVER_NAME)
-        layout.addLayout(qt.wrap_in_boxlayout((label, edit)))
+        layout.addLayout(layouts.wrap_in_boxlayout((label, edit)))
         # actions toolbar
         toolbar = QtWidgets.QToolBar()
         toolbar.setIconSize(QtCore.QSize(24, 24))
         # show local server monitor
         toolbar.addAction(
-            qt.create_action(tools.load_ui_icon('icon.preferences.network.svg'), 'Show local server monitor', toolbar))
-        layout.addLayout(qt.wrap_in_boxlayout(toolbar))
-        tab_layout.addWidget(qt.wrap_in_groupbox(layout, 'Local Server'))
+            widgets.create_action(tools.load_ui_icon('icon.preferences.network.svg'), 'Show local server monitor', toolbar))
+        layout.addLayout(layouts.wrap_in_boxlayout(toolbar))
+        tab_layout.addWidget(layouts.wrap_in_groupbox(layout, 'Local Server'))
 
         # remote server group box
         layout = QtWidgets.QVBoxLayout()
@@ -254,16 +254,16 @@ class PreferencesWidget(QtWidgets.QWidget):
         label = QtWidgets.QLabel('Remote IP address')
         edit = QtWidgets.QLineEdit()
         edit.setFixedWidth(300)
-        layout.addLayout(qt.wrap_in_boxlayout((label, edit)))
+        layout.addLayout(layouts.wrap_in_boxlayout((label, edit)))
         # actions toolbar
         toolbar = QtWidgets.QToolBar()
         toolbar.setIconSize(QtCore.QSize(24, 24))
         # connect to remote server
-        a = qt.create_action(tools.load_ui_icon('icon.preferences.network.svg'), 'Connect/Disconnect to remote server',
+        a = widgets.create_action(tools.load_ui_icon('icon.preferences.network.svg'), 'Connect/Disconnect to remote server',
                              toolbar, checkable=True)
         toolbar.addAction(a)
-        layout.addLayout(qt.wrap_in_boxlayout(toolbar))
-        tab_layout.addWidget(qt.wrap_in_groupbox(layout, 'Remote Server'))
+        layout.addLayout(layouts.wrap_in_boxlayout(toolbar))
+        tab_layout.addWidget(layouts.wrap_in_groupbox(layout, 'Remote Server'))
 
         # vertical stretch
         tab_layout.addStretch()
@@ -329,7 +329,7 @@ class PreferencesWidget(QtWidgets.QWidget):
         layout.addWidget(slider)
 
         # wrap in group box and add to tab
-        tab_layout.addWidget(qt.wrap_in_groupbox(layout, 'Soundtrack'))
+        tab_layout.addWidget(layouts.wrap_in_groupbox(layout, 'Soundtrack'))
 
         # vertical stretch
         tab_layout.addStretch()

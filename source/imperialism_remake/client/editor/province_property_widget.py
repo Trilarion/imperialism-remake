@@ -24,8 +24,8 @@ from PySide6 import QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.editor import name_input
-from imperialism_remake.lib import qt
 from imperialism_remake.lib.common import sequences
+from imperialism_remake.lib.gui import layouts, widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -51,19 +51,19 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
 
         # toolbar
         toolbar = QtWidgets.QToolBar()
-        a = qt.create_action(tools.load_ui_icon('icon.add.svg'), 'Add province', toolbar, self.add_province)
+        a = widgets.create_action(tools.load_ui_icon('icon.add.svg'), 'Add province', toolbar, self.add_province)
         toolbar.addAction(a)
-        self.remove_action = qt.create_action(tools.load_ui_icon('icon.delete.svg'), 'Remove province', toolbar,
+        self.remove_action = widgets.create_action(tools.load_ui_icon('icon.delete.svg'), 'Remove province', toolbar,
                                               self.remove_province)
         toolbar.addAction(self.remove_action)
-        widget_layout.addLayout(qt.wrap_in_boxlayout(toolbar))
+        widget_layout.addLayout(layouts.wrap_in_boxlayout(toolbar))
 
         # provinces selection combo box
         label = QtWidgets.QLabel('Choose')
         self.provinces_combobox = QtWidgets.QComboBox()
         self.provinces_combobox.setFixedWidth(200)
         self.provinces_combobox.currentIndexChanged.connect(self.province_combobox_index_changed)
-        widget_layout.addWidget(qt.wrap_in_groupbox(qt.wrap_in_boxlayout((label, self.provinces_combobox)),
+        widget_layout.addWidget(layouts.wrap_in_groupbox(layouts.wrap_in_boxlayout((label, self.provinces_combobox)),
                                                     constants.SCENARIO_FILE_PROVINCES))
 
         # province info panel
@@ -80,9 +80,9 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
             self.nation_combobox.addItem(name, nation)
         # only emitted for user input, not if a province is selected
         self.nation_combobox.activated.connect(self.nation_chosen)
-        layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Nation'), self.nation_combobox)))
+        layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Nation'), self.nation_combobox)))
 
-        widget_layout.addWidget(qt.wrap_in_groupbox(layout, 'Info'))
+        widget_layout.addWidget(layouts.wrap_in_groupbox(layout, 'Info'))
 
         # vertical stretch
         widget_layout.addStretch()

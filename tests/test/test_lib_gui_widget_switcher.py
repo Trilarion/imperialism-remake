@@ -22,7 +22,7 @@ import pytest
 import shiboken6
 from PySide6 import QtWidgets
 
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import widgets
 
 
 @pytest.fixture
@@ -46,7 +46,7 @@ def test_switch_replaces_and_deletes_previous_widget(qtbot, parent) -> None:
     """
     Every switch shows only the new widget and deletes the previous one.
     """
-    switcher = qt.WidgetSwitcher(parent)
+    switcher = widgets.WidgetSwitcher(parent)
     previous = None
     for _ in range(3):
         widget = QtWidgets.QWidget()
@@ -62,7 +62,7 @@ def test_show_keeps_previous_widget(qtbot, parent) -> None:
     """
     Showing another widget takes the previous one out of the layout without deleting it, so it can be shown again.
     """
-    switcher = qt.WidgetSwitcher(parent)
+    switcher = widgets.WidgetSwitcher(parent)
     first, second = QtWidgets.QWidget(), QtWidgets.QWidget()
     switcher.show(first)
     switcher.show(second)

@@ -37,8 +37,8 @@ from imperialism_remake.client.graphics.game_dialog import GameDialog
 from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.preferences import PreferencesWidget
 from imperialism_remake.client.server_monitor import ServerMonitorWidget
-from imperialism_remake.lib import qt
 from imperialism_remake.lib.common import json_files
+from imperialism_remake.lib.gui import animations, layouts, widgets
 from imperialism_remake.server import messages
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
@@ -64,7 +64,7 @@ def create_start_screen_widget(actions):
     screen.setAttribute(QtCore.Qt.WidgetAttribute.WA_StyledBackground, True)
     screen.setProperty('background', 'black')
 
-    layout = qt.RelativeLayout(screen)
+    layout = layouts.RelativeLayout(screen)
 
     path = constants.extend(constants.GRAPHICS_UI_FOLDER, 'start.background.jpg')
     start_image = QtGui.QPixmap(path)
@@ -79,7 +79,7 @@ def create_start_screen_widget(actions):
     view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     view.setSceneRect(0, 0, start_image.width(), start_image.height())
-    view.layout_constraint = qt.RelativeLayoutConstraint().center_horizontal() \
+    view.layout_constraint = layouts.RelativeLayoutConstraint().center_horizontal() \
         .center_vertical()
     layout.addWidget(view)
 
@@ -89,7 +89,7 @@ def create_start_screen_widget(actions):
     subtitle.resize(0, 0)
     subtitle.hide()
     # below the start image, on screens only 768 px high the layout moves it up over the lower edge of the image
-    subtitle.layout_constraint = qt.RelativeLayoutConstraint(
+    subtitle.layout_constraint = layouts.RelativeLayoutConstraint(
         (0.5, -0.5, 0), (0.5, -0.5, start_image.height() / 2 + 20))
     layout.addWidget(subtitle)
 
@@ -136,7 +136,7 @@ def create_start_screen_widget(actions):
     version_label = QtWidgets.QLabel('<font color=#ffffff>{}</font>'
                                      .format(version.VERSION))
     version_label.resize(version_label.sizeHint())
-    version_label.layout_constraint = qt.RelativeLayoutConstraint().east(20).south(20)
+    version_label.layout_constraint = layouts.RelativeLayoutConstraint().east(20).south(20)
     layout.addWidget(version_label)
 
     return screen
@@ -189,7 +189,7 @@ class Client:
             self.main_window.show()
 
         # widget switcher
-        self.widget_switcher = qt.WidgetSwitcher(self.main_window)
+        self.widget_switcher = widgets.WidgetSwitcher(self.main_window)
 
         # add help browser keyboard shortcut
         action = QtGui.QAction(self.main_window)
@@ -205,7 +205,7 @@ class Client:
 
         # for the notifications
         self.pending_notifications = []
-        self.notification_position_constraint = qt.RelativeLayoutConstraint().center_horizontal() \
+        self.notification_position_constraint = layouts.RelativeLayoutConstraint().center_horizontal() \
             .south(20)
         self.notification = None
         # the last server monitor dialog and whether it is open, there is at most one open
@@ -246,7 +246,7 @@ class Client:
 
         if len(self.pending_notifications) > 0:
             message = self.pending_notifications.pop(0)
-            self.notification = qt.Notification(
+            self.notification = animations.Notification(
                 self.main_window, message,
                 position_constraint=self.notification_position_constraint)
             self.notification.finished.connect(self.show_next_notification)
@@ -267,10 +267,10 @@ class Client:
         # we sometimes wire signals that send parameters for url (mouse events for example) which
         # we do not like
         if isinstance(path, str):
-            url = qt.local_url(path, section)
+            url = widgets.local_url(path, section)
             QtGui.QDesktopServices.openUrl(url)
         else:
-            QtGui.QDesktopServices.openUrl(qt.local_url(constants.DOCUMENTATION_INDEX_FILE))
+            QtGui.QDesktopServices.openUrl(widgets.local_url(constants.DOCUMENTATION_INDEX_FILE))
 
     def show_server_monitor(self) -> None:
         """

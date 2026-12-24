@@ -23,7 +23,7 @@ import logging
 from PySide6 import QtWidgets
 
 from imperialism_remake.base import constants
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import layouts
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -50,13 +50,13 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
         self.title_edit = QtWidgets.QLineEdit()
         self.title_edit.setFixedWidth(300)
         self.title_edit.setText(self.scenario.server_scenario[constants.ScenarioProperty.TITLE])
-        widget_layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Title'), self.title_edit)))
+        widget_layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Title'), self.title_edit)))
 
         # description
         self.description_edit = QtWidgets.QLineEdit()
         self.description_edit.setFixedWidth(300)
         self.description_edit.setText(self.scenario.server_scenario[constants.ScenarioProperty.DESCRIPTION])
-        widget_layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Description'), self.description_edit)))
+        widget_layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Description'), self.description_edit)))
 
         # game years
         game_range = self.scenario.server_scenario[constants.ScenarioProperty.GAME_YEAR_RANGE]
@@ -70,7 +70,7 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
         self.game_year_from.valueChanged.connect(self.game_year_to.setMinimum)
         self.game_year_from.setValue(game_range[0])
         self.game_year_to.setValue(game_range[1])
-        widget_layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Time range from'), self.game_year_from,
+        widget_layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Time range from'), self.game_year_from,
                                                       QtWidgets.QLabel('to'), self.game_year_to)))
 
         # vertical stretch

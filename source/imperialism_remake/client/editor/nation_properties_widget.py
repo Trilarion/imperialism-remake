@@ -24,8 +24,8 @@ from PySide6 import QtWidgets, QtGui
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.editor import name_input
-from imperialism_remake.lib import qt
 from imperialism_remake.lib.common import sequences
+from imperialism_remake.lib.gui import layouts, widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -56,19 +56,19 @@ class NationPropertiesWidget(QtWidgets.QWidget):
 
         # toolbar
         toolbar = QtWidgets.QToolBar()
-        a = qt.create_action(tools.load_ui_icon('icon.add.svg'), 'Add nation', toolbar, self.add_nation)
+        a = widgets.create_action(tools.load_ui_icon('icon.add.svg'), 'Add nation', toolbar, self.add_nation)
         toolbar.addAction(a)
-        self.remove_action = qt.create_action(tools.load_ui_icon('icon.delete.svg'), 'Remove nation', toolbar,
+        self.remove_action = widgets.create_action(tools.load_ui_icon('icon.delete.svg'), 'Remove nation', toolbar,
                                               self.remove_nation)
         toolbar.addAction(self.remove_action)
-        widget_layout.addLayout(qt.wrap_in_boxlayout(toolbar))
+        widget_layout.addLayout(layouts.wrap_in_boxlayout(toolbar))
 
         # nation selection combo box
         label = QtWidgets.QLabel('Choose')
         self.nation_combobox = QtWidgets.QComboBox()
         self.nation_combobox.setFixedWidth(200)
         self.nation_combobox.currentIndexChanged.connect(self.nation_selected)
-        widget_layout.addWidget(qt.wrap_in_groupbox(qt.wrap_in_boxlayout((label, self.nation_combobox)), 'Nations'))
+        widget_layout.addWidget(layouts.wrap_in_groupbox(layouts.wrap_in_boxlayout((label, self.nation_combobox)), 'Nations'))
 
         # nation info panel
         layout = QtWidgets.QVBoxLayout()
@@ -78,13 +78,13 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         self.description_edit.setFixedWidth(300)
         # only emitted for user input, not if a nation is selected
         self.description_edit.textEdited.connect(self.description_edited)
-        layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Description'), self.description_edit)))
+        layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Description'), self.description_edit)))
 
         # color
         self.color_picker = QtWidgets.QPushButton()
         self.color_picker.setFixedSize(24, 24)
         self.color_picker.clicked.connect(self.show_color_picker)
-        layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Color'), self.color_picker)))
+        layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Color'), self.color_picker)))
 
         # capital province
         self.capital_combobox = QtWidgets.QComboBox()
@@ -92,15 +92,15 @@ class NationPropertiesWidget(QtWidgets.QWidget):
         self.capital_combobox.setPlaceholderText('None')
         # only emitted for user input, not if a nation is selected
         self.capital_combobox.activated.connect(self.capital_chosen)
-        layout.addLayout(qt.wrap_in_boxlayout((QtWidgets.QLabel('Capital'), self.capital_combobox)))
+        layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Capital'), self.capital_combobox)))
 
         # all provinces
         self.provinces_combobox = QtWidgets.QComboBox()
         self.provinces_combobox.setFixedWidth(300)
         self.number_provinces_label = QtWidgets.QLabel()
-        layout.addLayout(qt.wrap_in_boxlayout((self.number_provinces_label, self.provinces_combobox)))
+        layout.addLayout(layouts.wrap_in_boxlayout((self.number_provinces_label, self.provinces_combobox)))
 
-        widget_layout.addWidget(qt.wrap_in_groupbox(layout, 'Info'))
+        widget_layout.addWidget(layouts.wrap_in_groupbox(layout, 'Info'))
 
         # vertical stretch
         widget_layout.addStretch()

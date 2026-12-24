@@ -23,11 +23,11 @@ from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import tools, constants
+from imperialism_remake.base import constants, tools
 from imperialism_remake.client.common.info_panel import InfoPanel
 from imperialism_remake.client.common.main_map import MainMap
 from imperialism_remake.client.common.mini_map import MiniMap
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -92,7 +92,7 @@ class GenericScreen(QtWidgets.QWidget):
 
         self._toolbar.addSeparator()
 
-        clock = qt.ClockLabel()
+        clock = widgets.ClockLabel()
         self._toolbar.addWidget(clock)
 
         # help and exit action

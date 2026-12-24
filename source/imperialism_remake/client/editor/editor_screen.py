@@ -40,7 +40,7 @@ from imperialism_remake.client.editor.scenario_properties_widget import Scenario
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
 from imperialism_remake.client.graphics.game_dialog import GameDialog
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import widgets
 from imperialism_remake.server.models.workforce import Workforce
 from imperialism_remake.server.models.workforce_action import WorkforceAction
 from imperialism_remake.server.models.workforce_type import WorkforceType
@@ -68,13 +68,13 @@ class EditorScreen(GenericScreen):
         super().__init__(client, self.scenario, EditorMainMap(self.scenario, None))
 
         # new, load, save scenario actions
-        a = qt.create_action(tools.load_ui_icon('icon.scenario.new.svg'), 'Create new scenario', self,
+        a = widgets.create_action(tools.load_ui_icon('icon.scenario.new.svg'), 'Create new scenario', self,
                              self.new_scenario_dialog)
         self._toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.scenario.load.svg'), 'Load scenario', self,
+        a = widgets.create_action(tools.load_ui_icon('icon.scenario.load.svg'), 'Load scenario', self,
                              self.load_scenario_dialog)
         self._toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.scenario.save.svg'), 'Save scenario', self,
+        a = widgets.create_action(tools.load_ui_icon('icon.scenario.save.svg'), 'Save scenario', self,
                              self.save_scenario_dialog)
         self._toolbar.addAction(a)
 
@@ -88,13 +88,13 @@ class EditorScreen(GenericScreen):
         self.main_map.remove_workforce_event.connect(self.remove_workforce_event_impl)
 
         # edit properties (general, nations, provinces) actions, the lambdas drop the checked state of the actions
-        a = qt.create_action(tools.load_ui_icon('icon.editor.general.svg'), 'Edit general properties', self,
+        a = widgets.create_action(tools.load_ui_icon('icon.editor.general.svg'), 'Edit general properties', self,
                              self.general_properties_dialog)
         self._toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.editor.nations.svg'), 'Edit nations', self,
+        a = widgets.create_action(tools.load_ui_icon('icon.editor.nations.svg'), 'Edit nations', self,
                              lambda: self.nations_dialog())
         self._toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.editor.provinces.svg'), 'Edit provinces', self,
+        a = widgets.create_action(tools.load_ui_icon('icon.editor.provinces.svg'), 'Edit provinces', self,
                              lambda: self.provinces_dialog())
         self._toolbar.addAction(a)
 

@@ -25,7 +25,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.utils.scene_utils import scene_position
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import graphics_items, graphics_views, widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -72,7 +72,7 @@ class MiniMap(QtWidgets.QWidget):
         self.scene.addItem(self.tracker)
 
         # the view on the scene (no scroll bars), it gets its final size only when it is shown
-        self.view = qt.FitSceneInViewGraphicsView(self.scene)
+        self.view = graphics_views.FitSceneInViewGraphicsView(self.scene)
         self.view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(self.view)
@@ -89,11 +89,11 @@ class MiniMap(QtWidgets.QWidget):
         # action group (only one of them can be checked at each time)
         action_group = QtGui.QActionGroup(self.toolbar)
         # political view in the beginning
-        a = qt.create_action(tools.load_ui_icon('icon.mini.political.svg'), 'Show political view', action_group,
+        a = widgets.create_action(tools.load_ui_icon('icon.mini.political.svg'), 'Show political view', action_group,
                              toggle_connection=self.switch_to_political_view, checkable=True)
         self.toolbar.addAction(a)
         # geographical view
-        a = qt.create_action(tools.load_ui_icon('icon.mini.geographical.svg'), 'Show geographical view', action_group,
+        a = widgets.create_action(tools.load_ui_icon('icon.mini.geographical.svg'), 'Show geographical view', action_group,
                              toggle_connection=self.switch_to_geographical_view, checkable=True)
         self.toolbar.addAction(a)
         self.mode = constants.OverviewMapMode.POLITICAL
@@ -144,7 +144,7 @@ class MiniMap(QtWidgets.QWidget):
             # fill the ground layer with a neutral color
             item = self.scene.addRect(0, 0, width * tile_size, rows * tile_size)
             item.setBrush(QtCore.Qt.GlobalColor.lightGray)
-            item.setPen(qt.TRANSPARENT_PEN)
+            item.setPen(graphics_items.TRANSPARENT_PEN)
             item.setZValue(0)
             self.scene_items.extend([item])
 
@@ -180,7 +180,7 @@ class MiniMap(QtWidgets.QWidget):
             # fill the background with sea (blue)
             item = self.scene.addRect(0, 0, width * tile_size, rows * tile_size)
             item.setBrush(QtCore.Qt.GlobalColor.blue)
-            item.setPen(qt.TRANSPARENT_PEN)
+            item.setPen(graphics_items.TRANSPARENT_PEN)
             item.setZValue(0)
             self.scene_items.extend([item])
 
@@ -203,7 +203,7 @@ class MiniMap(QtWidgets.QWidget):
                 # simplify, then scale; scaling first leaves rounding slits
                 path = QtGui.QTransform.fromScale(tile_size, tile_size).map(paths[t].simplified())
                 brush = QtGui.QBrush(colors[t])
-                item = self.scene.addPath(path, brush=brush, pen=qt.TRANSPARENT_PEN)
+                item = self.scene.addPath(path, brush=brush, pen=graphics_items.TRANSPARENT_PEN)
                 item.setZValue(1)
                 self.scene_items.extend([item])
 

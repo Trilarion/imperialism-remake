@@ -31,7 +31,7 @@ from imperialism_remake.client.game.order_buttons_widget import OrderButtonsWidg
 from imperialism_remake.client.game.turn_end_widget import TurnEndWidget
 from imperialism_remake.client.game.turn_manager import TurnManager
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import widgets
 from imperialism_remake.server.models.turn_result import TurnResult
 from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
@@ -91,10 +91,10 @@ class GameMainScreen(GenericScreen):
 
         self._workforce_widgets = {}
 
-        a = qt.create_action(tools.load_ui_icon('icon.scenario.load.svg'), 'Load scenario', self,
+        a = widgets.create_action(tools.load_ui_icon('icon.scenario.load.svg'), 'Load scenario', self,
                              self.load_scenario_dialog)
         self._toolbar.addAction(a)
-        a = qt.create_action(tools.load_ui_icon('icon.scenario.save.svg'), 'Save scenario', self,
+        a = widgets.create_action(tools.load_ui_icon('icon.scenario.save.svg'), 'Save scenario', self,
                              self.save_scenario_dialog)
         self._toolbar.addAction(a)
 

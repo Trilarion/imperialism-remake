@@ -25,7 +25,7 @@ import logging
 from PySide6 import QtGui, QtCore, QtWidgets
 
 from imperialism_remake.base import tools
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -68,7 +68,7 @@ class GameDialog(QtWidgets.QWidget):
             self.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
 
         # title bar
-        title_bar = qt.DraggableToolBar()
+        title_bar = widgets.DraggableToolBar()
         title_bar.setIconSize(QtCore.QSize(20, 20))
         title_bar.setObjectName('game-dialog-titlebar')
         title_bar.setSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Fixed)

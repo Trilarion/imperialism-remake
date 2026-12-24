@@ -32,9 +32,9 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     # imperialism remake imports
-    from imperialism_remake.lib import qt
-    from imperialism_remake.base import tools, constants
+    from imperialism_remake.base import constants, tools
     from imperialism_remake.client import client
+    from imperialism_remake.lib.gui import widgets
 
 
     # get user folder
@@ -78,7 +78,7 @@ if __name__ == '__main__':
         main_window.show()
 
     # widget switcher
-    widget_switcher = qt.WidgetSwitcher(main_window)
+    widget_switcher = widgets.WidgetSwitcher(main_window)
 
     do_nothing = lambda *args: None
     actions = {'exit': main_window.close,

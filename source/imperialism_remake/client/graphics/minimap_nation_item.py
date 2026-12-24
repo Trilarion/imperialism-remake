@@ -24,12 +24,12 @@ import logging
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import graphics_items
 
 logger: logging.Logger = logging.getLogger(__name__)
 
 
-class MiniMapNationItem(qt.ClickablePathItem):
+class MiniMapNationItem(graphics_items.ClickablePathItem):
     """
     The outline of a nation in any mini map that should be clickable. Has an effect.
     """

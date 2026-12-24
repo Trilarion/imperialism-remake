@@ -15,7 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests some of the generic graphics elements in lib/qt
+Tests some of the generic graphics elements in lib/gui
 """
 
 import os
@@ -62,8 +62,8 @@ class Window(QtWidgets.QWidget):
         Show notification.
         """
         message = 'Test notification'
-        self.notification = qt.Notification(self, message,
-                                            position_constraint=qt.RelativeLayoutConstraint().center_horizontal().south(
+        self.notification = animations.Notification(self, message,
+                                            position_constraint=layouts.RelativeLayoutConstraint().center_horizontal().south(
                                                 20))
         self.notification.show()
 
@@ -76,7 +76,7 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.lib import qt
+    from imperialism_remake.lib.gui import animations, layouts
 
     app = QtWidgets.QApplication([])
 

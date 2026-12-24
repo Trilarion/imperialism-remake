@@ -32,8 +32,8 @@ def playlist_index_changed(position) -> None:
         position: Value used for position.
     """
     print('Next song')
-    qt.Notification(window, 'Next song',
-                    position_constraint=qt.RelativeLayoutConstraint().center_horizontal().south(20))
+    animations.Notification(window, 'Next song',
+                    position_constraint=layouts.RelativeLayoutConstraint().center_horizontal().south(20))
 
 
 if __name__ == '__main__':
@@ -45,7 +45,7 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     from imperialism_remake.client import audio
-    from imperialism_remake.lib import qt
+    from imperialism_remake.lib.gui import animations, layouts
 
 
     app = QtWidgets.QApplication([])

@@ -33,6 +33,7 @@ ALLOWED_IMPORTS: dict[str, set[str]] = {
     'lib': set(),
     'lib.common': set(),
     'lib.net': {'lib.common'},
+    'lib.gui': {'lib.common'},
     'version': set(),
     'base': {'lib', 'version'},
     'server': {'base', 'lib'},

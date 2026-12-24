@@ -24,7 +24,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants, network as base_network
 from imperialism_remake.client.client.client_network_connection import network_connection
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import layouts
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -50,17 +50,17 @@ class ServerLobby(QtWidgets.QWidget):
         self.client_list_widget.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.client_list_widget.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.client_list_widget.setFixedWidth(200)
-        layout.addWidget(qt.wrap_in_groupbox(self.client_list_widget, 'Players'))
+        layout.addWidget(layouts.wrap_in_groupbox(self.client_list_widget, 'Players'))
 
         # plain text, messages of other players must not be shown as HTML
         self.chat_log_text_edit = QtWidgets.QPlainTextEdit()
         self.chat_log_text_edit.setEnabled(False)
-        chat_log_group = qt.wrap_in_groupbox(self.chat_log_text_edit, 'Chat log')
+        chat_log_group = layouts.wrap_in_groupbox(self.chat_log_text_edit, 'Chat log')
 
         self.chat_input_edit = QtWidgets.QLineEdit()
         self.chat_input_edit.returnPressed.connect(self.send_chat_message)
-        chat_input_group = qt.wrap_in_groupbox(self.chat_input_edit, 'Chat input')
-        layout.addLayout(qt.wrap_in_boxlayout((chat_log_group, chat_input_group), horizontal=False, add_stretch=False),
+        chat_input_group = layouts.wrap_in_groupbox(self.chat_input_edit, 'Chat input')
+        layout.addLayout(layouts.wrap_in_boxlayout((chat_log_group, chat_input_group), horizontal=False, add_stretch=False),
                          stretch=1)
 
         # connection to server

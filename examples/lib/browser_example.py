@@ -32,11 +32,11 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     from imperialism_remake.base import tools
-    from imperialism_remake.lib import qt_webengine
+    from imperialism_remake.lib.gui import web_browser
 
     app = QtWidgets.QApplication([])
 
-    widget = qt_webengine.BrowserWidget(tools.load_ui_icon)
+    widget = web_browser.BrowserWidget(tools.load_ui_icon)
     widget.home_url = QtCore.QUrl("http://qt-project.org/")
     widget.show()
 

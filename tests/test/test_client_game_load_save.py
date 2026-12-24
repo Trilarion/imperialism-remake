@@ -33,7 +33,7 @@ from imperialism_remake.client.common.generic_screen import GenericScreen
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game import game_scenario
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import widgets
 from imperialism_remake.server import messages
 from imperialism_remake.server.server_scenario import ServerScenario
 
@@ -320,7 +320,7 @@ def test_game_starts_at_the_capital(client, game, qtbot) -> None:
     player can then move the map, showing the screen again does not move it back.
     """
     main_map = game.main_map
-    switcher = qt.WidgetSwitcher(client.main_window)
+    switcher = widgets.WidgetSwitcher(client.main_window)
     client.main_window.resize(1200, 800)
     switcher.switch(game)
 
@@ -351,7 +351,7 @@ def test_mini_map_shows_the_whole_map(client, game, qtbot) -> None:
     The mini map shows the whole map without distortion, and a click on it centers the map there, as far as the edges
     allow.
     """
-    switcher = qt.WidgetSwitcher(client.main_window)
+    switcher = widgets.WidgetSwitcher(client.main_window)
     client.main_window.resize(1200, 800)
     switcher.switch(game)
     mini_map = game._mini_map

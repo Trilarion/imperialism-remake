@@ -15,14 +15,14 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests lib/qt
+Tests lib/gui/layouts
 """
 
 import unittest
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import layouts
 
 
 class TestRelativeLayout(unittest.TestCase):
@@ -37,16 +37,16 @@ class TestRelativeLayout(unittest.TestCase):
         parent = QtCore.QRect(10, 10, 1000, 500)
         size = QtCore.QSize(200, 100)
 
-        constraint = qt.RelativeLayoutConstraint().south(10).west(20)
-        x, y = qt.calculate_relative_position(parent, size, constraint)
+        constraint = layouts.RelativeLayoutConstraint().south(10).west(20)
+        x, y = layouts.calculate_relative_position(parent, size, constraint)
         self.assertEqual((x, y), (30, 400))
 
-        constraint = qt.RelativeLayoutConstraint().north(30).east(40)
-        x, y = qt.calculate_relative_position(parent, size, constraint)
+        constraint = layouts.RelativeLayoutConstraint().north(30).east(40)
+        x, y = layouts.calculate_relative_position(parent, size, constraint)
         self.assertEqual((x, y), (770, 40))
 
-        constraint = qt.RelativeLayoutConstraint().center_horizontal().center_vertical()
-        x1, y1 = qt.calculate_relative_position(parent, size, constraint)
+        constraint = layouts.RelativeLayoutConstraint().center_horizontal().center_vertical()
+        x1, y1 = layouts.calculate_relative_position(parent, size, constraint)
         self.assertEqual((x1, y1), (410, 210))
 
 
@@ -56,17 +56,17 @@ def test_relative_layout_keeps_elements_inside_parent(qapp) -> None:
     keeps its position.
     """
     parent = QtWidgets.QWidget()
-    layout = qt.RelativeLayout(parent)
+    layout = layouts.RelativeLayout(parent)
 
     outside = QtWidgets.QWidget()
     outside.resize(100, 50)
     # 30 pixels beyond the right and bottom border
-    outside.layout_constraint = qt.RelativeLayoutConstraint((1, -1, 30), (1, -1, 30))
+    outside.layout_constraint = layouts.RelativeLayoutConstraint((1, -1, 30), (1, -1, 30))
     layout.addWidget(outside)
 
     inside = QtWidgets.QWidget()
     inside.resize(100, 50)
-    inside.layout_constraint = qt.RelativeLayoutConstraint().east(20).south(20)
+    inside.layout_constraint = layouts.RelativeLayoutConstraint().east(20).south(20)
     layout.addWidget(inside)
 
     layout.setGeometry(QtCore.QRect(0, 0, 400, 300))

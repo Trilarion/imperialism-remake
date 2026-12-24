@@ -29,7 +29,7 @@ from imperialism_remake.client.game.order_screens.game_order_diplomacy_screen im
 from imperialism_remake.client.game.order_screens.game_order_industry_screen import GameOrderIndustryScreen
 from imperialism_remake.client.game.order_screens.game_order_market_screen import GameOrderMarketScreen
 from imperialism_remake.client.game.order_screens.game_order_transport_screen import GameOrderTransportScreen
-from imperialism_remake.lib import qt
+from imperialism_remake.lib.gui import widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -105,7 +105,7 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
 
         self._toolbar.addSeparator()
 
-        clock = qt.ClockLabel()
+        clock = widgets.ClockLabel()
         self._toolbar.addWidget(clock)
 
     def set_transport_screen(self) -> None:
