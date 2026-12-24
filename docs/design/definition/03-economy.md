@@ -4,7 +4,7 @@ The player needs income to pay for military, research, infrastructure and diplom
 detailed how to gain money by selling/trading goods. International trade is a key element of the game.
 
 * It increases the base of your income allowing larger investments in military and research.
-* Increased trade improves international relations (also see [Diplomacy](diplomacy.md)).
+* Increased trade improves international relations (also see [Diplomacy](06-diplomacy.md)).
 * Highly specialized economies are more productive.
 
 # Demand (consumption)
