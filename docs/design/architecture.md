@@ -18,8 +18,9 @@ page is the contract for them: what each package contains and what it may import
   do. It does not know the network, the user interface or where files are installed.
 - `protocol` contains what client and server say to each other: the identifiers of channels and
   actions, the contents of the messages and the network client that checks them.
-- `server` contains the server process, the running game and the lobby.
-  - `server.turn_processing` checks the orders of the players and calculates the turns.
+- `server` contains the server process, the running game with its players and the lobby.
+  - `server.turn_processing` checks the orders of the nations, calculates the turns and what a nation
+    may know about the result. It knows neither players nor the network.
 - `client` contains everything the player sees, the scenario editor and the connection to the server.
   The screens receive the running application and the connection as arguments, there is no global
   connection. `client.shell.application` describes what a screen may use of the application, so that

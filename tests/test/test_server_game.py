@@ -72,7 +72,7 @@ def _workforces(receiver, nation: int) -> dict:
     """
     The workers of a nation in the running game.
     """
-    return receiver._server_turn_processor.get_scenario().get_nation_asset(nation).get_workforces()
+    return receiver._game_session.get_scenario().get_nation_asset(nation).get_workforces()
 
 
 def _turn_request(nation: int, *workforces: Workforce) -> messages.TurnPlannedContent:
@@ -90,7 +90,7 @@ def test_game_load_makes_client_the_player(receiver, client) -> None:
     """
     _load_game(client, 3)
 
-    assert receiver._server_turn_processor.get_nation(client) == 3
+    assert receiver._game_session.get_nation(client) == 3
 
 
 def test_turn_orders_apply_to_the_assigned_nation(receiver, client) -> None:
@@ -126,7 +126,7 @@ def test_saved_game_started_by_file_name(receiver, client) -> None:
     [(action, response)] = client.sent
     assert action == identifiers.M.GAME_LOAD_RESPONSE
     assert response.nation == 2
-    assert receiver._server_turn_processor.get_nation(client) == 2
+    assert receiver._game_session.get_nation(client) == 2
 
 
 def _no_player_nation(file_name: str) -> None:
@@ -144,8 +144,8 @@ def _assert_load_refused(receiver, client, **request) -> None:
     """
     other = server_helpers.RecordingClient()
     _load_game(client, 3)
-    receiver._server_turn_processor.set_player(other, 5)
-    game = receiver._server_turn_processor.get_scenario()
+    receiver._game_session.set_player(other, 5)
+    game = receiver._game_session.get_scenario()
     client.sent.clear()
 
     server_helpers.deliver(client, identifiers.C.SYSTEM, identifiers.M.GAME_LOAD_REQUEST,
@@ -153,9 +153,9 @@ def _assert_load_refused(receiver, client, **request) -> None:
 
     refused = messages.GameLoadRefused(scenario=request.get('scenario'), file_name=request.get('file_name'))
     assert client.sent == [(identifiers.M.GAME_LOAD_REFUSED, refused)]
-    assert receiver._server_turn_processor.get_scenario() is game
-    assert receiver._server_turn_processor.get_nation(client) == 3
-    assert receiver._server_turn_processor.get_nation(other) == 5
+    assert receiver._game_session.get_scenario() is game
+    assert receiver._game_session.get_nation(client) == 3
+    assert receiver._game_session.get_nation(other) == 5
 
 
 @pytest.mark.parametrize('request_values', [
@@ -234,7 +234,7 @@ def test_new_game_has_starting_workers(receiver, client) -> None:
     """
     _load_game(client, 3)
 
-    for nation in receiver._server_turn_processor.get_scenario().nations():
+    for nation in receiver._game_session.get_scenario().nations():
         types = [workforce.get_type() for workforce in _workforces(receiver, nation).values()]
         assert len(types) == 6
         assert set(types) == set(WorkforceType) - {WorkforceType.DRILLER}

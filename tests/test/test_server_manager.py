@@ -173,13 +173,13 @@ def test_disconnected_client_is_forgotten(manager) -> None:
     """
     client = _connect(manager, name='Bob')
     _load_game(client, 3)
-    turn_processor = manager._game_receiver._server_turn_processor
-    assert turn_processor.get_nation(client) == 3
+    session = manager._game_receiver._game_session
+    assert session.get_nation(client) == 3
 
     client.disconnected.emit()
 
     assert manager.server_clients == []
-    assert turn_processor.get_nation(client) is None
+    assert session.get_nation(client) is None
 
 
 def test_preview_does_not_replace_the_running_game(manager) -> None:
@@ -188,14 +188,14 @@ def test_preview_does_not_replace_the_running_game(manager) -> None:
     """
     client = _connect(manager, name='Bob')
     _load_game(client, 3)
-    turn_processor = manager._game_receiver._server_turn_processor
-    game = turn_processor.get_scenario()
+    session = manager._game_receiver._game_session
+    game = session.get_scenario()
 
     server_helpers.deliver(_connect(manager, name='Alice'), identifiers.C.LOBBY, identifiers.M.LOBBY_SCENARIO_PREVIEW,
                            messages.ScenarioPreviewRequest(scenario='Europe1814.scenario'))
 
-    assert turn_processor.get_scenario() is game
-    assert turn_processor.get_nation(client) == 3
+    assert session.get_scenario() is game
+    assert session.get_nation(client) == 3
 
 
 def test_shutdown_disconnects_all_clients(qtbot, manager) -> None:
@@ -223,7 +223,7 @@ def test_shutdown_processes_no_turn(manager, monkeypatch) -> None:
     """
     clients = [_connect(manager, name=name) for name in ('Alice', 'Bob')]
     _load_game(clients[0], 3)
-    manager._game_receiver._server_turn_processor.set_player(clients[1], 5)
+    manager._game_receiver._game_session.set_player(clients[1], 5)
     server_helpers.deliver(clients[1], identifiers.C.GAME, identifiers.M.GAME_TURN_PROCESS_REQUEST,
                            messages.TurnPlannedContent(nation=5, workforces=[]))
     for client in clients:

@@ -15,7 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-The running game on the server: starting, loading and saving it and processing the turns of its players.
+Receives the messages of clients about the running game: starting, loading and saving it and the orders of its players.
 """
 
 import logging
@@ -25,9 +25,9 @@ from imperialism_remake.domain import scenario_files
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server import server_lobby, starting_workers
+from imperialism_remake.server.game_session import GameSession
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 from imperialism_remake.server.turn_processing import nation_view
-from imperialism_remake.server.turn_processing.server_turn_processor import ServerTurnProcessor
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -42,9 +42,7 @@ class GameReceiver:
         """
         Start without a running game.
         """
-        self._server_turn_processor = ServerTurnProcessor()
-        self._server_turn_processor.set_turn_processing_finished_event_handler(
-            self._turn_processing_finished_event_handler)
+        self._game_session = GameSession()
 
     def connect(self, client: ServerNetworkClient) -> None:
         """
@@ -64,27 +62,13 @@ class GameReceiver:
         Args:
             client: The client.
         """
-        self._server_turn_processor.remove_client(client)
+        self._game_session.remove_client(client)
 
     def stop(self) -> None:
         """
         End the running game without processing the current turn.
         """
-        self._server_turn_processor.set_scenario(None)
-
-    def _turn_processing_finished_event_handler(self, client, turn_result) -> None:
-        """
-        Send the result of a processed turn to a player.
-
-        Args:
-            client: The client of the player.
-            turn_result: The turn result for the nation of the player.
-        """
-        logger.debug('_turn_processing_finished_event_handler client_id:%s turn_result:%s', client.client_id,
-                     turn_result)
-        content = messages.TurnResultContent(
-            scenario=messages.ScenarioState.from_scenario_base(turn_result.get_server_scenario_base()))
-        client.send(identifiers.C.GAME, identifiers.M.GAME_TURN_PROCESS_RESPONSE, content)
+        self._game_session.set_scenario(None)
 
     def _game_message_received(self, client: ServerNetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
@@ -98,14 +82,14 @@ class GameReceiver:
         """
         logger.debug('_game_message_received action: %s, content:%s', action, content)
         if action == identifiers.M.GAME_TURN_PROCESS_REQUEST:
-            nation = self._server_turn_processor.get_nation(client)
+            nation = self._game_session.get_nation(client)
             if nation is None:
                 logger.warning('client %s does not play a nation, ignoring its orders', client.client_id)
                 return
             if content.nation != nation:
                 logger.warning('client %s plays nation %s but sent orders for nation %s, using %s', client.client_id,
                                nation, content.nation, nation)
-            self._server_turn_processor.client_turn_ended(client, content.to_runtime(nation))
+            self._game_session.client_turn_ended(client, content.to_runtime(nation))
 
     def _system_messages(self, client: ServerNetworkClient, channel: identifiers.C, action: identifiers.M, content) -> None:
         """
@@ -134,7 +118,7 @@ class GameReceiver:
             file_name: The file to save to.
         """
         try:
-            scenario = self._server_turn_processor.get_scenario()
+            scenario = self._game_session.get_scenario()
             if scenario is None:
                 raise ValueError('No game is running.')
             scenario_files.save_scenario(scenario, file_name)
@@ -162,8 +146,8 @@ class GameReceiver:
                         messages.GameLoadRefused(scenario=request.scenario, file_name=request.file_name))
             return
 
-        self._server_turn_processor.set_scenario(server_scenario)
-        self._server_turn_processor.set_player(client, response.nation)
+        self._game_session.set_scenario(server_scenario)
+        self._game_session.set_player(client, response.nation)
         client.send(channel, identifiers.M.GAME_LOAD_RESPONSE, response)
 
     @staticmethod

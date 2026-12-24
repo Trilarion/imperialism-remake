@@ -82,8 +82,10 @@ The messages are handled by these classes in `source/imperialism_remake/server`:
 
 - `ServerManager` (`server_manager.py`): connections, the list of connected clients, client names, shutdown and the
   server monitor. It connects the other receivers to a client once the client has a name.
-- `GameReceiver` (`server_game.py`): the running game with its turn processor, turns on the game channel and, for
-  clients on the hosting computer only, saving and loading on the system channel.
+- `GameReceiver` (`server_game.py`): orders on the game channel and, for clients on the hosting computer only, saving
+  and loading on the system channel. The running game itself is a `GameSession` (`game_session.py`): it knows the
+  players, collects their orders and sends them the results that `TurnEngine` (`turn_processing/turn_engine.py`)
+  calculates.
 - `LobbyReceiver` (`server_lobby.py`): scenario list, previews and the names of the connected clients.
 - `ChatReceiver` (`server_chat.py`): chat subscriptions, distribution of messages and the chat log.
 
