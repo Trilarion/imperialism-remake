@@ -29,7 +29,6 @@ from imperialism_remake import version
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio
 from imperialism_remake.client.client.client_network_connection import network_connection
-from imperialism_remake.client.client.map_item import MapItem
 from imperialism_remake.client.config import configuration
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
@@ -39,6 +38,7 @@ from imperialism_remake.client.preferences import PreferencesWidget
 from imperialism_remake.client.server_monitor import ServerMonitorWidget
 from imperialism_remake.lib.common import json_files
 from imperialism_remake.lib.gui import animations, layouts, widgets
+from imperialism_remake.lib.gui.described_pixmap_item import DescribedPixmapItem
 from imperialism_remake.server import messages
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
@@ -120,7 +120,7 @@ def create_start_screen_widget(actions):
     for k, v in image_map.items():
         # add action from our predefined action dictionary
         pixmap = QtGui.QPixmap(constants.extend(constants.GRAPHICS_UI_FOLDER, v.overlay))
-        map_item = MapItem(scene, pixmap, description=v.label)
+        map_item = DescribedPixmapItem(scene, pixmap, description=v.label)
         map_item.description_change.connect(show_subtitle)
         map_item.item.setZValue(3)
         offset = v.offset
@@ -523,12 +523,11 @@ def start_client() -> None:
     app.setWindowIcon(tools.load_ui_icon('window.icon.ico'))
 
     # setup sound system
-    audio.load_soundtrack_playlist()
     audio.setup_soundtrack_player()
-    audio.set_soundtrack_volume(tools.get_option(constants.Option.SOUNDTRACK_VOLUME))
     soundtrack_player = audio.soundtrack_player
     if soundtrack_player is None:
         raise RuntimeError('Soundtrack player was not initialized.')
+    soundtrack_player.set_volume(tools.get_option(constants.Option.SOUNDTRACK_VOLUME))
 
     # start audio player if wished
     if not tools.get_option(constants.Option.SOUNDTRACK_MUTE):

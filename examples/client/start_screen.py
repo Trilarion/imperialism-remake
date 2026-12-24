@@ -33,7 +33,7 @@ if __name__ == '__main__':
 
     # imperialism remake imports
     from imperialism_remake.base import constants, tools
-    from imperialism_remake.client import client
+    from imperialism_remake.client.client import client
     from imperialism_remake.lib.gui import widgets
 
 
@@ -49,8 +49,7 @@ if __name__ == '__main__':
     app = QtWidgets.QApplication([])
 
     # test for desktop availability
-    desktop = app.desktop()
-    rect = desktop.screenGeometry()
+    rect = app.primaryScreen().geometry()
     print('desktop geometry', rect, 'minimal required screen size', constants.MINIMAL_SCREEN_SIZE)
 
     # load global stylesheet to app
@@ -64,8 +63,7 @@ if __name__ == '__main__':
     # main window
     main_window = QtWidgets.QWidget()
     # set geometry
-    ax, ay, aw, ah = tools.get_option(constants.Option.MAINWINDOW_BOUNDS)
-    main_window.setGeometry(ax, ay, aw, ah)
+    main_window.setGeometry(tools.get_option(constants.Option.MAINWINDOW_BOUNDS) or rect.adjusted(50, 50, -100, -100))
     # set title
     main_window.setWindowTitle('Imperialism Remake')
     # show in full screen, maximized or normal

@@ -15,7 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Clickable item of the start screen map that fades on hover and announces its description.
+A clickable image in a graphics scene that fades in on hover and announces its description.
 """
 
 import logging
@@ -27,7 +27,7 @@ from imperialism_remake.lib.gui import animations, graphics_items
 logger: logging.Logger = logging.getLogger(__name__)
 
 
-class MapItem(QtCore.QObject):
+class DescribedPixmapItem(QtCore.QObject):
     """
     Holds together a clickable QPixmapItem and a description text.
 

@@ -27,10 +27,10 @@ from PySide6 import QtWidgets
 from imperialism_remake.base import constants
 from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.client import client_network_connection
-from imperialism_remake.client.graphics.minimap_nation_item import MiniMapNationItem
 from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.lobby.single_player_scenario_preview import SinglePlayerScenarioPreview
 from imperialism_remake.client.lobby.single_player_scenario_title_selection import SinglePlayerScenarioTitleSelection
+from imperialism_remake.lib.gui.hover_path_item import HoverPathItem
 from imperialism_remake.server import messages
 
 SCENARIO_LIST = messages.ScenarioList(scenarios=[
@@ -130,7 +130,7 @@ def test_map_selects_nation_with_same_name(qtbot) -> None:
         nation.name = 'Prussia'
     widget = SinglePlayerScenarioPreview(preview)
     qtbot.addWidget(widget)
-    items = [item for item in widget.map_scene.items() if isinstance(item, MiniMapNationItem)]
+    items = [item for item in widget.map_scene.items() if isinstance(item, HoverPathItem)]
     assert len(items) == 2
 
     for item in items:

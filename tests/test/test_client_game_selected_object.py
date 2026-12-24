@@ -29,7 +29,7 @@ from imperialism_remake.client.common.info_panel import InfoPanel
 from imperialism_remake.client.game.game_selected_object import GameSelectedObject
 from imperialism_remake.client.graphics.mappers.workforce_to_pixmap_mapper import WorkforceToTextureMapper
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
-from imperialism_remake.lib.blinking_animated_widget import BlinkingAnimatedWidget
+from imperialism_remake.lib.gui.blinking_animated_widget import BlinkingAnimatedWidget
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType

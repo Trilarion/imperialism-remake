@@ -15,9 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Graphics elements that are dependent on the tools and lib.graphics library, but not on any game specific (constants,
-scenario or otherwise) logic. Therefore kind of a intermediate abstraction between the fully independent lib.graphics
-module and the client game specific logic under folder client.
+A clickable outline in a graphics scene that is highlighted while the mouse is over it.
 """
 
 import logging
@@ -29,9 +27,10 @@ from imperialism_remake.lib.gui import graphics_items
 logger: logging.Logger = logging.getLogger(__name__)
 
 
-class MiniMapNationItem(graphics_items.ClickablePathItem):
+class HoverPathItem(graphics_items.ClickablePathItem):
     """
-    The outline of a nation in any mini map that should be clickable. Has an effect.
+    A clickable outline, for example of an area on a map. Comes to the front and gets a shadow while the mouse is over
+    it.
     """
 
     def __init__(self, path, z_left=1, z_entered=2) -> None:

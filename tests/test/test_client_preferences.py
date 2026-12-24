@@ -19,7 +19,7 @@ Tests opening the preferences widget and saving changed preferences.
 """
 
 import pytest
-from PySide6 import QtCore, QtMultimedia, QtNetwork, QtWidgets
+from PySide6 import QtCore, QtNetwork, QtWidgets
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client import audio, preferences
@@ -182,11 +182,11 @@ class _Player:
     """
 
     def __init__(self) -> None:
-        self.output = QtMultimedia.QAudioOutput()
+        self.volume = None
         self.playing = True
 
-    def audioOutput(self) -> QtMultimedia.QAudioOutput:
-        return self.output
+    def set_volume(self, volume: int) -> None:
+        self.volume = volume
 
     def play(self) -> None:
         self.playing = True
@@ -247,7 +247,7 @@ def test_changed_names_and_volume_are_saved(widget, player, monkeypatch, tmp_pat
 
     assert _close(widget, monkeypatch, 'Yes') == 1
 
-    assert player.output.volume() == pytest.approx(0.2)
+    assert player.volume == 20
     assert player.playing
     file_name = str(tmp_path / 'options.json')
     tools.save_options(file_name)

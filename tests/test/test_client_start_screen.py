@@ -22,9 +22,9 @@ from PySide6 import QtGui, QtWidgets
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.client.client import create_start_screen_widget
-from imperialism_remake.client.client.map_item import MapItem
 from imperialism_remake.client.config import configuration
 from imperialism_remake.lib.common import json_files
+from imperialism_remake.lib.gui.described_pixmap_item import DescribedPixmapItem
 
 
 def test_description_change_announces_and_clears_description(qapp) -> None:
@@ -32,7 +32,7 @@ def test_description_change_announces_and_clears_description(qapp) -> None:
     Showing the description emits it, hiding it emits an empty string.
     """
     scene = QtWidgets.QGraphicsScene()
-    map_item = MapItem(scene, QtGui.QPixmap(), description='Some description')
+    map_item = DescribedPixmapItem(scene, QtGui.QPixmap(), description='Some description')
     received = []
     map_item.description_change.connect(received.append)
 
@@ -62,7 +62,7 @@ def _start_screen(qtbot, width: int, height: int):
     screen.resize(width, height)
     screen.show()
 
-    map_item = screen.findChild(QtWidgets.QGraphicsScene).findChildren(MapItem)[0]
+    map_item = screen.findChild(QtWidgets.QGraphicsScene).findChildren(DescribedPixmapItem)[0]
     # the subtitle is the only label without text before hovering, the other one shows the version
     subtitle = next(label for label in screen.findChildren(QtWidgets.QLabel) if not label.text())
     return screen, map_item, subtitle

@@ -15,26 +15,27 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Tests soundtrack playlist behavior.
+Tests the order of the tracks in a playlist and playing them.
 """
 
+import types
 import unittest
 
-from PySide6 import QtCore
+from PySide6 import QtCore, QtMultimedia
 
-from imperialism_remake.client.audio import SoundtrackPlaylist
+from imperialism_remake.lib.gui.music_player import Playlist, PlaylistPlayer
 
 
-class TestSoundtrackPlaylist(unittest.TestCase):
+class TestPlaylist(unittest.TestCase):
 
     """
-    Represent test soundtrack playlist.
+    Represent test playlist.
     """
     def test_next_and_previous_wrap_around(self) -> None:
         """
         Test next and previous wrap around.
         """
-        playlist = SoundtrackPlaylist()
+        playlist = Playlist()
         playlist.add_track(QtCore.QUrl('file:///first.ogg'))
         playlist.add_track(QtCore.QUrl('file:///second.ogg'))
         changes = []
@@ -51,7 +52,7 @@ class TestSoundtrackPlaylist(unittest.TestCase):
         """
         Test empty playlist does not emit index.
         """
-        playlist = SoundtrackPlaylist()
+        playlist = Playlist()
         changes = []
         playlist.currentIndexChanged.connect(changes.append)
 
@@ -59,3 +60,27 @@ class TestSoundtrackPlaylist(unittest.TestCase):
         playlist.previous()
 
         self.assertEqual(changes, [])
+
+
+def test_player_continues_with_the_next_track(qapp) -> None:
+    """
+    The first track is selected at the start, at its end the next one is played.
+    """
+    playlist = Playlist()
+    urls = [QtCore.QUrl('file:///first.ogg'), QtCore.QUrl('file:///second.ogg')]
+    for url in urls:
+        playlist.add_track(url)
+    player = PlaylistPlayer(playlist)
+    assert player._media_player.source() == urls[0]
+
+    player.set_volume(20)
+    assert round(player._media_player.audioOutput().volume(), 3) == 0.2
+
+    played = []
+    media_player = player._media_player
+    player._media_player = types.SimpleNamespace(
+        play=lambda: played.append(media_player.source()), setSource=media_player.setSource,
+        playbackState=lambda: QtMultimedia.QMediaPlayer.PlaybackState.StoppedState)
+    player._handle_media_status(QtMultimedia.QMediaPlayer.MediaStatus.EndOfMedia)
+
+    assert played == [urls[1]]

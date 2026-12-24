@@ -398,7 +398,7 @@ class PreferencesWidget(QtWidgets.QWidget):
                 soundtrack_player = audio.soundtrack_player
                 if soundtrack_player is None:
                     raise RuntimeError('Soundtrack player was not initialized.')
-                audio.set_soundtrack_volume(tools.get_option(constants.Option.SOUNDTRACK_VOLUME))
+                soundtrack_player.set_volume(tools.get_option(constants.Option.SOUNDTRACK_VOLUME))
                 if tools.get_option(constants.Option.SOUNDTRACK_MUTE):
                     soundtrack_player.stop()
                 else:
