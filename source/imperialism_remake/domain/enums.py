@@ -15,12 +15,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Kinds of things in the game, as they are numbered in the rules and the scenario files, and the keys of a scenario.
+Kinds of things in the game, as they are numbered in the rules and the scenario files.
 """
 
-from enum import Enum, unique
-
-from imperialism_remake.lib.common import auto_enum
+from enum import Enum
 
 
 class TerrainType(Enum):
@@ -179,22 +177,3 @@ class ProspectorResourceState(Enum):
     REVEALED = 2
     NOT_FOUND = 3
     PROCESSED = 4
-
-
-# TODO are all these properties in use (how to find out)
-@unique
-class ScenarioProperty(auto_enum.AutoNumberedEnum):
-    """
-    Keys for general properties of a scenario.
-    """
-
-    TITLE = ()
-    DESCRIPTION = ()
-    MAP_COLUMNS = ()
-    MAP_ROWS = ()
-    RIVERS = ()
-    RULES = ()
-    GAME_YEAR_RANGE = ()
-    PLAYER_NATION = ()
-    #: True once the server has placed the starting workers of the rules
-    STARTING_WORKFORCES_PLACED = ()

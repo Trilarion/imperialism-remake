@@ -22,7 +22,6 @@ import collections
 import logging
 import uuid
 
-from imperialism_remake.domain import enums
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workforce import Workforce
 
@@ -39,10 +38,9 @@ def place_starting_workforces(scenario: Scenario) -> None:
     Args:
         scenario: The scenario of the game.
     """
-    properties = scenario.get_scenario_base().properties
-    if properties.get(enums.ScenarioProperty.STARTING_WORKFORCES_PLACED):
+    if scenario.properties.starting_workforces_placed:
         return
-    properties[enums.ScenarioProperty.STARTING_WORKFORCES_PLACED] = True
+    scenario.properties.starting_workforces_placed = True
 
     workforce_types = scenario.rules.starting_workforces
     for nation in scenario.nations():

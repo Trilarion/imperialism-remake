@@ -19,7 +19,7 @@ Pydantic schemas for the JSON members of a zipped scenario archive and their con
 of ScenarioData.
 
 A scenario archive is a zip file with four JSON members (properties, maps, provinces, nations). The runtime data are
-the properties keyed by enums.ScenarioProperty and the Province and Nation objects, with NationAsset, Workforce and
+a ScenarioProperties object and the Province and Nation objects, with NationAsset, Workforce and
 Structure objects inside. Enum values are stored as numbers, like in the rules file.
 """
 
@@ -79,7 +79,8 @@ class RiverRecord(_Record):
 
 class PropertiesRecord(_Record):
     """
-    General scenario properties (enums.ScenarioProperty). Absent properties are None.
+    General scenario properties (scenario_data.ScenarioProperties). Absent properties are None, also those that have only
+    their default value.
     """
 
     format_version: typing.Literal[1] = FORMAT_VERSION
@@ -94,35 +95,38 @@ class PropertiesRecord(_Record):
     starting_workforces_placed: bool | None = None
 
     @classmethod
-    def from_runtime(cls, properties: dict) -> 'PropertiesRecord':
+    def from_runtime(cls, properties: scenario_data.ScenarioProperties) -> 'PropertiesRecord':
         """
         Convert the runtime scenario properties.
 
         Args:
-            properties: Properties keyed by enums.ScenarioProperty.
+            properties: The properties.
 
         Returns:
             The record.
         """
-        return cls.model_validate({_enum_key_name(key, enums.ScenarioProperty): value
-                                   for key, value in properties.items()})
+        game_year_range = tuple(properties.game_year_range)
+        return cls(title=properties.title, description=properties.description or None,
+                   map_columns=properties.map_columns, map_rows=properties.map_rows, rivers=properties.rivers,
+                   rules=properties.rules_file,
+                   game_year_range=None if game_year_range == scenario_data.DEFAULT_GAME_YEAR_RANGE else game_year_range,
+                   player_nation=properties.player_nation,
+                   starting_workforces_placed=properties.starting_workforces_placed or None)
 
-    def to_runtime(self) -> dict:
+    def to_runtime(self) -> scenario_data.ScenarioProperties:
         """
         Convert to the runtime scenario properties.
 
         Returns:
-            Properties keyed by enums.ScenarioProperty, without the absent ones.
+            The properties.
         """
-        properties = {}
-        for key in enums.ScenarioProperty:
-            value = getattr(self, key.name.lower())
-            if value is not None:
-                properties[key] = value
-        if self.rivers is not None:
-            properties[enums.ScenarioProperty.RIVERS] = [
-                {'name': river.name, 'tiles': [list(tile) for tile in river.tiles]} for river in self.rivers]
-        return properties
+        return scenario_data.ScenarioProperties(
+            title=self.title, description=self.description or '', map_columns=self.map_columns or 0,
+            map_rows=self.map_rows or 0,
+            rivers=[{'name': river.name, 'tiles': [list(tile) for tile in river.tiles]} for river in self.rivers or []],
+            rules_file=self.rules,
+            game_year_range=self.game_year_range or scenario_data.DEFAULT_GAME_YEAR_RANGE,
+            player_nation=self.player_nation, starting_workforces_placed=bool(self.starting_workforces_placed))
 
 
 class StructureRecord(_Record):
@@ -449,12 +453,13 @@ class ScenarioArchive(_Record):
     nations: list[NationRecord]
 
     @classmethod
-    def from_runtime(cls, properties: dict, maps: dict, provinces: dict, nations: dict) -> 'ScenarioArchive':
+    def from_runtime(cls, properties: scenario_data.ScenarioProperties, maps: dict, provinces: dict,
+                     nations: dict) -> 'ScenarioArchive':
         """
         Convert the runtime data of a scenario.
 
         Args:
-            properties: Properties keyed by enums.ScenarioProperty.
+            properties: The general properties.
             maps: Maps as in ScenarioData.maps.
             provinces: Provinces by id.
             nations: Nations by id.
@@ -467,7 +472,7 @@ class ScenarioArchive(_Record):
                    provinces=[ProvinceRecord.from_runtime(key, value) for key, value in sorted(provinces.items())],
                    nations=[NationRecord.from_runtime(key, value) for key, value in sorted(nations.items())])
 
-    def to_runtime(self) -> tuple[dict, dict, dict, dict]:
+    def to_runtime(self) -> tuple[scenario_data.ScenarioProperties, dict, dict, dict]:
         """
         Convert to the runtime data of a scenario.
 
@@ -606,7 +611,7 @@ class ScenarioArchive(_Record):
             raise
 
 
-def read_properties(file_name: str) -> dict:
+def read_properties(file_name: str) -> scenario_data.ScenarioProperties:
     """
     Read only the general properties of a scenario archive, for example to list scenarios.
 
@@ -614,23 +619,7 @@ def read_properties(file_name: str) -> dict:
         file_name: The scenario file.
 
     Returns:
-        Properties keyed by enums.ScenarioProperty.
+        The properties.
     """
     reader = zip_archives.ZipArchiveReader(file_name)
     return PropertiesRecord.model_validate(reader.read_as_json(SCENARIO_FILE_PROPERTIES)).to_runtime()
-
-
-def _enum_key_name(key, enum_type) -> str:
-    """
-    Return the record field name of a runtime key.
-
-    Args:
-        key: The runtime key.
-        enum_type: The enum the key must belong to.
-
-    Returns:
-        The lower case name of the key.
-    """
-    if not isinstance(key, enum_type):
-        raise ValueError('Unknown key {!r}, expected a {}.'.format(key, enum_type.__name__))
-    return key.name.lower()

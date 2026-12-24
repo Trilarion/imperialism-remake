@@ -51,10 +51,10 @@ def test_core_scenario_loads() -> None:
     """
     scenario = scenario_files.load_scenario(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
 
-    assert scenario[enums.ScenarioProperty.TITLE] == 'Europe 1814'
-    assert scenario[enums.ScenarioProperty.MAP_COLUMNS] == 100
-    assert scenario[enums.ScenarioProperty.MAP_ROWS] == 60
-    assert scenario[enums.ScenarioProperty.GAME_YEAR_RANGE] == (1814, 1914)
+    assert scenario.properties.title == 'Europe 1814'
+    assert scenario.properties.map_columns == 100
+    assert scenario.properties.map_rows == 60
+    assert scenario.properties.game_year_range == (1814, 1914)
     assert len(list(scenario.provinces())) == 213
     assert len(list(scenario.nations())) == 23
     assert scenario.get_roads() == []
@@ -67,8 +67,8 @@ def test_fish_of_core_scenario_is_collectable_but_not_at_capitals() -> None:
     it without any work.
     """
     scenario = scenario_files.load_scenario(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
-    columns = scenario[enums.ScenarioProperty.MAP_COLUMNS]
-    rows = scenario[enums.ScenarioProperty.MAP_ROWS]
+    columns = scenario.properties.map_columns
+    rows = scenario.properties.map_rows
     fishing_grounds = [(column, row) for column in range(columns) for row in range(rows) if
                        scenario.terrain_resource_at(column, row) == TerrainResourceType.FISH.value]
 
@@ -188,7 +188,7 @@ def test_saved_game_restores_structures_and_workforces() -> None:
     assert structures is not None
     assert structures[0].get_position() == (13, 29)
 
-    nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
+    nation = scenario.properties.player_nation
     asset = scenario.get_nation_asset(nation)
     assert asset.get_workforces()
     for workforce in asset.get_workforces().values():
@@ -203,14 +203,6 @@ def test_unknown_field_is_rejected() -> None:
     """
     with pytest.raises(pydantic.ValidationError):
         scenario_archive.PropertiesRecord.model_validate({'title': 'Test', 'unknown': 1})
-
-
-def test_unknown_runtime_key_is_rejected() -> None:
-    """
-    Runtime data with a key that is not a property cannot be saved.
-    """
-    with pytest.raises(ValueError):
-        scenario_archive.PropertiesRecord.from_runtime({'title': 'Test'})
 
 
 def test_structure_level_is_restored() -> None:

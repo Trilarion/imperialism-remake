@@ -28,6 +28,32 @@ from imperialism_remake.domain.rules import ScenarioRules
 #: color of nations without one, differs from the light gray background of the political maps
 DEFAULT_NATION_COLOR = '#808080'
 
+#: first and last year of a game in scenarios that do not define them
+DEFAULT_GAME_YEAR_RANGE = (1814, 1914)
+
+
+@dataclasses.dataclass(slots=True)
+class ScenarioProperties:
+    """
+    The general properties of a scenario.
+    """
+
+    title: str | None = None
+    description: str = ''
+    #: size of the map, 0 before it is created
+    map_columns: int = 0
+    map_rows: int = 0
+    #: name and tiles of the rivers
+    rivers: list[dict[str, str | list[list[int]]]] = dataclasses.field(default_factory=list)
+    #: file name of the ruleset, ScenarioData.rules are the rules themselves
+    rules_file: str | None = None
+    #: first and last year of a game
+    game_year_range: tuple[int, int] = DEFAULT_GAME_YEAR_RANGE
+    #: None if the player has not chosen a nation
+    player_nation: int | None = None
+    #: True once the server has placed the starting workers of the rules
+    starting_workforces_placed: bool = False
+
 
 def default_province_name(province_id: int) -> str:
     """
@@ -93,10 +119,9 @@ class Nation:
 @dataclasses.dataclass
 class ScenarioData:
     """
-    Has several dictionaries (properties, provinces, nations, maps) defining everything.
+    Has the general properties and several dictionaries (provinces, nations, maps) defining everything.
 
     Notes:
-    * See also enums.ScenarioProperty
     * Each province has nation id stored.
     * Each nation has province ids stored.
     """
@@ -107,8 +132,8 @@ class ScenarioData:
     ROAD: typing.ClassVar[str] = 'road'
     STRUCTURE: typing.ClassVar[str] = 'structure'
 
-    #: general properties by enums.ScenarioProperty
-    properties: dict = dataclasses.field(default_factory=lambda: {enums.ScenarioProperty.RIVERS: []})
+    #: the general properties
+    properties: ScenarioProperties = dataclasses.field(default_factory=ScenarioProperties)
     #: the provinces by their id
     provinces: dict[int, Province] = dataclasses.field(default_factory=dict)
     #: the nations by their id

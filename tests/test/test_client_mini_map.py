@@ -26,7 +26,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from imperialism_remake.client.map.mini_map import MAXIMAL_HEIGHT, MiniMap
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums, scenario_files
+from imperialism_remake.domain import scenario_files
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_data import ScenarioData
 
@@ -120,7 +120,7 @@ def test_outlines_only_run_along_borders(qtbot, geographical: bool) -> None:
         mini_map.switch_to_geographical_view(True)
     else:
         mini_map.redraw()
-    tile_size = mini_map.scene.sceneRect().height() / scenario[enums.ScenarioProperty.MAP_ROWS]
+    tile_size = mini_map.scene.sceneRect().height() / scenario.properties.map_rows
     to_tiles = QtGui.QTransform.fromScale(1 / tile_size, 1 / tile_size)
 
     outlines = [item for item in mini_map.scene_items

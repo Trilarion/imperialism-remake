@@ -23,7 +23,7 @@ import logging
 
 from imperialism_remake.client.map.generic_scenario import GenericScenario
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums, scenario_files
+from imperialism_remake.domain import scenario_files
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_archive import ScenarioArchive
 from imperialism_remake.domain.scenario_data import ScenarioData
@@ -99,23 +99,23 @@ class EditorScenario(GenericScenario):
             self.scenario.get_nation_asset(nation)
         return scenario_files.to_archive(self.scenario)
 
-    def create(self, properties) -> None:
+    def create(self, title: str, columns: int, rows: int) -> None:
         """
         Create new scenario (from the create new scenario dialog).
 
         Args:
-            properties: Value used for properties.
+            title: Title of the scenario.
+            columns: Number of map columns.
+            rows: Number of map rows.
         """
-        logger.debug('create properties:%s', properties)
+        logger.debug('create title:%s, columns:%s, rows:%s', title, columns, rows)
 
         self.scenario = Scenario(ScenarioData())
-        self.scenario[enums.ScenarioProperty.TITLE] = properties[
-            enums.ScenarioProperty.TITLE]
-        self.scenario.create_empty_map(properties[enums.ScenarioProperty.MAP_COLUMNS],
-                                       properties[enums.ScenarioProperty.MAP_ROWS])
+        self.scenario.properties.title = title
+        self.scenario.create_empty_map(columns, rows)
 
         # standard rules
-        self.scenario[enums.ScenarioProperty.RULES] = 'standard.rules'
+        self.scenario.properties.rules_file = 'standard.rules'
         self.scenario.load_rules(paths.SCENARIO_RULESET_FOLDER)
         self._unchanged_content = self._content()
 

@@ -32,7 +32,7 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     from imperialism_remake.config import paths
-    from imperialism_remake.domain import enums, scenario_files
+    from imperialism_remake.domain import scenario_files
     from imperialism_remake.lib.common import staggered_grid
 
     # load scenario
@@ -40,8 +40,8 @@ if __name__ == '__main__':
                                             paths.SCENARIO_RULESET_FOLDER)
 
     # nation map
-    columns = scenario[enums.ScenarioProperty.MAP_COLUMNS]
-    rows = scenario[enums.ScenarioProperty.MAP_ROWS]
+    columns = scenario.properties.map_columns
+    rows = scenario.properties.map_rows
     map = [0] * (columns * rows)
     for nation in scenario.nations():
         provinces = scenario.provinces_of_nation(nation)

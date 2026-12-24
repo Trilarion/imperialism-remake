@@ -23,9 +23,8 @@ import server_helpers
 
 from imperialism_remake.config import paths
 from imperialism_remake.domain import scenario_archive, scenario_files
-from imperialism_remake.domain.enums import ScenarioProperty
 from imperialism_remake.domain.scenario import Scenario
-from imperialism_remake.domain.scenario_archive import NationRecord, ProvinceRecord
+from imperialism_remake.domain.scenario_archive import NationRecord, PropertiesRecord, ProvinceRecord
 from imperialism_remake.domain.scenario_data import DEFAULT_NATION_COLOR, ScenarioData
 
 
@@ -251,14 +250,24 @@ def test_capital_position_without_capital(scenario) -> None:
 
 def test_absent_scenario_properties_have_defaults(scenario) -> None:
     """
-    A new scenario has an empty description and default game years, which are not stored. A missing title is an error.
+    A new scenario has default properties, which are not written to files and are there again after reading them.
     """
-    assert scenario[ScenarioProperty.DESCRIPTION] == ''
-    assert scenario[ScenarioProperty.GAME_YEAR_RANGE] == (1814, 1914)
-    properties = scenario.get_scenario_base().properties
-    assert not {ScenarioProperty.DESCRIPTION, ScenarioProperty.GAME_YEAR_RANGE} & set(properties)
-    with pytest.raises(RuntimeError):
-        scenario[ScenarioProperty.TITLE]
+    properties = scenario.properties
+    assert (properties.title, properties.description, properties.game_year_range) == (None, '', (1814, 1914))
+    assert (properties.player_nation, properties.starting_workforces_placed) == (None, False)
+
+    record = PropertiesRecord.from_runtime(properties)
+
+    assert record == PropertiesRecord(map_columns=0, map_rows=0, rivers=[])
+    assert record.to_runtime() == properties
+
+
+def test_mistyped_property_is_an_error(scenario) -> None:
+    """
+    The properties have only the attributes of their class.
+    """
+    with pytest.raises(AttributeError):
+        scenario.properties.titel = 'Europe'
 
 
 def test_nations_without_capital(scenario) -> None:

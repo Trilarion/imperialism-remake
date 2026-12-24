@@ -25,7 +25,7 @@ import uuid
 import pytest
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums, scenario_files
+from imperialism_remake.domain import scenario_files
 from imperialism_remake.domain.enums import RawResourceType, StructureType, TerrainResourceType, TerrainType
 from imperialism_remake.domain.rules import ScenarioRules
 from imperialism_remake.domain.scenario import Scenario
@@ -127,7 +127,7 @@ def test_resource_calculation_with_editor_roads() -> None:
     """
     scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
                                             paths.SCENARIO_RULESET_FOLDER)
-    nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
+    nation = scenario.properties.player_nation
     column, row = scenario.get_capital_position(nation)
     scenario.add_road([row, column], [row, column + 1])
 
@@ -142,7 +142,7 @@ def test_warehouse_and_farm_on_the_same_tile() -> None:
     """
     scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
                                             paths.SCENARIO_RULESET_FOLDER)
-    nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
+    nation = scenario.properties.player_nation
     column, row = scenario.get_capital_position(nation)
     scenario.get_roads().clear()
     scenario.get_structures().clear()
@@ -175,13 +175,13 @@ def test_resource_tile_delivers_once(roads, warehouses, grain) -> None:
     """
     scenario = scenario_files.load_scenario(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'),
                                             paths.SCENARIO_RULESET_FOLDER)
-    nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
+    nation = scenario.properties.player_nation
     capital_column, row = scenario.get_capital_position(nation)
     scenario.get_roads().clear()
     scenario.get_structures().clear()
     _own_tiles_east_of_capital(scenario, nation)
-    for tile_column in range(scenario[enums.ScenarioProperty.MAP_COLUMNS]):
-        for tile_row in range(scenario[enums.ScenarioProperty.MAP_ROWS]):
+    for tile_column in range(scenario.properties.map_columns):
+        for tile_row in range(scenario.properties.map_rows):
             scenario.set_terrain_resource_at(tile_column, tile_row, 0)
     scenario.set_terrain_resource_at(capital_column + grain, row, TerrainResourceType.GRAIN.value)
     for start, stop in roads:

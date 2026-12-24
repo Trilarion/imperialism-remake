@@ -22,7 +22,6 @@ import logging
 import zipfile
 import zlib
 
-from imperialism_remake.domain import enums
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_archive import ScenarioArchive
 from imperialism_remake.domain.scenario_data import ScenarioData
@@ -60,7 +59,7 @@ def load_scenario(file_path: str, rules_folder: str) -> Scenario:
     scenario.forget_unknown_player_nation()
 
     # read rule file
-    if enums.ScenarioProperty.RULES not in properties:
+    if properties.rules_file is None:
         raise ValueError('The scenario {!r} names no rules.'.format(file_path))
     scenario.load_rules(rules_folder)
     return scenario

@@ -35,7 +35,7 @@ from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
 from imperialism_remake.client.shell import display
 from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.domain import editing
-from imperialism_remake.domain.enums import ScenarioProperty, TerrainResourceType, TerrainType
+from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server.server_game import GameReceiver
@@ -72,8 +72,7 @@ def _create_scenario(screen) -> None:
     """
     Create a new scenario, which is all sea.
     """
-    screen.editor_scenario.create({ScenarioProperty.TITLE: 'New', ScenarioProperty.MAP_COLUMNS: 6,
-                                   ScenarioProperty.MAP_ROWS: 5})
+    screen.editor_scenario.create('New', 6, 5)
 
 
 def _menu(screen, column: int, row: int) -> dict:
@@ -157,8 +156,8 @@ def test_create_complete_scenario(qtbot, screen, monkeypatch, tmp_path) -> None:
     # the editor can load it again and the server offers and starts it
     screen._load_scenario(file_name)
     assert screen.editor_scenario.scenario is not scenario
-    assert screen.editor_scenario.scenario[ScenarioProperty.DESCRIPTION] == 'A small world'
-    assert screen.editor_scenario.scenario[ScenarioProperty.GAME_YEAR_RANGE] == (1814, 1850)
+    assert screen.editor_scenario.scenario.properties.description == 'A small world'
+    assert screen.editor_scenario.scenario.properties.game_year_range == (1814, 1850)
     client = server_helpers.RecordingClient(is_local=True)
     receivers = [LobbyReceiver([]), GameReceiver()]
     for receiver in receivers:
@@ -370,6 +369,21 @@ def test_load_several_scenarios(screen) -> None:
     assert screen.main_map._towns == []
 
 
+def test_general_properties_without_title(qtbot, screen) -> None:
+    """
+    A scenario without a title can get one.
+    """
+    _create_scenario(screen)
+    properties = screen.editor_scenario.scenario.properties
+    properties.title = None
+    widget = _open(screen, screen.general_properties_dialog, ScenarioPropertiesWidget)
+    assert widget.title_edit.text() == ''
+    widget.title_edit.setText('Atlantis')
+    _close(qtbot, screen)
+
+    assert properties.title == 'Atlantis'
+
+
 def test_general_properties(qtbot, screen) -> None:
     """
     The years are in order and an empty title is not stored. Only looking at the defaults changes nothing.
@@ -388,8 +402,8 @@ def test_general_properties(qtbot, screen) -> None:
     widget.game_year_to.setValue(1900)
     _close(qtbot, screen)
 
-    assert scenario[ScenarioProperty.TITLE] == 'New'
-    assert scenario[ScenarioProperty.GAME_YEAR_RANGE] == (1920, 1920)
+    assert scenario.properties.title == 'New'
+    assert scenario.properties.game_year_range == (1920, 1920)
     assert screen.editor_scenario.has_unsaved_changes()
 
 
@@ -426,7 +440,7 @@ def test_new_scenario_has_a_valid_map_size(qtbot, screen, typed: str, expected: 
     a width that is not complete keeps the previous one. Height and title have defaults.
     """
     widget = _open(screen, screen.new_scenario_dialog, NewScenarioWidget)
-    width = widget.parameters[ScenarioProperty.MAP_COLUMNS]
+    width = widget.width_box
     width.lineEdit().selectAll()
     qtbot.keyClicks(width, typed)
     width.interpretText()
@@ -435,8 +449,8 @@ def test_new_scenario_has_a_valid_map_size(qtbot, screen, typed: str, expected: 
     qtbot.waitUntil(lambda: not screen._client.main_window.findChildren(GameDialog))
 
     scenario = screen.editor_scenario.scenario
-    assert scenario[ScenarioProperty.TITLE] == 'Unnamed'
-    assert (scenario[ScenarioProperty.MAP_COLUMNS], scenario[ScenarioProperty.MAP_ROWS]) == (expected, 60)
+    assert scenario.properties.title == 'Unnamed'
+    assert (scenario.properties.map_columns, scenario.properties.map_rows) == (expected, 60)
 
 
 def test_unsaved_changes_are_detected(qtbot, screen, tmp_path) -> None:

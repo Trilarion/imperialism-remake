@@ -23,7 +23,6 @@ import logging
 from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.client.shell import icons
-from imperialism_remake.domain import enums
 from imperialism_remake.lib.gui import widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -55,8 +54,8 @@ class NewScenarioWidget(QtWidgets.QWidget):
     New scenario dialog.
     """
 
-    #: signal, emitted if this dialog finishes successfully and transmits parameters in the dictionary
-    finished = QtCore.Signal(object)
+    #: signal, emitted if this dialog finishes successfully with the title and the number of columns and rows of the map
+    finished = QtCore.Signal(str, int, int)
 
     def __init__(self, *args, **kwargs) -> None:
         """
@@ -68,17 +67,15 @@ class NewScenarioWidget(QtWidgets.QWidget):
         """
         super().__init__(*args, **kwargs)
 
-        self.parameters = {}
         widget_layout = QtWidgets.QVBoxLayout(self)
 
         # title box
         box = QtWidgets.QGroupBox('Title')
         layout = QtWidgets.QVBoxLayout(box)
-        edit = QtWidgets.QLineEdit()
-        edit.setFixedWidth(300)
-        edit.setPlaceholderText('Unnamed')
-        self.parameters[enums.ScenarioProperty.TITLE] = edit
-        layout.addWidget(edit)
+        self.title_edit = QtWidgets.QLineEdit()
+        self.title_edit.setFixedWidth(300)
+        self.title_edit.setPlaceholderText('Unnamed')
+        layout.addWidget(self.title_edit)
         widget_layout.addWidget(box)
 
         # map size
@@ -86,14 +83,12 @@ class NewScenarioWidget(QtWidgets.QWidget):
         layout = QtWidgets.QHBoxLayout(box)
 
         # spin boxes only allow sizes within the limits, whatever is typed
-        for label, key, value in (('Width', enums.ScenarioProperty.MAP_COLUMNS, 100),
-                                  ('Height', enums.ScenarioProperty.MAP_ROWS, 60)):
+        self.width_box, self.height_box = QtWidgets.QSpinBox(), QtWidgets.QSpinBox()
+        for label, spin_box, value in (('Width', self.width_box, 100), ('Height', self.height_box, 60)):
             layout.addWidget(QtWidgets.QLabel(label))
-            spin_box = QtWidgets.QSpinBox()
             spin_box.setFixedWidth(80)
             spin_box.setRange(1, MAP_SIZE_MAXIMUM)
             spin_box.setValue(value)
-            self.parameters[key] = spin_box
             layout.addWidget(spin_box)
         layout.addStretch()
 
@@ -117,16 +112,6 @@ class NewScenarioWidget(QtWidgets.QWidget):
         """
         logger.debug('on_ok')
 
-        p = {}
-
-        # title
-        key = enums.ScenarioProperty.TITLE
-        p[key] = get_text(self.parameters[key])
-
-        # map size
-        for key in (enums.ScenarioProperty.MAP_COLUMNS, enums.ScenarioProperty.MAP_ROWS):
-            p[key] = self.parameters[key].value()
-
         # we close the parent window and emit the appropriate signal
         self.parent().close()
-        self.finished.emit(p)
+        self.finished.emit(get_text(self.title_edit), self.width_box.value(), self.height_box.value())

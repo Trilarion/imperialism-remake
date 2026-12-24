@@ -24,7 +24,6 @@ import math
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.client.shell import display, icons
-from imperialism_remake.domain import enums
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.lib.gui import graphics_items, graphics_views, widgets
 
@@ -118,8 +117,8 @@ class MiniMap(QtWidgets.QWidget):
         logger.debug('redraw')
 
         # get number of columns and rows from the scenario
-        columns = self.generic_scenario.scenario[enums.ScenarioProperty.MAP_COLUMNS]
-        rows = self.generic_scenario.scenario[enums.ScenarioProperty.MAP_ROWS]
+        columns = self.generic_scenario.scenario.properties.map_columns
+        rows = self.generic_scenario.scenario.properties.map_rows
 
         # square tiles, every second row is shifted by half a tile, the map is at most as high as wide (as the panel)
         width = columns + 0.5

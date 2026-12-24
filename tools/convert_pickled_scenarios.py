@@ -51,6 +51,22 @@ from imperialism_remake.lib.common import auto_enum  # noqa: E402
 
 
 @enum.unique
+class ScenarioProperty(auto_enum.AutoNumberedEnum):
+    """
+    Keys of the dictionary with the general properties. The numbers are stored in the pickles.
+    """
+    TITLE = ()
+    DESCRIPTION = ()
+    MAP_COLUMNS = ()
+    MAP_ROWS = ()
+    RIVERS = ()
+    RULES = ()
+    GAME_YEAR_RANGE = ()
+    PLAYER_NATION = ()
+    STARTING_WORKFORCES_PLACED = ()
+
+
+@enum.unique
 class ProvinceProperty(auto_enum.AutoNumberedEnum):
     """
     Keys of the dictionaries that stood for provinces. The numbers are stored in the pickles.
@@ -76,7 +92,7 @@ class NationProperty(auto_enum.AutoNumberedEnum):
 
 
 #: classes in pickles that the game does not have anymore
-_FORMER_CLASSES = {'ProvinceProperty': ProvinceProperty, 'NationProperty': NationProperty}
+_FORMER_CLASSES = {former.__name__: former for former in (ScenarioProperty, ProvinceProperty, NationProperty)}
 
 
 class _Unpickler(pickle.Unpickler):
@@ -127,7 +143,7 @@ def _attributes(properties: dict, keys: type[enum.Enum]) -> dict[str, typing.Any
     Convert a dictionary with enum keys to the attributes of the class that replaced it.
 
     Args:
-        properties: The unpickled properties of a province or nation.
+        properties: The unpickled properties of a scenario, province or nation.
         keys: Enum of the allowed keys.
 
     Returns:
@@ -140,6 +156,20 @@ def _attributes(properties: dict, keys: type[enum.Enum]) -> dict[str, typing.Any
     if unknown:
         raise ValueError('Unknown keys {}, expected {}.'.format(unknown, keys.__name__))
     return {key.name.lower(): value for key, value in properties.items() if value is not None}
+
+
+def _convert_properties(legacy: dict) -> scenario_data.ScenarioProperties:
+    """
+    Convert the general properties.
+
+    Args:
+        legacy: The unpickled properties.
+
+    Returns:
+        The properties.
+    """
+    attributes = _attributes(legacy, ScenarioProperty)
+    return scenario_data.ScenarioProperties(rules_file=attributes.pop('rules', None), **attributes)
 
 
 def _convert_province(province_id: int, legacy: dict) -> scenario_data.Province:
@@ -225,6 +255,7 @@ def convert(input_file: pathlib.Path, output_file: pathlib.Path) -> None:
         provinces = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_PROVINCES))
         nations = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_NATIONS))
 
+    properties = _convert_properties(properties)
     provinces = {province_id: _convert_province(province_id, province) for province_id, province in provinces.items()}
     nations = {nation_id: _convert_nation(nation_id, nation) for nation_id, nation in nations.items()}
 

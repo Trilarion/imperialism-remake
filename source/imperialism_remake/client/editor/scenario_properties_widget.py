@@ -22,7 +22,6 @@ import logging
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.domain import enums
 from imperialism_remake.lib.gui import layouts
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -49,17 +48,17 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
         # title
         self.title_edit = QtWidgets.QLineEdit()
         self.title_edit.setFixedWidth(300)
-        self.title_edit.setText(self.editor_scenario.scenario[enums.ScenarioProperty.TITLE])
+        self.title_edit.setText(self.editor_scenario.scenario.properties.title or '')
         widget_layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Title'), self.title_edit)))
 
         # description
         self.description_edit = QtWidgets.QLineEdit()
         self.description_edit.setFixedWidth(300)
-        self.description_edit.setText(self.editor_scenario.scenario[enums.ScenarioProperty.DESCRIPTION])
+        self.description_edit.setText(self.editor_scenario.scenario.properties.description)
         widget_layout.addLayout(layouts.wrap_in_boxlayout((QtWidgets.QLabel('Description'), self.description_edit)))
 
         # game years
-        game_range = self.editor_scenario.scenario[enums.ScenarioProperty.GAME_YEAR_RANGE]
+        game_range = self.editor_scenario.scenario.properties.game_year_range
         self.game_year_from = QtWidgets.QSpinBox()
         self.game_year_from.setFixedWidth(100)
         self.game_year_from.setRange(1, 9999)
@@ -78,7 +77,7 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
 
     def close_request(self, parent_widget) -> bool:
         """
-        Dialog will be closed, store the properties that were changed. An empty title is not stored, the scenario keeps
+        Dialog will be closed, store the properties. An empty title is not stored, the scenario keeps
         its title then.
 
         Args:
@@ -89,14 +88,10 @@ class ScenarioPropertiesWidget(QtWidgets.QWidget):
         """
         logger.debug('close_request')
 
-        scenario = self.editor_scenario.scenario
-        values = {enums.ScenarioProperty.DESCRIPTION: self.description_edit.text(),
-                  enums.ScenarioProperty.GAME_YEAR_RANGE: (self.game_year_from.value(), self.game_year_to.value())}
+        properties = self.editor_scenario.scenario.properties
+        properties.description = self.description_edit.text()
+        properties.game_year_range = (self.game_year_from.value(), self.game_year_to.value())
         if self.title_edit.text().strip():
-            values[enums.ScenarioProperty.TITLE] = self.title_edit.text()
-        for key, value in values.items():
-            # defaults that were only shown are not stored, that would be an unsaved change
-            if scenario[key] != value:
-                scenario[key] = value
+            properties.title = self.title_edit.text()
 
         return True

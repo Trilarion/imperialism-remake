@@ -26,7 +26,7 @@ import pathlib
 import time
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums, scenario_archive, scenario_files
+from imperialism_remake.domain import scenario_archive, scenario_files
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
@@ -81,8 +81,7 @@ class LobbyReceiver:
                 return
             try:
                 preview = self._scenario_preview(scenario_id=content.scenario, file_name=content.file_name)
-            except (*scenario_files.SCENARIO_ERRORS, RuntimeError) as error:
-                # RuntimeError: the scenario lacks a property without default, for example the title
+            except scenario_files.SCENARIO_ERRORS as error:
                 logger.warning('client %s: no preview, %r', client.client_id, error)
                 client.send(channel, identifiers.M.LOBBY_SCENARIO_PREVIEW_REFUSED, refused)
                 return
@@ -109,7 +108,6 @@ class LobbyReceiver:
         Raises:
             ValueError: If the lobby does not offer a scenario with this id or the file is not a valid scenario.
             OSError, KeyError, zipfile.BadZipFile, zlib.error: If the file cannot be read as a scenario archive.
-            RuntimeError: If the scenario lacks a property without default, for example the title.
         """
         t0 = time.perf_counter()
 
@@ -131,12 +129,15 @@ def scenario_core_titles(folder: str = paths.CORE_SCENARIO_FOLDER) -> list[tuple
         folder: Folder with the scenario files, by default the core scenario folder.
 
     Returns:
-        Pairs of scenario title and scenario id, sorted by title.
+        Pairs of scenario title and scenario id, sorted by title. Scenarios without a title are left out.
     """
     scenarios = []
     for scenario_id in _scenario_ids(folder):
-        properties = scenario_archive.read_properties(str(pathlib.Path(folder, scenario_id)))
-        scenarios.append((properties[enums.ScenarioProperty.TITLE], scenario_id))
+        title = scenario_archive.read_properties(str(pathlib.Path(folder, scenario_id))).title
+        if title is None:
+            logger.warning('scenario %s has no title and is not offered', scenario_id)
+            continue
+        scenarios.append((title, scenario_id))
     return sorted(scenarios)
 
 
@@ -173,12 +174,11 @@ def scenario_preview(scenario, scenario_id: str | None = None,
         Scenario properties, nation properties and a map of nation ids per tile (-1 means no nation).
 
     Raises:
-        ValueError: If the scenario has no nations or a nation has no capital, nobody could play it.
+        ValueError: If the scenario has no title, no nations or a nation has no capital, nobody could play it.
         IndexError: If a province has tiles outside the map.
-        RuntimeError: If the scenario lacks a property without default, for example the title.
     """
-    columns = scenario[enums.ScenarioProperty.MAP_COLUMNS]
-    rows = scenario[enums.ScenarioProperty.MAP_ROWS]
+    columns = scenario.properties.map_columns
+    rows = scenario.properties.map_rows
 
     nations = []
     nations_map = [-1] * (columns * rows)
@@ -193,13 +193,15 @@ def scenario_preview(scenario, scenario_id: str | None = None,
             for column, row in tiles:
                 nations_map[row * columns + column] = nation_id
 
+    if scenario.properties.title is None:
+        raise ValueError('The scenario has no title.')
     if not nations:
         raise ValueError('The scenario has no nations.')
     scenario.check_capitals()
 
     return messages.ScenarioPreview(scenario=scenario_id, file_name=file_name,
-                                    title=scenario[enums.ScenarioProperty.TITLE],
-                                    description=scenario[enums.ScenarioProperty.DESCRIPTION],
+                                    title=scenario.properties.title,
+                                    description=scenario.properties.description,
                                     map_columns=columns, map_rows=rows, nations=nations, map=nations_map)
 
 

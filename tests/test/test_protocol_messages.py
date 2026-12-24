@@ -28,7 +28,7 @@ import pydantic
 import pytest
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums, scenario_archive, scenario_files
+from imperialism_remake.domain import scenario_archive, scenario_files
 from imperialism_remake.domain.enums import ProspectorResourceState, WorkforceAction, WorkforceType
 from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.orders import TurnPlanned
@@ -120,7 +120,7 @@ def test_scenario_state_transfer() -> None:
     The scenario for a nation, with rules, arrives unchanged after the trip through JSON.
     """
     scenario = scenario_files.load_scenario(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
+    nation = scenario.properties.player_nation
     scenario_base = nation_view.get_scenario_base_for_nation(scenario, nation)
 
     received = _over_the_wire(messages.ScenarioState.from_scenario_base(scenario_base)).to_scenario_base()

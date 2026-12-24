@@ -23,7 +23,7 @@ import pydantic
 import server_helpers
 
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums, scenario_files
+from imperialism_remake.domain import scenario_files
 from imperialism_remake.domain.enums import (
     Goods,
     Materials,
@@ -125,7 +125,7 @@ def test_load_rules_named_by_scenario(rules) -> None:
     A scenario loads the ruleset it names.
     """
     scenario = Scenario(ScenarioData())
-    scenario[enums.ScenarioProperty.RULES] = 'standard.rules'
+    scenario.properties.rules_file = 'standard.rules'
 
     scenario.load_rules(paths.SCENARIO_RULESET_FOLDER)
 

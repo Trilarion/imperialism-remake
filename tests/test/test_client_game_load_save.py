@@ -35,7 +35,7 @@ from imperialism_remake.client.game.order_screens.game_generic_order_screen impo
 from imperialism_remake.client.game.order_screens.game_left_info_panel_order_screen import GameLeftInfoPanel
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
-from imperialism_remake.domain import enums, scenario_files
+from imperialism_remake.domain import scenario_files
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.protocol import identifiers, messages
@@ -290,7 +290,7 @@ def _load_response(client, qtbot) -> None:
     The server answers that it has loaded a game. The new game screen is closed at the end of the test.
     """
     scenario = scenario_files.load_scenario(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
-    nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
+    nation = scenario.properties.player_nation
     state = messages.ScenarioState.from_scenario_base(nation_view.get_scenario_base_for_nation(scenario, nation))
     _receive(client, identifiers.M.GAME_LOAD_RESPONSE, messages.GameLoadResponse(nation=nation, scenario=state))
     qtbot.addWidget(client.switched[-1])

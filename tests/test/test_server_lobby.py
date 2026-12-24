@@ -21,8 +21,7 @@ Tests the lobby data assembled by the server and the lobby messages.
 import pytest
 import server_helpers
 
-from imperialism_remake.domain import enums
-from imperialism_remake.domain.scenario_data import DEFAULT_NATION_COLOR, Nation, Province
+from imperialism_remake.domain.scenario_data import DEFAULT_NATION_COLOR, Nation, Province, ScenarioProperties
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server import server_lobby
 from imperialism_remake.server.server_network_client import ServerNetworkClient
@@ -33,17 +32,9 @@ class _FakeScenario:
     A 3 x 2 map with two nations, nation 0 owning two tiles and nation 1 owning one tile.
     """
 
-    _properties = {
-        enums.ScenarioProperty.MAP_COLUMNS: 3,
-        enums.ScenarioProperty.MAP_ROWS: 2,
-        enums.ScenarioProperty.TITLE: 'Test',
-        enums.ScenarioProperty.DESCRIPTION: 'A test scenario',
-    }
+    properties = ScenarioProperties('Test', 'A test scenario', map_columns=3, map_rows=2)
     _provinces = {0: [10], 1: [11]}
     _tiles = {10: [(0, 0), (2, 1)], 11: [(1, 0)]}
-
-    def __getitem__(self, key):
-        return self._properties[key]
 
     def nations(self):
         return [0, 1]
@@ -91,6 +82,26 @@ def test_scenario_core_titles_ignores_other_files(tmp_path) -> None:
     """
     (tmp_path / 'readme.txt').write_text('not a scenario', encoding='utf-8')
     assert server_lobby.scenario_core_titles(str(tmp_path)) == []
+
+
+def test_scenario_without_title_is_not_offered(tmp_path) -> None:
+    """
+    A scenario without a title does not prevent that the others are listed.
+    """
+    server_helpers.no_title(str(tmp_path / 'untitled.scenario'))
+    server_helpers.no_descriptions(str(tmp_path / 'titled.scenario'))
+
+    assert server_lobby.scenario_core_titles(str(tmp_path)) == [('Europe 1814', 'titled.scenario')]
+
+
+def test_no_preview_without_title(monkeypatch) -> None:
+    """
+    A scenario without a title has no preview.
+    """
+    monkeypatch.setattr(_FakeScenario, 'properties', ScenarioProperties(map_columns=3, map_rows=2))
+
+    with pytest.raises(ValueError, match='no title'):
+        server_lobby.scenario_preview(_FakeScenario(), 'test.scenario')
 
 
 def test_core_scenario_file_accepts_only_offered_ids(tmp_path) -> None:

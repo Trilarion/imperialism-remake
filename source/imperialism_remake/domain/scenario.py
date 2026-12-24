@@ -22,7 +22,6 @@ import logging
 import os
 import typing
 
-from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import (
     ProspectorResourceState,
     RawResourceType,
@@ -36,6 +35,7 @@ from imperialism_remake.domain.scenario_data import (
     Nation,
     Province,
     ScenarioData,
+    ScenarioProperties,
     default_nation_name,
     default_province_name,
 )
@@ -43,9 +43,6 @@ from imperialism_remake.domain.structure import Structure
 from imperialism_remake.lib.common import staggered_grid
 
 logger: logging.Logger = logging.getLogger(__name__)
-
-#: first and last year of a game in scenarios that do not define them
-DEFAULT_GAME_YEAR_RANGE = (1814, 1914)
 
 
 # rivers are a plain list of tile lists that is searched linearly, which is fast enough for the few rivers of a map
@@ -75,6 +72,16 @@ class Scenario:
         return self._scenario_base
 
     @property
+    def properties(self) -> ScenarioProperties:
+        """
+        Return the general properties.
+
+        Returns:
+            The properties, changing them changes the scenario.
+        """
+        return self._scenario_base.properties
+
+    @property
     def rules(self) -> ScenarioRules | None:
         """
         Return the rules of the game.
@@ -86,12 +93,12 @@ class Scenario:
 
     def load_rules(self, rules_folder: str) -> None:
         """
-        Load the ruleset that the scenario names (ScenarioProperty.RULES) from a folder.
+        Load the ruleset that the scenario names (ScenarioProperties.rules_file) from a folder.
 
         Args:
             rules_folder: Folder with the rulesets.
         """
-        rule_file = os.path.join(rules_folder, self[enums.ScenarioProperty.RULES])
+        rule_file = os.path.join(rules_folder, self.properties.rules_file)
         self._scenario_base.rules = ScenarioRules.from_file(rule_file)
 
     def update_scenario_base(self, scenario_base) -> None:
@@ -122,7 +129,7 @@ class Scenario:
         Args:
             player_nation: Value used for player nation.
         """
-        self._scenario_base.properties[enums.ScenarioProperty.PLAYER_NATION] = player_nation
+        self.properties.player_nation = player_nation
 
     def get_player_nation(self):
         """
@@ -131,10 +138,7 @@ class Scenario:
         Returns:
             Result produced by this operation.
         """
-        if enums.ScenarioProperty.PLAYER_NATION in self._scenario_base.properties:
-            return self._scenario_base.properties[enums.ScenarioProperty.PLAYER_NATION]
-        else:
-            return None
+        return self.properties.player_nation
 
     def create_empty_map(self, columns, rows) -> None:
         """
@@ -147,8 +151,8 @@ class Scenario:
 
         logger.debug('create_empty_map columns:%s, rows:%s', columns, rows)
 
-        self._scenario_base.properties[enums.ScenarioProperty.MAP_COLUMNS] = columns
-        self._scenario_base.properties[enums.ScenarioProperty.MAP_ROWS] = rows
+        self.properties.map_columns = columns
+        self.properties.map_rows = rows
         number_tiles = columns * rows
         self._scenario_base.maps[ScenarioData.TERRAIN] = [0] * number_tiles
         self._scenario_base.maps[ScenarioData.RESOURCE] = [0] * number_tiles
@@ -167,7 +171,7 @@ class Scenario:
         logger.debug('add_river name:%s, tiles:%s', name, tiles)
 
         river = {'name': name, 'tiles': tiles}
-        self._scenario_base.properties[enums.ScenarioProperty.RIVERS].extend([river])
+        self.properties.rivers.append(river)
 
     def get_rivers(self) -> list[dict[str, str | list[list[int]]]]:
         """
@@ -176,7 +180,7 @@ class Scenario:
         Returns:
             River entries with a name and a sequence of tile coordinates.
         """
-        return self._scenario_base.properties[enums.ScenarioProperty.RIVERS]
+        return self.properties.rivers
 
     def add_road(self, start: typing.Sequence[int], stop: typing.Sequence[int]) -> None:
         """
@@ -443,9 +447,7 @@ class Scenario:
         Returns:
             A grid with the current size of the map.
         """
-        properties = self._scenario_base.properties
-        return staggered_grid.StaggeredGrid(properties[enums.ScenarioProperty.MAP_COLUMNS],
-                                            properties[enums.ScenarioProperty.MAP_ROWS])
+        return staggered_grid.StaggeredGrid(self.properties.map_columns, self.properties.map_rows)
 
     def map_position(self, x, y) -> tuple[int, int]:
         """
@@ -471,7 +473,7 @@ class Scenario:
         Returns:
             Result produced by this operation.
         """
-        index = row * self._scenario_base.properties[enums.ScenarioProperty.MAP_COLUMNS] + column
+        index = row * self.properties.map_columns + column
         return index
 
     def neighbor_position(self, column, row, direction) -> list[int] | None:
@@ -501,44 +503,6 @@ class Scenario:
             Neighbored tiles [column, row] inside the map.
         """
         return self._grid().neighbored_tiles(column, row)
-
-    def __setitem__(self, key, value) -> None:
-        """
-        Given a key and a value, sets a scenario property.
-
-        Args:
-            key: Value used for key.
-            value: Value used for value.
-
-        Raises:
-            RuntimeError: Raised when the operation cannot complete.
-        """
-        if key not in enums.ScenarioProperty.__members__.values():
-            raise RuntimeError('Not a valid ScenarioProperty: {}.'.format(key))
-        self._scenario_base.properties[key] = value
-
-    def __getitem__(self, key):
-        """
-        Given a key, returns a scenario property. One can only obtain properties that have been set before, except for
-        the description and the range of game years, which have defaults.
-
-        Args:
-            key: The key
-
-        Returns:
-            The value
-
-        Raises:
-            RuntimeError: If the property is absent and has no default.
-        """
-        if key not in self._scenario_base.properties:
-            # new scenarios do not have these properties, the defaults are not stored
-            if key == enums.ScenarioProperty.DESCRIPTION:
-                return ''
-            if key == enums.ScenarioProperty.GAME_YEAR_RANGE:
-                return DEFAULT_GAME_YEAR_RANGE
-            raise RuntimeError('Unknown property {}.'.format(key))
-        return self._scenario_base.properties[key]
 
     @staticmethod
     def _unused_id(elements: dict[int, typing.Any]) -> int:
@@ -862,7 +826,7 @@ class Scenario:
         Remove the player nation if there is no such nation. Scenarios without a player nation are allowed.
         """
         if self.get_player_nation() not in self._scenario_base.nations:
-            self._scenario_base.properties.pop(enums.ScenarioProperty.PLAYER_NATION, None)
+            self.properties.player_nation = None
 
     def nations_without_capital(self) -> list[int]:
         """

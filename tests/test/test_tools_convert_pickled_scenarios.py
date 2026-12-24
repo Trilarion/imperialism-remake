@@ -26,7 +26,7 @@ import pytest
 
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.nation_asset import NationAsset
-from imperialism_remake.domain.scenario_data import Province
+from imperialism_remake.domain.scenario_data import Province, ScenarioProperties
 
 TOOL = pathlib.Path(__file__).resolve().parents[2] / 'tools' / 'convert_pickled_scenarios.py'
 
@@ -50,7 +50,7 @@ def _pickled_enum_member(module: str, name: str, value: int) -> bytes:
 
 
 @pytest.mark.parametrize('module, member', [
-    ('imperialism_remake.base.constants', enums.ScenarioProperty.MAP_COLUMNS),
+    ('imperialism_remake.base.constants', enums.TerrainType.HILLS),
     ('imperialism_remake.server.models.structure_type', enums.StructureType.MINE),
 ])
 def test_classes_are_found_at_their_former_location(converter, module, member) -> None:
@@ -62,12 +62,24 @@ def test_classes_are_found_at_their_former_location(converter, module, member) -
 
 def test_former_enums_are_found(converter) -> None:
     """
-    The converter knows the keys of provinces and nations, which the game does not have anymore.
+    The converter knows the keys of properties, provinces and nations, which the game does not have anymore.
     """
-    for name, value, member in (('ProvinceProperty', 4, converter.ProvinceProperty.TOWN_LOCATION),
+    for name, value, member in (('ScenarioProperty', 6, converter.ScenarioProperty.RULES),
+                                ('ProvinceProperty', 4, converter.ProvinceProperty.TOWN_LOCATION),
                                 ('NationProperty', 7, converter.NationProperty.PROSPECTOR_RESOURCE_STATE)):
         pickled = _pickled_enum_member('imperialism_remake.base.constants', name, value)
         assert converter._unpickle(pickled) is member
+
+
+def test_properties_are_converted(converter) -> None:
+    """
+    A dictionary becomes the general properties, absent ones get their defaults.
+    """
+    keys = converter.ScenarioProperty
+
+    properties = converter._convert_properties({keys.TITLE: 'Old', keys.RULES: 'standard.rules'})
+
+    assert properties == ScenarioProperties(title='Old', rules_file='standard.rules')
 
 
 def test_province_is_converted(converter) -> None:
