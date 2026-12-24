@@ -52,6 +52,10 @@ page is the contract for them: what each package contains and what it may import
 The client and the server must not import each other. They share only `protocol`, `domain`, `config`
 and `lib`.
 
+No packages may depend on each other in a circle, also not a package and its subpackage: `client.game`
+opens the screens in `client.game.order_screens`, so these must not import anything from
+`client.game`.
+
 ## Changing the contract
 
 Every folder with Python files is a regular package with an `__init__.py`. A new package on the top

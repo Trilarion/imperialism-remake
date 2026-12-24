@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.client.game.game_scenario import GameScenario
+from imperialism_remake.client.map.generic_scenario import GenericScenario
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ class GameMainOrderScreen(QtWidgets.QWidget):
     """
     Represent game main order screen.
     """
-    def __init__(self, scenario: GameScenario) -> None:
+    def __init__(self, scenario: GenericScenario) -> None:
         """
         Initialize the instance.
 

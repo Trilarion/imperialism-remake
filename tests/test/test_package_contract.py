@@ -19,6 +19,7 @@ Tests that the packages import each other and Qt only as described in docs/desig
 """
 
 import ast
+import graphlib
 import pathlib
 import subprocess
 import sys
@@ -163,6 +164,25 @@ def test_packages_import_only_what_they_may() -> None:
                 violations.add((module, imported))
 
     assert not violations, 'imports against the contract in docs/design/architecture.md: {}'.format(sorted(violations))
+
+
+def test_packages_have_no_cycles() -> None:
+    """
+    Ensure no packages depend on each other in a circle, also not a package and its subpackage.
+    """
+    modules = _modules()
+
+    def package_of(module: str) -> str:
+        return module if modules[module].name == '__init__.py' else module.rpartition('.')[0]
+
+    dependencies = {}
+    for module, path in modules.items():
+        package = package_of(module)
+        imported = {package_of(name) for name in _imported_modules(path, modules)}
+        dependencies.setdefault(package, set()).update(imported - {package})
+
+    # raises a CycleError that names the packages of a cycle
+    graphlib.TopologicalSorter(dependencies).prepare()
 
 
 def test_packages_use_only_their_qt_modules() -> None:

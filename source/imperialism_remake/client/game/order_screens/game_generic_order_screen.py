@@ -22,12 +22,12 @@ import logging
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.game.game_scenario import GameScenario
 from imperialism_remake.client.game.order_screens.game_left_info_panel_order_screen import GameLeftInfoPanel
 from imperialism_remake.client.game.order_screens.game_order_diplomacy_screen import GameOrderDiplomacyScreen
 from imperialism_remake.client.game.order_screens.game_order_industry_screen import GameOrderIndustryScreen
 from imperialism_remake.client.game.order_screens.game_order_market_screen import GameOrderMarketScreen
 from imperialism_remake.client.game.order_screens.game_order_transport_screen import GameOrderTransportScreen
+from imperialism_remake.client.map.generic_scenario import GenericScenario
 from imperialism_remake.client.shell import icons
 from imperialism_remake.lib.gui import widgets
 
@@ -42,7 +42,7 @@ class GameGenericOrderScreen(QtWidgets.QGraphicsView):
     #: emitted when the player leaves the orders
     closed = QtCore.Signal()
 
-    def __init__(self, scenario: GameScenario) -> None:
+    def __init__(self, scenario: GenericScenario) -> None:
         """
         Create and setup all the elements.
 
