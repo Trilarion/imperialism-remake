@@ -22,7 +22,7 @@ import logging
 
 from imperialism_remake.domain.enums import WorkforceAction
 from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.domain.workforce import Workforce
 
@@ -34,7 +34,7 @@ _TARGET_ACTIONS = (WorkforceAction.MOVE, WorkforceAction.DUTY_ACTION)
 _STATIONARY_ACTIONS = (WorkforceAction.STAND, WorkforceAction.SLEEP, WorkforceAction.DONE, WorkforceAction.DISBAND)
 
 
-def validate_orders(server_scenario: ServerScenario, turn_planned: TurnPlanned) -> TurnPlanned:
+def validate_orders(server_scenario: Scenario, turn_planned: TurnPlanned) -> TurnPlanned:
     """
     Return the orders that are allowed. Workers with refused orders stand still.
 
@@ -54,7 +54,7 @@ def validate_orders(server_scenario: ServerScenario, turn_planned: TurnPlanned) 
             validated.add_workforce(workforce)
 
     # decide on what the nation can see, like the client does: refusing must neither differ nor reveal hidden resources
-    nation_scenario = ServerScenario(server_scenario.get_scenario_base_for_nation(nation))
+    nation_scenario = Scenario(server_scenario.get_scenario_base_for_nation(nation))
 
     # a worker that has to stay can block the target of another one, so repeat until all remaining orders are allowed
     refused = True
@@ -71,7 +71,7 @@ def validate_orders(server_scenario: ServerScenario, turn_planned: TurnPlanned) 
     return validated
 
 
-def _create_workforce(server_scenario: ServerScenario, nation, order: Workforce) -> Workforce | None:
+def _create_workforce(server_scenario: Scenario, nation, order: Workforce) -> Workforce | None:
     """
     Create the worker of an order from the state of the server, with the ordered action.
 

@@ -29,7 +29,7 @@ import pytest
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums, scenario_archive, structure as structure_module
 from imperialism_remake.domain.enums import TerrainResourceType
-from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.lib.common import zip_archives
 from imperialism_remake.server import server_lobby
 
@@ -38,7 +38,7 @@ CORE_SCENARIO = os.path.join(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario')
 SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 
 
-def _content(server_scenario: ServerScenario) -> scenario_archive.ScenarioArchive:
+def _content(server_scenario: Scenario) -> scenario_archive.ScenarioArchive:
     """
     The archive content of a loaded scenario, for comparisons.
     """
@@ -50,7 +50,7 @@ def test_core_scenario_loads() -> None:
     """
     The core scenario loads with its properties, provinces and nations.
     """
-    server_scenario = ServerScenario.from_file(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
 
     assert server_scenario[enums.ScenarioProperty.TITLE] == 'Europe 1814'
     assert server_scenario[enums.ScenarioProperty.MAP_COLUMNS] == 100
@@ -67,7 +67,7 @@ def test_fish_of_core_scenario_is_collectable_but_not_at_capitals() -> None:
     Fish is only on sea tiles next to land, so that it can be collected, and not next to a capital, which would deliver
     it without any work.
     """
-    server_scenario = ServerScenario.from_file(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
     columns = server_scenario[enums.ScenarioProperty.MAP_COLUMNS]
     rows = server_scenario[enums.ScenarioProperty.MAP_ROWS]
     fishing_grounds = [(column, row) for column in range(columns) for row in range(rows) if
@@ -87,7 +87,7 @@ def test_nations_of_core_scenario_have_matching_capitals(name, capital) -> None:
     """
     The name and the description of a nation belong to the country that its capital province is in.
     """
-    server_scenario = ServerScenario.from_file(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
     nation = next(nation for nation in server_scenario.nations() if
                   server_scenario.nation_property(nation, enums.NationProperty.NAME) == name)
     province = server_scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
@@ -113,11 +113,11 @@ def test_save_and_load_round_trip(file_name, tmp_path) -> None:
     """
     Saving and loading again keeps all scenario data.
     """
-    server_scenario = ServerScenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
     saved_file = str(tmp_path / 'saved.scenario')
     server_scenario.save(saved_file)
 
-    assert _content(ServerScenario.from_file(saved_file, paths.SCENARIO_RULESET_FOLDER)) == _content(server_scenario)
+    assert _content(Scenario.from_file(saved_file, paths.SCENARIO_RULESET_FOLDER)) == _content(server_scenario)
 
 
 def test_save_replaces_existing_file(tmp_path) -> None:
@@ -128,10 +128,10 @@ def test_save_replaces_existing_file(tmp_path) -> None:
     folder.mkdir()
     saved_file = folder / 'saved.scenario'
     saved_file.write_bytes(b'old')
-    server_scenario = ServerScenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     server_scenario.save(str(saved_file))
 
-    assert _content(ServerScenario.from_file(str(saved_file), paths.SCENARIO_RULESET_FOLDER)) == _content(server_scenario)
+    assert _content(Scenario.from_file(str(saved_file), paths.SCENARIO_RULESET_FOLDER)) == _content(server_scenario)
     assert list(folder.iterdir()) == [saved_file]
 
 
@@ -141,7 +141,7 @@ def test_scenario_without_capital_is_not_saved(tmp_path) -> None:
     """
     saved_file = tmp_path / 'saved.scenario'
     saved_file.write_bytes(b'old')
-    server_scenario = ServerScenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     nation = server_scenario.add_nation()
 
     with pytest.raises(ValueError, match='Nation {}'.format(nation)):
@@ -151,7 +151,7 @@ def test_scenario_without_capital_is_not_saved(tmp_path) -> None:
     for nation in list(server_scenario.nations()):
         server_scenario.remove_nation(nation)
     server_scenario.save(str(saved_file))
-    assert not ServerScenario.from_file(str(saved_file), paths.SCENARIO_RULESET_FOLDER).nations()
+    assert not Scenario.from_file(str(saved_file), paths.SCENARIO_RULESET_FOLDER).nations()
 
 
 @pytest.mark.parametrize('owner, name', [(zip_archives.ZipArchiveWriter, 'write'), (os, 'replace')])
@@ -164,7 +164,7 @@ def test_failed_save_keeps_existing_file(tmp_path, monkeypatch, owner, name) -> 
     folder.mkdir()
     saved_file = folder / 'saved.scenario'
     saved_file.write_bytes(b'old')
-    server_scenario = ServerScenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
 
     def fail(*args) -> None:
         raise OSError('No space left on device')
@@ -181,7 +181,7 @@ def test_saved_game_restores_structures_and_workforces() -> None:
     """
     Structures are placed on the map and workforces are located at their positions.
     """
-    server_scenario = ServerScenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
 
     structures = server_scenario.get_structures_at(13, 29)
     assert structures is not None
@@ -232,7 +232,7 @@ def test_lobby_lists_and_previews_core_scenario() -> None:
     """
     assert server_lobby.scenario_core_titles() == [('Europe 1814', 'Europe1814.scenario')]
 
-    preview = server_lobby.scenario_preview(ServerScenario.from_file(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER), 'Europe1814.scenario')
+    preview = server_lobby.scenario_preview(Scenario.from_file(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER), 'Europe1814.scenario')
     assert preview.title == 'Europe 1814'
     assert len(preview.map) == 100 * 60
     assert len(preview.nations) == 23
@@ -267,7 +267,7 @@ def test_inconsistent_scenario_is_not_loaded(tmp_path, change, message) -> None:
     archive.write(file_name)
 
     with pytest.raises(ValueError, match=message):
-        ServerScenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
+        Scenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
 
 
 def test_unfinished_scenario_is_loaded(tmp_path) -> None:
@@ -275,7 +275,7 @@ def test_unfinished_scenario_is_loaded(tmp_path) -> None:
     A file with gaps in the ids, provinces without a nation and nations without provinces or a capital can be loaded,
     for example to complete it in the editor.
     """
-    server_scenario = ServerScenario.from_file(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
     server_scenario.remove_nation(0)
     server_scenario.remove_province(server_scenario.nation_property(1, enums.NationProperty.CAPITAL_PROVINCE))
     server_scenario.add_nation()
@@ -285,6 +285,6 @@ def test_unfinished_scenario_is_loaded(tmp_path) -> None:
     scenario_archive.ScenarioArchive.from_runtime(base.properties, base.maps, base.provinces,
                                                   base.nations).write(file_name)
 
-    loaded = ServerScenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
+    loaded = Scenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
     assert list(loaded.nations()) == list(server_scenario.nations())
     assert list(loaded.provinces()) == list(server_scenario.provinces())

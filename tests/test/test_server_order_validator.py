@@ -33,8 +33,8 @@ from imperialism_remake.domain.enums import (
 )
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario import ServerScenario
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario import Scenario
+from imperialism_remake.domain.scenario_data import ScenarioData
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.server.turn_processing.order_validator import validate_orders
@@ -44,16 +44,16 @@ OTHER_NATION = 2
 
 
 @pytest.fixture
-def scenario() -> ServerScenario:
+def scenario() -> Scenario:
     """
     Two nations on a 5 x 2 map: plains, but sea at (1, 4), and no technologies. The first nation owns all tiles.
     """
-    scenario_base = ServerScenarioBase()
+    scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.rules.starting_technologies.clear()
     scenario_base.nations[NATION] = {enums.NationProperty.PROVINCES: []}
     scenario_base.nations[OTHER_NATION] = {enums.NationProperty.PROVINCES: []}
-    scenario = ServerScenario(scenario_base)
+    scenario = Scenario(scenario_base)
     scenario.create_empty_map(5, 2)
     for row in range(2):
         for column in range(5):

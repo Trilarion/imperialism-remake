@@ -32,8 +32,8 @@ from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import StructureType
 from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario import ServerScenario
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario import Scenario
+from imperialism_remake.domain.scenario_data import ScenarioData
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.common.staggered_grid import scene_position
@@ -165,7 +165,7 @@ def test_river_through_its_first_tile_again_stays_connected(qapp) -> None:
 
 @pytest.mark.parametrize('row', [1, 2])
 def test_tile_edge_is_shared_with_the_neighbor_in_that_direction(row) -> None:
-    server_scenario = ServerScenario(ServerScenarioBase())
+    server_scenario = Scenario(ScenarioData())
     server_scenario.create_empty_map(4, 4)
 
     for direction in D:
@@ -212,7 +212,7 @@ def _region_edges(tiles) -> list[tuple[tuple[float, float], tuple[float, float]]
     """
     Return the edges around tiles in the middle of a large map.
     """
-    server_scenario = ServerScenario(ServerScenarioBase())
+    server_scenario = Scenario(ScenarioData())
     server_scenario.create_empty_map(10, 10)
     return [tile_edge(column, row, direction) for column, row in tiles for direction in D
             if tuple(server_scenario.neighbor_position(column, row, direction)) not in tiles]
@@ -241,11 +241,11 @@ def test_outline_is_open_where_edges_are_left_out() -> None:
     assert _subpaths(path) == [[(T, 2 * T + 2), (2 * T - 2, 2 * T + 2), (2 * T - 2, 3 * T - 2), (T, 3 * T - 2)]]
 
 
-def _border_scenario(columns, rows, provinces) -> ServerScenario:
+def _border_scenario(columns, rows, provinces) -> Scenario:
     """
     Return a scenario with provinces given as (nation or None, tiles). Nations get the colors red, blue, ...
     """
-    server_scenario = ServerScenario(ServerScenarioBase())
+    server_scenario = Scenario(ScenarioData())
     server_scenario.create_empty_map(columns, rows)
     colors = ['#ff0000', '#0000ff']
     for nation in sorted({nation for nation, _ in provinces if nation is not None}):

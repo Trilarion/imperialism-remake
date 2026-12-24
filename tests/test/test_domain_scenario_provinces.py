@@ -24,16 +24,16 @@ import server_helpers
 from imperialism_remake.config import paths
 from imperialism_remake.domain import scenario_archive
 from imperialism_remake.domain.enums import NationProperty, ProvinceProperty, ScenarioProperty
-from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR, ServerScenario
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR, Scenario
+from imperialism_remake.domain.scenario_data import ScenarioData
 
 
 @pytest.fixture
-def server_scenario() -> ServerScenario:
+def server_scenario() -> Scenario:
     """
     A scenario with two nations (0, 1) and three provinces: 0 (the capital) and 1 belong to nation 0, 2 to nation 1.
     """
-    server_scenario = ServerScenario(ServerScenarioBase())
+    server_scenario = Scenario(ScenarioData())
     for _ in range(2):
         server_scenario.add_nation()
     for nation in (0, 0, 1):
@@ -99,7 +99,7 @@ def test_unknown_player_nation_in_file_is_ignored(tmp_path) -> None:
     archive.properties.player_nation = 99
     archive.write(file_name)
 
-    assert ServerScenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER).get_player_nation() is None
+    assert Scenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER).get_player_nation() is None
 
 
 def test_remove_province_without_nation(server_scenario) -> None:
@@ -233,7 +233,7 @@ def test_nations_without_capital(server_scenario) -> None:
 
 
 @pytest.fixture
-def map_scenario(server_scenario) -> ServerScenario:
+def map_scenario(server_scenario) -> Scenario:
     """
     The scenario with a 3 x 4 land map, except for a sea tile at (2, 0). Province 0 has the tiles (0, 0), (1, 0) and
     (2, 0) and its town at (0, 0), province 1 has the tile (0, 1).

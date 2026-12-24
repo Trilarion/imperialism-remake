@@ -34,8 +34,8 @@ from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import TerrainResourceType, TerrainType, WorkforceAction, WorkforceType
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario import ServerScenario
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario import Scenario
+from imperialism_remake.domain.scenario_data import ScenarioData
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.lib.gui.blinking_animated_widget import BlinkingAnimatedWidget
@@ -48,10 +48,10 @@ def game(qtbot) -> types.SimpleNamespace:
     """
     A selection with two standing workers of one nation on a 3 x 1 map of plains.
     """
-    scenario_base = ServerScenarioBase()
+    scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.nations[NATION] = {enums.NationProperty.PROVINCES: []}
-    server_scenario = ServerScenario(scenario_base)
+    server_scenario = Scenario(scenario_base)
     server_scenario.create_empty_map(3, 1)
     for column in range(3):
         server_scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)

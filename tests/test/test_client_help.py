@@ -30,7 +30,7 @@ from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
 from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.config import paths
-from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.lib.gui import widgets
 
 
@@ -107,7 +107,7 @@ def test_game_help(client, qtbot) -> None:
     """
     The toolbar help shows the section about playing a game.
     """
-    scenario = ServerScenario.from_file(server_helpers.CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
+    scenario = Scenario.from_file(server_helpers.CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
     scenario.set_player_nation(6)
     screen = GameMainScreen(client, scenario.get_scenario_base_for_nation(6), 6)
     qtbot.addWidget(screen)

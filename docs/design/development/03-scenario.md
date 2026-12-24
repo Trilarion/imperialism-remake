@@ -36,7 +36,7 @@ starting (loading) a scenario, some parameters can be changed, but not all.
 A scenario archive is a zip file with four UTF-8 JSON members: `scenario-properties`, `maps`, `provinces` and
 `nations`. Their records are defined and validated with Pydantic models in
 `source/imperialism_remake/domain/scenario_archive.py`, which also converts them to and from the runtime
-dictionaries of `ServerScenarioBase` (keyed by `ScenarioProperty`, `ProvinceProperty` and `NationProperty`).
+dictionaries of `ScenarioData` (keyed by `ScenarioProperty`, `ProvinceProperty` and `NationProperty`).
 
 - Properties are named fields such as `title` and `map_columns`, so the files do not depend on the numbering of the
   property enums. Other enum values (resources, structure and workforce types, workforce actions) are stored as
@@ -50,15 +50,15 @@ dictionaries of `ServerScenarioBase` (keyed by `ScenarioProperty`, `ProvinceProp
   size, ids are unique, province tiles and towns are inside the map, no tile is used twice, provinces and nations
   refer to each other, and a capital belongs to its nation. Ids may have gaps. Provinces without a nation and nations
   without a capital are allowed, so the editor can open and complete such files.
-- Absent properties of a nation have defaults when they are read (`ServerScenario.nation_property`): a gray color, the
+- Absent properties of a nation have defaults when they are read (`Scenario.nation_property`): a gray color, the
   name `Nation <id>`, an empty description and no capital (`None`). An absent scenario description is empty, an
   absent range of game years is 1814 to 1914. These defaults are never stored.
-- The editor detects unsaved changes by comparing the content that would be saved (`ServerScenario.to_archive`) with
+- The editor detects unsaved changes by comparing the content that would be saved (`Scenario.to_archive`) with
   the content after the last loading, creating or saving, so editing functions do not have to report changes.
-- Every nation needs a capital with a town, also those without a player (`ServerScenario.check_capitals`). Other
+- Every nation needs a capital with a town, also those without a player (`Scenario.check_capitals`). Other
   scenarios cannot be saved, and the server refuses their previews and games. Scenarios without nations can be saved
   but not played.
-- The town of a province is on one of its land tiles (`ServerScenario.set_town`). If that tile moves to another
+- The town of a province is on one of its land tiles (`Scenario.set_town`). If that tile moves to another
   province or becomes sea, the province has no town anymore.
 - The lobby reads only the `scenario-properties` member to list scenarios.
 - An archive is written to `<file name>.tmp` in the same folder, which replaces the scenario file only when it is
@@ -70,17 +70,17 @@ saved games, to the JSON format.
 
 The standard ruleset is stored separately as JSON records in `data/scenarios/rules/standard.rules` and validated
 with Pydantic models. The validated object (`ScenarioRules`) is used unchanged while the game runs and is sent to the
-clients. The folder with the rulesets is an argument of `ServerScenario.from_file` and `ServerScenario.load_rules`,
-because the package `domain` does not know where files are installed. `ServerScenario.rules` gives access to it, its methods look up records by enum member, for example
+clients. The folder with the rulesets is an argument of `Scenario.from_file` and `Scenario.load_rules`,
+because the package `domain` does not know where files are installed. `Scenario.rules` gives access to it, its methods look up records by enum member, for example
 `rules.terrain(TerrainType.SEA).name`.
 
 `starting_technologies` in the ruleset lists the technologies (`TechnologyType`, stored as numbers) that all nations
-have from the start. They limit what workers can do (`ServerScenario.is_technology_available`). Scenario files and
+have from the start. They limit what workers can do (`Scenario.is_technology_available`). Scenario files and
 saved games only name their ruleset, so changing it also affects existing saved games. `standard.rules` is generated
 by `tools/create_default_scenario_ruleset.py`; change both together.
 
 `starting_workforces` in the ruleset lists the workers (`WorkforceType`) that all nations have from the start. The server
-places them when it loads a game (`ServerScenario.place_starting_workforces`), one per tile on the land of the nation
+places them when it loads a game (`Scenario.place_starting_workforces`), one per tile on the land of the nation
 closest to the town of its capital, leaving the tile of the town free. Nations that already have workers, for example from
 the editor, keep only those. The scenario property `starting_workforces_placed` is stored in saved games, so the workers
 are placed only once per game; scenarios and older saved games without it get them when they are loaded.

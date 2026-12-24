@@ -27,7 +27,7 @@ import time
 
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums, scenario_archive
-from imperialism_remake.domain.scenario import SCENARIO_ERRORS, ServerScenario
+from imperialism_remake.domain.scenario import SCENARIO_ERRORS, Scenario
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
@@ -115,7 +115,7 @@ class LobbyReceiver:
         t0 = time.perf_counter()
 
         file_path = core_scenario_file(scenario) if scenario is not None else file_name
-        server_scenario = ServerScenario.from_file(file_path, paths.SCENARIO_RULESET_FOLDER)
+        server_scenario = Scenario.from_file(file_path, paths.SCENARIO_RULESET_FOLDER)
         logger.info('reading of the file took {}s'.format(time.perf_counter() - t0))
 
         preview = scenario_preview(server_scenario, scenario=scenario, file_name=file_name)
@@ -166,7 +166,7 @@ def scenario_preview(server_scenario, scenario: str | None = None,
     Assemble the preview of a scenario that the lobby shows before a game starts.
 
     Args:
-        server_scenario: The loaded scenario (ServerScenario).
+        server_scenario: The loaded scenario (Scenario).
         scenario: Id of a scenario offered by the lobby, sent back to identify the preview.
         file_name: File of a saved game, sent back to identify the preview, if no id is given.
 

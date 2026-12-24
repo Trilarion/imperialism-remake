@@ -28,18 +28,18 @@ from imperialism_remake.client.editor.nation_properties_widget import NationProp
 from imperialism_remake.client.editor.province_property_widget import ProvincePropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
 from imperialism_remake.domain.enums import NationProperty, ProvinceProperty
-from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR, ServerScenario
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR, Scenario
+from imperialism_remake.domain.scenario_data import ScenarioData
 
 # pytest-qt fails a test if a slot raises
 
 
 @pytest.fixture
-def server_scenario() -> ServerScenario:
+def server_scenario() -> Scenario:
     """
     A scenario with the nation Austria and its capital province Vienna.
     """
-    server_scenario = ServerScenario(ServerScenarioBase())
+    server_scenario = Scenario(ScenarioData())
     nation = server_scenario.add_nation()
     province = server_scenario.add_province()
     server_scenario.set_province_property(province, ProvinceProperty.NAME, 'Vienna')
@@ -212,7 +212,7 @@ def test_dialog_without_nations(qtbot, monkeypatch) -> None:
     """
     Without nations nothing can be changed or removed until a nation is added.
     """
-    scenario = types.SimpleNamespace(server_scenario=ServerScenario(ServerScenarioBase()))
+    scenario = types.SimpleNamespace(server_scenario=Scenario(ScenarioData()))
     widget = NationPropertiesWidget(scenario, None)
     qtbot.addWidget(widget)
     assert not _editable(widget)

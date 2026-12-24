@@ -20,7 +20,7 @@ Provide workforce factory functionality.
 
 from imperialism_remake.domain.enums import WorkforceType
 from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workers.workforce_common import WorkforceCommon
 from imperialism_remake.domain.workers.workforce_engineer import WorkforceEngineer
 from imperialism_remake.domain.workers.workforce_farmer import WorkforceFarmer
@@ -36,7 +36,7 @@ class WorkforceFactory:
     Represent workforce factory.
     """
     @staticmethod
-    def create_new_workforce(server_scenario: ServerScenario, turn_planned: TurnPlanned,
+    def create_new_workforce(server_scenario: Scenario, turn_planned: TurnPlanned,
                              workforce: Workforce) -> WorkforceCommon:
         """
         Create new workforce.

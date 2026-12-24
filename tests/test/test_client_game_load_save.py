@@ -36,7 +36,7 @@ from imperialism_remake.client.game.order_screens.game_left_info_panel_order_scr
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
-from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.protocol import identifiers, messages
@@ -111,7 +111,7 @@ def test_editor_reports_result_of_saving(client, qtbot, monkeypatch) -> None:
     qtbot.waitUntil(lambda: client.main_window.findChild(QtWidgets.QMessageBox) is None)
 
     monkeypatch.setattr(screen.scenario, 'save', lambda file_name: None)
-    screen.scenario.server_scenario = ServerScenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    screen.scenario.server_scenario = Scenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     screen._save_scenario('C:/saves/a.scenario')
     assert client.notifications == ['Saved to a.scenario']
     assert client.main_window.findChild(QtWidgets.QMessageBox) is None
@@ -133,7 +133,7 @@ def test_editor_does_not_save_without_capitals(client, qtbot, monkeypatch) -> No
     client.show_help_browser = client.switch_to_start_screen = lambda: None
     screen = EditorScreen(client)
     qtbot.addWidget(screen)
-    scenario = ServerScenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    scenario = Scenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     scenario.set_nation_property(scenario.add_nation(), enums.NationProperty.NAME, 'Atlantis')
     capital = scenario.nation_property(0, enums.NationProperty.CAPITAL_PROVINCE)
     scenario.remove_province_map_tile(capital, scenario.town_location(capital))
@@ -195,7 +195,7 @@ def game(client, qtbot, monkeypatch) -> GameMainScreen:
     client.switch_to_start_screen = lambda: client.left.append(True)
     client.connection.request_game_to_save = client.requests.append
     monkeypatch.setattr(QtWidgets.QFileDialog, 'getSaveFileName', lambda *args: ('C:/saves/a.scenario', ''))
-    scenario = ServerScenario.from_file(server_helpers.CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
+    scenario = Scenario.from_file(server_helpers.CORE_SCENARIO, paths.SCENARIO_RULESET_FOLDER)
     scenario.set_player_nation(6)
     scenario.place_starting_workforces()
     client.game_widget = GameMainScreen(client, scenario.get_scenario_base_for_nation(6), 6)
@@ -287,7 +287,7 @@ def _load_response(client, qtbot) -> None:
     """
     The server answers that it has loaded a game. The new game screen is closed at the end of the test.
     """
-    scenario = ServerScenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    scenario = Scenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     nation = scenario[enums.ScenarioProperty.PLAYER_NATION]
     state = messages.ScenarioState.from_scenario_base(scenario.get_scenario_base_for_nation(nation))
     _receive(client, identifiers.M.GAME_LOAD_RESPONSE, messages.GameLoadResponse(nation=nation, scenario=state))

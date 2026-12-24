@@ -203,7 +203,7 @@ class ScenarioState(Content):
     rules: rules_module.ScenarioRules
 
     @classmethod
-    def from_scenario_base(cls, scenario_base: scenario_data.ServerScenarioBase) -> 'ScenarioState':
+    def from_scenario_base(cls, scenario_base: scenario_data.ScenarioData) -> 'ScenarioState':
         """
         Convert a runtime scenario.
 
@@ -217,14 +217,14 @@ class ScenarioState(Content):
                                                                 scenario_base.provinces, scenario_base.nations)
         return cls(archive=archive, rules=scenario_base.rules)
 
-    def to_scenario_base(self) -> scenario_data.ServerScenarioBase:
+    def to_scenario_base(self) -> scenario_data.ScenarioData:
         """
         Convert to a runtime scenario.
 
         Returns:
             The scenario.
         """
-        scenario_base = scenario_data.ServerScenarioBase()
+        scenario_base = scenario_data.ScenarioData()
         (scenario_base.properties, scenario_base.maps, scenario_base.provinces,
          scenario_base.nations) = self.archive.to_runtime()
         scenario_base.rules = self.rules

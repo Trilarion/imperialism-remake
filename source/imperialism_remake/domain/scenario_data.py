@@ -15,24 +15,20 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 """
-Defines a scenario, can be loaded and saved. Should only be known to the server, never to the client (which is a
-thin client).
+The data of a scenario, without functions working on them. See scenario.Scenario for these.
 """
+
+import dataclasses
+import typing
 
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.rules import ScenarioRules
 
 
-class ServerScenarioBase:
+@dataclasses.dataclass
+class ScenarioData:
     """
     Has several dictionaries (properties, provinces, nations) and a list (map) defining everything.
-
-    * _properties is a dictionary with keys from enums.ScenarioProperty
-    * _provinces is a dictionary with
-    * _nations is a
-    * _maps is a dictionary of different maps (terrain, resource)
-      each map is a linear list, the map size is a scenario property
-    * _rules are the rules (ScenarioRules), None until they are set
 
     Notes:
     * See also enums.ScenarioProperty, enums.NationProperty, enums.ProvinceProperty
@@ -40,117 +36,19 @@ class ServerScenarioBase:
     * Each nation has province ids stored.
     """
 
-    RESOURCE = 'resource'
-    TERRAIN = 'terrain'
-    ROAD = 'road'
-    STRUCTURE = 'structure'
+    #: keys of the maps
+    RESOURCE: typing.ClassVar[str] = 'resource'
+    TERRAIN: typing.ClassVar[str] = 'terrain'
+    ROAD: typing.ClassVar[str] = 'road'
+    STRUCTURE: typing.ClassVar[str] = 'structure'
 
-    def __init__(self) -> None:
-        """
-        Start with a clean state.
-        """
-        self._properties = {enums.ScenarioProperty.RIVERS: []}
-        self._provinces = {}
-        self._nations = {}
-        self._maps = {}
-        self._rules = None
-
-    @property
-    def maps(self):
-        """
-        Perform the maps operation.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._maps
-
-    @maps.setter
-    def maps(self, maps) -> None:
-        """
-        Perform the maps operation.
-
-        Args:
-            maps: Value used for maps.
-        """
-        self._maps = maps
-
-    @property
-    def properties(self):
-        """
-        Perform the properties operation.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._properties
-
-    @properties.setter
-    def properties(self, properties) -> None:
-        """
-        Perform the properties operation.
-
-        Args:
-            properties: Value used for properties.
-        """
-        self._properties = properties
-
-    @property
-    def provinces(self):
-        """
-        Perform the provinces operation.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._provinces
-
-    @provinces.setter
-    def provinces(self, provinces) -> None:
-        """
-        Perform the provinces operation.
-
-        Args:
-            provinces: Value used for provinces.
-        """
-        self._provinces = provinces
-
-    @property
-    def nations(self):
-        """
-        Perform the nations operation.
-
-        Returns:
-            Result produced by this operation.
-        """
-        return self._nations
-
-    @nations.setter
-    def nations(self, nations) -> None:
-        """
-        Perform the nations operation.
-
-        Args:
-            nations: Value used for nations.
-        """
-        self._nations = nations
-
-    @property
-    def rules(self) -> ScenarioRules | None:
-        """
-        Return the rules.
-
-        Returns:
-            The rules, None if they have not been set.
-        """
-        return self._rules
-
-    @rules.setter
-    def rules(self, rules: ScenarioRules) -> None:
-        """
-        Set the rules.
-
-        Args:
-            rules: The rules.
-        """
-        self._rules = rules
+    #: general properties by enums.ScenarioProperty
+    properties: dict = dataclasses.field(default_factory=lambda: {enums.ScenarioProperty.RIVERS: []})
+    #: properties (by enums.ProvinceProperty) of the provinces by their id
+    provinces: dict = dataclasses.field(default_factory=dict)
+    #: properties (by enums.NationProperty) of the nations by their id
+    nations: dict = dataclasses.field(default_factory=dict)
+    #: the maps by their key; terrain and resource are linear lists, the map size is a scenario property
+    maps: dict = dataclasses.field(default_factory=dict)
+    #: the rules, None until they are set
+    rules: ScenarioRules | None = None

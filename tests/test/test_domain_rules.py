@@ -34,8 +34,8 @@ from imperialism_remake.domain.enums import (
     WorkforceType,
 )
 from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario import ServerScenario
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario import Scenario
+from imperialism_remake.domain.scenario_data import ScenarioData
 from imperialism_remake.lib.common import json_files
 
 
@@ -86,7 +86,7 @@ def test_raw_resource_type_of_tile() -> None:
     """
     A tile yields the raw resource of its terrain resource, a tile without one yields nothing.
     """
-    server_scenario = ServerScenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     server_scenario.set_terrain_resource_at(1, 0, 0)
     server_scenario.set_terrain_resource_at(2, 0, TerrainResourceType.HORSE.value)
 
@@ -124,7 +124,7 @@ def test_load_rules_named_by_scenario(rules) -> None:
     """
     A scenario loads the ruleset it names.
     """
-    server_scenario = ServerScenario(ServerScenarioBase())
+    server_scenario = Scenario(ScenarioData())
     server_scenario[enums.ScenarioProperty.RULES] = 'standard.rules'
 
     server_scenario.load_rules(paths.SCENARIO_RULESET_FOLDER)
@@ -136,7 +136,7 @@ def test_available_technologies_follow_the_rules() -> None:
     """
     Only the starting technologies of the rules are available.
     """
-    server_scenario = ServerScenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(server_helpers.SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     server_scenario.rules.starting_technologies[:] = [TechnologyType.ROAD_THROUGH_SWAMP]
 
     assert server_scenario.is_technology_available(TechnologyType.ROAD_THROUGH_SWAMP)

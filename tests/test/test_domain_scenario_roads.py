@@ -28,18 +28,18 @@ from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import RawResourceType, StructureType, TerrainResourceType, TerrainType
 from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario import ServerScenario
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario import Scenario
+from imperialism_remake.domain.scenario_data import ScenarioData
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
 
 
 @pytest.fixture
-def server_scenario() -> ServerScenario:
+def server_scenario() -> Scenario:
     """
     An empty 10 x 10 scenario.
     """
-    server_scenario = ServerScenario(ServerScenarioBase())
+    server_scenario = Scenario(ScenarioData())
     server_scenario.create_empty_map(10, 10)
     return server_scenario
 
@@ -125,7 +125,7 @@ def test_resource_calculation_with_editor_roads() -> None:
     """
     Roads added like the editor does (lists) can be used by the resource calculation, which uses tiles as keys.
     """
-    server_scenario = ServerScenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'), paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'), paths.SCENARIO_RULESET_FOLDER)
     nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
     column, row = server_scenario.get_capital_position(nation)
     server_scenario.add_road([row, column], [row, column + 1])
@@ -139,7 +139,7 @@ def test_warehouse_and_farm_on_the_same_tile() -> None:
     """
     The farm delivers even if the warehouse was built first on its tile, and surrounding resources count only once.
     """
-    server_scenario = ServerScenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'), paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'), paths.SCENARIO_RULESET_FOLDER)
     nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
     column, row = server_scenario.get_capital_position(nation)
     server_scenario.get_roads().clear()
@@ -171,7 +171,7 @@ def test_resource_tile_delivers_once(roads, warehouses, grain) -> None:
     A resource tile delivers once, whatever the direction of the roads and however many warehouses reach it. Positions
     are columns relative to the capital.
     """
-    server_scenario = ServerScenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'), paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario'), paths.SCENARIO_RULESET_FOLDER)
     nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
     capital_column, row = server_scenario.get_capital_position(nation)
     server_scenario.get_roads().clear()
@@ -192,12 +192,12 @@ def test_resource_tile_delivers_once(roads, warehouses, grain) -> None:
 
 
 @pytest.fixture
-def border_scenario() -> ServerScenario:
+def border_scenario() -> Scenario:
     """
     Two nations on a 10 x 1 map. Nation 1 owns the columns 0 to 4 with its capital at 0, nation 2 the others with its
     capital at 9. Both have a warehouse at the border, at 4 and 5, connected to their capitals.
     """
-    scenario_base = ServerScenarioBase()
+    scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     for nation, columns, town in ((1, range(5), 0), (2, range(5, 10), 9)):
         scenario_base.provinces[nation] = {enums.ProvinceProperty.NATION: nation,
@@ -205,7 +205,7 @@ def border_scenario() -> ServerScenario:
                                            enums.ProvinceProperty.TOWN_LOCATION: [town, 0]}
         scenario_base.nations[nation] = {enums.NationProperty.PROVINCES: [nation],
                                          enums.NationProperty.CAPITAL_PROVINCE: nation}
-    scenario = ServerScenario(scenario_base)
+    scenario = Scenario(scenario_base)
     scenario.create_empty_map(10, 1)
     for column in range(10):
         scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)

@@ -24,9 +24,9 @@ import logging
 from imperialism_remake.client.map.generic_scenario import GenericScenario
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
-from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.scenario_archive import ScenarioArchive
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario_data import ScenarioData
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -58,7 +58,7 @@ class EditorScenario(GenericScenario):
         """
         logger.debug('load file_name:%s', file_name)
 
-        self.server_scenario = ServerScenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
+        self.server_scenario = Scenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
         self._unchanged_content = self._content()
 
         self._init()
@@ -108,7 +108,7 @@ class EditorScenario(GenericScenario):
         """
         logger.debug('create properties:%s', properties)
 
-        self.server_scenario = ServerScenario(ServerScenarioBase())
+        self.server_scenario = Scenario(ScenarioData())
         self.server_scenario[enums.ScenarioProperty.TITLE] = properties[
             enums.ScenarioProperty.TITLE]
         self.server_scenario.create_empty_map(properties[enums.ScenarioProperty.MAP_COLUMNS],

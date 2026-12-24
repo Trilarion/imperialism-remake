@@ -33,11 +33,11 @@ if __name__ == '__main__':
 
     from imperialism_remake.config import paths
     from imperialism_remake.domain import enums
-    from imperialism_remake.domain.scenario import ServerScenario
+    from imperialism_remake.domain.scenario import Scenario
     from imperialism_remake.lib.common import staggered_grid
 
     # load scenario
-    scenario = ServerScenario.from_file(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'), paths.SCENARIO_RULESET_FOLDER)
+    scenario = Scenario.from_file(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'), paths.SCENARIO_RULESET_FOLDER)
 
     # nation map
     columns = scenario[enums.ScenarioProperty.MAP_COLUMNS]

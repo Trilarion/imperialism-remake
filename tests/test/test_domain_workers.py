@@ -35,8 +35,8 @@ from imperialism_remake.domain.enums import (
 from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario import ServerScenario
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario import Scenario
+from imperialism_remake.domain.scenario_data import ScenarioData
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.domain.workforce import Workforce
@@ -53,14 +53,14 @@ def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resourc
     """
     A farmer can build on orchards and grain only with the technology for that resource.
     """
-    scenario_base = ServerScenarioBase()
+    scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.rules.starting_technologies[:] = [technology]
     scenario_base.nations[NATION] = {enums.NationProperty.ASSETS: NationAsset(NATION),
                                      enums.NationProperty.PROVINCES: [PROVINCE]}
     scenario_base.provinces[PROVINCE] = {enums.ProvinceProperty.NATION: NATION,
                                          enums.ProvinceProperty.TILES: [[0, 0], [1, 0], [2, 0]]}
-    server_scenario = ServerScenario(scenario_base)
+    server_scenario = Scenario(scenario_base)
     server_scenario.create_empty_map(3, 1)
     for column, resource in ((1, allowed_resource), (2, refused_resource)):
         server_scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)
@@ -73,14 +73,14 @@ def test_farmer_needs_the_technology_of_the_resource(technology, allowed_resourc
 
 
 @pytest.fixture
-def warehouse_scenario() -> ServerScenario:
+def warehouse_scenario() -> Scenario:
     """
     A 3 x 1 map of plains with a road from (0, 0) to (0, 1). It is one province of the nation with a town at (0, 0), but
     not the capital.
     """
-    scenario_base = ServerScenarioBase()
+    scenario_base = ScenarioData()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
-    server_scenario = ServerScenario(scenario_base)
+    server_scenario = Scenario(scenario_base)
     server_scenario.create_empty_map(3, 1)
     for column in range(3):
         server_scenario.set_terrain_at(column, 0, TerrainType.PLAIN.value)

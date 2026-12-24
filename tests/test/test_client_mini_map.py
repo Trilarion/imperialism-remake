@@ -27,15 +27,15 @@ from imperialism_remake.client.map.mini_map import MAXIMAL_HEIGHT, MiniMap
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums
-from imperialism_remake.domain.scenario import ServerScenario
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario import Scenario
+from imperialism_remake.domain.scenario_data import ScenarioData
 
 
 def _mini_map(qtbot, columns: int, rows: int) -> MiniMap:
     """
     A shown mini map of an empty map.
     """
-    server_scenario = ServerScenario(ServerScenarioBase())
+    server_scenario = Scenario(ScenarioData())
     server_scenario.create_empty_map(columns, rows)
     mini_map = MiniMap(types.SimpleNamespace(server_scenario=server_scenario))
     qtbot.addWidget(mini_map)
@@ -110,7 +110,7 @@ def test_outlines_only_run_along_borders(qtbot, geographical: bool) -> None:
 
     Merging tile rectangles in scaled coordinates left rounding slits inside the shapes, which the pen drew as lines.
     """
-    server_scenario = ServerScenario.from_file(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'), paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'), paths.SCENARIO_RULESET_FOLDER)
     mini_map = MiniMap(types.SimpleNamespace(server_scenario=server_scenario))
     qtbot.addWidget(mini_map)
     mini_map.show()

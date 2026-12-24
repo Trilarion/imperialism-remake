@@ -16,7 +16,7 @@
 
 """
 Pydantic schemas for the JSON members of a zipped scenario archive and their conversion to and from the runtime data
-of ServerScenarioBase.
+of ScenarioData.
 
 A scenario archive is a zip file with four JSON members (properties, maps, provinces, nations). The runtime data are
 the dictionaries keyed by enums.ScenarioProperty, enums.ProvinceProperty and enums.NationProperty, with
@@ -45,7 +45,7 @@ SCENARIO_FILE_PROVINCES = 'provinces'
 #: name of nations file in a zipped scenario file
 SCENARIO_FILE_NATIONS = 'nations'
 
-#: names of the map entries in ServerScenarioBase.maps (same values as the ServerScenarioBase constants)
+#: names of the map entries in ScenarioData.maps (same values as the ScenarioData constants)
 _MAP_TERRAIN = 'terrain'
 _MAP_RESOURCE = 'resource'
 _MAP_ROAD = 'road'
@@ -177,7 +177,7 @@ class MapsRecord(_Record):
         Convert the runtime maps.
 
         Args:
-            maps: Maps as in ServerScenarioBase.maps.
+            maps: Maps as in ScenarioData.maps.
 
         Returns:
             The record.
@@ -197,7 +197,7 @@ class MapsRecord(_Record):
         Convert to the runtime maps.
 
         Returns:
-            Maps as in ServerScenarioBase.maps, structures keyed by row and column.
+            Maps as in ScenarioData.maps, structures keyed by row and column.
         """
         structures = {}
         for record in self.structures:
@@ -461,7 +461,7 @@ class ScenarioArchive(_Record):
 
         Args:
             properties: Properties keyed by enums.ScenarioProperty.
-            maps: Maps as in ServerScenarioBase.maps.
+            maps: Maps as in ScenarioData.maps.
             provinces: Provinces by id.
             nations: Nations by id.
 
@@ -488,7 +488,7 @@ class ScenarioArchive(_Record):
         """
         Check that the records fit together: the map size, unique ids, province tiles inside the map and the references
         between provinces and nations. Provinces without a nation and nations without a capital are allowed, so that
-        the editor can open and complete such scenarios (see ServerScenario.check_capitals). This is not part of the validation of the records, so that it
+        the editor can open and complete such scenarios (see Scenario.check_capitals). This is not part of the validation of the records, so that it
         never prevents saving.
 
         Raises:

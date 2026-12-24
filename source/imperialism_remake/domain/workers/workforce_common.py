@@ -22,14 +22,14 @@ import uuid
 
 from imperialism_remake.domain.enums import TechnologyType, WorkforceAction, WorkforceType
 from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario import Scenario
 
 
 class WorkforceCommon:
     """
     Represent workforce common.
     """
-    def __init__(self, server_scenario: ServerScenario, turn_planned: TurnPlanned, workforce,
+    def __init__(self, server_scenario: Scenario, turn_planned: TurnPlanned, workforce,
                  tech_to_structure_level_map) -> None:
         """
         Initialize the instance.

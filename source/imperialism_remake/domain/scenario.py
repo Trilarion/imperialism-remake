@@ -38,7 +38,7 @@ from imperialism_remake.domain.enums import (
 )
 from imperialism_remake.domain.nation_asset import NationAsset
 from imperialism_remake.domain.rules import ScenarioRules
-from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.scenario_data import ScenarioData
 from imperialism_remake.domain.structure import Structure
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.lib.common import staggered_grid
@@ -57,29 +57,17 @@ DEFAULT_GAME_YEAR_RANGE = (1814, 1914)
 
 # rivers are a plain list of tile lists that is searched linearly, which is fast enough for the few rivers of a map
 
-class ServerScenario:
+class Scenario:
     """
-    Has several dictionaries (properties, provinces, nations) and a list (map) defining everything.
-
-    * _properties is a dictionary with keys from enums.ScenarioProperty
-    * _provinces is a dictionary with
-    * _nations is a
-    * _maps is a dictionary of different maps (terrain, resource)
-      each map is a linear list, the map size is a scenario property
-    * rules are the rules of the game (ScenarioRules)
-
-    Notes:
-    * See also enums.ScenarioProperty, enums.NationProperty, enums.ProvinceProperty
-    * Each province has nation id stored.
-    * Each nation has province ids stored.
+    Reads and changes the data of a scenario (scenario_data.ScenarioData) and keeps them consistent.
     """
 
-    def __init__(self, scenario_base) -> None:
+    def __init__(self, scenario_base: ScenarioData) -> None:
         """
         Initialize the instance.
 
         Args:
-            scenario_base: Value used for scenario base.
+            scenario_base: The data of the scenario.
         """
         logger.debug("__init__")
         self._scenario_base = scenario_base
@@ -156,7 +144,7 @@ class ServerScenario:
             return None
 
     @staticmethod
-    def from_file(file_path: str, rules_folder: str) -> 'ServerScenario':
+    def from_file(file_path: str, rules_folder: str) -> 'Scenario':
         """
         Read a scenario or saved game and the rules it names.
 
@@ -173,7 +161,7 @@ class ServerScenario:
         """
         logger.debug('from_file file: %s', file_path)
 
-        server_scenario = ServerScenario(ServerScenarioBase())
+        server_scenario = Scenario(ScenarioData())
 
         archive = scenario_archive.ScenarioArchive.read(file_path)
         archive.check_consistency()
@@ -190,11 +178,11 @@ class ServerScenario:
             raise ValueError('The scenario {!r} names no rules.'.format(file_path))
         server_scenario.load_rules(rules_folder)
 
-        if ServerScenarioBase.ROAD not in server_scenario._scenario_base.maps:
-            server_scenario._scenario_base.maps[ServerScenarioBase.ROAD] = []
+        if ScenarioData.ROAD not in server_scenario._scenario_base.maps:
+            server_scenario._scenario_base.maps[ScenarioData.ROAD] = []
 
-        if ServerScenarioBase.STRUCTURE not in server_scenario._scenario_base.maps:
-            server_scenario._scenario_base.maps[ServerScenarioBase.STRUCTURE] = {}
+        if ScenarioData.STRUCTURE not in server_scenario._scenario_base.maps:
+            server_scenario._scenario_base.maps[ScenarioData.STRUCTURE] = {}
 
         return server_scenario
 
@@ -212,11 +200,11 @@ class ServerScenario:
         self._scenario_base.properties[enums.ScenarioProperty.MAP_COLUMNS] = columns
         self._scenario_base.properties[enums.ScenarioProperty.MAP_ROWS] = rows
         number_tiles = columns * rows
-        self._scenario_base.maps[ServerScenarioBase.TERRAIN] = [0] * number_tiles
-        self._scenario_base.maps[ServerScenarioBase.RESOURCE] = [0] * number_tiles
+        self._scenario_base.maps[ScenarioData.TERRAIN] = [0] * number_tiles
+        self._scenario_base.maps[ScenarioData.RESOURCE] = [0] * number_tiles
 
-        self._scenario_base.maps[ServerScenarioBase.ROAD] = []
-        self._scenario_base.maps[ServerScenarioBase.STRUCTURE] = {}
+        self._scenario_base.maps[ScenarioData.ROAD] = []
+        self._scenario_base.maps[ScenarioData.STRUCTURE] = {}
 
     def add_river(self, name: str, tiles: list[list[int]]) -> None:
         """
@@ -252,7 +240,7 @@ class ServerScenario:
             stop: Ending tile (row, column).
         """
         start, stop = tuple(start), tuple(stop)
-        roads = self._scenario_base.maps[ServerScenarioBase.ROAD]
+        roads = self._scenario_base.maps[ScenarioData.ROAD]
         if (start, stop) not in roads and (stop, start) not in roads:
             logger.debug('add_road section start:%s, stop:%s', start, stop)
             roads.append((start, stop))
@@ -271,7 +259,7 @@ class ServerScenario:
             Whether a section was removed.
         """
         start, stop = tuple(start), tuple(stop)
-        roads = self._scenario_base.maps[ServerScenarioBase.ROAD]
+        roads = self._scenario_base.maps[ScenarioData.ROAD]
         for section in ((start, stop), (stop, start)):
             if section in roads:
                 roads.remove(section)
@@ -291,7 +279,7 @@ class ServerScenario:
             Whether the section exists.
         """
         start, stop = tuple(start), tuple(stop)
-        roads = self._scenario_base.maps[ServerScenarioBase.ROAD]
+        roads = self._scenario_base.maps[ScenarioData.ROAD]
         return (start, stop) in roads or (stop, start) in roads
 
     def is_on_road(self, row: int, column: int) -> bool:
@@ -306,7 +294,7 @@ class ServerScenario:
             Whether the tile is on a road.
         """
         tile = (row, column)
-        return any(tile in section for section in self._scenario_base.maps[ServerScenarioBase.ROAD])
+        return any(tile in section for section in self._scenario_base.maps[ScenarioData.ROAD])
 
     def get_roads(self) -> list[tuple[tuple[int, int], tuple[int, int]]]:
         """
@@ -315,7 +303,7 @@ class ServerScenario:
         Returns:
             Road sections, each a pair of tiles (row, column).
         """
-        return self._scenario_base.maps[ServerScenarioBase.ROAD]
+        return self._scenario_base.maps[ScenarioData.ROAD]
 
     def add_structure(self, row: int, col: int, structure: Structure) -> None:
         """
@@ -327,12 +315,12 @@ class ServerScenario:
             structure: Value used for structure.
         """
         logger.debug('add_structure r:%s, c:%s', row, col)
-        if row not in self._scenario_base.maps[ServerScenarioBase.STRUCTURE]:
-            self._scenario_base.maps[ServerScenarioBase.STRUCTURE][row] = {}
-        if col not in self._scenario_base.maps[ServerScenarioBase.STRUCTURE][row]:
-            self._scenario_base.maps[ServerScenarioBase.STRUCTURE][row][col] = []
+        if row not in self._scenario_base.maps[ScenarioData.STRUCTURE]:
+            self._scenario_base.maps[ScenarioData.STRUCTURE][row] = {}
+        if col not in self._scenario_base.maps[ScenarioData.STRUCTURE][row]:
+            self._scenario_base.maps[ScenarioData.STRUCTURE][row][col] = []
 
-        self._scenario_base.maps[ServerScenarioBase.STRUCTURE][row][col].append(structure)
+        self._scenario_base.maps[ScenarioData.STRUCTURE][row][col].append(structure)
 
     def get_structures_at(self, row: int, col: int) -> list[Structure] | None:
         """
@@ -345,12 +333,12 @@ class ServerScenario:
         Returns:
             Structures at the coordinate, or ``None`` if it has no entry.
         """
-        if row not in self._scenario_base.maps[ServerScenarioBase.STRUCTURE]:
+        if row not in self._scenario_base.maps[ScenarioData.STRUCTURE]:
             return None
-        if col not in self._scenario_base.maps[ServerScenarioBase.STRUCTURE][row]:
+        if col not in self._scenario_base.maps[ScenarioData.STRUCTURE][row]:
             return None
 
-        return self._scenario_base.maps[ServerScenarioBase.STRUCTURE][row][col]
+        return self._scenario_base.maps[ScenarioData.STRUCTURE][row][col]
 
     def get_structures(self) -> dict[int, dict[int, list[Structure]]]:
         """
@@ -359,7 +347,7 @@ class ServerScenario:
         Returns:
             Structure lists indexed by tile row and column.
         """
-        return self._scenario_base.maps[ServerScenarioBase.STRUCTURE]
+        return self._scenario_base.maps[ScenarioData.STRUCTURE]
 
     def get_nation_asset(self, nation) -> NationAsset:
         """
@@ -394,7 +382,7 @@ class ServerScenario:
         """
         logger.debug('set_terrain_at column:%s, row:%s, terrain:%s', column, row, terrain)
 
-        self._scenario_base.maps[ServerScenarioBase.TERRAIN][self._map_index(column, row)] = terrain
+        self._scenario_base.maps[ScenarioData.TERRAIN][self._map_index(column, row)] = terrain
 
     def terrain_at(self, column, row):
         """
@@ -407,7 +395,7 @@ class ServerScenario:
         Returns:
             Terrain value
         """
-        return self._scenario_base.maps[ServerScenarioBase.TERRAIN][self._map_index(column, row)]
+        return self._scenario_base.maps[ScenarioData.TERRAIN][self._map_index(column, row)]
 
     def is_land_at(self, column, row) -> bool:
         """
@@ -434,7 +422,7 @@ class ServerScenario:
             resource: Resource value
         """
         logger.debug('set_resource_at column:%s, row:%s, resource:%s', column, row, resource)
-        self._scenario_base.maps[ServerScenarioBase.RESOURCE][self._map_index(column, row)] = resource
+        self._scenario_base.maps[ScenarioData.RESOURCE][self._map_index(column, row)] = resource
 
     def terrain_resource_at(self, column, row):
         """
@@ -447,7 +435,7 @@ class ServerScenario:
         Returns:
             Resource value
         """
-        return self._scenario_base.maps[ServerScenarioBase.RESOURCE][self._map_index(column, row)]
+        return self._scenario_base.maps[ScenarioData.RESOURCE][self._map_index(column, row)]
 
     def get_raw_resource_type(self, row, column) -> RawResourceType | None:
         """
@@ -1180,7 +1168,7 @@ class ServerScenario:
 
         # make prospector resources invisible on map for a client
         invisible = {setting.id.value: setting.invisible for setting in self.rules.terrain_resources_settings}
-        resources = scenario_base_for_nation.maps[ServerScenarioBase.RESOURCE]
+        resources = scenario_base_for_nation.maps[ScenarioData.RESOURCE]
         for i, terrain_resource in enumerate(resources):
             if terrain_resource != 0 and invisible[terrain_resource]:
                 resources[i] = 0

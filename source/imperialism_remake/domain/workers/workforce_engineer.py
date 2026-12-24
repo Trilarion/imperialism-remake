@@ -20,7 +20,7 @@ Provide workforce engineer functionality.
 
 from imperialism_remake.domain.enums import StructureType, TechnologyType, TerrainType, WorkforceAction
 from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workers.workforce_common import WorkforceCommon
 
 
@@ -28,7 +28,7 @@ class WorkforceEngineer(WorkforceCommon):
     """
     Represent workforce engineer.
     """
-    def __init__(self, server_scenario: ServerScenario, turn_planned: TurnPlanned, workforce) -> None:
+    def __init__(self, server_scenario: Scenario, turn_planned: TurnPlanned, workforce) -> None:
         """
         Initialize the instance.
 

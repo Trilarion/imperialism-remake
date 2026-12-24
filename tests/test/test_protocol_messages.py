@@ -31,7 +31,7 @@ from imperialism_remake.config import paths
 from imperialism_remake.domain import enums, scenario_archive
 from imperialism_remake.domain.enums import ProspectorResourceState, WorkforceAction, WorkforceType
 from imperialism_remake.domain.orders import TurnPlanned
-from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.protocol import identifiers, messages
 
@@ -118,7 +118,7 @@ def test_scenario_state_transfer() -> None:
     """
     The scenario for a nation, with rules, arrives unchanged after the trip through JSON.
     """
-    server_scenario = ServerScenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
     scenario_base = server_scenario.get_scenario_base_for_nation(nation)
 
@@ -132,7 +132,7 @@ def test_scenario_for_nation_hides_other_nations() -> None:
     """
     A nation sees its own assets and prospector results only.
     """
-    server_scenario = ServerScenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    server_scenario = Scenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     own, other = list(server_scenario.nations())[:2]
     for nation in (own, other):
         server_scenario.set_nation_prospector_resource_state(nation, 1, 2, 3, ProspectorResourceState.REVEALED)

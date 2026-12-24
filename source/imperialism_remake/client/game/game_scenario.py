@@ -21,7 +21,7 @@ The scenario of a running game as the server sent it. Loading and saving games i
 import logging
 
 from imperialism_remake.client.map.generic_scenario import GenericScenario
-from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario import Scenario
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -39,6 +39,6 @@ class GameScenario(GenericScenario):
         """
         logger.debug("init")
 
-        self.server_scenario = ServerScenario(server_base_scenario)
+        self.server_scenario = Scenario(server_base_scenario)
 
         self._init()
