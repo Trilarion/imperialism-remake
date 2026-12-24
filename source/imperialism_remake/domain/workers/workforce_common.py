@@ -29,8 +29,7 @@ class WorkforceCommon:
     """
     Represent workforce common.
     """
-    def __init__(self, server_scenario: Scenario, turn_planned: TurnPlanned, workforce,
-                 tech_to_structure_level_map) -> None:
+    def __init__(self, server_scenario: Scenario, turn_planned: TurnPlanned, workforce) -> None:
         """
         Initialize the instance.
 
@@ -38,12 +37,10 @@ class WorkforceCommon:
             server_scenario: Value used for server scenario.
             turn_planned: Value used for turn planned.
             workforce: Value used for workforce.
-            tech_to_structure_level_map: Value used for tech to structure level map.
         """
         self._workforce = workforce
         self._server_scenario = server_scenario
         self._turn_planned = turn_planned
-        self._tech_to_structure_level_map = tech_to_structure_level_map
 
     def is_action_allowed(self, new_row: int, new_column: int, workforce_action: WorkforceAction) -> bool:
         """
@@ -137,48 +134,6 @@ class WorkforceCommon:
             Result produced by this operation.
         """
         return self._server_scenario.is_technology_available(technology_type)
-
-    def _can_build_or_upgrade(self, new_column, new_row, workforce_action, structure_type):
-        """
-        Return whether build or upgrade.
-
-        Args:
-            new_column: Value used for new column.
-            new_row: Value used for new row.
-            workforce_action: Value used for workforce action.
-            structure_type: Value used for structure type.
-
-        Returns:
-            Result produced by this operation.
-        """
-        if workforce_action == WorkforceAction.DUTY_ACTION:
-            terrain_resource_type = self._server_scenario.terrain_resource_at(new_column, new_row)
-            structures = self._server_scenario.get_structures_at(new_row, new_column)
-            if structures is not None:
-                for structure in structures:
-                    if structure.get_type() == structure_type:
-                        return structure.can_upgrade() and self._is_upgrade_allowed(terrain_resource_type,
-                                                                                    structure.get_level())
-            return self._is_upgrade_allowed(terrain_resource_type, 0)
-        return True
-
-    def _is_upgrade_allowed(self, terrain_resource_type, current_level):
-        """
-        Return whether upgrade allowed.
-
-        Args:
-            terrain_resource_type: Value used for terrain resource type.
-            current_level: Value used for current level.
-
-        Returns:
-            Result produced by this operation.
-        """
-        if terrain_resource_type not in self._tech_to_structure_level_map:
-            return False
-        if current_level + 1 not in self._tech_to_structure_level_map[terrain_resource_type]:
-            return False
-
-        return self._is_tech_allowed_on_map(self._tech_to_structure_level_map[terrain_resource_type][current_level + 1])
 
     def get_id(self) -> uuid.UUID:
         """

@@ -77,7 +77,9 @@ because the package `domain` does not know where files are installed. `Scenario.
 `rules.terrain(TerrainType.SEA).name`.
 
 `starting_technologies` in the ruleset lists the technologies (`TechnologyType`, stored as numbers) that all nations
-have from the start. They limit what workers can do (`Scenario.is_technology_available`). Scenario files and
+have from the start. They limit what workers can do (`Scenario.is_technology_available`). The table in
+`domain/workers/improvements.py` says which structure farmers, foresters, ranchers and miners build on which resource and
+the technology for each level; both the check of an order and the calculation of a turn use it. Scenario files and
 saved games only name their ruleset, so changing it also affects existing saved games. `standard.rules` is generated
 by `tools/create_default_scenario_ruleset.py`; change both together.
 

@@ -37,7 +37,7 @@ class WorkforceEngineer(WorkforceCommon):
             turn_planned: Value used for turn planned.
             workforce: Value used for workforce.
         """
-        super().__init__(server_scenario, turn_planned, workforce, {})
+        super().__init__(server_scenario, turn_planned, workforce)
 
         self._tech_to_terrain_type = {
             TerrainType.SWAMP.value: TechnologyType.ROAD_THROUGH_SWAMP,

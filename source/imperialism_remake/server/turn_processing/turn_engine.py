@@ -33,6 +33,7 @@ from imperialism_remake.domain.enums import (
 from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.structure import Structure
+from imperialism_remake.domain.workers.improvements import IMPROVEMENTS
 from imperialism_remake.domain.workers.workforce_price import WorkforcePrice
 from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
@@ -86,17 +87,14 @@ class TurnEngine:
             for w in turn_planned.get_workforces().values():
                 r, c = w.get_new_position()
 
-                if w.get_action() == WorkforceAction.DUTY_ACTION:
-                    if w.get_type() == WorkforceType.ENGINEER:
-                        self._process_engineer(c, r, w)
-                    elif w.get_type() == WorkforceType.FORESTER:
-                        self._process_forester(c, r)
-                    elif w.get_type() == WorkforceType.FARMER:
-                        self._process_farmer(c, r)
-                    elif w.get_type() == WorkforceType.MINER:
-                        self._process_miner(c, r)
-                    elif w.get_type() == WorkforceType.RANCHER:
-                        self._process_rancher(c, r)
+                if w.get_action() != WorkforceAction.DUTY_ACTION:
+                    continue
+                if w.get_type() == WorkforceType.ENGINEER:
+                    self._process_engineer(c, r, w)
+                elif w.get_type() in IMPROVEMENTS:
+                    improvement = IMPROVEMENTS[w.get_type()]
+                    self._build_or_upgrade(r, c, improvement.structure_type,
+                                           self._scenario.get_raw_resource_type(r, c), improvement.max_level)
 
     def _collect_resources(self, nation: int, old_roads, old_structures) -> None:
         """
@@ -185,32 +183,6 @@ class TurnEngine:
         if old_r == r and old_c == c:
             self._build_or_upgrade(r, c, StructureType.WAREHOUSE, None, 1)
 
-    def _process_forester(self, c, r) -> None:
-        """
-        Process forester.
-
-        Args:
-            c: Value used for c.
-            r: Value used for r.
-        """
-        logger.debug('_process_forester c:%s, r:%s', c, r)
-
-        # add structures
-        self._build_or_upgrade(r, c, StructureType.LOGGING, self._scenario.get_raw_resource_type(r, c), 3)
-
-    def _process_farmer(self, c, r) -> None:
-        """
-        Process farmer.
-
-        Args:
-            c: Value used for c.
-            r: Value used for r.
-        """
-        logger.debug('_process_farmer c:%s, r:%s', c, r)
-
-        # add structures
-        self._build_or_upgrade(r, c, StructureType.FARM_ELEVATOR, self._scenario.get_raw_resource_type(r, c), 3)
-
     def _process_prospector(self, nation_id, c, r) -> None:
         """
         Process prospector.
@@ -225,29 +197,3 @@ class TurnEngine:
         if terrain_resource > 0:
             self._scenario.set_nation_prospector_resource_state(nation_id, r, c, terrain_resource,
                                                                 ProspectorResourceState.REVEALED)
-
-    def _process_miner(self, c, r) -> None:
-        """
-        Process miner.
-
-        Args:
-            c: Value used for c.
-            r: Value used for r.
-        """
-        logger.debug('_process_miner c:%s, r:%s', c, r)
-
-        # add structures
-        self._build_or_upgrade(r, c, StructureType.MINE, self._scenario.get_raw_resource_type(r, c), 3)
-
-    def _process_rancher(self, c, r) -> None:
-        """
-        Process rancher.
-
-        Args:
-            c: Value used for c.
-            r: Value used for r.
-        """
-        logger.debug('_process_rancher c:%s, r:%s', c, r)
-
-        # add structures
-        self._build_or_upgrade(r, c, StructureType.RANCH, self._scenario.get_raw_resource_type(r, c), 3)

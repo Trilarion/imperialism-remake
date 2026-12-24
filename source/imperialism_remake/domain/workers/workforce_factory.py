@@ -23,12 +23,19 @@ from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.domain.scenario import Scenario
 from imperialism_remake.domain.workers.workforce_common import WorkforceCommon
 from imperialism_remake.domain.workers.workforce_engineer import WorkforceEngineer
-from imperialism_remake.domain.workers.workforce_farmer import WorkforceFarmer
-from imperialism_remake.domain.workers.workforce_forester import WorkforceForester
-from imperialism_remake.domain.workers.workforce_miner import WorkforceMiner
+from imperialism_remake.domain.workers.workforce_improver import WorkforceImprover
 from imperialism_remake.domain.workers.workforce_prospector import WorkforceProspector
-from imperialism_remake.domain.workers.workforce_rancher import WorkforceRancher
 from imperialism_remake.domain.workforce import Workforce
+
+#: the class of every type of worker that exists in the game
+_WORKFORCE_CLASSES: dict[WorkforceType, type[WorkforceCommon]] = {
+    WorkforceType.PROSPECTOR: WorkforceProspector,
+    WorkforceType.ENGINEER: WorkforceEngineer,
+    WorkforceType.FORESTER: WorkforceImprover,
+    WorkforceType.FARMER: WorkforceImprover,
+    WorkforceType.MINER: WorkforceImprover,
+    WorkforceType.RANCHER: WorkforceImprover,
+}
 
 
 class WorkforceFactory:
@@ -37,27 +44,17 @@ class WorkforceFactory:
     """
     @staticmethod
     def create_new_workforce(server_scenario: Scenario, turn_planned: TurnPlanned,
-                             workforce: Workforce) -> WorkforceCommon:
+                             workforce: Workforce) -> WorkforceCommon | None:
         """
-        Create new workforce.
+        Create the object that knows what a worker may do.
 
         Args:
-            server_scenario: Value used for server scenario.
-            turn_planned: Value used for turn planned.
-            workforce: Value used for workforce.
+            server_scenario: The scenario.
+            turn_planned: The orders of the nation.
+            workforce: The worker.
 
         Returns:
-            Result produced by this operation.
+            The object, None for a type of worker that does not exist in the game yet.
         """
-        if workforce.get_type() == WorkforceType.PROSPECTOR:
-            return WorkforceProspector(server_scenario, turn_planned, workforce)
-        elif workforce.get_type() == WorkforceType.ENGINEER:
-            return WorkforceEngineer(server_scenario, turn_planned, workforce)
-        elif workforce.get_type() == WorkforceType.FORESTER:
-            return WorkforceForester(server_scenario, turn_planned, workforce)
-        elif workforce.get_type() == WorkforceType.FARMER:
-            return WorkforceFarmer(server_scenario, turn_planned, workforce)
-        elif workforce.get_type() == WorkforceType.MINER:
-            return WorkforceMiner(server_scenario, turn_planned, workforce)
-        elif workforce.get_type() == WorkforceType.RANCHER:
-            return WorkforceRancher(server_scenario, turn_planned, workforce)
+        workforce_class = _WORKFORCE_CLASSES.get(workforce.get_type())
+        return workforce_class(server_scenario, turn_planned, workforce) if workforce_class is not None else None

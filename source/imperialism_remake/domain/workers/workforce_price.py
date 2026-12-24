@@ -21,31 +21,33 @@ Provide workforce price functionality.
 from imperialism_remake.domain.enums import Materials, RawResourceType, WorkforceType
 from imperialism_remake.domain.workforce import Workforce
 
+_PRICE = {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
+
+#: the price of every type of worker that exists in the game
+_PRICES: dict[WorkforceType, dict] = {
+    WorkforceType.PROSPECTOR: _PRICE,
+    WorkforceType.ENGINEER: _PRICE,
+    WorkforceType.FORESTER: _PRICE,
+    WorkforceType.FARMER: _PRICE,
+    WorkforceType.MINER: _PRICE,
+    WorkforceType.RANCHER: _PRICE,
+}
+
 
 class WorkforcePrice:
     """
     Represent workforce price.
     """
     @staticmethod
-    def get_price(workforce: Workforce) -> {}:
+    def get_price(workforce: Workforce) -> dict | None:
         """
-        Return price.
+        Return the price of a worker.
 
         Args:
-            workforce: Value used for workforce.
+            workforce: The worker.
 
         Returns:
-            Result produced by this operation.
+            Amounts by kind for RawResourceType and Materials, not to be changed. None for a type of worker that does
+            not exist in the game yet.
         """
-        if workforce.get_type() == WorkforceType.PROSPECTOR:
-            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
-        elif workforce.get_type() == WorkforceType.ENGINEER:
-            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
-        elif workforce.get_type() == WorkforceType.FORESTER:
-            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
-        elif workforce.get_type() == WorkforceType.FARMER:
-            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
-        elif workforce.get_type() == WorkforceType.MINER:
-            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
-        elif workforce.get_type() == WorkforceType.RANCHER:
-            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
+        return _PRICES.get(workforce.get_type())
