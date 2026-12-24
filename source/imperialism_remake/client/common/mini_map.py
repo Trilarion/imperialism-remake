@@ -23,8 +23,8 @@ import math
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.shell import display, icons
+from imperialism_remake.domain import enums
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.lib.gui import graphics_items, graphics_views, widgets
 
@@ -118,8 +118,8 @@ class MiniMap(QtWidgets.QWidget):
         logger.debug('redraw')
 
         # get number of columns and rows from the scenario
-        columns = self.scenario.server_scenario[constants.ScenarioProperty.MAP_COLUMNS]
-        rows = self.scenario.server_scenario[constants.ScenarioProperty.MAP_ROWS]
+        columns = self.scenario.server_scenario[enums.ScenarioProperty.MAP_COLUMNS]
+        rows = self.scenario.server_scenario[enums.ScenarioProperty.MAP_ROWS]
 
         # square tiles, every second row is shifted by half a tile, the map is at most as high as wide (as the panel)
         width = columns + 0.5
@@ -154,7 +154,7 @@ class MiniMap(QtWidgets.QWidget):
             # for all nations
             for nation in self.scenario.server_scenario.nations():
                 # get nation color
-                color_string = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.COLOR)
+                color_string = self.scenario.server_scenario.nation_property(nation, enums.NationProperty.COLOR)
                 color = QtGui.QColor(color_string)
                 # get all provinces
                 provinces = self.scenario.server_scenario.provinces_of_nation(nation)
@@ -162,7 +162,7 @@ class MiniMap(QtWidgets.QWidget):
                 # get all tiles
                 for province in provinces:
                     tiles.extend(self.scenario.server_scenario.province_property(province,
-                                                                                 constants.ProvinceProperty.TILES))
+                                                                                 enums.ProvinceProperty.TILES))
                 # get rectangular path for each tile, in tile units where shared edges of neighbours are exactly equal
                 path = QtGui.QPainterPath()
                 for tile in tiles:

@@ -24,8 +24,7 @@ import math
 from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.client.utils import scene_utils
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.models.workforce_type import WorkforceType
+from imperialism_remake.domain.enums import WorkforceAction, WorkforceType
 
 logger: logging.Logger = logging.getLogger(__name__)
 

@@ -22,8 +22,8 @@ import logging
 
 from PySide6 import QtWidgets, QtCore
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.shell import icons
+from imperialism_remake.domain import enums
 from imperialism_remake.lib.gui import widgets
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -77,7 +77,7 @@ class NewScenarioWidget(QtWidgets.QWidget):
         edit = QtWidgets.QLineEdit()
         edit.setFixedWidth(300)
         edit.setPlaceholderText('Unnamed')
-        self.parameters[constants.ScenarioProperty.TITLE] = edit
+        self.parameters[enums.ScenarioProperty.TITLE] = edit
         layout.addWidget(edit)
         widget_layout.addWidget(box)
 
@@ -86,8 +86,8 @@ class NewScenarioWidget(QtWidgets.QWidget):
         layout = QtWidgets.QHBoxLayout(box)
 
         # spin boxes only allow sizes within the limits, whatever is typed
-        for label, key, value in (('Width', constants.ScenarioProperty.MAP_COLUMNS, 100),
-                                  ('Height', constants.ScenarioProperty.MAP_ROWS, 60)):
+        for label, key, value in (('Width', enums.ScenarioProperty.MAP_COLUMNS, 100),
+                                  ('Height', enums.ScenarioProperty.MAP_ROWS, 60)):
             layout.addWidget(QtWidgets.QLabel(label))
             spin_box = QtWidgets.QSpinBox()
             spin_box.setFixedWidth(80)
@@ -120,11 +120,11 @@ class NewScenarioWidget(QtWidgets.QWidget):
         p = {}
 
         # title
-        key = constants.ScenarioProperty.TITLE
+        key = enums.ScenarioProperty.TITLE
         p[key] = get_text(self.parameters[key])
 
         # map size
-        for key in (constants.ScenarioProperty.MAP_COLUMNS, constants.ScenarioProperty.MAP_ROWS):
+        for key in (enums.ScenarioProperty.MAP_COLUMNS, enums.ScenarioProperty.MAP_ROWS):
             p[key] = self.parameters[key].value()
 
         # we close the parent window and emit the appropriate signal

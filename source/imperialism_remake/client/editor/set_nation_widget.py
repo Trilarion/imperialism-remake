@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.base import constants
+from imperialism_remake.domain import enums
 from imperialism_remake.lib.common import sequences
 from imperialism_remake.lib.gui import layouts
 
@@ -106,7 +106,7 @@ class SetNationWidget(QtWidgets.QWidget):
         # get all nation ids
         nations = self.scenario.server_scenario.nations()
         # get names for all nations
-        name_of_nation = [(self.scenario.server_scenario.nation_property(nation, constants.NationProperty.NAME), nation)
+        name_of_nation = [(self.scenario.server_scenario.nation_property(nation, enums.NationProperty.NAME), nation)
                           for nation in nations]
         if name_of_nation:
             name_of_nation = sorted(name_of_nation)  # by first element, which is the name
@@ -131,11 +131,11 @@ class SetNationWidget(QtWidgets.QWidget):
         nation = self.nations[index]
 
         # color
-        color_name = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.COLOR)
+        color_name = self.scenario.server_scenario.nation_property(nation, enums.NationProperty.COLOR)
         self.color_picker.setStyleSheet('QPushButton { background-color: ' + color_name + '; }')
 
         provinces = self.scenario.server_scenario.provinces_of_nation(nation)
-        provinces_names = [self.scenario.server_scenario.province_property(p, constants.ProvinceProperty.NAME)
+        provinces_names = [self.scenario.server_scenario.province_property(p, enums.ProvinceProperty.NAME)
                            for p in provinces]
         self.number_provinces_label.setText('Provinces ({})'.format(len(provinces)))
         self.provinces_combobox.clear()

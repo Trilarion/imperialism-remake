@@ -22,11 +22,10 @@ import pytest
 import server_helpers
 
 from imperialism_remake.base import constants
+from imperialism_remake.domain import scenario_archive
+from imperialism_remake.domain.enums import WorkforceAction, WorkforceType
+from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.server import messages
-from imperialism_remake.server.models import scenario_archive
-from imperialism_remake.server.models.workforce import Workforce
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.models.workforce_type import WorkforceType
 from imperialism_remake.server.server_game import GameReceiver
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 

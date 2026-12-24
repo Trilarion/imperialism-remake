@@ -20,8 +20,7 @@ Tests the message envelope of the network client: validation of incoming message
 
 import pytest
 
-from imperialism_remake.base import constants
-from imperialism_remake.base import network as base_network
+from imperialism_remake.base import constants, network as base_network
 from imperialism_remake.server import messages
 
 

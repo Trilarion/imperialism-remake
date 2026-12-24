@@ -22,9 +22,10 @@ import pytest
 import server_helpers
 
 from imperialism_remake.base import constants
+from imperialism_remake.domain import enums
+from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR
 from imperialism_remake.server import messages, server_lobby
 from imperialism_remake.server.server_network_client import ServerNetworkClient
-from imperialism_remake.server.server_scenario import DEFAULT_NATION_COLOR
 
 
 class _FakeScenario:
@@ -33,10 +34,10 @@ class _FakeScenario:
     """
 
     _properties = {
-        constants.ScenarioProperty.MAP_COLUMNS: 3,
-        constants.ScenarioProperty.MAP_ROWS: 2,
-        constants.ScenarioProperty.TITLE: 'Test',
-        constants.ScenarioProperty.DESCRIPTION: 'A test scenario',
+        enums.ScenarioProperty.MAP_COLUMNS: 3,
+        enums.ScenarioProperty.MAP_ROWS: 2,
+        enums.ScenarioProperty.TITLE: 'Test',
+        enums.ScenarioProperty.DESCRIPTION: 'A test scenario',
     }
     _provinces = {0: [10], 1: [11]}
     _tiles = {10: [(0, 0), (2, 1)], 11: [(1, 0)]}
@@ -57,7 +58,7 @@ class _FakeScenario:
         return self._provinces[nation]
 
     def province_property(self, province, key):
-        assert key == constants.ProvinceProperty.TILES
+        assert key == enums.ProvinceProperty.TILES
         return self._tiles[province]
 
 

@@ -69,8 +69,7 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     from imperialism_remake.base import constants, network as base_network
-    from imperialism_remake.server import messages
-    from imperialism_remake.server import server_process
+    from imperialism_remake.server import messages, server_process
 
     # create server process and start it, in debug mode so that its log is printed on the console
     server_process = server_process.ServerProcess(debug=True)

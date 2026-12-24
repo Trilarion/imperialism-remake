@@ -27,10 +27,10 @@ import time
 
 from imperialism_remake.base import constants
 from imperialism_remake.config import paths
+from imperialism_remake.domain import enums, scenario_archive
+from imperialism_remake.domain.scenario import SCENARIO_ERRORS, ServerScenario
 from imperialism_remake.server import messages
-from imperialism_remake.server.models import scenario_archive
 from imperialism_remake.server.server_network_client import ServerNetworkClient
-from imperialism_remake.server.server_scenario import SCENARIO_ERRORS, ServerScenario
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -116,7 +116,7 @@ class LobbyReceiver:
         t0 = time.perf_counter()
 
         file_path = core_scenario_file(scenario) if scenario is not None else file_name
-        server_scenario = ServerScenario.from_file(file_path)
+        server_scenario = ServerScenario.from_file(file_path, paths.SCENARIO_RULESET_FOLDER)
         logger.info('reading of the file took {}s'.format(time.perf_counter() - t0))
 
         preview = scenario_preview(server_scenario, scenario=scenario, file_name=file_name)
@@ -138,7 +138,7 @@ def scenario_core_titles(folder: str = paths.CORE_SCENARIO_FOLDER) -> list[tuple
     scenarios = []
     for scenario_id in _scenario_ids(folder):
         properties = scenario_archive.read_properties(str(pathlib.Path(folder, scenario_id)))
-        scenarios.append((properties[constants.ScenarioProperty.TITLE], scenario_id))
+        scenarios.append((properties[enums.ScenarioProperty.TITLE], scenario_id))
     return sorted(scenarios)
 
 
@@ -179,19 +179,19 @@ def scenario_preview(server_scenario, scenario: str | None = None,
         IndexError: If a province has tiles outside the map.
         RuntimeError: If the scenario lacks a property without default, for example the title.
     """
-    columns = server_scenario[constants.ScenarioProperty.MAP_COLUMNS]
-    rows = server_scenario[constants.ScenarioProperty.MAP_ROWS]
+    columns = server_scenario[enums.ScenarioProperty.MAP_COLUMNS]
+    rows = server_scenario[enums.ScenarioProperty.MAP_ROWS]
 
     nations = []
     nations_map = [-1] * (columns * rows)
     for nation_id in server_scenario.nations():
         nations.append(messages.PreviewNation(
             id=nation_id,
-            name=server_scenario.nation_property(nation_id, constants.NationProperty.NAME),
-            color=server_scenario.nation_property(nation_id, constants.NationProperty.COLOR),
-            description=server_scenario.nation_property(nation_id, constants.NationProperty.DESCRIPTION)))
+            name=server_scenario.nation_property(nation_id, enums.NationProperty.NAME),
+            color=server_scenario.nation_property(nation_id, enums.NationProperty.COLOR),
+            description=server_scenario.nation_property(nation_id, enums.NationProperty.DESCRIPTION)))
         for province in server_scenario.provinces_of_nation(nation_id):
-            tiles = server_scenario.province_property(province, constants.ProvinceProperty.TILES)
+            tiles = server_scenario.province_property(province, enums.ProvinceProperty.TILES)
             for column, row in tiles:
                 nations_map[row * columns + column] = nation_id
 
@@ -200,8 +200,8 @@ def scenario_preview(server_scenario, scenario: str | None = None,
     server_scenario.check_capitals()
 
     return messages.ScenarioPreview(scenario=scenario, file_name=file_name,
-                                    title=server_scenario[constants.ScenarioProperty.TITLE],
-                                    description=server_scenario[constants.ScenarioProperty.DESCRIPTION],
+                                    title=server_scenario[enums.ScenarioProperty.TITLE],
+                                    description=server_scenario[enums.ScenarioProperty.DESCRIPTION],
                                     map_columns=columns, map_rows=rows, nations=nations, map=nations_map)
 
 

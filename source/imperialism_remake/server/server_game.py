@@ -21,9 +21,10 @@ The running game on the server: starting, loading and saving it and processing t
 import logging
 
 from imperialism_remake.base import constants
+from imperialism_remake.config import paths
+from imperialism_remake.domain.scenario import SCENARIO_ERRORS, ServerScenario
 from imperialism_remake.server import messages, server_lobby
 from imperialism_remake.server.server_network_client import ServerNetworkClient
-from imperialism_remake.server.server_scenario import SCENARIO_ERRORS, ServerScenario
 from imperialism_remake.server.turn_processing.server_turn_processor import ServerTurnProcessor
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -182,7 +183,7 @@ class GameReceiver:
             file_name = server_lobby.core_scenario_file(request.scenario)
         else:
             file_name = request.file_name
-        server_scenario = ServerScenario.from_file(file_name)
+        server_scenario = ServerScenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
         server_scenario.check_capitals()
         server_scenario.place_starting_workforces()
 

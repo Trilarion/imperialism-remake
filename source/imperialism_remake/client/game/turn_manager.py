@@ -24,8 +24,7 @@ from PySide6 import QtCore
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.client.client_network_connection import network_connection
-from imperialism_remake.server.models.turn_planned import TurnPlanned
-from imperialism_remake.server.models.turn_result import TurnResult
+from imperialism_remake.domain.orders import TurnPlanned, TurnResult
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
 logger: logging.Logger = logging.getLogger(__name__)

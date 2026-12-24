@@ -24,12 +24,12 @@ from unittest import mock
 import pytest
 from PySide6 import QtWidgets
 
-from imperialism_remake.base.constants import NationProperty, ProvinceProperty
 from imperialism_remake.client.editor.nation_properties_widget import NationPropertiesWidget
 from imperialism_remake.client.editor.province_property_widget import ProvincePropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
-from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
-from imperialism_remake.server.server_scenario import DEFAULT_NATION_COLOR, ServerScenario
+from imperialism_remake.domain.enums import NationProperty, ProvinceProperty
+from imperialism_remake.domain.scenario import DEFAULT_NATION_COLOR, ServerScenario
+from imperialism_remake.domain.scenario_data import ServerScenarioBase
 
 # pytest-qt fails a test if a slot raises
 

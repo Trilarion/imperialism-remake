@@ -25,8 +25,8 @@ from imperialism_remake.base import constants
 from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
 from imperialism_remake.client.shell import options
+from imperialism_remake.domain.enums import TerrainType
 from imperialism_remake.server import messages
-from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.server_manager import ServerManager
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 

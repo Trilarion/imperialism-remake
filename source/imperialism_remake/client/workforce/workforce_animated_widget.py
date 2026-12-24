@@ -26,9 +26,9 @@ from imperialism_remake.client.common.info_panel import InfoPanel
 from imperialism_remake.client.common.main_map import MainMap
 from imperialism_remake.client.graphics.mappers.workforce_to_action_cursor_mapper import WorkforceToActionCursorMapper
 from imperialism_remake.client.utils import scene_utils
+from imperialism_remake.domain.enums import WorkforceAction
+from imperialism_remake.domain.workers.workforce_common import WorkforceCommon
 from imperialism_remake.lib.gui.blinking_animated_widget import BlinkingAnimatedWidget
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.workforce.workforce_common import WorkforceCommon
 
 logger: logging.Logger = logging.getLogger(__name__)
 

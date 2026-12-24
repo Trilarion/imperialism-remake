@@ -22,12 +22,10 @@ import logging
 
 from PySide6 import QtWidgets, QtCore
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.common.generic_scenario import GenericScenario
 from imperialism_remake.client.game.unit_buttons_widget import UnitButtonsWidget
-from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
-from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
-from imperialism_remake.server.models.terrain_type import TerrainType
+from imperialism_remake.domain import enums
+from imperialism_remake.domain.enums import ProspectorResourceState, TerrainResourceType, TerrainType
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -108,12 +106,12 @@ class InfoPanel(QtWidgets.QWidget):
         if terrain != TerrainType.SEA.value:
             nation = self.scenario.server_scenario.nation_at(row, column)
             if nation is not None:
-                name = self.scenario.server_scenario.nation_property(nation, constants.NationProperty.NAME)
+                name = self.scenario.server_scenario.nation_property(nation, enums.NationProperty.NAME)
                 text += '<br>Nation: {}'.format(name)
 
             province = self.scenario.server_scenario.province_at(column, row)
             if province is not None:
-                name = self.scenario.server_scenario.province_property(province, constants.ProvinceProperty.NAME)
+                name = self.scenario.server_scenario.province_property(province, enums.ProvinceProperty.NAME)
                 text += '<br>Province: {}'.format(name)
 
         self._update_resource_info(column, row)

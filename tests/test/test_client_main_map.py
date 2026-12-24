@@ -24,19 +24,19 @@ import uuid
 import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.common.main_map import MainMap, _level_badge
 from imperialism_remake.client.graphics.mappers.structure_type_to_pixmap_mapper import StructureTypeToPixmapMapper
 from imperialism_remake.client.shell import display
 from imperialism_remake.client.utils.scene_utils import outline_path, tile_edge
 from imperialism_remake.config import paths
+from imperialism_remake.domain import enums
+from imperialism_remake.domain.enums import StructureType
+from imperialism_remake.domain.rules import ScenarioRules
+from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.structure import Structure
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.common.staggered_grid import scene_position
-from imperialism_remake.server.models.scenario_rules import ScenarioRules
-from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
-from imperialism_remake.server.models.structure import Structure
-from imperialism_remake.server.models.structure_type import StructureType
-from imperialism_remake.server.server_scenario import ServerScenario
 
 T = display.TILE_SIZE
 D = staggered_grid.TileDirections
@@ -250,7 +250,7 @@ def _border_scenario(columns, rows, provinces) -> ServerScenario:
     colors = ['#ff0000', '#0000ff']
     for nation in sorted({nation for nation, _ in provinces if nation is not None}):
         assert server_scenario.add_nation() == nation
-        server_scenario.set_nation_property(nation, constants.NationProperty.COLOR, colors[nation])
+        server_scenario.set_nation_property(nation, enums.NationProperty.COLOR, colors[nation])
     for nation, tiles in provinces:
         province = server_scenario.add_province()
         for tile in tiles:

@@ -26,7 +26,6 @@ from functools import partial
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.common.generic_screen import GenericScreen
 from imperialism_remake.client.editor.add_workforce_widget import AddWorkforceWidget
 from imperialism_remake.client.editor.change_terrain_resource_widget import ChangeTerrainResourceWidget
@@ -42,12 +41,12 @@ from imperialism_remake.client.graphics.game_dialog import GameDialog
 from imperialism_remake.client.shell import icons
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.config import paths
+from imperialism_remake.domain import enums
+from imperialism_remake.domain.enums import WorkforceAction, WorkforceType
+from imperialism_remake.domain.scenario import SCENARIO_ERRORS
+from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
+from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.lib.gui import widgets
-from imperialism_remake.server.models.workforce import Workforce
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.models.workforce_type import WorkforceType
-from imperialism_remake.server.server_scenario import SCENARIO_ERRORS
-from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -222,12 +221,12 @@ class EditorScreen(GenericScreen):
         server_scenario = self.scenario.server_scenario
         lines = []
         for nation in server_scenario.nations_without_capital():
-            name = server_scenario.nation_property(nation, constants.NationProperty.NAME)
-            capital = server_scenario.nation_property(nation, constants.NationProperty.CAPITAL_PROVINCE)
+            name = server_scenario.nation_property(nation, enums.NationProperty.NAME)
+            capital = server_scenario.nation_property(nation, enums.NationProperty.CAPITAL_PROVINCE)
             if capital is None:
                 lines.append('{}: no capital'.format(name))
             else:
-                capital_name = server_scenario.province_property(capital, constants.ProvinceProperty.NAME)
+                capital_name = server_scenario.province_property(capital, enums.ProvinceProperty.NAME)
                 lines.append('{}: no town in the capital {}'.format(name, capital_name))
         return sorted(lines)
 

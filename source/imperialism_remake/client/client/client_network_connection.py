@@ -23,8 +23,8 @@ import logging
 from imperialism_remake.base import constants
 from imperialism_remake.base.network import NetworkClient
 from imperialism_remake.client.shell import options
+from imperialism_remake.domain.orders import TurnPlanned
 from imperialism_remake.server import messages
-from imperialism_remake.server.models.turn_planned import TurnPlanned
 
 logger: logging.Logger = logging.getLogger(__name__)
 

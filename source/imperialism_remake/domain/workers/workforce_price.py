@@ -1,0 +1,51 @@
+# Imperialism remake
+# Copyright (c) 2026 The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+Provide workforce price functionality.
+"""
+
+from imperialism_remake.domain.enums import Materials, RawResourceType, WorkforceType
+from imperialism_remake.domain.workforce import Workforce
+
+
+class WorkforcePrice:
+    """
+    Represent workforce price.
+    """
+    @staticmethod
+    def get_price(workforce: Workforce) -> {}:
+        """
+        Return price.
+
+        Args:
+            workforce: Value used for workforce.
+
+        Returns:
+            Result produced by this operation.
+        """
+        if workforce.get_type() == WorkforceType.PROSPECTOR:
+            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
+        elif workforce.get_type() == WorkforceType.ENGINEER:
+            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
+        elif workforce.get_type() == WorkforceType.FORESTER:
+            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
+        elif workforce.get_type() == WorkforceType.FARMER:
+            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
+        elif workforce.get_type() == WorkforceType.MINER:
+            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}
+        elif workforce.get_type() == WorkforceType.RANCHER:
+            return {RawResourceType: {RawResourceType.MONEY: 500}, Materials: {Materials.PAPER: 2}}

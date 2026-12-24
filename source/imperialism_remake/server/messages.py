@@ -27,10 +27,7 @@ import typing
 import pydantic
 
 from imperialism_remake.base import constants
-from imperialism_remake.server.models import scenario_archive
-from imperialism_remake.server.models import scenario_rules
-from imperialism_remake.server.models import server_scenario_base as server_scenario_base_module
-from imperialism_remake.server.models import turn_planned as turn_planned_module
+from imperialism_remake.domain import orders, rules as rules_module, scenario_archive, scenario_data
 
 M = constants.M
 
@@ -203,10 +200,10 @@ class ScenarioState(Content):
     """
 
     archive: scenario_archive.ScenarioArchive
-    rules: scenario_rules.ScenarioRules
+    rules: rules_module.ScenarioRules
 
     @classmethod
-    def from_scenario_base(cls, scenario_base: server_scenario_base_module.ServerScenarioBase) -> 'ScenarioState':
+    def from_scenario_base(cls, scenario_base: scenario_data.ServerScenarioBase) -> 'ScenarioState':
         """
         Convert a runtime scenario.
 
@@ -220,14 +217,14 @@ class ScenarioState(Content):
                                                                 scenario_base.provinces, scenario_base.nations)
         return cls(archive=archive, rules=scenario_base.rules)
 
-    def to_scenario_base(self) -> server_scenario_base_module.ServerScenarioBase:
+    def to_scenario_base(self) -> scenario_data.ServerScenarioBase:
         """
         Convert to a runtime scenario.
 
         Returns:
             The scenario.
         """
-        scenario_base = server_scenario_base_module.ServerScenarioBase()
+        scenario_base = scenario_data.ServerScenarioBase()
         (scenario_base.properties, scenario_base.maps, scenario_base.provinces,
          scenario_base.nations) = self.archive.to_runtime()
         scenario_base.rules = self.rules
@@ -260,7 +257,7 @@ class TurnPlannedContent(Content):
     workforces: list[scenario_archive.WorkforceRecord]
 
     @classmethod
-    def from_runtime(cls, turn_planned: turn_planned_module.TurnPlanned) -> 'TurnPlannedContent':
+    def from_runtime(cls, turn_planned: orders.TurnPlanned) -> 'TurnPlannedContent':
         """
         Convert a runtime planned turn.
 
@@ -274,7 +271,7 @@ class TurnPlannedContent(Content):
                    workforces=[scenario_archive.WorkforceRecord.from_runtime(workforce)
                                for workforce in turn_planned.get_workforces().values()])
 
-    def to_runtime(self, nation: int) -> turn_planned_module.TurnPlanned:
+    def to_runtime(self, nation: int) -> orders.TurnPlanned:
         """
         Convert to a runtime planned turn. The nation is the one the server assigned to the sending client; the
         nation named in the content is not trusted.
@@ -285,7 +282,7 @@ class TurnPlannedContent(Content):
         Returns:
             The planned turn, with all workforces of this nation.
         """
-        turn_planned = turn_planned_module.TurnPlanned(nation)
+        turn_planned = orders.TurnPlanned(nation)
         for record in self.workforces:
             turn_planned.add_workforce(record.to_runtime(nation))
         return turn_planned

@@ -20,11 +20,11 @@ Checks the orders of a client against the state of the server and the game rules
 
 import logging
 
-from imperialism_remake.server.models.turn_planned import TurnPlanned
-from imperialism_remake.server.models.workforce import Workforce
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.server_scenario import ServerScenario
-from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
+from imperialism_remake.domain.enums import WorkforceAction
+from imperialism_remake.domain.orders import TurnPlanned
+from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
+from imperialism_remake.domain.workforce import Workforce
 
 logger: logging.Logger = logging.getLogger(__name__)
 

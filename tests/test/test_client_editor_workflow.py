@@ -25,7 +25,6 @@ import server_helpers
 from PySide6 import QtCore, QtWidgets
 
 from imperialism_remake.base import constants
-from imperialism_remake.base.constants import ScenarioProperty
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.editor.nation_properties_widget import NationPropertiesWidget
 from imperialism_remake.client.editor.new_scenario_widget import NewScenarioWidget
@@ -34,10 +33,10 @@ from imperialism_remake.client.editor.scenario_properties_widget import Scenario
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
 from imperialism_remake.client.graphics.game_dialog import GameDialog
 from imperialism_remake.client.shell import display
+from imperialism_remake.domain import enums
+from imperialism_remake.domain.enums import ScenarioProperty, TerrainResourceType, TerrainType
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.server import messages
-from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
-from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.server_game import GameReceiver
 from imperialism_remake.server.server_lobby import LobbyReceiver
 
@@ -136,7 +135,7 @@ def test_create_complete_scenario(qtbot, screen, monkeypatch, tmp_path) -> None:
         widget = _open(screen, _menu(screen, column, row)['Set nation'].trigger, SetNationWidget)
         qtbot.keyClicks(widget.nation_combobox, 'Prussia')
         _close(qtbot, screen)
-    assert scenario.province_property(0, constants.ProvinceProperty.TILES) == [list(tile) for tile in tiles]
+    assert scenario.province_property(0, enums.ProvinceProperty.TILES) == [list(tile) for tile in tiles]
 
     # both ids are 0
     menu = _menu(screen, 0, 0)

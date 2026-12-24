@@ -26,10 +26,9 @@ from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.client.common.main_map import MainMap
 from imperialism_remake.client.shell import display, icons
+from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.gui import widgets
-from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
-from imperialism_remake.server.models.terrain_type import TerrainType
 
 logger: logging.Logger = logging.getLogger(__name__)
 

@@ -22,14 +22,16 @@ import enum
 import os
 import sys
 
-from imperialism_remake.server.models.goods import Goods
-from imperialism_remake.server.models.materials import Materials
-from imperialism_remake.server.models.raw_resource_type import RawResourceType
-from imperialism_remake.server.models.structure_type import StructureType
-from imperialism_remake.server.models.technology_type import TechnologyType
-from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
-from imperialism_remake.server.models.terrain_type import TerrainType
-from imperialism_remake.server.models.workforce_type import WorkforceType
+from imperialism_remake.domain.enums import (
+    Goods,
+    Materials,
+    RawResourceType,
+    StructureType,
+    TechnologyType,
+    TerrainResourceType,
+    TerrainType,
+    WorkforceType,
+)
 
 if __name__ == '__main__':
 
@@ -40,8 +42,8 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     from imperialism_remake.config import paths
+    from imperialism_remake.domain.rules import ScenarioRules
     from imperialism_remake.lib.common import json_files
-    from imperialism_remake.server.models.scenario_rules import ScenarioRules
 
     def as_records(
         settings: dict[enum.Enum | int, dict[str, object]],

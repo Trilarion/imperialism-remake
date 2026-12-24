@@ -18,9 +18,7 @@
 Provide resource calculator functionality.
 """
 
-from imperialism_remake.server.models.raw_resource_type import RawResourceType
-from imperialism_remake.server.models.structure_type import StructureType
-from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
+from imperialism_remake.domain.enums import RawResourceType, StructureType, TerrainResourceType
 
 
 class ResourceCalculator:

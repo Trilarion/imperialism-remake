@@ -25,10 +25,12 @@ without a nation gets the nation of its owner, and a workforce without a planned
 that the current format cannot hold stops the conversion with an error.
 """
 
+import io
 import os
 import pathlib
 import pickle
 import sys
+import typing
 import zipfile
 
 # add source directory to path if needed
@@ -36,13 +38,57 @@ _SOURCE_DIRECTORY = os.path.realpath(os.path.join(os.path.abspath(os.path.dirnam
 if _SOURCE_DIRECTORY not in sys.path:
     sys.path.insert(0, _SOURCE_DIRECTORY)
 
-from imperialism_remake.base import constants  # noqa: E402
-from imperialism_remake.server.models import nation_asset as nation_asset_module  # noqa: E402
-from imperialism_remake.server.models import scenario_archive  # noqa: E402
-from imperialism_remake.server.models import workforce as workforce_module  # noqa: E402
+from imperialism_remake.domain import (  # noqa: E402
+    enums,
+    nation_asset,
+    scenario_archive,
+    structure,
+    workforce as workforce_module,
+)
 
 
-def _convert_nation_asset(nation_id: int, legacy) -> nation_asset_module.NationAsset:
+class _Unpickler(pickle.Unpickler):
+    """
+    Finds the classes of the game at their current location. Pickles name the module that contained a class when they
+    were written, for example base.constants or server.models.structure, but the names of the classes did not change.
+    """
+
+    def find_class(self, module_name: str, global_name: str) -> typing.Any:
+        """
+        Return a class named in a pickle.
+
+        Args:
+            module_name: Module that contained the class.
+            global_name: Name of the class.
+
+        Returns:
+            The class.
+
+        Raises:
+            pickle.UnpicklingError: If the game has no such class.
+        """
+        if module_name.split('.')[0] != 'imperialism_remake':
+            return super().find_class(module_name, global_name)
+        for module in (enums, nation_asset, structure, workforce_module):
+            if hasattr(module, global_name):
+                return getattr(module, global_name)
+        raise pickle.UnpicklingError('unknown class {}.{}'.format(module_name, global_name))
+
+
+def _unpickle(data: bytes) -> typing.Any:
+    """
+    Read a pickle written by any version of the game.
+
+    Args:
+        data: The pickled data, must be trusted.
+
+    Returns:
+        The unpickled object.
+    """
+    return _Unpickler(io.BytesIO(data)).load()
+
+
+def _convert_nation_asset(nation_id: int, legacy) -> nation_asset.NationAsset:
     """
     Rebuild nation assets pickled by any version of the game with the current class.
 
@@ -57,7 +103,7 @@ def _convert_nation_asset(nation_id: int, legacy) -> nation_asset_module.NationA
     if state.get('_processed_resources'):
         raise ValueError('Nation {} has processed resources, which the current format cannot hold.'.format(nation_id))
 
-    asset = nation_asset_module.NationAsset(nation_id)
+    asset = nation_asset.NationAsset(nation_id)
     asset.get_raw_resources().update(state.get('_raw_resources', {}))
     asset.get_materials().update(state.get('_materials', {}))
     asset.get_goods().update(state.get('_goods', {}))
@@ -87,15 +133,15 @@ def convert(input_file: pathlib.Path, output_file: pathlib.Path) -> None:
         output_file: JSON scenario archive to write.
     """
     with zipfile.ZipFile(input_file) as archive:
-        properties = pickle.loads(archive.read(constants.SCENARIO_FILE_PROPERTIES))
-        maps = pickle.loads(archive.read(constants.SCENARIO_FILE_MAPS))
-        provinces = pickle.loads(archive.read(constants.SCENARIO_FILE_PROVINCES))
-        nations = pickle.loads(archive.read(constants.SCENARIO_FILE_NATIONS))
+        properties = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_PROPERTIES))
+        maps = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_MAPS))
+        provinces = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_PROVINCES))
+        nations = _unpickle(archive.read(scenario_archive.SCENARIO_FILE_NATIONS))
 
     for nation_id, nation in nations.items():
-        if constants.NationProperty.ASSETS in nation:
-            nation[constants.NationProperty.ASSETS] = _convert_nation_asset(nation_id,
-                                                                            nation[constants.NationProperty.ASSETS])
+        if enums.NationProperty.ASSETS in nation:
+            nation[enums.NationProperty.ASSETS] = _convert_nation_asset(nation_id,
+                                                                        nation[enums.NationProperty.ASSETS])
 
     content = scenario_archive.ScenarioArchive.from_runtime(properties, maps, provinces, nations)
     content.write(str(output_file))

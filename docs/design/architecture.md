@@ -14,9 +14,10 @@ page is the contract for them: what each package contains and what it may import
     items and views.
 - `config` contains what the client and the server know about the installation: the name and version
   of the application, the paths of its files and the user directory.
-- `base` contains scenario keys, network identifiers and the message envelope shared by client and
-  server.
-- `server` contains the server process, the scenario and its rules, and the processing of turns.
+- `domain` contains the game itself: scenarios and their files, rules, orders and what the workers may
+  do. It does not know the network, the user interface or where files are installed.
+- `base` contains network identifiers and the message envelope shared by client and server.
+- `server` contains the server process, the running game and the processing of turns.
 - `client` contains everything the player sees, the scenario editor and the connection to the server.
   - `client.shell` contains what the whole client uses: options, icons, sizes and display modes.
 - `start` is the entry point. It starts the server process and the client.
@@ -27,10 +28,11 @@ page is the contract for them: what each package contains and what it may import
   `lib.net` may import `lib.common` and uses only `QtCore` and `QtNetwork`.
   `lib.gui` may import `lib.common` and use all Qt modules.
 - `config` may import `lib.common` and uses only `QtCore`.
+- `domain` may import only `lib.common`. It does not use Qt, also not indirectly.
 - `base` may import `lib`.
-- `server` may import `base`, `config` and `lib`. It uses only the Qt modules `QtCore` and `QtNetwork`, also
+- `server` may import `domain`, `base`, `config` and `lib`. It uses only the Qt modules `QtCore` and `QtNetwork`, also
   indirectly.
-- `client` may import `base`, `config` and `lib`. `client.shell` may import only `config` and `lib`.
+- `client` may import `domain`, `base`, `config` and `lib`. `client.shell` may import only `config` and `lib`.
 - `start` may import everything.
 
 The client and the server must not import each other. The imports that still break this rule are

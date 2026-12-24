@@ -22,20 +22,22 @@ import uuid
 
 import pytest
 
-from imperialism_remake.base import constants
 from imperialism_remake.config import paths
-from imperialism_remake.server.models.scenario_rules import ScenarioRules
-from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
-from imperialism_remake.server.models.technology_type import TechnologyType
-from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
-from imperialism_remake.server.models.terrain_type import TerrainType
-from imperialism_remake.server.models.turn_planned import TurnPlanned
-from imperialism_remake.server.models.workforce import Workforce
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.models.workforce_type import WorkforceType
-from imperialism_remake.server.server_scenario import ServerScenario
+from imperialism_remake.domain import enums
+from imperialism_remake.domain.enums import (
+    TechnologyType,
+    TerrainResourceType,
+    TerrainType,
+    WorkforceAction,
+    WorkforceType,
+)
+from imperialism_remake.domain.orders import TurnPlanned
+from imperialism_remake.domain.rules import ScenarioRules
+from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
+from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.server.turn_processing.order_validator import validate_orders
-from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
 NATION = 1
 OTHER_NATION = 2
@@ -49,8 +51,8 @@ def scenario() -> ServerScenario:
     scenario_base = ServerScenarioBase()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
     scenario_base.rules.starting_technologies.clear()
-    scenario_base.nations[NATION] = {constants.NationProperty.PROVINCES: []}
-    scenario_base.nations[OTHER_NATION] = {constants.NationProperty.PROVINCES: []}
+    scenario_base.nations[NATION] = {enums.NationProperty.PROVINCES: []}
+    scenario_base.nations[OTHER_NATION] = {enums.NationProperty.PROVINCES: []}
     scenario = ServerScenario(scenario_base)
     scenario.create_empty_map(5, 2)
     for row in range(2):

@@ -23,12 +23,12 @@ import types
 import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.common.mini_map import MAXIMAL_HEIGHT, MiniMap
 from imperialism_remake.client.shell import display
 from imperialism_remake.config import paths
-from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
-from imperialism_remake.server.server_scenario import ServerScenario
+from imperialism_remake.domain import enums
+from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario_data import ServerScenarioBase
 
 
 def _mini_map(qtbot, columns: int, rows: int) -> MiniMap:
@@ -110,7 +110,7 @@ def test_outlines_only_run_along_borders(qtbot, geographical: bool) -> None:
 
     Merging tile rectangles in scaled coordinates left rounding slits inside the shapes, which the pen drew as lines.
     """
-    server_scenario = ServerScenario.from_file(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'))
+    server_scenario = ServerScenario.from_file(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'), paths.SCENARIO_RULESET_FOLDER)
     mini_map = MiniMap(types.SimpleNamespace(server_scenario=server_scenario))
     qtbot.addWidget(mini_map)
     mini_map.show()
@@ -119,7 +119,7 @@ def test_outlines_only_run_along_borders(qtbot, geographical: bool) -> None:
         mini_map.switch_to_geographical_view(True)
     else:
         mini_map.redraw()
-    tile_size = mini_map.scene.sceneRect().height() / server_scenario[constants.ScenarioProperty.MAP_ROWS]
+    tile_size = mini_map.scene.sceneRect().height() / server_scenario[enums.ScenarioProperty.MAP_ROWS]
     to_tiles = QtGui.QTransform.fromScale(1 / tile_size, 1 / tile_size)
 
     outlines = [item for item in mini_map.scene_items

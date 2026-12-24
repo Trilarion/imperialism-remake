@@ -21,11 +21,12 @@ know anything about the scenario, we put it in the server module.
 
 import logging
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.common.generic_scenario import GenericScenario
-from imperialism_remake.server.models.scenario_archive import ScenarioArchive
-from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
-from imperialism_remake.server.server_scenario import ServerScenario
+from imperialism_remake.config import paths
+from imperialism_remake.domain import enums
+from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario_archive import ScenarioArchive
+from imperialism_remake.domain.scenario_data import ServerScenarioBase
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -57,7 +58,7 @@ class EditorScenario(GenericScenario):
         """
         logger.debug('load file_name:%s', file_name)
 
-        self.server_scenario = ServerScenario.from_file(file_name)
+        self.server_scenario = ServerScenario.from_file(file_name, paths.SCENARIO_RULESET_FOLDER)
         self._unchanged_content = self._content()
 
         self._init()
@@ -108,14 +109,14 @@ class EditorScenario(GenericScenario):
         logger.debug('create properties:%s', properties)
 
         self.server_scenario = ServerScenario(ServerScenarioBase())
-        self.server_scenario[constants.ScenarioProperty.TITLE] = properties[
-            constants.ScenarioProperty.TITLE]
-        self.server_scenario.create_empty_map(properties[constants.ScenarioProperty.MAP_COLUMNS],
-                                              properties[constants.ScenarioProperty.MAP_ROWS])
+        self.server_scenario[enums.ScenarioProperty.TITLE] = properties[
+            enums.ScenarioProperty.TITLE]
+        self.server_scenario.create_empty_map(properties[enums.ScenarioProperty.MAP_COLUMNS],
+                                              properties[enums.ScenarioProperty.MAP_ROWS])
 
         # standard rules
-        self.server_scenario[constants.ScenarioProperty.RULES] = 'standard.rules'
-        self.server_scenario.load_rules()
+        self.server_scenario[enums.ScenarioProperty.RULES] = 'standard.rules'
+        self.server_scenario.load_rules(paths.SCENARIO_RULESET_FOLDER)
         self._unchanged_content = self._content()
 
         self._init()

@@ -1,0 +1,66 @@
+# Imperialism remake
+# Copyright (c) 2026 The Imperialism Remake team
+#
+# this program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# this program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>
+
+"""
+Tests that the converter for old scenario files finds the classes the files name.
+"""
+
+import importlib.util
+import pathlib
+import pickle
+
+import pytest
+
+from imperialism_remake.domain import enums
+
+TOOL = pathlib.Path(__file__).resolve().parents[2] / 'tools' / 'convert_pickled_scenarios.py'
+
+
+@pytest.fixture
+def converter():
+    """
+    The tool as a module, it is not part of a package.
+    """
+    spec = importlib.util.spec_from_file_location(TOOL.stem, TOOL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _pickled_enum_member(module: str, name: str, value: int) -> bytes:
+    """
+    Pickle an enum member as it was done when the enum was in another module.
+    """
+    return 'c{}\n{}\n(I{}\ntR.'.format(module, name, value).encode('ascii')
+
+
+@pytest.mark.parametrize('module, member', [
+    ('imperialism_remake.base.constants', enums.ScenarioProperty.MAP_COLUMNS),
+    ('imperialism_remake.server.models.structure_type', enums.StructureType.MINE),
+])
+def test_classes_are_found_at_their_former_location(converter, module, member) -> None:
+    """
+    The converter reads files that name the modules of earlier versions.
+    """
+    assert converter._unpickle(_pickled_enum_member(module, type(member).__name__, member.value)) is member
+
+
+def test_unknown_class_is_an_error(converter) -> None:
+    """
+    A class the game never had stops the conversion.
+    """
+    with pytest.raises(pickle.UnpicklingError, match='Unknown'):
+        converter._unpickle(_pickled_enum_member('imperialism_remake.base.constants', 'Unknown', 1))

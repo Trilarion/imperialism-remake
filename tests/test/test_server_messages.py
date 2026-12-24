@@ -29,14 +29,12 @@ import pytest
 
 from imperialism_remake.base import constants
 from imperialism_remake.config import paths
+from imperialism_remake.domain import enums, scenario_archive
+from imperialism_remake.domain.enums import ProspectorResourceState, WorkforceAction, WorkforceType
+from imperialism_remake.domain.orders import TurnPlanned
+from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.server import messages
-from imperialism_remake.server.models import scenario_archive
-from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
-from imperialism_remake.server.models.turn_planned import TurnPlanned
-from imperialism_remake.server.models.workforce import Workforce
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.models.workforce_type import WorkforceType
-from imperialism_remake.server.server_scenario import ServerScenario
 
 SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
 _PACKAGE = pathlib.Path(messages.__file__).parent.parent
@@ -121,8 +119,8 @@ def test_scenario_state_transfer() -> None:
     """
     The scenario for a nation, with rules, arrives unchanged after the trip through JSON.
     """
-    server_scenario = ServerScenario.from_file(SAVED_GAME)
-    nation = server_scenario[constants.ScenarioProperty.PLAYER_NATION]
+    server_scenario = ServerScenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
+    nation = server_scenario[enums.ScenarioProperty.PLAYER_NATION]
     scenario_base = server_scenario.get_scenario_base_for_nation(nation)
 
     received = _over_the_wire(messages.ScenarioState.from_scenario_base(scenario_base)).to_scenario_base()
@@ -135,16 +133,16 @@ def test_scenario_for_nation_hides_other_nations() -> None:
     """
     A nation sees its own assets and prospector results only.
     """
-    server_scenario = ServerScenario.from_file(SAVED_GAME)
+    server_scenario = ServerScenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER)
     own, other = list(server_scenario.nations())[:2]
     for nation in (own, other):
         server_scenario.set_nation_prospector_resource_state(nation, 1, 2, 3, ProspectorResourceState.REVEALED)
 
     nations = server_scenario.get_scenario_base_for_nation(own).nations
 
-    assert constants.NationProperty.PROSPECTOR_RESOURCE_STATE in nations[own]
-    assert constants.NationProperty.ASSETS not in nations[other]
-    assert constants.NationProperty.PROSPECTOR_RESOURCE_STATE not in nations[other]
+    assert enums.NationProperty.PROSPECTOR_RESOURCE_STATE in nations[own]
+    assert enums.NationProperty.ASSETS not in nations[other]
+    assert enums.NationProperty.PROSPECTOR_RESOURCE_STATE not in nations[other]
 
 
 def test_turn_planned_transfer() -> None:

@@ -35,9 +35,10 @@ ALLOWED_IMPORTS: dict[str, set[str]] = {
     'lib.net': {'lib.common'},
     'lib.gui': {'lib.common'},
     'config': {'lib.common'},
+    'domain': {'lib.common'},
     'base': {'lib'},
-    'server': {'base', 'config', 'lib'},
-    'client': {'base', 'client.shell', 'config', 'lib'},
+    'server': {'base', 'config', 'domain', 'lib'},
+    'client': {'base', 'client.shell', 'config', 'domain', 'lib'},
     'client.shell': {'config', 'lib'},
     'start': {'client', 'config', 'lib', 'server'},
 }
@@ -47,6 +48,7 @@ ALLOWED_QT_MODULES: dict[str, set[str]] = {
     'lib.common': set(),
     'lib.net': {'QtCore', 'QtNetwork'},
     'config': {'QtCore'},
+    'domain': set(),
     'server': {'QtCore', 'QtNetwork'},
 }
 
@@ -55,39 +57,10 @@ KNOWN_VIOLATIONS: set[tuple[str, str]] = {
     ('client.client.client', 'server.messages'),
     ('client.client.client', 'server.server_network_client'),
     ('client.client.client_network_connection', 'server.messages'),
-    ('client.client.client_network_connection', 'server.models.turn_planned'),
-    ('client.common.info_panel', 'server.models.prospector_resource_state'),
-    ('client.common.info_panel', 'server.models.terrain_resource_type'),
-    ('client.common.info_panel', 'server.models.terrain_type'),
-    ('client.common.main_map', 'server.models.prospector_resource_state'),
-    ('client.editor.add_workforce_widget', 'server.models.workforce_action'),
-    ('client.editor.add_workforce_widget', 'server.models.workforce_type'),
-    ('client.editor.change_terrain_resource_widget', 'server.models.terrain_resource_type'),
-    ('client.editor.change_terrain_resource_widget', 'server.models.terrain_type'),
-    ('client.editor.editor_mainmap', 'server.models.terrain_resource_type'),
-    ('client.editor.editor_mainmap', 'server.models.terrain_type'),
-    ('client.editor.editor_scenario', 'server.models.scenario_archive'),
-    ('client.editor.editor_scenario', 'server.models.server_scenario_base'),
-    ('client.editor.editor_scenario', 'server.server_scenario'),
-    ('client.editor.editor_screen', 'server.models.workforce'),
-    ('client.editor.editor_screen', 'server.models.workforce_action'),
-    ('client.editor.editor_screen', 'server.models.workforce_type'),
-    ('client.editor.editor_screen', 'server.server_scenario'),
-    ('client.editor.editor_screen', 'server.workforce.workforce_factory'),
-    ('client.game.game_main_screen', 'server.models.turn_result'),
-    ('client.game.game_main_screen', 'server.workforce.workforce_factory'),
-    ('client.game.game_scenario', 'server.server_scenario'),
-    ('client.game.game_selected_object', 'server.models.workforce_action'),
-    ('client.game.turn_manager', 'server.models.turn_planned'),
-    ('client.game.turn_manager', 'server.models.turn_result'),
     ('client.game.turn_manager', 'server.server_network_client'),
-    ('client.graphics.mappers.workforce_to_action_cursor_mapper', 'server.models.workforce_action'),
-    ('client.graphics.mappers.workforce_to_pixmap_mapper', 'server.models.workforce_action'),
     ('client.lobby.game_lobby_widget', 'server.messages'),
     ('client.lobby.single_player_scenario_preview', 'server.messages'),
     ('client.lobby.single_player_scenario_title_selection', 'server.messages'),
-    ('client.workforce.workforce_animated_widget', 'server.models.workforce_action'),
-    ('client.workforce.workforce_animated_widget', 'server.workforce.workforce_common'),
 }
 
 
@@ -241,3 +214,11 @@ def test_server_process_loads_no_user_interface() -> None:
     Ensure the server runs without the Qt modules for user interfaces.
     """
     assert _loaded_qt_modules('server.server_process') == {'QtCore', 'QtNetwork'}
+
+
+def test_domain_loads_no_qt() -> None:
+    """
+    Ensure scenarios, rules and workers can be used without Qt.
+    """
+    assert not _loaded_qt_modules('domain.scenario')
+    assert not _loaded_qt_modules('domain.workers.workforce_factory')

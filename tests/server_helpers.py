@@ -26,7 +26,7 @@ from PySide6 import QtNetwork
 
 from imperialism_remake.base import constants
 from imperialism_remake.config import paths
-from imperialism_remake.server.models import scenario_archive
+from imperialism_remake.domain import scenario_archive
 from imperialism_remake.server.server_network_client import ServerNetworkClient
 
 SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
@@ -75,10 +75,10 @@ def corrupt_data(file_name: str) -> None:
     Write a zip archive whose scenario properties cannot be decompressed.
     """
     with zipfile.ZipFile(file_name, 'w', zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr(constants.SCENARIO_FILE_PROPERTIES, 'x' * 100)
+        archive.writestr(scenario_archive.SCENARIO_FILE_PROPERTIES, 'x' * 100)
     with open(file_name, 'r+b') as file:
         # the data follows the local file header of 30 bytes and the member name, 0xff is no valid deflate block
-        file.seek(30 + len(constants.SCENARIO_FILE_PROPERTIES))
+        file.seek(30 + len(scenario_archive.SCENARIO_FILE_PROPERTIES))
         file.write(b'\xff')
 
 

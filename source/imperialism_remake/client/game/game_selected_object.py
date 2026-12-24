@@ -22,7 +22,7 @@ import logging
 
 from imperialism_remake.client.common.info_panel import InfoPanel
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
-from imperialism_remake.server.models.workforce_action import WorkforceAction
+from imperialism_remake.domain.enums import WorkforceAction
 
 logger: logging.Logger = logging.getLogger(__name__)
 

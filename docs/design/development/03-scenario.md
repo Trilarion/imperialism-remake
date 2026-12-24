@@ -35,7 +35,7 @@ starting (loading) a scenario, some parameters can be changed, but not all.
 
 A scenario archive is a zip file with four UTF-8 JSON members: `scenario-properties`, `maps`, `provinces` and
 `nations`. Their records are defined and validated with Pydantic models in
-`source/imperialism_remake/server/models/scenario_archive.py`, which also converts them to and from the runtime
+`source/imperialism_remake/domain/scenario_archive.py`, which also converts them to and from the runtime
 dictionaries of `ServerScenarioBase` (keyed by `ScenarioProperty`, `ProvinceProperty` and `NationProperty`).
 
 - Properties are named fields such as `title` and `map_columns`, so the files do not depend on the numbering of the
@@ -70,7 +70,8 @@ saved games, to the JSON format.
 
 The standard ruleset is stored separately as JSON records in `data/scenarios/rules/standard.rules` and validated
 with Pydantic models. The validated object (`ScenarioRules`) is used unchanged while the game runs and is sent to the
-clients. `ServerScenario.rules` gives access to it, its methods look up records by enum member, for example
+clients. The folder with the rulesets is an argument of `ServerScenario.from_file` and `ServerScenario.load_rules`,
+because the package `domain` does not know where files are installed. `ServerScenario.rules` gives access to it, its methods look up records by enum member, for example
 `rules.terrain(TerrainType.SEA).name`.
 
 `starting_technologies` in the ruleset lists the technologies (`TechnologyType`, stored as numbers) that all nations

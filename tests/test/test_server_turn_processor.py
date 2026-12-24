@@ -25,16 +25,18 @@ import uuid
 import pytest
 
 from imperialism_remake.config import paths
-from imperialism_remake.server.models.raw_resource_type import RawResourceType
-from imperialism_remake.server.models.structure_type import StructureType
-from imperialism_remake.server.models.technology_type import TechnologyType
-from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
-from imperialism_remake.server.models.terrain_type import TerrainType
-from imperialism_remake.server.models.turn_planned import TurnPlanned
-from imperialism_remake.server.models.workforce import Workforce
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.models.workforce_type import WorkforceType
-from imperialism_remake.server.server_scenario import ServerScenario
+from imperialism_remake.domain.enums import (
+    RawResourceType,
+    StructureType,
+    TechnologyType,
+    TerrainResourceType,
+    TerrainType,
+    WorkforceAction,
+    WorkforceType,
+)
+from imperialism_remake.domain.orders import TurnPlanned
+from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.server.turn_processing.server_turn_processor import ServerTurnProcessor
 
 SAVED_GAME = os.path.join(paths.SCENARIO_FOLDER, 'test01.scenario')
@@ -55,7 +57,7 @@ def processor():
     A turn processor with a saved game, recording which clients get a turn result.
     """
     processor = ServerTurnProcessor()
-    processor.set_scenario(ServerScenario.from_file(SAVED_GAME))
+    processor.set_scenario(ServerScenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER))
     processor.results = []
     processor.set_turn_processing_finished_event_handler(
         lambda client, turn_result: processor.results.append(client.client_id))
@@ -158,7 +160,7 @@ def test_new_scenario_has_no_players(processor) -> None:
     alice = _Client('alice')
     processor.set_player(alice, 0)
 
-    processor.set_scenario(ServerScenario.from_file(SAVED_GAME))
+    processor.set_scenario(ServerScenario.from_file(SAVED_GAME, paths.SCENARIO_RULESET_FOLDER))
 
     assert processor.get_nation(alice) is None
     processor.client_turn_ended(alice, TurnPlanned(0))

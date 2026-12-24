@@ -24,23 +24,20 @@ import uuid
 import pytest
 from PySide6 import QtGui, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.common.info_panel import InfoPanel
 from imperialism_remake.client.game.game_selected_object import GameSelectedObject
 from imperialism_remake.client.graphics.mappers.workforce_to_pixmap_mapper import WorkforceToTextureMapper
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.config import paths
+from imperialism_remake.domain import enums
+from imperialism_remake.domain.enums import TerrainResourceType, TerrainType, WorkforceAction, WorkforceType
+from imperialism_remake.domain.orders import TurnPlanned
+from imperialism_remake.domain.rules import ScenarioRules
+from imperialism_remake.domain.scenario import ServerScenario
+from imperialism_remake.domain.scenario_data import ServerScenarioBase
+from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
+from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.lib.gui.blinking_animated_widget import BlinkingAnimatedWidget
-from imperialism_remake.server.models.scenario_rules import ScenarioRules
-from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
-from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
-from imperialism_remake.server.models.terrain_type import TerrainType
-from imperialism_remake.server.models.turn_planned import TurnPlanned
-from imperialism_remake.server.models.workforce import Workforce
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.models.workforce_type import WorkforceType
-from imperialism_remake.server.server_scenario import ServerScenario
-from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
 NATION = 1
 
@@ -52,7 +49,7 @@ def game(qtbot) -> types.SimpleNamespace:
     """
     scenario_base = ServerScenarioBase()
     scenario_base.rules = ScenarioRules.from_file(paths.SCENARIO_RULESET_STANDARD_FILE)
-    scenario_base.nations[NATION] = {constants.NationProperty.PROVINCES: []}
+    scenario_base.nations[NATION] = {enums.NationProperty.PROVINCES: []}
     server_scenario = ServerScenario(scenario_base)
     server_scenario.create_empty_map(3, 1)
     for column in range(3):
@@ -182,7 +179,7 @@ def test_cursor_shows_what_the_selected_worker_can_do(game) -> None:
     worker = game.workers[0]
     server_scenario = game.main_map.scenario.server_scenario
     province = server_scenario.add_province()
-    server_scenario.set_province_property(province, constants.ProvinceProperty.TILES, [[0, 0], [1, 0], [2, 0]])
+    server_scenario.set_province_property(province, enums.ProvinceProperty.TILES, [[0, 0], [1, 0], [2, 0]])
     server_scenario.transfer_province_to_nation(province, NATION)
     worker.event_widget_selected.emit(worker)
     cursors = worker._workforce_to_action_icon_mapper

@@ -22,18 +22,20 @@ import copy
 import logging
 import uuid
 
-from imperialism_remake.server.models.materials import Materials
-from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
-from imperialism_remake.server.models.raw_resource_type import RawResourceType
-from imperialism_remake.server.models.structure import Structure
-from imperialism_remake.server.models.structure_type import StructureType
-from imperialism_remake.server.models.turn_result import TurnResult
-from imperialism_remake.server.models.workforce import Workforce
-from imperialism_remake.server.models.workforce_action import WorkforceAction
-from imperialism_remake.server.models.workforce_type import WorkforceType
+from imperialism_remake.domain.enums import (
+    Materials,
+    ProspectorResourceState,
+    RawResourceType,
+    StructureType,
+    WorkforceAction,
+    WorkforceType,
+)
+from imperialism_remake.domain.orders import TurnResult
+from imperialism_remake.domain.structure import Structure
+from imperialism_remake.domain.workers.workforce_price import WorkforcePrice
+from imperialism_remake.domain.workforce import Workforce
 from imperialism_remake.server.turn_processing import order_validator
 from imperialism_remake.server.turn_processing.resource_calculator import ResourceCalculator
-from imperialism_remake.server.workforce.workforce_price import WorkforcePrice
 
 logger: logging.Logger = logging.getLogger(__name__)
 

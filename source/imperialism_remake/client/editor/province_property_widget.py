@@ -22,9 +22,9 @@ import logging
 
 from PySide6 import QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.editor import name_input
 from imperialism_remake.client.shell import icons
+from imperialism_remake.domain import enums
 from imperialism_remake.lib.common import sequences
 from imperialism_remake.lib.gui import layouts, widgets
 
@@ -65,7 +65,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         self.provinces_combobox.setFixedWidth(200)
         self.provinces_combobox.currentIndexChanged.connect(self.province_combobox_index_changed)
         widget_layout.addWidget(layouts.wrap_in_groupbox(layouts.wrap_in_boxlayout((label, self.provinces_combobox)),
-                                                         constants.SCENARIO_FILE_PROVINCES))
+                                                         'provinces'))
 
         # province info panel
         layout = QtWidgets.QVBoxLayout()
@@ -75,7 +75,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         self.nation_combobox.setFixedWidth(200)
         self.nation_combobox.setPlaceholderText('None')
         server_scenario = self.scenario.server_scenario
-        nations = [(server_scenario.nation_property(nation, constants.NationProperty.NAME), nation)
+        nations = [(server_scenario.nation_property(nation, enums.NationProperty.NAME), nation)
                    for nation in server_scenario.nations()]
         for name, nation in sorted(nations):  # by first element, which is the name
             self.nation_combobox.addItem(name, nation)
@@ -107,7 +107,7 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         provinces = self.scenario.server_scenario.provinces()
         # get names for all provinces
         name_of_province = [
-            (self.scenario.server_scenario.province_property(province, constants.ProvinceProperty.NAME), province)
+            (self.scenario.server_scenario.province_property(province, enums.ProvinceProperty.NAME), province)
             for province in provinces]
         if name_of_province:
             name_of_province = sorted(name_of_province)  # by first element, which is the name
@@ -151,12 +151,12 @@ class ProvincePropertiesWidget(QtWidgets.QWidget):
         logger.debug('add_province')
 
         server_scenario = self.scenario.server_scenario
-        existing_names = [server_scenario.province_property(province, constants.ProvinceProperty.NAME)
+        existing_names = [server_scenario.province_property(province, enums.ProvinceProperty.NAME)
                           for province in server_scenario.provinces()]
         name = name_input.ask_for_new_name(self, 'Add Province', existing_names)
         if name is not None:
             province = server_scenario.add_province()
-            server_scenario.set_province_property(province, constants.ProvinceProperty.NAME, name)
+            server_scenario.set_province_property(province, enums.ProvinceProperty.NAME, name)
 
             # reset content
             self.reset_content()

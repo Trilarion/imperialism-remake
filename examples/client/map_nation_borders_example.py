@@ -31,17 +31,17 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.base import constants
     from imperialism_remake.config import paths
+    from imperialism_remake.domain import enums
+    from imperialism_remake.domain.scenario import ServerScenario
     from imperialism_remake.lib.common import staggered_grid
-    from imperialism_remake.server.server_scenario import ServerScenario
 
     # load scenario
-    scenario = ServerScenario.from_file(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'))
+    scenario = ServerScenario.from_file(paths.extend(paths.CORE_SCENARIO_FOLDER, 'Europe1814.scenario'), paths.SCENARIO_RULESET_FOLDER)
 
     # nation map
-    columns = scenario[constants.ScenarioProperty.MAP_COLUMNS]
-    rows = scenario[constants.ScenarioProperty.MAP_ROWS]
+    columns = scenario[enums.ScenarioProperty.MAP_COLUMNS]
+    rows = scenario[enums.ScenarioProperty.MAP_ROWS]
     map = [0] * (columns * rows)
     for nation in scenario.nations():
         provinces = scenario.provinces_of_nation(nation)

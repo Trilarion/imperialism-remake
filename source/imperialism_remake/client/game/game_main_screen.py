@@ -31,9 +31,9 @@ from imperialism_remake.client.game.turn_end_widget import TurnEndWidget
 from imperialism_remake.client.game.turn_manager import TurnManager
 from imperialism_remake.client.shell import display, icons
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
+from imperialism_remake.domain.orders import TurnResult
+from imperialism_remake.domain.workers.workforce_factory import WorkforceFactory
 from imperialism_remake.lib.gui import widgets
-from imperialism_remake.server.models.turn_result import TurnResult
-from imperialism_remake.server.workforce.workforce_factory import WorkforceFactory
 
 logger: logging.Logger = logging.getLogger(__name__)
 

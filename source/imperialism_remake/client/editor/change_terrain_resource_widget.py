@@ -21,8 +21,7 @@ Edit terrain resources in the scenario editor.
 import logging
 
 from imperialism_remake.client.editor.change_texture_widget import ChangeTextureWidget
-from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
-from imperialism_remake.server.models.terrain_type import TerrainType
+from imperialism_remake.domain.enums import TerrainResourceType, TerrainType
 
 logger: logging.Logger = logging.getLogger(__name__)
 

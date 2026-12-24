@@ -23,15 +23,15 @@ import typing
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.base import constants
 from imperialism_remake.client.shell import display
 from imperialism_remake.client.utils import scene_utils
 from imperialism_remake.client.utils.scene_utils import outline_path, tile_edge
 from imperialism_remake.config import paths
+from imperialism_remake.domain import enums
+from imperialism_remake.domain.enums import ProspectorResourceState
 from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.lib.gui import graphics_items
-from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -149,8 +149,8 @@ class MainMap(QtWidgets.QGraphicsView):
         self._structures = []
         self._towns = []
 
-        columns = self.scenario.server_scenario[constants.ScenarioProperty.MAP_COLUMNS]
-        rows = self.scenario.server_scenario[constants.ScenarioProperty.MAP_ROWS]
+        columns = self.scenario.server_scenario[enums.ScenarioProperty.MAP_COLUMNS]
+        rows = self.scenario.server_scenario[enums.ScenarioProperty.MAP_ROWS]
 
         width = (columns + 0.5) * display.TILE_SIZE
         height = rows * display.TILE_SIZE
@@ -245,7 +245,7 @@ class MainMap(QtWidgets.QGraphicsView):
 
         for nation in selected_nations:
             for row, value in self.scenario.server_scenario.nation_property(nation,
-                                                                            constants.NationProperty.PROSPECTOR_RESOURCE_STATE).items():
+                                                                            enums.NationProperty.PROSPECTOR_RESOURCE_STATE).items():
                 for column, prospector_resource_state in value.items():
                     for resource_type, resource_state in prospector_resource_state.items():
                         if ProspectorResourceState.REVEALED == resource_state:
@@ -319,7 +319,7 @@ class MainMap(QtWidgets.QGraphicsView):
                 self._towns.append(scene_utils.put_pixmap_in_tile_center(self.scene, city_pixmap, sx, sy, 6))
                 # display province name below
                 province_name = self.scenario.server_scenario.province_property(province,
-                                                                                constants.ProvinceProperty.NAME)
+                                                                                enums.ProvinceProperty.NAME)
                 item = self.scene.addSimpleText(province_name)
                 self._towns.append(item)
                 item.setPen(graphics_items.TRANSPARENT_PEN)
@@ -358,7 +358,7 @@ class MainMap(QtWidgets.QGraphicsView):
         owners = {}
         for province in server_scenario.provinces():
             nation = server_scenario.nation_of_province(province)
-            for column, row in server_scenario.province_property(province, constants.ProvinceProperty.TILES):
+            for column, row in server_scenario.province_property(province, enums.ProvinceProperty.TILES):
                 owners[(column, row)] = (province, nation)
 
         province_path = QtGui.QPainterPath()
@@ -386,7 +386,7 @@ class MainMap(QtWidgets.QGraphicsView):
         self._borders.append(item)
 
         for nation, edges in nation_edges.items():
-            color = QtGui.QColor(server_scenario.nation_property(nation, constants.NationProperty.COLOR))
+            color = QtGui.QColor(server_scenario.nation_property(nation, enums.NationProperty.COLOR))
             # with joined outlines and miter joins, neighboring nations meet at the corners without gaps or overlaps
             nation_border_pen = QtGui.QPen(color, _NATION_BORDER_WIDTH, QtCore.Qt.PenStyle.SolidLine,
                                            QtCore.Qt.PenCapStyle.FlatCap, QtCore.Qt.PenJoinStyle.MiterJoin)
