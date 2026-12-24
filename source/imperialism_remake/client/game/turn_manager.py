@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtCore
 
-from imperialism_remake.client.client.client_network_connection import network_connection
+from imperialism_remake.client.shell.connection import network_connection
 from imperialism_remake.domain.orders import TurnPlanned, TurnResult
 from imperialism_remake.protocol import identifiers
 from imperialism_remake.protocol.network_client import NetworkClient

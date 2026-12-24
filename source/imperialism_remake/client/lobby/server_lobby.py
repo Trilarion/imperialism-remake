@@ -22,7 +22,7 @@ import logging
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.client.client_network_connection import network_connection
+from imperialism_remake.client.shell.connection import network_connection
 from imperialism_remake.lib.gui import layouts
 from imperialism_remake.protocol import identifiers, network_client
 

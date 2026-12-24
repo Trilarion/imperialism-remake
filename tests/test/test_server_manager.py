@@ -21,8 +21,8 @@ Tests the server manager: client names, which channels a client gets, the system
 import pytest
 import server_helpers
 
-from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
 from imperialism_remake.client.shell import options
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.domain.enums import TerrainType
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.protocol.network_client import NetworkClient

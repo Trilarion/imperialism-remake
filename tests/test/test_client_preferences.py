@@ -21,8 +21,8 @@ Tests opening the preferences widget and saving changed preferences.
 import pytest
 from PySide6 import QtCore, QtNetwork, QtWidgets
 
-from imperialism_remake.client import audio, preferences
-from imperialism_remake.client.shell import options
+from imperialism_remake.client import preferences
+from imperialism_remake.client.shell import audio, options
 from imperialism_remake.lib.net import addresses
 
 

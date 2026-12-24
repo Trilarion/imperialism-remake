@@ -26,8 +26,8 @@ from PySide6 import QtCore, QtWidgets
 from imperialism_remake.client import server_monitor
 from imperialism_remake.client.client import client as client_module
 from imperialism_remake.client.client.client import Client, MainWindow
-from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
 from imperialism_remake.client.shell import options
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.protocol import messages
 from imperialism_remake.protocol.network_client import NetworkClient
 

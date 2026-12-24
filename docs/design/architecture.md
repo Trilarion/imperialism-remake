@@ -21,7 +21,8 @@ page is the contract for them: what each package contains and what it may import
 - `server` contains the server process, the running game and the lobby.
   - `server.turn_processing` checks the orders of the players and calculates the turns.
 - `client` contains everything the player sees, the scenario editor and the connection to the server.
-  - `client.shell` contains what the whole client uses: options, icons, sizes and display modes.
+  - `client.shell` contains what the whole client uses: options, icons, sizes and
+    display modes, the connection to the server, dialogs and the soundtrack.
 - `start` is the entry point. It starts the server process and the client.
 
 ## Allowed imports
@@ -34,8 +35,8 @@ page is the contract for them: what each package contains and what it may import
 - `protocol` may import `domain`, `lib.common` and `lib.net`.
 - `server` may import `protocol`, `domain`, `config`, `lib.common` and `lib.net`. It uses
   only the Qt modules `QtCore` and `QtNetwork`, also indirectly.
-- `client` may import `protocol`, `domain`, `config` and `lib`. `client.shell` may import only
-  `config` and `lib`.
+- `client` may import `protocol`, `domain`, `config` and `lib`. `client.shell` may import the same,
+  but nothing else from `client`.
 - `start` may import everything.
 
 The client and the server must not import each other. They share only `protocol`, `domain`, `config`

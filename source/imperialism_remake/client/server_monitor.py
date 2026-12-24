@@ -22,7 +22,7 @@ from datetime import datetime
 
 from PySide6 import QtCore, QtWidgets
 
-from imperialism_remake.client.client.client_network_connection import network_connection
+from imperialism_remake.client.shell.connection import network_connection
 from imperialism_remake.protocol import identifiers, network_client
 
 #: Text of the status line, with the time of the last update and the number of connected clients.

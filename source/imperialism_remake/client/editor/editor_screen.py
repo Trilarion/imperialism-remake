@@ -37,8 +37,8 @@ from imperialism_remake.client.editor.new_scenario_widget import NewScenarioWidg
 from imperialism_remake.client.editor.province_property_widget import ProvincePropertiesWidget
 from imperialism_remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
-from imperialism_remake.client.graphics.game_dialog import GameDialog
 from imperialism_remake.client.shell import icons
+from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.client.workforce.workforce_animated_widget import WorkforceAnimatedWidget
 from imperialism_remake.config import paths
 from imperialism_remake.domain import enums

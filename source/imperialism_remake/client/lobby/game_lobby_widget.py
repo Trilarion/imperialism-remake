@@ -22,11 +22,11 @@ import logging
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.client.lobby.server_lobby import ServerLobby
 from imperialism_remake.client.lobby.single_player_scenario_preview import SinglePlayerScenarioPreview
 from imperialism_remake.client.lobby.single_player_scenario_title_selection import SinglePlayerScenarioTitleSelection
 from imperialism_remake.client.shell import icons
+from imperialism_remake.client.shell.connection import network_connection
 from imperialism_remake.config import paths
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.protocol import identifiers, messages

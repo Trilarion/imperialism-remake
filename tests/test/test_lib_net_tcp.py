@@ -25,7 +25,7 @@ import zlib
 import pytest
 from PySide6 import QtNetwork
 
-from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
 from imperialism_remake.lib.net import tcp
 from imperialism_remake.protocol import messages
 from imperialism_remake.protocol.network_client import NetworkClient

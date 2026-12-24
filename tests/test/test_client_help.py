@@ -27,7 +27,7 @@ from PySide6 import QtGui, QtWidgets
 from imperialism_remake.client.client.client import Client
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
-from imperialism_remake.client.graphics.game_dialog import GameDialog
+from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.config import paths
 from imperialism_remake.domain.scenario import ServerScenario
 from imperialism_remake.lib.gui import widgets

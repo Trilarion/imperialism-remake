@@ -40,7 +40,7 @@ ALLOWED_IMPORTS: dict[str, set[str]] = {
     'server': {'config', 'domain', 'lib.common', 'lib.net', 'protocol', 'server.turn_processing'},
     'server.turn_processing': {'domain', 'lib.common'},
     'client': {'client.shell', 'config', 'domain', 'lib', 'protocol'},
-    'client.shell': {'config', 'lib'},
+    'client.shell': {'config', 'domain', 'lib', 'protocol'},
     'start': {'client', 'config', 'lib', 'server'},
 }
 

@@ -18,13 +18,35 @@
 The soundtrack of the game.
 """
 
-from imperialism_remake.client.config.configuration import SoundtrackConfiguration
+import pydantic
+
 from imperialism_remake.config import paths
 from imperialism_remake.lib.common import json_files
 from imperialism_remake.lib.gui import music_player, widgets
 
 #: plays the soundtrack, there is only one throughout the application
 soundtrack_player: music_player.PlaylistPlayer | None = None
+
+
+class SoundtrackTrack(pydantic.BaseModel):
+    """
+    One soundtrack file and its display title.
+    """
+
+    model_config = pydantic.ConfigDict(extra='forbid')
+
+    filename: str
+    title: str
+
+
+class SoundtrackConfiguration(pydantic.BaseModel):
+    """
+    Validated soundtrack playlist metadata.
+    """
+
+    model_config = pydantic.ConfigDict(extra='forbid')
+
+    tracks: list[SoundtrackTrack]
 
 
 def load_soundtrack_playlist() -> music_player.Playlist:

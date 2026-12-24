@@ -32,8 +32,8 @@ from imperialism_remake.client.editor.new_scenario_widget import NewScenarioWidg
 from imperialism_remake.client.editor.province_property_widget import ProvincePropertiesWidget
 from imperialism_remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
-from imperialism_remake.client.graphics.game_dialog import GameDialog
 from imperialism_remake.client.shell import display
+from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.domain import enums
 from imperialism_remake.domain.enums import ScenarioProperty, TerrainResourceType, TerrainType
 from imperialism_remake.lib.common.staggered_grid import scene_position

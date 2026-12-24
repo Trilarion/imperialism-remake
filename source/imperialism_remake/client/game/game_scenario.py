@@ -22,8 +22,8 @@ know anything about the scenario, we put it in the server module.
 import logging
 import os
 
-from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.client.common.generic_scenario import GenericScenario
+from imperialism_remake.client.shell.connection import network_connection
 from imperialism_remake.domain.scenario import ServerScenario
 
 logger: logging.Logger = logging.getLogger(__name__)

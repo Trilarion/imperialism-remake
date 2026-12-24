@@ -25,8 +25,8 @@ from PySide6 import QtWidgets
 
 from imperialism_remake.client import server_monitor
 from imperialism_remake.client.client.client import Client
-from imperialism_remake.client.client.client_network_connection import ClientNetworkConnection
-from imperialism_remake.client.graphics.game_dialog import GameDialog
+from imperialism_remake.client.shell.connection import ClientNetworkConnection
+from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.protocol import identifiers, messages
 from imperialism_remake.protocol.network_client import NetworkClient
 

@@ -21,27 +21,6 @@ Pydantic schemas for client metadata stored as JSON.
 import pydantic
 
 
-class SoundtrackTrack(pydantic.BaseModel):
-    """
-    One soundtrack file and its display title.
-    """
-
-    model_config = pydantic.ConfigDict(extra='forbid')
-
-    filename: str
-    title: str
-
-
-class SoundtrackConfiguration(pydantic.BaseModel):
-    """
-    Validated soundtrack playlist metadata.
-    """
-
-    model_config = pydantic.ConfigDict(extra='forbid')
-
-    tracks: list[SoundtrackTrack]
-
-
 class StartScreenAction(pydantic.BaseModel):
     """
     One interactive item on the start screen.

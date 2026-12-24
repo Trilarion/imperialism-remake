@@ -25,16 +25,15 @@ from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from imperialism_remake.client import audio
-from imperialism_remake.client.client.client_network_connection import network_connection
 from imperialism_remake.client.config import configuration
 from imperialism_remake.client.editor.editor_screen import EditorScreen
 from imperialism_remake.client.game.game_main_screen import GameMainScreen
-from imperialism_remake.client.graphics.game_dialog import GameDialog
 from imperialism_remake.client.lobby.game_lobby_widget import GameLobbyWidget
 from imperialism_remake.client.preferences import PreferencesWidget
 from imperialism_remake.client.server_monitor import ServerMonitorWidget
-from imperialism_remake.client.shell import display, icons, options
+from imperialism_remake.client.shell import audio, display, icons, options
+from imperialism_remake.client.shell.connection import network_connection
+from imperialism_remake.client.shell.dialogs import GameDialog
 from imperialism_remake.config import paths, version
 from imperialism_remake.lib.common import json_files
 from imperialism_remake.lib.gui import animations, layouts, widgets

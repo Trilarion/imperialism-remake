@@ -22,9 +22,8 @@ import logging
 
 from PySide6 import QtCore, QtGui, QtNetwork, QtWidgets
 
-from imperialism_remake.client import audio
-from imperialism_remake.client.client.client_network_connection import network_connection
-from imperialism_remake.client.shell import icons, options
+from imperialism_remake.client.shell import audio, icons, options
+from imperialism_remake.client.shell.connection import network_connection
 from imperialism_remake.lib.gui import layouts, widgets
 from imperialism_remake.lib.net import addresses
 from imperialism_remake.protocol import identifiers

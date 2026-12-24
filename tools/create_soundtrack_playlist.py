@@ -33,10 +33,7 @@ if __name__ == '__main__':
     if source_directory not in sys.path:
         sys.path.insert(0, source_directory)
 
-    from imperialism_remake.client.config.configuration import (
-        SoundtrackConfiguration,
-        SoundtrackTrack,
-    )
+    from imperialism_remake.client.shell.audio import SoundtrackConfiguration, SoundtrackTrack
     from imperialism_remake.config import paths
     from imperialism_remake.lib.common import json_files
 
