@@ -33,7 +33,7 @@ from imperialism_remake.client.editor.province_property_widget import ProvincePr
 from imperialism_remake.client.editor.scenario_properties_widget import ScenarioPropertiesWidget
 from imperialism_remake.client.editor.set_nation_widget import SetNationWidget
 from imperialism_remake.client.graphics.game_dialog import GameDialog
-from imperialism_remake.client.utils.scene_utils import scene_position
+from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.server import messages
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType

@@ -32,6 +32,7 @@ if __name__ == '__main__':
         sys.path.insert(0, source_directory)
 
     from imperialism_remake.base import constants
+    from imperialism_remake.lib.common import staggered_grid
     from imperialism_remake.server.server_scenario import ServerScenario
 
     # load scenario
@@ -56,7 +57,7 @@ if __name__ == '__main__':
             row = i // columns
             visited[i] = True
             if map[i] == nation:
-                for direction in constants.TileDirections:
+                for direction in staggered_grid.TileDirections:
                     position = scenario.neighbor_position(column, row, direction)
                     if position is None or map[
                         position[0] + columns * position[1]] != nation:  # outside is automatically seen as border

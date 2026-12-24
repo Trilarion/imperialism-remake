@@ -121,7 +121,7 @@ Current state:
   grid lines.
 - An earlier version drew a rectangle around every tile (`scene.addRect` at the tile's scene
   position with the tile size, z value 1000). It was commented out and has been removed.
-- Every second row is shifted right by half a tile (`scene_utils.scene_position`), so rectangles
+- Every second row is shifted right by half a tile (`staggered_grid.scene_position`), so rectangles
   around the tiles form a brick pattern, not a square grid.
 
 Open questions:

@@ -7,7 +7,8 @@ page is the contract for them: what each package contains and what it may import
 ## Packages
 
 - `lib` is general code that knows nothing about the game. It could be used by another project.
-  - `lib.common` needs neither Qt nor any other package: files, enums, sequences and logging.
+  - `lib.common` needs neither Qt nor any other package: files, enums, sequences, logging,
+    the geometry of a staggered grid and outlines of regions.
   - `lib.net` contains network connections, messages on channels and IP addresses.
   - `lib.gui` contains general elements for user interfaces: layouts, widgets, animations, graphics
     items and views.

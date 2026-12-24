@@ -25,7 +25,9 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants
 from imperialism_remake.client.utils import scene_utils
-from imperialism_remake.client.utils.scene_utils import outline_path, scene_position, tile_edge
+from imperialism_remake.client.utils.scene_utils import outline_path, tile_edge
+from imperialism_remake.lib.common import staggered_grid
+from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.lib.gui import graphics_items
 from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
 
@@ -36,8 +38,8 @@ _PROVINCE_BORDER_WIDTH = 2
 _NATION_BORDER_WIDTH = 4
 
 #: a border between two provinces is drawn from the tile on its western or northern side only
-_PROVINCE_BORDER_DIRECTIONS = frozenset((constants.TileDirections.EAST, constants.TileDirections.SOUTH_EAST,
-                                         constants.TileDirections.SOUTH_WEST))
+_PROVINCE_BORDER_DIRECTIONS = frozenset((staggered_grid.TileDirections.EAST, staggered_grid.TileDirections.SOUTH_EAST,
+                                         staggered_grid.TileDirections.SOUTH_WEST))
 
 #: size of the level badge of structures, its distance to the tile edges and the radius of its corners
 _BADGE_SIZE = 22
@@ -360,7 +362,7 @@ class MainMap(QtWidgets.QGraphicsView):
         province_path = QtGui.QPainterPath()
         nation_edges = {}
         for (column, row), (province, nation) in owners.items():
-            for direction in constants.TileDirections:
+            for direction in staggered_grid.TileDirections:
                 neighbor = server_scenario.neighbor_position(column, row, direction)
                 if neighbor is None:
                     continue
@@ -543,7 +545,7 @@ class MainMap(QtWidgets.QGraphicsView):
             column: Column of the tile.
             row: Row of the tile.
         """
-        x, y = self.scenario.server_scenario.scene_position(column, row)
+        x, y = scene_position(column, row)
         self.centerOn((x + 0.5) * constants.TILE_SIZE, (y + 0.5) * constants.TILE_SIZE)
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802

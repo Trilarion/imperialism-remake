@@ -26,6 +26,7 @@ from PySide6 import QtWidgets, QtCore
 
 from imperialism_remake.base import constants, tools
 from imperialism_remake.client.common.main_map import MainMap
+from imperialism_remake.lib.common import staggered_grid
 from imperialism_remake.lib.gui import widgets
 from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
@@ -208,7 +209,7 @@ class EditorMainMap(MainMap):
             row: Row of the tile.
         """
         server_scenario = self.scenario.server_scenario
-        for direction in constants.TileDirections:
+        for direction in staggered_grid.TileDirections:
             neighbor = server_scenario.neighbor_position(column, row, direction)
             if neighbor is None:
                 continue

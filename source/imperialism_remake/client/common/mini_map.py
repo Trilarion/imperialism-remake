@@ -24,7 +24,7 @@ import math
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from imperialism_remake.base import constants, tools
-from imperialism_remake.client.utils.scene_utils import scene_position
+from imperialism_remake.lib.common.staggered_grid import scene_position
 from imperialism_remake.lib.gui import graphics_items, graphics_views, widgets
 
 logger: logging.Logger = logging.getLogger(__name__)

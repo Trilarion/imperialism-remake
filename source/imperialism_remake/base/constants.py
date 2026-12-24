@@ -191,25 +191,6 @@ class M(auto_enum.AutoNumberedEnum):
     GAME_LOAD_REFUSED = ()
 
 
-@unique
-class TileDirections(auto_enum.AutoNumberedEnum):
-    """
-    Six directions for six neighbored tiles in clockwise order.
-    """
-    WEST = ()
-    NORTH_WEST = ()
-    NORTH_EAST = ()
-    EAST = ()
-    SOUTH_EAST = ()
-    SOUTH_WEST = ()
-
-    def __init__(self) -> None:
-        """
-        Initialize the instance.
-        """
-        self.default = None
-
-
 # TODO are all these properties in use (how to find out)
 @unique
 class ScenarioProperty(auto_enum.AutoNumberedEnum):

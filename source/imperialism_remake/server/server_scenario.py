@@ -21,7 +21,6 @@ thin client).
 import collections
 import copy
 import logging
-import math
 import typing
 import uuid
 import zipfile
@@ -29,9 +28,10 @@ import zlib
 
 from imperialism_remake.base import constants
 from imperialism_remake.base.constants import NationProperty
+from imperialism_remake.lib.common import staggered_grid
+from imperialism_remake.server.models import scenario_archive
 from imperialism_remake.server.models.nation_asset import NationAsset
 from imperialism_remake.server.models.prospector_resource_state import ProspectorResourceState
-from imperialism_remake.server.models import scenario_archive
 from imperialism_remake.server.models.raw_resource_type import RawResourceType
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
@@ -414,9 +414,7 @@ class ServerScenario:
         Returns:
             True for land, False for sea and positions outside of the map.
         """
-        properties = self._scenario_base.properties
-        if not (0 <= column < properties[constants.ScenarioProperty.MAP_COLUMNS]
-                and 0 <= row < properties[constants.ScenarioProperty.MAP_ROWS]):
+        if not self._grid().contains(column, row):
             return False
         return self.terrain_at(column, row) != TerrainType.SEA.value
 
@@ -503,51 +501,29 @@ class ServerScenario:
             return {0: ProspectorResourceState.HIDDEN}
         return nation[constants.NationProperty.PROSPECTOR_RESOURCE_STATE][row][column]
 
-    @staticmethod
-    def scene_position(column, row):
+    def _grid(self) -> staggered_grid.StaggeredGrid:
         """
-        Converts a map position to a scene position.
-
-        A scene position is the the normalized (by the tile size) position of the upper, left corner of a map tile
-        at position (column, row) in the map.
-
-        Our convention for this is that each second row is shifted right (positive) by one half, starting with the
-        second. Columns and rows start at zero. To not mix this up with other possible ways all the knowledge about
-        the shift of the stagger is in this class in methods scene_position() and map_position().
-
-        Args:
-            column: Value used for column.
-            row: Value used for row.
+        The geometry of the map.
 
         Returns:
-            Result produced by this operation.
+            A grid with the current size of the map.
         """
-        return column + (row % 2) / 2, row
+        properties = self._scenario_base.properties
+        return staggered_grid.StaggeredGrid(properties[constants.ScenarioProperty.MAP_COLUMNS],
+                                            properties[constants.ScenarioProperty.MAP_ROWS])
 
-    def map_position(self, x, y):
+    def map_position(self, x, y) -> tuple[int, int]:
         """
-        Converts a scene position to a map position (or return (-1,-1) if outside of the possible coordinates.
-
-        A scene position is the position in the QGraphicsScene containing the map view and normalized by
-        the tile size. The reason this conversion is done here is that the knowledge about the direction of the
-        shift of each second row is kept only here at the scenario and not spread out.
-
-        Each second row is shifted right (positive) by one half, starting with the second.
+        Converts a scene position to a map position (see staggered_grid.StaggeredGrid).
 
         Args:
-            x: Value used for x.
-            y: Value used for y.
+            x: Horizontal position in the scene, normalized by the tile size.
+            y: Vertical position in the scene, normalized by the tile size.
 
         Returns:
-            Result produced by this operation.
+            Column and row of the tile there, (-1, -1) outside of the map.
         """
-        row = math.floor(y)
-        column = math.floor(x - (row % 2) / 2)
-        if row < 0 or row >= self._scenario_base.properties[
-            constants.ScenarioProperty.MAP_ROWS] or column < 0 or column >= \
-                self._scenario_base.properties[constants.ScenarioProperty.MAP_COLUMNS]:
-            return -1, -1
-        return column, row
+        return self._grid().map_position(x, y)
 
     def _map_index(self, column, row):
         """
@@ -563,81 +539,21 @@ class ServerScenario:
         index = row * self._scenario_base.properties[constants.ScenarioProperty.MAP_COLUMNS] + column
         return index
 
-    def neighbor_position(self, column, row, direction):
+    def neighbor_position(self, column, row, direction) -> list[int] | None:
         """
-        Given a position (column, row) and a direction (see constants.TileDirections) return the position of the
-        next neighbour tile in that direction given our staggered tile layout where the second and all other odd
-        rows are shifted half a tile to the right (positive). Returns None if we would be outside of the map area.
+        Return the position of the next tile in a direction (see staggered_grid.TileDirections).
 
         Args:
-            column: Value used for column.
-            row: Value used for row.
-            direction: Value used for direction.
+            column: Column of the tile.
+            row: Row of the tile.
+            direction: Direction of the neighbor.
 
         Returns:
-            Result produced by this operation.
+            Position [column, row] of the neighbor or None if it would be outside of the map.
         """
-        if direction is constants.TileDirections.WEST:
-            # west
-            if column > 0:
-                return [column - 1, row]
-            else:
-                return None
-        elif direction is constants.TileDirections.NORTH_WEST:
-            # north-west, even rows start left of odd rows
-            if row > 0 and (row % 2 == 1 or column > 0):
-                if row % 2 == 0:
-                    # even rows (0, 2, 4, ..)
-                    return [column - 1, row - 1]
-                else:
-                    # odd rows (1, 3, 5, ..)
-                    return [column, row - 1]
-            else:
-                return None
-        elif direction is constants.TileDirections.NORTH_EAST:
-            # north-east, odd rows end right of even rows
-            if row > 0 and (
-                    row % 2 == 0 or column < self._scenario_base.properties[constants.ScenarioProperty.MAP_COLUMNS] - 1):
-                if row % 2 == 0:
-                    # even rows (0, 2, 4, ..)
-                    return [column, row - 1]
-                else:
-                    # odd rows (1, 3, 5, ..)
-                    return [column + 1, row - 1]
-            else:
-                return None
-        elif direction is constants.TileDirections.EAST:
-            # east
-            if column < self._scenario_base.properties[constants.ScenarioProperty.MAP_COLUMNS] - 1:
-                return [column + 1, row]
-            else:
-                return None
-        elif direction is constants.TileDirections.SOUTH_EAST:
-            # south-east, odd rows end right of even rows
-            if row < self._scenario_base.properties[constants.ScenarioProperty.MAP_ROWS] - 1 and (
-                    row % 2 == 0 or column < self._scenario_base.properties[constants.ScenarioProperty.MAP_COLUMNS] - 1):
-                if row % 2 == 0:
-                    # even rows (0, 2, 4, ..)
-                    return [column, row + 1]
-                else:
-                    # odd rows (1, 3, 5, ..)
-                    return [column + 1, row + 1]
-            else:
-                return None
-        elif direction is constants.TileDirections.SOUTH_WEST:
-            # south-west, even rows start left of odd rows
-            if row < self._scenario_base.properties[constants.ScenarioProperty.MAP_ROWS] - 1 and (
-                    row % 2 == 1 or column > 0):
-                if row % 2 == 0:
-                    # even rows (0, 2, 4, ..)
-                    return [column - 1, row + 1]
-                else:
-                    # odd rows (1, 3, 5, ..)
-                    return [column, row + 1]
-            else:
-                return None
+        return self._grid().neighbor_position(column, row, direction)
 
-    def neighbored_tiles(self, column, row):
+    def neighbored_tiles(self, column, row) -> list[list[int]]:
         """
         Return the neighbored tiles in all directions (see neighbor_position()). Tiles at the edge of the map have fewer
         neighbors.
@@ -649,8 +565,7 @@ class ServerScenario:
         Returns:
             Neighbored tiles [column, row] inside the map.
         """
-        neighbors = (self.neighbor_position(column, row, direction) for direction in constants.TileDirections)
-        return [neighbor for neighbor in neighbors if neighbor is not None]
+        return self._grid().neighbored_tiles(column, row)
 
     def __setitem__(self, key, value) -> None:
         """
