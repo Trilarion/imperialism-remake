@@ -169,21 +169,21 @@ class WorkforceAnimatedWidget(BlinkingAnimatedWidget):
         """
         if self.is_action_allowed(new_row, new_column, WorkforceAction.DUTY_ACTION):
             cursor = self._workforce_to_action_icon_mapper.get_cursor_of_type(
-                self._workforce_common.get_type(),
+                self._workforce_common.get_type().value,
                 WorkforceAction.DUTY_ACTION)
             logger.debug("get_workforce_to_action_pixmap new_row:%s, new_column:%s, workforce type:%s, action:%s",
                          new_row,
                          new_column, self._workforce_common.get_type(), WorkforceAction.DUTY_ACTION)
         elif self.is_action_allowed(new_row, new_column, WorkforceAction.MOVE):
             cursor = self._workforce_to_action_icon_mapper.get_cursor_of_type(
-                self._workforce_common.get_type(),
+                self._workforce_common.get_type().value,
                 WorkforceAction.MOVE)
             logger.debug("get_workforce_to_action_pixmap new_row:%s, new_column:%s, workforce type:%s, action:%s",
                          new_row,
                          new_column, self._workforce_common.get_type(), WorkforceAction.MOVE)
         else:
             cursor = self._workforce_to_action_icon_mapper.get_cursor_not_allowed_of_type(
-                self._workforce_common.get_type())
+                self._workforce_common.get_type().value)
             logger.debug("get_workforce_to_action_pixmap new_row:%s, new_column:%s, workforce type:%s, action:%s",
                          new_row,
                          new_column, self._workforce_common.get_type(), "not allowed")

@@ -32,6 +32,7 @@ from imperialism_remake.client.workforce.workforce_animated_widget import Workfo
 from imperialism_remake.lib.blinking_animated_widget import BlinkingAnimatedWidget
 from imperialism_remake.server.models.scenario_rules import ScenarioRules
 from imperialism_remake.server.models.server_scenario_base import ServerScenarioBase
+from imperialism_remake.server.models.terrain_resource_type import TerrainResourceType
 from imperialism_remake.server.models.terrain_type import TerrainType
 from imperialism_remake.server.models.turn_planned import TurnPlanned
 from imperialism_remake.server.models.workforce import Workforce
@@ -171,3 +172,27 @@ def test_worker_sleeping_from_an_earlier_turn_is_gray(game) -> None:
 
     assert worker.is_gray()
     assert not worker.is_faded()
+
+
+def test_cursor_shows_what_the_selected_worker_can_do(game) -> None:
+    """
+    The cursor for a tile depends on whether the selected worker can work there, only move there or do neither.
+    """
+    worker = game.workers[0]
+    server_scenario = game.main_map.scenario.server_scenario
+    province = server_scenario.add_province()
+    server_scenario.set_province_property(province, constants.ProvinceProperty.TILES, [[0, 0], [1, 0], [2, 0]])
+    server_scenario.transfer_province_to_nation(province, NATION)
+    worker.event_widget_selected.emit(worker)
+    cursors = worker._workforce_to_action_icon_mapper
+    farmer = WorkforceType.FARMER.value
+
+    # the other worker is on this tile
+    assert game.selection.get_workforce_to_action_cursor(0, 1) is cursors.get_cursor_not_allowed_of_type(farmer)
+
+    assert game.selection.get_workforce_to_action_cursor(0, 2) is cursors.get_cursor_of_type(
+        farmer, WorkforceAction.MOVE)
+
+    server_scenario.set_terrain_resource_at(2, 0, TerrainResourceType.ORCHARD.value)
+    assert game.selection.get_workforce_to_action_cursor(0, 2) is cursors.get_cursor_of_type(
+        farmer, WorkforceAction.DUTY_ACTION)
