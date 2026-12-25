@@ -62,6 +62,19 @@ No packages may depend on each other in a circle, also not a package and its sub
 opens the screens in `client.game.order_screens`, so these must not import anything from
 `client.game`.
 
+## User data location
+
+- Settings, logs and other user data live in Qt's `QStandardPaths.AppConfigLocation` for the
+  application name `version.APPLICATION_NAME`. `user_directory.get_user_directory()`
+  (`config/user_directory.py`) is the only place that resolves it; do not build the path elsewhere.
+- We deliberately do **not** set an organization name (`QCoreApplication.setOrganizationName`).
+  The folder is therefore `%LOCALAPPDATA%/Imperialism Remake` on Windows and
+  `~/.config/Imperialism Remake` on Linux, without an extra organization folder. Setting an
+  organization name later would move the folder and requires a new migration.
+- At start, `user_directory.migrate_legacy_user_directory()` copies the folder of earlier versions
+  (`%USERPROFILE%/Imperialism Remake User Data` on Windows, `~/.config/imperialism_remake` on Linux)
+  to the new location if the new folder does not exist yet. The old folder is left untouched.
+
 ## Changing the contract
 
 Every folder with Python files is a regular package with an `__init__.py`. A new package on the top

@@ -32,8 +32,7 @@ Some documents still mix these purposes and will be split.
 ## Development
 
 - [Code and Documentation Style](development/style.md): conventions for code, documents and tests
-- [Coding](development/coding.md): how we work together
-- [Architecture](development/architecture.md): the packages and what they may import
+- [Architecture](development/architecture.md): the packages, what they may import, and where user data is stored
 - [Scenario Files](development/scenario_files.md): scenarios, saved games and rulesets
 - [Network](development/network.md): messages and the server
 - [Turns](development/turns.md): collecting the orders and calculating a turn

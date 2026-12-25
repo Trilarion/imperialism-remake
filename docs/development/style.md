@@ -81,6 +81,7 @@ This guide collects the code, documentation and development conventions used in 
 - For PySide6, import only the modules `QtCore`, `QtGui`, `QtWidgets`, `QtNetwork` and
   `QtWebEngineWidgets` from the package, and qualify their members (for example,
   `QtWidgets.QWidget` and `QtCore.Signal`).
+- Import `QtCore` before `QtWebEngineWidgets` to avoid startup issues on Windows.
 - For project modules, import the module and qualify its members, as with
   `from remake.config import version` and `version.APPLICATION_NAME`. Do not import
   individual names such as `from remake.config.version import APPLICATION_NAME`.
@@ -88,19 +89,6 @@ This guide collects the code, documentation and development conventions used in 
   use module-qualified imports for typing and libraries as described above.
 - Add or change dependencies only as described in the Dependency Policy in
   [AGENTS.md](../../AGENTS.md); dependencies are declared in `pyproject.toml`.
-
-### User data location
-
-- Settings, logs and other user data live in Qt's `QStandardPaths.AppConfigLocation` for the
-  application name `version.APPLICATION_NAME`. `user_directory.get_user_directory()`
-  (`config/user_directory.py`) is the only place that resolves it; do not build the path elsewhere.
-- We deliberately do **not** set an organization name (`QCoreApplication.setOrganizationName`).
-  The folder is therefore `%LOCALAPPDATA%/Imperialism Remake` on Windows and
-  `~/.config/Imperialism Remake` on Linux, without an extra organization folder. Setting an
-  organization name later would move the folder and requires a new migration.
-- At start, `user_directory.migrate_legacy_user_directory()` copies the folder of earlier versions
-  (`%USERPROFILE%/Imperialism Remake User Data` on Windows, `~/.config/imperialism_remake` on Linux)
-  to the new location if the new folder does not exist yet. The old folder is left untouched.
 
 ### Strings, docstrings and comments
 
@@ -151,21 +139,7 @@ This guide collects the code, documentation and development conventions used in 
 ## Example file structure
 
 ```python
-# Imperialism remake
-# Copyright (c) <YEAR> The Imperialism Remake team
-#
-# this program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
-#
-# this program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>
+# license header, see above
 
 """
 Brief description of module purpose and key functionality.

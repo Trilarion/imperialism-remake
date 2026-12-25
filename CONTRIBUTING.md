@@ -22,6 +22,13 @@ feedback.
 
 ## Development
 
+- The top priority is to get the game running; minor tasks come later. Prefer short tasks.
+- Every significant change is reviewed by another team member, who might modify it further.
+- Keep solutions simple and clear. Do not sacrifice clarity for a fast hack: code that cannot be
+  explained well, or that needs cumbersome modifications elsewhere, should be redesigned.
+- Prefer mature, well-supported libraries of reasonable size to own code. New dependencies need
+  approval, see the Dependency Policy in [AGENTS.md](AGENTS.md).
+- Write tests for all major parts.
 - Follow the [code and documentation style](docs/development/style.md).
 - Use Python 3.11 or newer. Dependencies are declared in `pyproject.toml`.
 - Start the game with `source/remake/start.py`. Without options only errors are printed
