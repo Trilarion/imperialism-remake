@@ -2,9 +2,13 @@
 
 # Introduction
 
-We use a thin client, that has little to no knowledge about the game mechanics. Communication with the server is via TCP and messages. Messages are simple data structures that are being sent between client and server. They can also be seen as updates or events. The underlying library Qt signals new messages which are then serialized/deserialized (zipped/unzipped). Internally messages are handled by setting listeners to channels.
+Client and server communicate over TCP with messages, also when a player plays alone: the server then runs on the same
+computer. The server listens on a port and every client has one connection to it. Receivers for messages are registered
+on channels.
 
-The server listens on a port, each client is connected to the server by a connection. However clients could be disconnect(ed) during the process, so we must allow re-connection.
+The server runs the game. It checks all orders, calculates the turns and tells every client only what its nation may
+know. The client shows the result and collects the orders. It uses the same rules as the server (package `domain`), but
+only to show which orders are possible. How orders become a turn is described in [Turns](turns.md).
 
 # Messages
 
@@ -56,27 +60,7 @@ game code sees them; Python objects are never deserialized from the network.
   that subscribes to the chat requests them with `CHAT_LOG`. The answer also contains the messages sent since the
   subscription, so the client replaces the shown messages with it.
 
-# Turns
-
-- A client becomes the player of a nation when it loads a game; a nation has one player, a client plays one
-  nation. Loading another game forgets all players. Showing a scenario preview in the lobby does not touch the
-  running game.
-- Turn requests apply to the nation the server assigned to the client; the nation named in the request is ignored.
-  Requests of clients without a nation are ignored.
-- A turn is processed once every player has sent its orders; later orders of a player in the same turn replace
-  its earlier ones. After processing, the orders are cleared and the next turn waits for every player again.
-- A disconnected client is forgotten. If it was the last player the others were waiting for, the turn is processed.
-- The server checks the orders when it receives them (`turn_processing/order_validator.py`). It takes the type and the
-  position of the workers from its own state and allows only the actions the client allows too: both use
-  `WorkforceCommon.is_action_allowed` on what the nation can see, so refusing an order does not reveal hidden
-  resources. Workers with refused orders stay where they are; the reason is only logged on the server.
-- Only the server creates workers. Orders for workers that the nation does not have are dropped.
-
 # Server
-
-* Upon start the server binds to a port, then listens for incoming connections.
-* Every new connection is assigned a temporary status.A validation message is sent (regularly) which invalidates the state. If correct return comes, status is kept valid.
-* Client should send ID (for re-connecting) or request to get new ID.
 
 The messages are handled by these classes in `source/remake/server`:
 

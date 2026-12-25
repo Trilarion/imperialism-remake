@@ -35,7 +35,8 @@ Some documents still mix these purposes and will be split.
 - [Coding](development/coding.md): how we work together
 - [Architecture](development/architecture.md): the packages and what they may import
 - [Scenario Files](development/scenario_files.md): scenarios, saved games and rulesets
-- [Network](development/network.md): messages, turns and the server
+- [Network](development/network.md): messages and the server
+- [Turns](development/turns.md): collecting the orders and calculating a turn
 - [Artwork and Licenses](development/artwork.md): rules for new artwork and the license files
 - [PySide6 bugs](development/pyside6_bugs.md): crashes in PySide6 and the workarounds used here
 
