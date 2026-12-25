@@ -1,37 +1,11 @@
-# Scenario
+# Scenario Files
 
-# Introduction
+This page describes how scenarios, saved games and rulesets are stored. What a scenario contains and
+which rules it has to follow is described in [Scenarios](../specification/scenarios.md).
 
-# Server Scenario
+## Scenario archive
 
-# Scenario Editor
-
-Scenarios can be edited completely with the scenario editor. Game rules are soft coded. Game logic must of course be somewhat hard coded but we try to allow as much freedom as possible.
-
-During development, need to update between versions!
-
-Scenario parameters
-* Name of scenario
-* Description of scenario
-* Date (year, season), Turns, ...
-* Map (see Map parameters)
-* Major country description
-* State of industry, work force, army, specialists for each country
-* State of research, diplomatic relations, gold for each country
-
-Map parameters
-* Name
-* Size
-* Distribution of terrain, resources, infrastructure
-* Borders, Provinces, Name of provinces
-* Countries (Major, Minor)
-
-# Client Scenario
-
-# Scenario File Format
-
-Game data is stored in zipped scenario files. Saved games are also valid scenarios. There is automatic saving. Upon
-starting (loading) a scenario, some parameters can be changed, but not all.
+Scenarios are stored in zipped files. Saved games are also valid scenarios.
 
 A scenario archive is a zip file with four UTF-8 JSON members: `scenario-properties`, `maps`, `provinces` and
 `nations`. Their records are defined and validated with Pydantic models in
@@ -63,20 +37,23 @@ The rules are not part of the archive.
   no default: the lobby does not offer scenarios without one and refuses their preview.
 - The editor detects unsaved changes by comparing the content that would be saved (`scenario_files.to_archive`) with
   the content after the last loading, creating or saving, so editing functions do not have to report changes.
-- Every nation needs a capital with a town, also those without a player (`Scenario.check_capitals`). Other
-  scenarios cannot be saved, and the server refuses their previews and games. Scenarios without nations can be saved
-  but not played.
-- The town of a province is on one of its land tiles (`Scenario.set_town`). If that tile moves to another
-  province or becomes sea, the province has no town anymore.
+- `Scenario.check_capitals` checks that every nation has a [capital with a town](../specification/scenarios.md#rules-for-scenarios).
+  Other scenarios cannot be saved, and the server refuses their previews and games.
+- `Scenario.set_town` places the town of a province. If its tile moves to another province or becomes sea, the
+  province has no town anymore.
 - The rules for changing the map by hand are in `domain/editing.py`: the terrain a resource needs, fish only at sea, no
   provinces at sea, how rivers grow and shrink, and where roads connect. The editor calls them and draws the result.
 - The lobby reads only the `scenario-properties` member to list scenarios.
 - An archive is written to `<file name>.tmp` in the same folder, which replaces the scenario file only when it is
   complete. If writing fails, an existing file stays as it was.
 
+## Older files
+
 Older scenario files and saved games stored pickled Python objects. Pickles are not read by the game because loading
 them can execute code from the file. `tools/convert_pickled_scenarios.py` converts trusted pickled files, including
 saved games, to the JSON format.
+
+## Rulesets
 
 The standard ruleset is stored separately as JSON records in `data/scenarios/rules/standard.rules` and validated
 with Pydantic models. The validated object (`ScenarioRules`) is used unchanged while the game runs and is sent to the
@@ -86,22 +63,13 @@ look up records by enum member, for example `rules.terrain(TerrainType.SEA).name
 picture files; the client has them in `client/map/pixmaps/textures.py`.
 
 `starting_technologies` in the ruleset lists the technologies (`TechnologyType`, stored as numbers) that all nations
-have from the start. They limit what workers can do (`Scenario.is_technology_available`). The table in
-`domain/workers/improvements.py` says which structure farmers, foresters, ranchers and miners build on which resource and
-the technology for each level; both the check of an order and the calculation of a turn use it. Scenario files and
+have from the start (see [Research](../specification/research.md)). `Scenario.is_technology_available` looks them up. The table in
+`domain/workers/improvements.py` says which structure the [workers](../specification/workers.md) build on which resource
+and the technology for each level; both the check of an order and the calculation of a turn use it. Scenario files and
 saved games only name their ruleset, so changing it also affects existing saved games. `standard.rules` is generated
 by `tools/create_default_scenario_ruleset.py`; change both together.
 
 `starting_workforces` in the ruleset lists the workers (`WorkforceType`) that all nations have from the start. The server
-places them when it loads a game (`server/starting_workers.py`), one per tile on the land of the nation
-closest to the town of its capital, leaving the tile of the town free. Nations that already have workers, for example from
-the editor, keep only those. The scenario property `starting_workforces_placed` is stored in saved games, so the workers
+places them when it loads a game (`server/starting_workers.py`), as described in
+[Workers](../specification/workers.md#start-of-the-game). The scenario property `starting_workforces_placed` is stored in saved games, so the workers
 are placed only once per game; scenarios and older saved games without it get them when they are loaded.
-
-Adjustable parameters of stored save games upon load:
-* Player nation
-* Difficulty level of AI opponents
-
-If a scenario file refers to sub-files, store a hash value to make sure the referred file is the valid one.
-
-During development, need to update between versions!

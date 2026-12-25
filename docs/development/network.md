@@ -25,7 +25,7 @@ game code sees them; Python objects are never deserialized from the network.
   Channel receivers get the validated content model. A channel can have any number of receivers; disconnecting
   removes only that receiver, and the channel is removed with its last receiver. Messages on a channel without
   receivers are dropped.
-- Scenarios are transferred as the records of the scenario archive (see [Scenario](scenario_files.md)) plus the
+- Scenarios are transferred as the records of the scenario archive (see [Scenario Files](scenario_files.md)) plus the
   rules. A client receives the scenario as its nation sees it: assets and prospector results of other nations are
   removed.
 - The lobby refers to core scenarios by id, the file name in the core scenario folder. The server accepts only ids

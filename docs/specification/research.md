@@ -18,6 +18,12 @@
 
 > **TODO:** Random resources must be balanced somehow and must be preserved upon reloads
 
+# Technologies at the start
+
+* All nations start with the same technologies, which the ruleset defines.
+* In the standard ruleset these are roads through plains and hills, prospecting in hills and mountains, and the first
+  level of all improvements (see [Workers](workers.md)).
+
 # Techs
 
 * M+N Light warship II
